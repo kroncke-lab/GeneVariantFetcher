@@ -101,11 +101,11 @@ EXTRACTOR_CODE_FILES = [
     "harvesting/supplement_processing_service.py",
     # Nested-archive expansion decides which bytes exist to extract from.
     "harvesting/format_converters.py",
+    # Spreadsheet header reconstruction determines bound count columns and
+    # which physical source rows reach extraction.
+    "utils/spreadsheet_tables.py",
     "harvesting/supplement_fold.py",
 ]
-
-# Compatibility name for callers that inspect the active extractor file set.
-PROMPT_EXTRACTOR_FILES = EXTRACTOR_CODE_FILES
 
 # Files whose content defines the dependency set.
 DEPENDENCY_FILES = ["requirements.lock", "pyproject.toml"]

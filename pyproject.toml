@@ -48,6 +48,11 @@ relevance = [
 mapping = [
     "PyYAML>=6.0",
 ]
+# Optional source-adjudicated case/control association and risk-calibration
+# research tools. Extraction does not import this modeling dependency.
+modeling = [
+    "scipy>=1.11",
+]
 dev = [
     "pytest>=7.4.0",
     "ruff==0.15.20",

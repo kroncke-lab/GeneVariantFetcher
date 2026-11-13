@@ -1,0 +1,13 @@
+{
+  "stages": [
+    {"title": "Find & screen", "lines": ["Papers · tables · supplements"]},
+    {"title": "Extract", "lines": ["Variants · counts · phenotypes"]},
+    {"title": "Verify & review", "lines": ["Source checks + curator review"]},
+    {"title": "Evaluate", "lines": ["Precision / recall · count error", "Coverage · cost · review time"]}
+  ],
+  "prompt": "Prompt: gene + evidence + rules → JSON",
+  "recovery": "Recover source · retry / reread",
+  "abstain": "Unresolved stays unknown",
+  "loop": "Refine prompts / models → freeze → test on unseen papers",
+  "models": "Starting models: Luna 5.6 · Kimi K2.6 · Grok 4.3 · Sol 5.6"
+}

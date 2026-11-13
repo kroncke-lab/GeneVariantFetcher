@@ -2562,7 +2562,12 @@ class ExpertExtractor(BaseLLMCaller):
         regex_only = [v for v in deduped if not self._is_structured_table_variant(v)]
 
         selected: List[dict] = []
-        selected.extend(structured[:overflow_max])
+        # Source-bound deterministic rows have already passed notation, gene,
+        # column and current-study checks. A paper's table length is not a
+        # biological exclusion criterion: preserve ALL of these rows, still
+        # merging in bounded chunks. Keep the existing budget for loose regex
+        # hints, whose provenance is weaker.
+        selected.extend(structured)
         remaining_slots = max(0, overflow_max - len(selected))
         if remaining_slots:
             selected.extend(regex_only[:remaining_slots])
@@ -2574,6 +2579,7 @@ class ExpertExtractor(BaseLLMCaller):
             "overflow_merge_cap": overflow_max,
             "chunk_size": max(1, TABLE_REGEX_OVERFLOW_CHUNK_SIZE),
             "structured_candidate_count": len(structured),
+            "structured_omitted": 0,
             "regex_only_candidate_count": len(regex_only),
             "selected_for_merge": len(selected),
             "omitted_after_dedupe": max(0, len(deduped) - len(selected)),
@@ -9420,7 +9426,3 @@ Return strict JSON with this schema:
         return ExtractionResult(
             pmid=paper.pmid, success=False, error="Extraction failed with all models"
         )
-
-    def extract_batch(self, papers: List[Paper]) -> List[ExtractionResult]:
-        """Extract data from multiple papers."""
-        return [self.extract(paper) for paper in papers]

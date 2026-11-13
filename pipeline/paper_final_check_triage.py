@@ -1,8 +1,10 @@
 """Risk-triage for the expensive per-paper final check (Step 3.8).
 
-The source-grounded final check (``azure_ai/gpt-5.6-sol`` at ``xhigh``) is the
-dominant run cost and today runs on EVERY paper. This module decides, per paper
-and **without any LLM call**, which of three lanes a paper takes:
+The source-grounded final check (``azure_ai/gpt-5.6-sol`` at ``xhigh``) is
+gated by ``PAPER_FINAL_CHECK_ENABLED`` and has been default-off since
+2026-07-26; when it is enabled it is the dominant run cost. This module
+decides, per paper and **without any LLM call**, which of three lanes a paper
+takes:
 
 * ``full``  — the full ``@xhigh`` source-grounded audit (current behavior).
 * ``cheap`` — the SAME source-grounded prompt shape on a cheaper model / lower

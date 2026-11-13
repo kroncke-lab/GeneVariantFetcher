@@ -855,7 +855,7 @@ def log_metrics(summary: dict[str, Any], notes: str = "") -> None:
 
 
 def run_tests() -> int:
-    """Run recall pytest suite; fixtures skip when external artifacts are absent."""
+    """Run the offline bounded end-to-end wiring test under tests/recall/."""
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "tests/recall/", "-v", "--tb=short"],
         cwd=str(BASE_DIR),

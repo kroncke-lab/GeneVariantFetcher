@@ -34,25 +34,6 @@ class PipelineStep(str, Enum):
     COMPLETED = "completed"
     FAILED = "failed"
 
-    @classmethod
-    def get_display_name(cls, step: "PipelineStep") -> str:
-        """Get human-readable name for step."""
-        names = {
-            cls.PENDING: "Pending",
-            cls.DISCOVERING_SYNONYMS: "Discovering Gene Synonyms",
-            cls.FETCHING_PMIDS: "Fetching PMIDs",
-            cls.FETCHING_ABSTRACTS: "Fetching Abstracts",
-            cls.FILTERING_PAPERS: "Filtering Papers",
-            cls.DOWNLOADING_FULLTEXT: "Downloading Full-Text",
-            cls.SCOUTING_DATA: "Scouting Data Zones",
-            cls.EXTRACTING_VARIANTS: "Extracting Variants",
-            cls.AGGREGATING_DATA: "Aggregating Data",
-            cls.MIGRATING_DATABASE: "Creating Database",
-            cls.COMPLETED: "Completed",
-            cls.FAILED: "Failed",
-        }
-        return names.get(step, str(step))
-
 
 @dataclass
 class JobCheckpoint:
@@ -148,13 +129,6 @@ class JobCheckpoint:
         self.updated_at = datetime.now().isoformat()
         if progress:
             self.step_progress[step.value] = progress
-
-    def add_log(self, message: str):
-        """Add a log line (keeps last 500 lines)."""
-        timestamp = datetime.now().strftime("%H:%M:%S")
-        self.log_lines.append(f"[{timestamp}] {message}")
-        if len(self.log_lines) > 500:
-            self.log_lines = self.log_lines[-500:]
 
     def mark_failed(self, error: str, step: Optional[PipelineStep] = None):
         """Mark job as failed with error info."""
@@ -295,34 +269,3 @@ class CheckpointManager:
         # Sort by creation time, newest first
         jobs.sort(key=lambda j: j.created_at, reverse=True)
         return jobs
-
-    def get_incomplete_jobs(self) -> List[JobCheckpoint]:
-        """Get jobs that were interrupted and can be resumed."""
-        return [j for j in self.list_jobs() if j.is_resumable]
-
-    def get_active_job(self) -> Optional[JobCheckpoint]:
-        """Get currently running job (if any)."""
-        for job in self.list_jobs():
-            if job.current_step not in (
-                PipelineStep.PENDING,
-                PipelineStep.COMPLETED,
-                PipelineStep.FAILED,
-            ):
-                return job
-        return None
-
-    def cleanup_old_jobs(self, max_age_days: int = 30) -> int:
-        """Remove completed/failed jobs older than max_age_days."""
-        from datetime import timedelta
-
-        cutoff = datetime.now() - timedelta(days=max_age_days)
-        removed = 0
-
-        for job in self.list_jobs():
-            if job.current_step in (PipelineStep.COMPLETED, PipelineStep.FAILED):
-                job_date = datetime.fromisoformat(job.updated_at)
-                if job_date < cutoff:
-                    self.delete(job.job_id)
-                    removed += 1
-
-        return removed

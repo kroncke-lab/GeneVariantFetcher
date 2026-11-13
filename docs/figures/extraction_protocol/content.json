@@ -1,0 +1,40 @@
+{
+  "snapshot_date": "2026-09-25",
+  "scope_label": "WHAT WE EXTRACT · VARIANT-LEVEL EVIDENCE FROM EACH PAPER",
+  "scope": "Identity  •  Total carriers + affected / unaffected / uncertain  •  Patient / cohort context  •  Exact evidence",
+  "stages": [
+    {"title": "Find & screen", "body": "Gene + disease → PubMed / PubMind.\nDeduplicate; screen relevance with rules and a model.", "tag": "Keep the paper trail"},
+    {"title": "Assemble sources", "body": "Reuse cached evidence.\nAcquire full text, tables, supplements and figures.", "tag": "Check source completeness"},
+    {"title": "Extract facts", "body": "Parse suitable tables first.\nRoute other evidence to table, text or vision models.", "tag": "Use the route the source needs"},
+    {"title": "Verify evidence", "body": "Check identity, count units, phenotype and provenance.\nUnsupported fields stay null.", "tag": "Unknown is not zero"},
+    {"title": "Human review", "body": "Review source; confirm or correct.\nLead approves versioned corrections.", "tag": "Retain raw + corrected records"}
+  ],
+  "fallbacks": [
+    {"title": "Missing source", "body": "Alternate access / repository;\nrecover supplements; queue blocked papers."},
+    {"title": "Unreadable evidence", "body": "Alternate table representation\nor figure / pedigree reading."},
+    {"title": "Call or JSON failure", "body": "Bounded retry / repair; next model\nonly if configured. Log failures."},
+    {"title": "Unresolved claim", "body": "Review evidence; retain supported\nfields and abstain on the rest."}
+  ],
+  "prompt": [
+    {"label": "SYSTEM", "body": "Target gene only; this study’s human evidence. Follow count rules; return the defined JSON schema."},
+    {"label": "USER", "body": "Gene + paper ID / title + source text, with table headers, captions and footnotes."},
+    {"label": "RECORD", "body": "Variant + counts + phenotype context + count role + exact quote / location."},
+    {"label": "ABSTAIN", "body": "No unsupported unaffected counts or calculated penetrance. Derived counts require an audited rule."}
+  ],
+  "models": [
+    {"role": "Relevance", "model": "GPT-5.6 Luna · xhigh"},
+    {"role": "Table routing", "model": "Kimi K2.6"},
+    {"role": "Text extraction", "model": "Grok 4.3"},
+    {"role": "Vision / claim QA", "model": "GPT-5.6 Sol"}
+  ],
+  "model_note": "Versioned and replaceable. Text extraction has no alternate model configured. New models require controlled comparison.",
+  "measures": [
+    {"label": "IDENTITY", "body": "Precision + recall of variant–paper links."},
+    {"label": "COUNTS", "body": "Exact agreement + mean absolute error on paired values; coverage + end-to-end error."},
+    {"label": "OPERATIONS", "body": "Source gaps, failures, fallback use, time and cost per paper."},
+    {"label": "BREAKDOWNS", "body": "By gene and source; paper extraction separate from database linkage."}
+  ],
+  "loop_label": "PROPOSED EVALUATION & IMPROVEMENT CYCLE",
+  "loop": "Develop on opened papers  →  Freeze sources, prompts and models  →  Test once on unopened papers",
+  "human_plan": "Human validation: two independent curators + adjudication; audit flagged and random cases; measure agreement and review time."
+}

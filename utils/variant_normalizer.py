@@ -34,8 +34,6 @@ import re
 from importlib.resources import files
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from utils.deprecations import warn_deprecated
-
 logger = logging.getLogger(__name__)
 
 # Amino acid single-letter to three-letter code mapping
@@ -1733,56 +1731,6 @@ def normalize_variant(variant: str, gene_symbol: str = "KCNH2") -> str:
     return variant.upper()
 
 
-def normalize_protein_variant(variant: str) -> str:
-    """
-    Normalize a protein variant to short format (e.g., A561V).
-
-    Deprecated public compatibility helper; prefer normalize_variant().
-    The historical return behavior is retained for existing callers.
-
-    Args:
-        variant: Protein variant in any format (p.Ala561Val, A561V, etc.)
-
-    Returns:
-        Normalized variant in short format (A561V)
-    """
-    warn_deprecated(
-        "utils.variant_normalizer.normalize_protein_variant",
-        "normalize_variant",
-    )
-    if not variant:
-        return ""
-
-    normalizer = VariantNormalizer("UNKNOWN")
-    single = normalizer.normalize_to_single_letter(variant)
-    return single if single else variant.strip().upper()
-
-
-def normalize_cdna_variant(variant: str) -> str:
-    """
-    Normalize a cDNA variant notation.
-
-    Deprecated public compatibility helper; prefer VariantNormalizer.normalize_cdna().
-    The historical fallback to the original input is retained here.
-
-    Args:
-        variant: cDNA variant (c.1682C>T, 1682C>T, etc.)
-
-    Returns:
-        Normalized cDNA variant (c.1682C>T)
-    """
-    warn_deprecated(
-        "utils.variant_normalizer.normalize_cdna_variant",
-        "VariantNormalizer.normalize_cdna",
-    )
-    if not variant:
-        return ""
-
-    normalizer = VariantNormalizer("UNKNOWN")
-    cdna = normalizer.normalize_cdna(variant)
-    return cdna if cdna else variant.strip()
-
-
 def variants_match(v1: str, v2: str, gene_symbol: str = "KCNH2") -> bool:
     """
     Check if two variant notations refer to the same variant.
@@ -1804,55 +1752,6 @@ def variants_match(v1: str, v2: str, gene_symbol: str = "KCNH2") -> bool:
         return False
 
     return norm1 == norm2
-
-
-def find_matching_variants(
-    extracted: List[str], expected: List[str], gene_symbol: str = "KCNH2"
-) -> Tuple[List[Tuple[str, str]], List[str], List[str]]:
-    """
-    Compare extracted variants against expected variants.
-
-    Deprecated public compatibility helper. Use variants_match() for a pair
-    or match_variants_to_baseline() for baseline comparison; their interfaces
-    differ from this legacy three-list return value.
-
-    Args:
-        extracted: List of extracted variant strings
-        expected: List of expected variant strings
-        gene_symbol: Gene symbol for context
-
-    Returns:
-        Tuple of (matched, missed, extra) where:
-        - matched: List of (extracted, expected) tuples that match
-        - missed: List of expected variants not found in extracted
-        - extra: List of extracted variants not found in expected
-    """
-    warn_deprecated(
-        "utils.variant_normalizer.find_matching_variants",
-        "variants_match or match_variants_to_baseline",
-    )
-
-    # Normalize all variants
-    norm_extracted = {normalize_variant(v, gene_symbol): v for v in extracted if v}
-    norm_expected = {normalize_variant(v, gene_symbol): v for v in expected if v}
-
-    matched = []
-    missed = []
-    extra = []
-
-    # Find matches
-    for norm_exp, orig_exp in norm_expected.items():
-        if norm_exp in norm_extracted:
-            matched.append((norm_extracted[norm_exp], orig_exp))
-        else:
-            missed.append(orig_exp)
-
-    # Find extras
-    for norm_ext, orig_ext in norm_extracted.items():
-        if norm_ext not in norm_expected:
-            extra.append(orig_ext)
-
-    return matched, missed, extra
 
 
 def create_variant_key(variant: Dict[str, Any], gene_symbol: str = "KCNH2") -> str:

@@ -1,0 +1,209 @@
+{
+  "arms": {
+    "run": {
+      "attempts": 125,
+      "comparison_arm": null,
+      "gold_sources": {
+        "BRCA2": {
+          "path": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key/BRCA2_recall_input.csv",
+          "sha256": "fe1b13987a07629625e6a9aa4394d5c4695a2095b9219e60bf8797df92c64abd"
+        },
+        "KCNH2": {
+          "path": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key/KCNH2_recall_input.csv",
+          "sha256": "7b8a5de4a118ee48982d41bec9944535b2aabb2ee66ba601aa5e206197b5d0a3"
+        },
+        "KCNQ1": {
+          "path": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key/KCNQ1_recall_input.csv",
+          "sha256": "a5cad7ab506359b2c8c35e411942482666f97b08faf2320e5fc223d31e654cbc"
+        },
+        "RYR2": {
+          "path": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key/RYR2_recall_input.csv",
+          "sha256": "b1df44d9218e7ed1375a5f28ff8fb39ab1c459012c7289b6b96ba7e27a63c266"
+        },
+        "SCN5A": {
+          "path": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key/SCN5A_recall_input.csv",
+          "sha256": "9d9e669056f77e75a9e4f3dc899d93a14f104d415cf85377136c6dc7483ee37e"
+        }
+      },
+      "identity": {
+        "fn": 131,
+        "fp": 163,
+        "precision": 0.5710526315789474,
+        "primary_score_lane": "paper_derived",
+        "recall": 0.6235632183908046,
+        "tp": 217
+      },
+      "integrity": {
+        "predictions_sha256": "d1e1fd674420fcc2397a034c29f8f24945b820ae2a9940515f470b9b0f4edd02",
+        "selection_sha256": "aa4b191e1389cca4c25158b016d89cbe86a7ebb4ea1ff39ee7ffef33060aae0a"
+      },
+      "label": "run",
+      "locked_at": "2026-09-19T16:56:26.711166+00:00",
+      "metrics": {
+        "affected": {
+          "abstained": 130,
+          "bias": -2.218390804597701,
+          "bland_altman": {
+            "lower": -20.160382508328272,
+            "mean": -2.218390804597701,
+            "note": "reported for completeness; the differences are zero-inflated",
+            "sd": 9.154077399862537,
+            "upper": 15.72360089913287
+          },
+          "conditional_bias": 0.3103448275862069,
+          "conditional_mae": 0.3793103448275862,
+          "coverage_on_matched": 0.4009216589861751,
+          "difference_max": 9,
+          "difference_min": -135,
+          "empirical_limits": {
+            "lower_2_5": -26,
+            "upper_97_5": 1
+          },
+          "end_to_end_mae": 2.3908045977011496,
+          "exact": 139,
+          "exact_fraction": 0.3994252873563218,
+          "gold_max": 135,
+          "gold_rows": 348,
+          "gold_rows_zero": 82,
+          "greater_than_one": 63,
+          "identity_coverage": 0.6235632183908046,
+          "identity_matched": 217,
+          "identity_miss": 131,
+          "median_absolute_difference": 1.0,
+          "rmse": 9.419044049403194,
+          "supplied": 87,
+          "supplied_exact": 71,
+          "supplied_exact_fraction": 0.8160919540229885,
+          "supplied_fraction": 0.25,
+          "within_one": 285,
+          "within_one_fraction": 0.8189655172413793,
+          "zero_baseline_exact": 68,
+          "zero_baseline_fraction": 0.19540229885057472
+        },
+        "carriers": {
+          "abstained": 98,
+          "bias": -2.1810344827586206,
+          "bland_altman": {
+            "lower": -20.205342103307004,
+            "mean": -2.1810344827586206,
+            "note": "reported for completeness; the differences are zero-inflated",
+            "sd": 9.196075316606318,
+            "upper": 15.843273137789764
+          },
+          "conditional_bias": 0.03361344537815126,
+          "conditional_mae": 0.5378151260504201,
+          "coverage_on_matched": 0.5483870967741935,
+          "difference_max": 20,
+          "difference_min": -135,
+          "empirical_limits": {
+            "lower_2_5": -26,
+            "upper_97_5": 1
+          },
+          "end_to_end_mae": 2.3764367816091956,
+          "exact": 154,
+          "exact_fraction": 0.4425287356321839,
+          "gold_max": 135,
+          "gold_rows": 348,
+          "gold_rows_zero": 58,
+          "greater_than_one": 63,
+          "identity_coverage": 0.6235632183908046,
+          "identity_matched": 217,
+          "identity_miss": 131,
+          "median_absolute_difference": 1.0,
+          "rmse": 9.451175199078586,
+          "supplied": 119,
+          "supplied_exact": 101,
+          "supplied_exact_fraction": 0.8487394957983193,
+          "supplied_fraction": 0.34195402298850575,
+          "within_one": 285,
+          "within_one_fraction": 0.8189655172413793,
+          "zero_baseline_exact": 53,
+          "zero_baseline_fraction": 0.15229885057471265
+        },
+        "unaffected": {
+          "abstained": 197,
+          "bias": -0.35919540229885055,
+          "bland_altman": {
+            "lower": -4.433982177559532,
+            "mean": -0.35919540229885055,
+            "note": "reported for completeness; the differences are zero-inflated",
+            "sd": 2.078972844520756,
+            "upper": 3.7155913729618306
+          },
+          "conditional_bias": 0.2,
+          "conditional_mae": 1.2,
+          "coverage_on_matched": 0.09216589861751152,
+          "difference_max": 12,
+          "difference_min": -23,
+          "empirical_limits": {
+            "lower_2_5": -4,
+            "upper_97_5": 0
+          },
+          "end_to_end_mae": 0.4396551724137931,
+          "exact": 313,
+          "exact_fraction": 0.8994252873563219,
+          "gold_max": 23,
+          "gold_rows": 348,
+          "gold_rows_zero": 306,
+          "greater_than_one": 20,
+          "identity_coverage": 0.6235632183908046,
+          "identity_matched": 217,
+          "identity_miss": 131,
+          "median_absolute_difference": 0.0,
+          "rmse": 2.109774733303856,
+          "supplied": 20,
+          "supplied_exact": 15,
+          "supplied_exact_fraction": 0.75,
+          "supplied_fraction": 0.05747126436781609,
+          "within_one": 328,
+          "within_one_fraction": 0.9425287356321839,
+          "zero_baseline_exact": 298,
+          "zero_baseline_fraction": 0.8563218390804598
+        }
+      },
+      "run_dir": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation",
+      "run_id": "20260919_gold_120b_untouched_evaluation",
+      "runtime_source_sha256": "a6ae8d7f556eb76cc55561112f81c9e2950c26021f8c565f2eaca29e2db5a09c",
+      "tier_id": null,
+      "unique_pmids": 124
+    }
+  },
+  "comparison": null,
+  "evaluation_rule": {
+    "abstention_evaluated_as": 0,
+    "identity_miss_evaluated_as": 0,
+    "mirrors": "benchmarks/codex_paper_eval/secondary_count_endpoint.py (end-to-end carrier error) extended to affected and unaffected",
+    "stored_missing_value": null,
+    "text": "difference = automated count minus reference count for every gold row with an asserted value; an identity miss or a matched row without an automated count is evaluated as 0 (the full reference count is the error)"
+  },
+  "figure": "gold_difference",
+  "figure_contract": {
+    "chart_family": "faceted difference plots (automated minus reference against reference) with grouped markers sized by row count",
+    "height": 1320,
+    "labels": "the three largest supplied disagreements and the largest reference count lost to a miss or abstention, placed automatically",
+    "marker_radius": "min(28, 8 + 2*sqrt(rows at the coordinate))",
+    "reference_lines": [
+      "zero difference",
+      "mean difference (bias)",
+      "empirical 2.5th and 97.5th percentiles of the difference",
+      "difference = -reference (the boundary where a missing count sits)"
+    ],
+    "renderer": "editable SVG; vector PDF and PNG copies downstream",
+    "width": 2400,
+    "x_axis": "reference (gold) count, square-root scale, 0 to 220",
+    "x_max": 220,
+    "y_axis": "automated minus reference, signed square-root scale, \u00b1220",
+    "y_max": 220
+  },
+  "generated_at": "2026-09-19T16:56:34.213544+00:00",
+  "outputs": {
+    "csv": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/figures/data/gold_difference.csv",
+    "json": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/figures/data/gold_difference.json",
+    "pdf": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/figures/gold_difference.pdf",
+    "png": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/figures/gold_difference.png",
+    "svg": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/figures/gold_difference.svg"
+  },
+  "paired": null,
+  "row_grain": "gold row with an asserted value, per count measure",
+  "title": "Automated minus reference counts on the gold standard"
+}

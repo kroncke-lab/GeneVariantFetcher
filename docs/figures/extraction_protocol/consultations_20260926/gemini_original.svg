@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1000" width="1800" height="1000">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .card-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 16; }
+      .cap-text { fill: #0f172a; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 20px; letter-spacing: 1px; }
+      .body-text { fill: #334155; font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+      .small-text { fill: #475569; font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
+      .icon { stroke: #0f172a; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .arrow { stroke: #94a3b8; stroke-width: 3; fill: none; }
+      .arrow-head { fill: #94a3b8; }
+      .orange-arrow { stroke: #f97316; stroke-width: 3; stroke-dasharray: 8 6; fill: none; }
+      .orange-arrow-head { fill: #f97316; }
+      .pill-dashed { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 4 4; rx: 12; }
+      .pill-orange { fill: #fff7ed; stroke: #f97316; stroke-width: 2; stroke-dasharray: 4 4; rx: 16; }
+      .block-solid { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 2; rx: 8; }
+      .block-dark { fill: #0f172a; rx: 8; }
+      .text-light { fill: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold; }
+      .footer-bg { fill: #fcfcfc; stroke: #cbd5e1; stroke-width: 2; rx: 20; }
+      .footer-header { fill: #0f172a; font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: bold; }
+      .footer-text { fill: #334155; font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+      .model-label { fill: #0f172a; font-weight: bold; }
+    </style>
+    <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M 0 0 L 6 3 L 0 6 z" class="arrow-head"/>
+    </marker>
+    <marker id="orangeArrowHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M 0 0 L 6 3 L 0 6 z" class="orange-arrow-head"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1800" height="1000"/>
+
+  <!-- Footer -->
+  <rect class="footer-bg" x="50" y="780" width="1700" height="170"/>
+  <line x1="616" y1="800" x2="616" y2="930" stroke="#cbd5e1" stroke-width="2"/>
+  <line x1="1183" y1="800" x2="1183" y2="930" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- PROMPT -->
+  <text x="90" y="825" class="footer-header">PROMPT</text>
+  <text x="90" y="860" class="footer-text">Shared system rules + paper evidence → JSON</text>
+  <text x="90" y="890" class="footer-text">Unknown = null; zero requires source</text>
+  <text x="90" y="920" class="footer-text">Bounded retries only</text>
+
+  <!-- MEASURE + HUMAN -->
+  <text x="656" y="825" class="footer-header">MEASURE + HUMAN</text>
+  <text x="656" y="860" class="footer-text">Identity precision/recall &amp; count error</text>
+  <text x="656" y="890" class="footer-text">WITH coverage/end-to-end error, time/cost</text>
+  <text x="656" y="920" class="footer-text">Freeze protocol → test unopened papers</text>
+
+  <!-- STARTING MODELS -->
+  <text x="1223" y="825" class="footer-header">STARTING MODELS (Replaceable)</text>
+  <text x="1223" y="860" class="footer-text">Relevance: <tspan class="model-label">Luna</tspan></text>
+  <text x="1223" y="890" class="footer-text">Extract: <tspan class="model-label">Grok 4.3</tspan></text>
+  <text x="1450" y="860" class="footer-text">Tables: <tspan class="model-label">Kimi</tspan></text>
+  <text x="1450" y="890" class="footer-text">Vision/QA: <tspan class="model-label">Sol</tspan></text>
+
+  <!-- Connections -->
+  <path d="M 280 340 L 305 340" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M 550 340 L 575 340" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M 820 340 L 845 340" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M 1205 340 L 1230 340" class="arrow" marker-end="url(#arrowHead)"/>
+  <path d="M 1475 340 L 1500 340" class="arrow" marker-end="url(#arrowHead)"/>
+
+  <!-- Recovery Loop -->
+  <path d="M 1360 580 V 670 H 705 V 595" class="orange-arrow" marker-end="url(#orangeArrowHead)"/>
+  <rect class="pill-orange" x="900" y="650" width="280" height="40"/>
+  <text x="925" y="676" class="body-text" fill="#c2410c" font-weight="bold">Recover source + re-extract</text>
+
+  <!-- DISCOVER (x=50) -->
+  <rect class="card-bg" x="50" y="100" width="230" height="480"/>
+  <path d="M50 116 a16 16 0 0 1 16 -16 h198 a16 16 0 0 1 16 16 v34 h-230 z" fill="#cbd5e1"/>
+  <circle cx="250" cy="125" r="8" class="icon"/>
+  <path d="M 256 131 L 264 139" class="icon"/>
+  <text x="70" y="132" class="cap-text">DISCOVER</text>
+  <text x="70" y="180" class="body-text" font-weight="bold">Target:</text>
+  <text x="70" y="210" class="body-text">Gene &amp; Disease</text>
+  <text x="70" y="250" class="body-text" font-weight="bold">Action:</text>
+  <text x="70" y="280" class="body-text">Find relevant</text>
+  <text x="70" y="305" class="body-text">papers</text>
+
+  <!-- TRIAGE (x=320) -->
+  <rect class="card-bg" x="320" y="100" width="230" height="480"/>
+  <path d="M320 116 a16 16 0 0 1 16 -16 h198 a16 16 0 0 1 16 16 v34 h-230 z" fill="#bae6fd"/>
+  <path d="M 510 115 h 24 l -10 12 v 8 l -4 4 v -12 z" class="icon"/>
+  <text x="340" y="132" class="cap-text">TRIAGE</text>
+  <text x="340" y="180" class="body-text">Screen papers</text>
+  <text x="340" y="205" class="body-text">for relevance</text>
+  <rect class="block-solid" x="340" y="235" width="190" height="60"/>
+  <text x="355" y="260" class="body-text"><tspan class="model-label">Luna</tspan> screening</text>
+  <text x="355" y="280" class="small-text">(High/xhigh only)</text>
+
+  <!-- ACQUIRE (x=590) -->
+  <rect class="card-bg" x="590" y="100" width="230" height="480"/>
+  <path d="M590 116 a16 16 0 0 1 16 -16 h198 a16 16 0 0 1 16 16 v34 h-230 z" fill="#ccfbf1"/>
+  <path d="M 790 115 v 14 M 784 123 l 6 6 l 6 -6 M 782 135 h 16" class="icon"/>
+  <text x="610" y="132" class="cap-text">ACQUIRE</text>
+  <text x="610" y="180" class="body-text" font-weight="bold">Full Content:</text>
+  <text x="610" y="215" class="body-text">• Full text</text>
+  <text x="610" y="245" class="body-text">• Tables</text>
+  <text x="610" y="275" class="body-text">• Supplements</text>
+  <text x="610" y="305" class="body-text">• Figures</text>
+
+  <!-- EXTRACT (x=860) -->
+  <rect class="card-bg" x="860" y="70" width="345" height="540"/>
+  <path d="M860 86 a16 16 0 0 1 16 -16 h313 a16 16 0 0 1 16 16 v34 h-345 z" fill="#bfdbfe"/>
+  <path d="M 1165 85 h 14 v 20 h -14 z M 1172 95 l 12 -12 M 1184 83 h -6 M 1184 83 v 6" class="icon"/>
+  <text x="880" y="102" class="cap-text">EXTRACT</text>
+
+  <!-- Table Block -->
+  <rect class="block-solid" x="880" y="135" width="305" height="110"/>
+  <text x="895" y="160" class="body-text" font-weight="bold">Table Processing</text>
+  <text x="895" y="185" class="body-text">1. Deterministic parser reads cells</text>
+  <text x="895" y="210" class="body-text">2. <tspan class="model-label">Kimi</tspan> routes tables</text>
+  <rect class="pill-dashed" x="1075" y="145" width="100" height="30"/>
+  <text x="1085" y="165" class="small-text"><tspan class="model-label">Sol</tspan> Vision</text>
+
+  <!-- Text Model Block -->
+  <rect class="block-dark" x="880" y="260" width="305" height="75"/>
+  <text x="895" y="285" class="text-light">Primary Text Model</text>
+  <text x="895" y="315" class="text-light" font-size="15px" font-weight="normal"><tspan fill="#93c5fd" font-weight="bold">Grok 4.3</tspan> extracts text</text>
+
+  <!-- Output Goal -->
+  <text x="880" y="370" class="body-text" font-weight="bold">Output JSON:</text>
+  <text x="880" y="400" class="body-text">• Variant identities</text>
+  <text x="880" y="430" class="body-text">• Carrier &amp; phenotype counts</text>
+  <text x="880" y="460" class="body-text">• Exact source evidence</text>
+
+  <!-- QA Pill -->
+  <rect class="pill-dashed" x="880" y="490" width="305" height="40"/>
+  <text x="915" y="515" class="body-text"><tspan class="model-label">Sol</tspan> Risk-triggered claim QA</text>
+
+  <!-- TRUST (x=1245) -->
+  <rect class="card-bg" x="1245" y="100" width="230" height="480"/>
+  <path d="M1245 116 a16 16 0 0 1 16 -16 h198 a16 16 0 0 1 16 16 v34 h-230 z" fill="#a7f3d0"/>
+  <path d="M 1445 115 h 16 v 8 c 0 8 -8 12 -8 12 c 0 0 -8 -4 -8 -12 z" class="icon"/>
+  <text x="1265" y="132" class="cap-text">TRUST</text>
+  <text x="1265" y="180" class="body-text" font-weight="bold">Validate:</text>
+  <text x="1265" y="210" class="body-text">• Identities</text>
+  <text x="1265" y="240" class="body-text">• Count units</text>
+  <text x="1265" y="270" class="body-text">• Provenance</text>
+  
+  <rect class="block-solid" x="1260" y="300" width="200" height="70"/>
+  <text x="1270" y="325" class="body-text">Resolve missing source</text>
+  <text x="1270" y="350" class="body-text">vs unresolved claims</text>
+
+  <!-- DELIVER (x=1515) -->
+  <rect class="card-bg" x="1515" y="100" width="230" height="480"/>
+  <path d="M1515 116 a16 16 0 0 1 16 -16 h198 a16 16 0 0 1 16 16 v34 h-230 z" fill="#e2e8f0"/>
+  <ellipse cx="1725" cy="115" rx="10" ry="4" class="icon"/>
+  <path d="M 1715 115 v 12 c 0 2.2 4.5 4 10 4 c 5.5 0 10 -1.8 10 -4 v -12" class="icon"/>
+  <path d="M 1715 121 c 0 2.2 4.5 4 10 4 c 5.5 0 10 -1.8 10 -4" class="icon"/>
+  <text x="1535" y="132" class="cap-text">DELIVER</text>
+  <text x="1535" y="180" class="body-text" font-weight="bold">Final Output:</text>
+  <text x="1535" y="215" class="body-text">Trusted Variant</text>
+  <text x="1535" y="240" class="body-text">Database</text>
+  <rect class="block-solid" x="1530" y="280" width="200" height="70"/>
+  <text x="1545" y="305" class="body-text" font-weight="bold">Human Review</text>
+  <text x="1545" y="330" class="small-text">Confirmation/Correction</text>
+
+</svg>

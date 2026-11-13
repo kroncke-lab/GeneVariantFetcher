@@ -15,7 +15,6 @@ import requests
 from Bio import Entrez
 from Bio.Entrez.Parser import ValidationError
 
-from .deprecations import warn_deprecated
 from .retry_utils import api_retry, get_standard_retry_decorator
 
 logger = logging.getLogger(__name__)
@@ -100,47 +99,6 @@ def query_pubmed_with_entrez(
     except (ValidationError, ValueError) as exc:
         logger.error("PubMed query returned malformed data for '%s': %s", query, exc)
         return []
-
-
-def query_pubmed_for_gene(
-    gene_symbol: str,
-    max_results: int = 100,
-    include_abstract: bool = True,
-    email: Optional[str] = None,
-) -> Set[str]:
-    """
-    Deprecated gene-query convenience wrapper, retained with its set return.
-
-    query_pubmed_with_entrez takes a complete query and returns a list; callers
-    needing the historical set should convert explicitly. This function constructs a gene-specific query that searches both
-    the Gene Symbol field and Title/Abstract.
-
-    Args:
-        gene_symbol: Gene symbol to search for (e.g., "BRCA1")
-        max_results: Maximum number of results to return (default: 100)
-        include_abstract: Whether to search in abstracts (default: True)
-
-    Returns:
-        Set of PMID strings
-
-    Example:
-        >>> pmids = query_pubmed_for_gene("BRCA1", max_results=50)
-        >>> print(pmids)
-    """
-    warn_deprecated(
-        "utils.pubmed_utils.query_pubmed_for_gene",
-        "query_pubmed_with_entrez (complete query, list result; convert to set if needed) or gene_literature.discovery",
-    )
-    logger.info(f"Querying PubMed for gene symbol: {gene_symbol}")
-
-    # Build query
-    if include_abstract:
-        query = f"{gene_symbol}[Gene Symbol] OR {gene_symbol}[Title/Abstract]"
-    else:
-        query = f"{gene_symbol}[Gene Symbol]"
-
-    pmids = query_pubmed_with_entrez(query, max_results=max_results, email=email)
-    return set(pmids)
 
 
 @api_retry
@@ -452,25 +410,3 @@ def batch_fetch_metadata(
 
     logger.info(f"Successfully fetched metadata for {len(metadata_dict)} papers")
     return metadata_dict
-
-
-def validate_pmid(pmid: str) -> bool:
-    """
-    Validate that a PMID exists in PubMed.
-
-    Args:
-        pmid: PubMed ID to validate
-
-    Returns:
-        True if the PMID exists in PubMed
-
-    Example:
-        >>> is_valid = validate_pmid("12345678")
-        >>> print(is_valid)
-    """
-    warn_deprecated(
-        "utils.pubmed_utils.validate_pmid",
-        "utils.pmid_utils.is_valid_pmid for format checks or fetch_paper_metadata for existence checks",
-    )
-    metadata = fetch_paper_metadata(pmid)
-    return metadata is not None

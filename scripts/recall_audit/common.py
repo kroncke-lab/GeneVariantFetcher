@@ -375,32 +375,6 @@ def query_pipeline_rows(db_path: Path, pmid: str | None = None) -> list[dict[str
         return [dict(row) for row in conn.execute(sql, params)]
 
 
-def format_table(headers: list[str], rows: list[list[Any]], max_width: int = 48) -> str:
-    prepared = [[_clip(cell, max_width) for cell in row] for row in rows]
-    widths = [
-        max(len(str(header)), *(len(str(row[i])) for row in prepared))
-        if prepared
-        else len(str(header))
-        for i, header in enumerate(headers)
-    ]
-    header_line = " | ".join(
-        str(header).ljust(widths[i]) for i, header in enumerate(headers)
-    )
-    sep = "-+-".join("-" * width for width in widths)
-    body = [
-        " | ".join(str(cell).ljust(widths[i]) for i, cell in enumerate(row))
-        for row in prepared
-    ]
-    return "\n".join([header_line, sep, *body])
-
-
-def _clip(value: Any, max_width: int) -> str:
-    text = "" if value is None else str(value)
-    if len(text) <= max_width:
-        return text
-    return text[: max_width - 3] + "..."
-
-
 def find_full_contexts(
     results_dir: Path, gene: str, pmid: str, *, global_search: bool = False
 ) -> list[Path]:

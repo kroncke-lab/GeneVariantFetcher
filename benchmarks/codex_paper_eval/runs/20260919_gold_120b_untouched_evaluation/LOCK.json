@@ -1,0 +1,85 @@
+{
+  "llm_trace_index_sha256": null,
+  "llm_trace_integrity_level": null,
+  "llm_trace_manifest_sha256": null,
+  "llm_trace_report_sha256": null,
+  "locked_at": "2026-09-19T16:56:26.711166+00:00",
+  "predictions_sha256": "d1e1fd674420fcc2397a034c29f8f24945b820ae2a9940515f470b9b0f4edd02",
+  "production_run_statuses": [
+    {
+      "gene": "BRCA2",
+      "sha256": "a6b56f1f477ae1efe09a9d4856e637e716df28e01b412dd2a32cda1ea79bef6c",
+      "status": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/BRCA2/20260919_070131/RUN_STATUS.json"
+    },
+    {
+      "gene": "KCNH2",
+      "sha256": "3b436536052047c4d730a0cbb496fdfb4e6c12ffb086b2cf91512c079e06467d",
+      "status": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/KCNH2/20260919_070131/RUN_STATUS.json"
+    },
+    {
+      "gene": "KCNQ1",
+      "sha256": "2be1eabdfde998a8753ce52189b9b8ca0f02ed30791de9750a3111172d83ca35",
+      "status": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/KCNQ1/20260919_070131/RUN_STATUS.json"
+    },
+    {
+      "gene": "RYR2",
+      "sha256": "98597c77034594d37c3e1f033e4d532d36333e566d5b1b7567a84e5b170f399d",
+      "status": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/RYR2/20260919_070131/RUN_STATUS.json"
+    },
+    {
+      "gene": "SCN5A",
+      "sha256": "98cc3f7024d09e978324beaeaff79ffb3ffb586499bed1f8464088c03c546771",
+      "status": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/SCN5A/20260919_070131/RUN_STATUS.json"
+    }
+  ],
+  "production_trace_manifests": [
+    {
+      "decision_event_count": 69,
+      "gene": "BRCA2",
+      "integrity_level": "write_time_verified",
+      "llm_call_count": 66,
+      "manifest": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/BRCA2/20260919_070131/llm_traces/trace_manifest.json",
+      "run_id": "27e43b07-e35d-4a6d-a644-c7b1ccaf72bd",
+      "sha256": "0f832be675fca3dc3b898b0e1226adc5d87e5886f83fa13992649c6b0c610126"
+    },
+    {
+      "decision_event_count": 225,
+      "gene": "KCNH2",
+      "integrity_level": "write_time_verified",
+      "llm_call_count": 164,
+      "manifest": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/KCNH2/20260919_070131/llm_traces/trace_manifest.json",
+      "run_id": "76820854-7ea1-4d38-8605-9f7fba373eb0",
+      "sha256": "8a710b3833352d717cca5beeb27b59c7b0c9f614072893214f9786d96b51ba1a"
+    },
+    {
+      "decision_event_count": 170,
+      "gene": "KCNQ1",
+      "integrity_level": "write_time_verified",
+      "llm_call_count": 111,
+      "manifest": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/KCNQ1/20260919_070131/llm_traces/trace_manifest.json",
+      "run_id": "89eee7fa-f004-45b6-af06-ee11dc269a02",
+      "sha256": "584433fcafe5a712e818c967cc7e9a950d42f68522d88769a5bf536596a12ab5"
+    },
+    {
+      "decision_event_count": 172,
+      "gene": "RYR2",
+      "integrity_level": "write_time_verified",
+      "llm_call_count": 99,
+      "manifest": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/RYR2/20260919_070131/llm_traces/trace_manifest.json",
+      "run_id": "57eb2112-559b-4bfd-ab27-22bc93025e2e",
+      "sha256": "b1ef7f75ed5da33ff938a120dce899f911dc899cb8e802a93a62219d707eda0e"
+    },
+    {
+      "decision_event_count": 172,
+      "gene": "SCN5A",
+      "integrity_level": "write_time_verified",
+      "llm_call_count": 122,
+      "manifest": "benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/production_runs/SCN5A/20260919_070131/llm_traces/trace_manifest.json",
+      "run_id": "09fb6110-bc2b-4a00-9953-f17a04681b2c",
+      "sha256": "7bf404b1c8525a08292fab0e99fb571e97903f3c24c6bcd33258b7b7e53fdc70"
+    }
+  ],
+  "selection_sha256": "aa4b191e1389cca4c25158b016d89cbe86a7ebb4ea1ff39ee7ffef33060aae0a",
+  "setup_sha256": "3ebe22e566d003b1f2ee19b9e3ce33edb10726154a45ae96d2b5bf3d62c89e95",
+  "statement": "Predictions finalized before gold values or gold row counts were exposed to extraction; score is the first phase that reads those values."
+}

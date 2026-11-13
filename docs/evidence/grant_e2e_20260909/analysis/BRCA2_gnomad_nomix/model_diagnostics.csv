@@ -1,0 +1,6 @@
+model,fit,max_r_hat,min_ess_bulk,min_ess_tail,divergences,draws,chains,rows,variants,mixture,features
+base,full,1.0,852.0,2063.0,0,1000,4,7926,5962,False,
+class,full,1.0,1107.0,1973.0,0,1000,4,7926,5962,False,trunc
+insilico,full,1.0,792.0,1698.0,0,1000,4,7926,5962,False,"trunc,am,am_missing"
+clinvar,full,1.01,292.0,611.0,0,1000,4,7926,5962,False,"trunc,clinvar_plp,clinvar_blb,clinvar_none"
+insilico_clinvar,full,1.01,657.0,1315.0,0,1000,4,7926,5962,False,"trunc,am,am_missing,clinvar_plp,clinvar_blb,clinvar_none"

@@ -12,7 +12,7 @@ import logging
 import os
 import threading
 import time
-from typing import List, Optional, Tuple
+from typing import Optional, Tuple
 from urllib.parse import urlparse
 
 import requests
@@ -423,58 +423,3 @@ class PMCAPIClient:
         except Exception as e:
             print(f"  Error checking free full text status for PMID {pmid}: {e}")
             return False, None
-
-    @api_retry
-    def get_pubmed_linkout_urls(self, pmid: str) -> List[str]:
-        """
-        Get all LinkOut URLs for a PubMed article.
-
-        This retrieves external links to publisher websites, which can be used
-        to access free full text articles.
-
-        Args:
-            pmid: PubMed ID
-
-        Returns:
-            List of dictionaries with 'url', 'provider', and 'category' keys
-        """
-        try:
-            self._rate_limit()
-            handle = Entrez.elink(dbfrom="pubmed", id=pmid, cmd="llinks")
-            record = Entrez.read(handle)
-            handle.close()
-
-            links = []
-            if record and len(record) > 0:
-                id_url_list = record[0].get("IdUrlList", {})
-                if id_url_list:
-                    id_url_set = id_url_list.get("IdUrlSet", [])
-                    if id_url_set and len(id_url_set) > 0:
-                        obj_urls = id_url_set[0].get("ObjUrl", [])
-                        for obj_url in obj_urls:
-                            url = obj_url.get("Url", "")
-                            provider = obj_url.get("Provider", {}).get(
-                                "Name", "Unknown"
-                            )
-                            category = (
-                                obj_url.get("Category", ["Unknown"])[0]
-                                if obj_url.get("Category")
-                                else "Unknown"
-                            )
-                            attributes = obj_url.get("Attribute", [])
-
-                            if url:
-                                links.append(
-                                    {
-                                        "url": str(url),
-                                        "provider": str(provider),
-                                        "category": str(category),
-                                        "attributes": [str(a) for a in attributes],
-                                    }
-                                )
-
-            return links
-
-        except Exception as e:
-            print(f"  Error getting LinkOut URLs for PMID {pmid}: {e}")
-            return []

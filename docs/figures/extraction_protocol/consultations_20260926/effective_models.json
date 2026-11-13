@@ -1,0 +1,27 @@
+{
+  "model_provider": "azure",
+  "enable_tier1": true,
+  "enable_tier2": true,
+  "enable_table_router": true,
+  "enable_tier3_ensemble_qa": true,
+  "scout_enabled": true,
+  "scout_use_condensed": true,
+  "count_recovery_enabled": false,
+  "paper_final_check_enabled": false,
+  "paper_final_check_gate_enabled": false,
+  "tier2_reasoning_effort": "xhigh",
+  "tier3_reasoning_effort": null,
+  "tier3_adjudicator_reasoning_effort": null,
+  "tier3_verifier_reasoning_effort": null,
+  "table_router_reasoning_effort": null,
+  "get_tier2_model": "azure_ai/gpt-5.6-luna",
+  "get_tier3_models": [
+    "azure_ai/grok-4.3"
+  ],
+  "get_table_router_model": "azure_ai/Kimi-K2.6-1",
+  "get_vision_model": "azure_ai/gpt-5.6-sol",
+  "get_tier3_adjudicator_models": [
+    "azure_ai/gpt-5.6-sol"
+  ],
+  "snapshot_date": "2026-09-26"
+}

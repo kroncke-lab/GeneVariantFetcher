@@ -2543,34 +2543,6 @@ class PMCHarvester:
         # Phase 2: Pedigree extraction (expensive GPT-4o)
         return self.batch_pedigree_extraction(pmids)
 
-    def process_pmid(self, pmid: str) -> Tuple[bool, str]:
-        """
-        Process a single PMID: convert to PMCID, download content, create unified markdown.
-
-        For papers without PMCIDs but marked as "Free Full Text" on PubMed, this method
-        will attempt to fetch full text directly from the publisher's website.
-
-        This is the original combined method - downloads AND post-processes in one pass.
-        Kept for backward compatibility. For batch processing, use download_pmid() +
-        batch_post_process() instead.
-
-        Args:
-            pmid: PubMed ID to process
-
-        Returns:
-            Tuple of (success: bool, result: str) where result is output file path or error message
-        """
-        # Phase 1: Download
-        success, result, unified_content = self.download_pmid(pmid)
-
-        if not success:
-            return False, result
-
-        # Phase 2: Post-process (pedigree extraction + data scout)
-        self.run_post_processing(pmid, unified_content)
-
-        return True, result
-
     def _try_elsevier_api(
         self, doi: str, pmid: str
     ) -> Tuple[Optional[str], Optional[str]]:
@@ -2691,35 +2663,6 @@ class PMCHarvester:
             if "circuit breaker" in str(e).lower():
                 print(f"  ⚠ Circuit breaker protection activated: {e}")
             return None, str(e)
-
-    def _process_free_text_pmid(self, pmid: str, doi: str) -> Tuple[bool, str]:
-        """
-        Process a PMID that has no PMCID but may have free full text via publisher.
-
-        This method checks if the article is marked as "Free Full Text" on PubMed
-        and attempts to fetch the content from the publisher's website.
-        For Elsevier articles, it first tries the Elsevier API if an API key is configured.
-
-        This is the original combined method - kept for backward compatibility.
-        Internally calls _download_free_text_pmid() + run_post_processing().
-
-        Args:
-            pmid: PubMed ID to process
-            doi: DOI for the article (may be None)
-
-        Returns:
-            Tuple of (success: bool, result: str) where result is output file path or error message
-        """
-        # Phase 1: Download
-        success, result, unified_content = self._download_free_text_pmid(pmid, doi)
-
-        if not success:
-            return False, result
-
-        # Phase 2: Post-process (pedigree extraction + data scout)
-        self.run_post_processing(pmid, unified_content)
-
-        return True, result
 
     def harvest(
         self,

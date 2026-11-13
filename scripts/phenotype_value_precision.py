@@ -59,8 +59,15 @@ def load_run_eval():
     return module
 
 
-def apply_guard(papers: list[dict[str, Any]], guard: str) -> dict[str, int]:
-    """Apply a phenotype guard in memory. Returns per-reason clear counts."""
+def apply_guard(
+    papers: list[dict[str, Any]], guard: str, details: Optional[list[dict]] = None
+) -> dict[str, int]:
+    """Apply a phenotype guard in memory. Returns per-reason clear counts.
+
+    When ``details`` is given, one dict per cleared value is appended to it
+    (gene, pmid, variant name, field, reason) so the clear can be judged
+    against the unguarded score.
+    """
     if guard == "none":
         return {}
     if guard != "current":
@@ -70,11 +77,58 @@ def apply_guard(papers: list[dict[str, Any]], guard: str) -> dict[str, int]:
 
     reasons: dict[str, int] = {}
     for paper in papers:
-        summary = apply_phenotype_count_guard(paper.get("variants") or [])
+        variants = paper.get("variants") or []
+        summary = apply_phenotype_count_guard(variants)
         for note in summary.annotations:
             key = f"{note['field']}:{note['reason']}"
             reasons[key] = reasons.get(key, 0) + 1
+            if details is not None:
+                variant = variants[note["variant_index"]]
+                details.append(
+                    {
+                        "gene": paper.get("gene"),
+                        "pmid": str(paper.get("pmid")),
+                        "variant": str(variant.get("variant")),
+                        "field": note["field"],
+                        "reason": note["reason"],
+                        "value": note["value"],
+                    }
+                )
     return reasons
+
+
+def judge_clears(details: list[dict], baseline_scores: list[dict]) -> dict[str, dict]:
+    """Classify each cleared value by what it was worth before the guard ran.
+
+    ``exact``: the prediction was matched to gold and the cleared value equalled
+    gold (the guard destroyed a correct value). ``wrong``: the value was a
+    scored count error (the guard killed a wrong value). ``unmatched``: the
+    variant was not paired with a gold row, so the clear moved no value metric.
+    """
+    errors: set[tuple[str, str, str, str]] = set()
+    matched: set[tuple[str, str, str]] = set()
+    for paper in baseline_scores:
+        key = (paper["gene"], str(paper["pmid"]))
+        for error in paper["count_errors"]:
+            errors.add((*key, str(error["variant"]), error["field"]))
+        for pair in paper["matched_variants"]:
+            predicted = pair.get("predicted") if isinstance(pair, dict) else None
+            if predicted:
+                matched.add((*key, str(predicted)))
+    table: dict[str, dict] = {}
+    for item in details:
+        key = (item["gene"], item["pmid"], item["variant"])
+        if (*key, item["field"]) in errors:
+            verdict = "wrong"
+        elif key in matched:
+            verdict = "exact"
+        else:
+            verdict = "unmatched"
+        row = table.setdefault(
+            f"{item['field']}:{item['reason']}", {"exact": 0, "wrong": 0, "unmatched": 0}
+        )
+        row[verdict] += 1
+    return table
 
 
 def score(run_eval, papers: list[dict[str, Any]], selection: dict, gold_root: Path):
@@ -217,7 +271,8 @@ def run(args) -> dict[str, Any]:
     scored: dict[str, Any] = {}
     for guard in guards:
         papers = copy.deepcopy(predictions["papers"])
-        reasons = apply_guard(papers, guard)
+        details: list[dict] = []
+        reasons = apply_guard(papers, guard, details)
         scores = score(run_eval, papers, selection, args.gold_root)
         table = field_table(scores)
         identity = identity_totals(scores)
@@ -226,10 +281,19 @@ def run(args) -> dict[str, Any]:
         if reasons:
             joined = ", ".join(f"{k}={v}" for k, v in sorted(reasons.items()))
             print("cleared: " + joined)
+        verdicts: dict[str, dict] = {}
+        if details and "none" in scored:
+            verdicts = judge_clears(details, scored["none"][0])
+            print("per rule (exact destroyed / wrong killed / unmatched):")
+            for rule, row in sorted(verdicts.items()):
+                print(
+                    f"  {rule:<48}{row['exact']:>6}{row['wrong']:>8}{row['unmatched']:>11}"
+                )
         results["arms"][guard] = {
             "fields": table,
             "identity": identity,
             "cleared": reasons,
+            "cleared_verdicts": verdicts,
         }
         scored[guard] = (scores, papers)
 

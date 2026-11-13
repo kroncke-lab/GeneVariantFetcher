@@ -526,7 +526,10 @@ reasoning-inclusive `max_completion_tokens`. Astra chat requests also omit
 sampling/log-probability parameters. Its local
 output ceiling is 64,000 tokens, including reasoning. Grok 4.6 has a separate
 32,000 local output ceiling; older Grok models retain 15,000. These are GVF
-request policies, not provider limits. The SDK allow-list explicitly preserves
+request policies, not provider limits. Since 2026-10-17 `grok-4.7` (32,000;
+accepts `minimal`) and `gpt-6.1-sol` (64,000; `none`/`minimal` map to `low`)
+are routed the same way so an arm can request them; neither has a scored GVF
+arm, and the token-limit and allow-list rows are the only change. The SDK allow-list explicitly preserves
 `reasoning_effort` for the new names: LiteLLM otherwise silently drops it under
 `drop_params=True`. Transport tests inspect the actual SDK HTTP request, beyond
 the pre-SDK trace. Astra figure/pedigree calls use the Responses API path;
@@ -862,6 +865,31 @@ def export_to_csv(db_path: Path, output_dir: Path):
 2. **Variant aliases**: Only KCNH2 has a comprehensive alias dictionary
 3. **PDF extraction**: Tables in scanned PDFs may not extract cleanly
 4. **LLM hallucination**: Occasional false positives in extraction (validate critical findings)
+
+## Source-table and study-design repair tools
+
+Excel source conversion uses `utils/spreadsheet_tables.py`: reconstruct merged
+header hierarchies, preserve all physical data rows and literal missing-value
+labels, and attach workbook SHA256/sheet/row locators. The table router accepts
+supplementary captions, transcript-prefixed identities and paired cDNA/protein
+cells. It rejects normalization measurements as clinical count columns.
+Source-bound structured candidates are merged in bounded chunks without the
+old total-row ceiling; weaker regex hints retain their safety budget. Alternative
+count views remain explicitly nonadditive in their provenance.
+
+`scripts/replay_structured_tables.py` creates a source-hashed recovery artifact
+for each selected table view; it does not modify a run database or certify
+clinical eligibility. `scripts/audit_extraction_table_loss.py` inventories
+recorded omissions from explicitly supplied extraction roots across genes.
+
+The optional research path uses `scripts/build_source_adjudication.py` for
+anchored source decisions and `scripts/repair_brca2_model.py` for source-bound,
+per-study association analysis. `utils/study_design_model.py` implements an
+exact conditional case/control likelihood and refuses unverified pooling or
+absolute-risk calibration. The `modeling` extra supplies SciPy. gnomAD remains
+presumed unaffected and the historical descriptive estimator retains S=10.
+See the [repair evidence](evidence/brca2_repairs_20260927/README.md) for scientific
+limits, recovered sources, validation and pending adjudications.
 
 ## Further Reading
 

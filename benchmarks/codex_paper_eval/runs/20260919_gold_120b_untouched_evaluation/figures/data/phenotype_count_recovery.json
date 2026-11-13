@@ -1,0 +1,87 @@
+{
+  "analysis_run": "20260919_gold_120b_untouched_evaluation",
+  "figure_contract": {
+    "axes": "shared square-root count scale; 0 to 110 display domain",
+    "chart_family": "faceted square-root-scale bubble agreement plots with a single variant-identity context line",
+    "evaluation_missing_count": 0,
+    "fallback": "identity misses remain excluded; every identity-matched row with an authoritative count is plotted",
+    "labeled_variant_paper_pairs": [],
+    "marker_radius": "min(28, 8 + 2*sqrt(variant-paper pairs))",
+    "marker_size_key_pairs": [
+      5,
+      10,
+      25
+    ],
+    "question": "Among identity-matched variant-paper rows, how closely do affected and unaffected counts agree when a missing automated count is evaluated as zero?",
+    "renderer": "editable SVG; vector PDF and 300-dpi PNG downstream",
+    "storage_missing_count": null
+  },
+  "integrity": {
+    "predictions_sha256": "d1e1fd674420fcc2397a034c29f8f24945b820ae2a9940515f470b9b0f4edd02",
+    "selection_sha256": "aa4b191e1389cca4c25158b016d89cbe86a7ebb4ea1ff39ee7ffef33060aae0a"
+  },
+  "locked_at": "2026-09-19T16:56:26.711166+00:00",
+  "metrics": {
+    "affected": {
+      "ai_max": 46,
+      "count_extracted": 87,
+      "count_extracted_fraction": 0.4009216589861751,
+      "difference_equal_one": 62,
+      "exact": 122,
+      "exact_fraction": 0.5622119815668203,
+      "gold_asserted": 348,
+      "gold_nonzero": 152,
+      "greater_than_one": 33,
+      "identity_coverage": 0.6235632183908046,
+      "identity_matched": 217,
+      "identity_miss": 131,
+      "increment_over_zero_baseline": 0.2626728110599078,
+      "mae": 1.9308755760368663,
+      "manual_max": 135,
+      "median_absolute_difference": 0,
+      "nonzero_exact": 71,
+      "nonzero_exact_fraction": 0.46710526315789475,
+      "rmse": 9.950337511354162,
+      "within_one": 184,
+      "zero_baseline_exact": 65,
+      "zero_baseline_fraction": 0.2995391705069124,
+      "zero_filled": 130,
+      "zero_filled_fraction": 0.5990783410138248
+    },
+    "unaffected": {
+      "ai_max": 12,
+      "count_extracted": 20,
+      "count_extracted_fraction": 0.09216589861751152,
+      "difference_equal_one": 11,
+      "exact": 191,
+      "exact_fraction": 0.880184331797235,
+      "gold_asserted": 348,
+      "gold_nonzero": 33,
+      "greater_than_one": 15,
+      "identity_coverage": 0.6235632183908046,
+      "identity_matched": 217,
+      "identity_miss": 131,
+      "increment_over_zero_baseline": 0.03225806451612903,
+      "mae": 0.6221198156682027,
+      "manual_max": 23,
+      "median_absolute_difference": 0,
+      "nonzero_exact": 10,
+      "nonzero_exact_fraction": 0.30303030303030304,
+      "rmse": 2.6317802493950726,
+      "within_one": 202,
+      "zero_baseline_exact": 184,
+      "zero_baseline_fraction": 0.847926267281106,
+      "zero_filled": 197,
+      "zero_filled_fraction": 0.9078341013824884
+    }
+  },
+  "not_available": "explicit cohort and phenotype identifiers",
+  "paired_rows_in_both_measures": 217,
+  "row_grain": "identity-matched variant-paper row and count measure",
+  "variant_identity": {
+    "coverage": 0.6235632183908046,
+    "gold_rows": 348,
+    "matched": 217,
+    "missed": 131
+  }
+}

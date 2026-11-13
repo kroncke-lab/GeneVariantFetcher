@@ -21,6 +21,30 @@ def test_new_reader_effort_is_sent_in_both_api_shapes(model):
         }
 
 
+def test_october_2026_deployments_are_routed_with_explicit_caps():
+    # Without their own rows grok-4.7 matched the generic 15k "grok-4" cap and
+    # gpt-6.1-sol fell to the 4000-token unknown-model default.
+    assert clamp_max_tokens("azure_ai/grok-4.7", 60000, warn=False) == 32000
+    assert clamp_max_tokens("azure_ai/grok-4.7", 20000, warn=False) == 20000
+    assert clamp_max_tokens("azure_ai/gpt-6.1-sol", 128000, warn=False) == 64000
+    assert clamp_max_tokens("azure_ai/gpt-6.1-sol", 32000, warn=False) == 32000
+    # Effort reaches both API shapes.
+    for model in ("azure_ai/grok-4.7", "azure_ai/gpt-6.1-sol"):
+        assert build_reasoning_effort_kwargs(model, "medium") == {
+            "reasoning_effort": "medium"
+        }
+        assert build_responses_reasoning_param(model, "medium") == {
+            "reasoning": {"effort": "medium"}
+        }
+    # Grok 4.7 accepts minimal; Sol 6.1 starts at low like Astra.
+    assert build_reasoning_effort_kwargs("azure_ai/grok-4.7", "minimal") == {
+        "reasoning_effort": "minimal"
+    }
+    assert build_reasoning_effort_kwargs("azure_ai/gpt-6.1-sol", "minimal") == {
+        "reasoning_effort": "low"
+    }
+
+
 def test_astra_does_not_fall_back_to_unknown_model_output_limit():
     assert clamp_max_tokens("azure_ai/gpt-6-astra", 32000, warn=False) == 32000
     assert clamp_max_tokens("azure_ai/gpt-6-astra", 128000, warn=False) == 64000

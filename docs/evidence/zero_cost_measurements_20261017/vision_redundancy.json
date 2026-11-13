@@ -1,0 +1,65 @@
+[
+  {
+    "run": "20260908_protocol_cont120_05_baseline",
+    "calls": 199,
+    "outcomes": {
+      "empty": 97,
+      "all_known": 56,
+      "transport_error": 3,
+      "novel": 42,
+      "unparseable": 1
+    },
+    "calls_adding_no_identity": 153,
+    "duplicate_image_calls": 6,
+    "novel_ids_total": 93,
+    "novel_ids_matching_gold": 25,
+    "papers_with_novel_ids": 15,
+    "papers_with_gold_matching_novel_ids": 7,
+    "input_tokens": 199006,
+    "output_tokens": 45424,
+    "input_tokens_on_no_identity_calls": 159824,
+    "input_tokens_on_duplicates": 14509
+  },
+  {
+    "run": "20260905_protocol_cont120_03_baseline",
+    "calls": 192,
+    "outcomes": {
+      "empty": 86,
+      "novel": 31,
+      "all_known": 71,
+      "unparseable": 3,
+      "transport_error": 1
+    },
+    "calls_adding_no_identity": 157,
+    "duplicate_image_calls": 3,
+    "novel_ids_total": 59,
+    "novel_ids_matching_gold": 23,
+    "papers_with_novel_ids": 17,
+    "papers_with_gold_matching_novel_ids": 5,
+    "input_tokens": 177298,
+    "output_tokens": 49210,
+    "input_tokens_on_no_identity_calls": 145870,
+    "input_tokens_on_duplicates": 988
+  },
+  {
+    "run": "20260902_false_zero_recovery_gold118",
+    "calls": 206,
+    "outcomes": {
+      "all_known": 52,
+      "empty": 121,
+      "novel": 28,
+      "unparseable": 2,
+      "transport_error": 3
+    },
+    "calls_adding_no_identity": 173,
+    "duplicate_image_calls": 8,
+    "novel_ids_total": 80,
+    "novel_ids_matching_gold": 49,
+    "papers_with_novel_ids": 18,
+    "papers_with_gold_matching_novel_ids": 9,
+    "input_tokens": 197479,
+    "output_tokens": 60998,
+    "input_tokens_on_no_identity_calls": 172445,
+    "input_tokens_on_duplicates": 5554
+  }
+]

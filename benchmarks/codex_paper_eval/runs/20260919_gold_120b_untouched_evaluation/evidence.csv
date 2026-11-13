@@ -1,0 +1,381 @@
+gene,pmid,tool,source_completeness,variant,carriers,affected,unaffected,evidence,source_location
+SCN5A,19648062,text,corpus_as_locked,G1406R,,,,"[""elQ background. The same group also reported that G1406R, a mutation identified in a BrS patient, showed m""]",Text scan (protein_single_letter)
+SCN5A,19648062,text,corpus_as_locked,V1340I c.4018G>A,2,1,1,no quote captured; source_layer=figure,figure-reader
+SCN5A,19648062,text,corpus_as_locked,p.His558Arg,,,,"[""Mutation screening of genomic DNA from the proband and his father identified an abnormal conformer in the exon 23 of SCN5A. DNA sequencing revealed a heterozygous 4018G>A nucleotide change resulting in a conservative amino acid substitution from valine to isoleucine at position 1340 (V1340I) (Figure 2A). The patient\u2019s mother was negative for the V1340I mutation (Figure 2B). In addition, other SCN5A polymorphisms such as H558R were not identified in any of the analyzed subjects.""]",Text scan (protein_single_letter)
+SCN5A,22360817,text,corpus_as_locked,p.Ala1221Val,,,,"[""The remaining novel missense mutations localize to the S1 segment of domain III (A1221V) and the turret preceding the S6 segment of domain IV (R1739W)""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Ala572Phe,,,,"[""Another subject was a compound heterozygote carrying A572F and a second mutation in the potassium channel gene KCNQ1 G269D""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Ala572Ser,,,,"[""One patient carried 2 mutations that affected the same amino acid position, A572V and A572S""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Ala572Val,,,,"[""One patient carried 2 mutations that affected the same amino acid position, A572V and A572S""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Arg1623Gln,,,,"[""Two of the 43 patients (4.7%) died (mutations R1623Q and N406K)"", ""One patient died suddenly from presumed arrhythmia while taking mexiletine. This patient harbored a R1623Q mutation""]","Results, paragraph on deaths and mexiletine"
+SCN5A,22360817,text,corpus_as_locked,p.Arg1739Trp,,,,"[""the turret preceding the S6 segment of domain IV (R1739W)""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Arg225Trp,,,,"[""R225W, localizing to the S4 segment of domain I, was previously reported in a family with progressive conduction system disease""]","Results, novel mutations paragraph"
+SCN5A,22360817,text,corpus_as_locked,p.Asn406Lys,,,,"[""Two of the 43 patients (4.7%) died (mutations R1623Q and N406K)""]","Results, paragraph on deaths"
+SCN5A,22360817,text,corpus_as_locked,p.Glu1784Lys,13,13,,"[""The most common SCN5A mutation in our study was E1784K, identified in 13 subjects from 4 different families, consistent with other reports""]","Results, novel mutations paragraph"
+SCN5A,23955615,text,corpus_as_locked,p.Phe1775Leufs*15,2,2,,"[""We identified a novel SCN5A (F1775Lfs*15) mutation in both patients, even though there was a phenotype discrepancy.""]",Abstract
+SCN5A,28361098,text,corpus_as_locked,p.Arg535* c.1603G>A,,,,"[""a pathogenic missense variant in the SCN5A gene (OMIM 600163), c.1603G>A, resulting in a truncating mutation p.Arg535X"", ""Genetic testing showed that the proband's daughter shared the SCN5A pathogenic variant."", ""The genetic testing of the proband's grandson was positive for the familial SCN5A pathogenic variant.""]",Proband 1 and Family history 1 sections
+SCN5A,24879950,text,corpus_as_locked,p.Arg225Pro,,,,"[""Beckermann et al report on a de novo SCN5A mutation (R225P) in a boy with prenatal atrial tachyarrhythmias and impaired contractility and postnatal multifocal ventricular ectopy.""]","main text, discussion of Beckermann et al"
+SCN5A,24879950,text,corpus_as_locked,p.Asp1275Asn,,,,"[""large effects for the DCM-related D1275N mutation on Na_v1.5 expression and phenotype in mice but only subtle changes for the same mutation in heterologous systems""]","main text, discussion of mouse study"
+SCN5A,24445991,text,corpus_as_locked,A1427S,1,1,0,no quote captured; source_layer=figure,figure-reader
+SCN5A,24445991,text,corpus_as_locked,D1818D,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,22378279,text,corpus_as_locked,A178T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 7"
+SCN5A,22378279,text,corpus_as_locked,p.A572D,,,,"[""Gain of function""]","Supplementary Table, SCN5A A572D row"
+SCN5A,22378279,text,corpus_as_locked,p.E462K,,,,no quote captured; source_layer=llm_table,"Supplementary Table, SCN5A E462K row"
+SCN5A,22378279,text,corpus_as_locked,p.G615E,,,,"[""Gain of function / No effect""]","Supplementary Table, SCN5A G615E row"
+SCN5A,22378279,text,corpus_as_locked,p.L618F,,,,"[""No effect""]","Supplementary Table, SCN5A L618F row"
+SCN5A,22378279,text,corpus_as_locked,p.L619F,,,,"[""Gain of function""]","Supplementary Table, SCN5A L619F row"
+SCN5A,22378279,text,corpus_as_locked,p.P2006A,,,,"[""Gain of function""]","Supplementary Table, SCN5A P2006A row"
+SCN5A,22378279,text,corpus_as_locked,p.Q692K,,,,no quote captured; source_layer=llm_table,"Supplementary Table, SCN5A Q692K row"
+SCN5A,22378279,text,corpus_as_locked,p.R1193Q,,,,"[""Gain of function""]","Supplementary Table, SCN5A R1193Q row"
+SCN5A,22378279,text,corpus_as_locked,p.R1958Q,,,,no quote captured; source_layer=llm_table,"Supplementary Table, SCN5A R1958Q row"
+SCN5A,22378279,text,corpus_as_locked,p.R689H,,,,no quote captured; source_layer=llm_table,"Supplementary Table, SCN5A R689H row"
+SCN5A,22378279,text,corpus_as_locked,p.S1787N,,,,"[""Gain of function""]","Supplementary Table, SCN5A S1787N row"
+SCN5A,22378279,text,corpus_as_locked,p.S1904L,,,,"[""Gain of function""]","Supplementary Table, SCN5A S1904L row"
+SCN5A,22378279,text,corpus_as_locked,p.S216L,,,,"[""Gain of function""]","Supplementary Table, SCN5A S216L row"
+SCN5A,22378279,text,corpus_as_locked,p.T1304M,,,,"[""Gain of function""]","Supplementary Table, SCN5A T1304M row"
+SCN5A,22378279,text,corpus_as_locked,p.T1779M,,,,no quote captured; source_layer=llm_table,"Supplementary Table, SCN5A T1779M row"
+SCN5A,22378279,text,corpus_as_locked,p.V1951L,,,,"[""Gain of function""]","Supplementary Table, SCN5A V1951L row; Table 2"
+SCN5A,21498565,text,corpus_as_locked,p.Ser1103Tyr,20,8,12,"[""Chi-Square analyses using a dominant model (at least one copy of the Y1103 allele) revealed a significant over representation of the Y1103 allele in patients that received appropriate ICD therapy versus no appropriate ICD therapy, (8 of 23 [35%] vs. 12 of 89 [13%], p=0.03)"", ""Genotyping revealed a Y1103 allele frequency of 0.09 with 92 patients homozygous for the S1103 allele (SS), 19 heterozygous (SY) and 1 homozygous for the Y1103 allele (YY) (supplemental Table 1)""]","Results, Association of S1103Y and ICD therapy; supplemental Table 1"
+SCN5A,19083750,text,corpus_as_locked,p.His558Arg,,,,"[""as well as the known H558R polymorphism in SCN5A were detected""]",[ABSTRACT ONLY - FULL TEXT NOT AVAILABLE]
+SCN5A,27707468,text,corpus_as_locked,p.Ala1428Ser c.4282G>T,2,2,,"[""5/17 BrS patients hosted ... SCN5A""]","Table 4, Cases 4 and 11"
+SCN5A,27707468,text,corpus_as_locked,p.Arg1898Cys c.5692C>T,1,1,,"[""5/17 BrS patients hosted ... SCN5A""]","Table 4, Case 14"
+SCN5A,27707468,text,corpus_as_locked,p.Asp1275Asn c.3823G>A,1,1,,"[""5/17 BrS patients hosted ... SCN5A""]","Table 4, Case 3"
+SCN5A,27707468,text,corpus_as_locked,p.Gly400Arg c.1198G>A,1,1,,"[""5/17 BrS patients hosted ... SCN5A""]","Table 4, Case 2"
+SCN5A,27707468,text,corpus_as_locked,p.Thr1893Profs*29 c.5676delC,1,1,,"[""5/17 BrS patients hosted ... SCN5A""]","Table 4, Case 14"
+SCN5A,27707468,text,corpus_as_locked,p.Val1098Leu c.3292G>T,1,1,,"[""only 2/44 SUNDS cases ... hosted a rare variant in ... SCN5A""]","Table 3, Case 40"
+SCN5A,27707468,text,corpus_as_locked,p.Val1340Ile c.4018G>A,1,1,,"[""only 2/44 SUNDS cases ... hosted a rare variant in ... SCN5A""]","Table 3, Case 4"
+SCN5A,22426227,text,corpus_as_locked,S1904L,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,25261036,text,corpus_as_locked,p.Asp1275Asn,,,,"[""we investigated the following six additional BrS-related sodium channel mutations: D1275N, K317N, G1743R, G292S, V294M and F1473S""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Gly1743Arg,,,,"[""G1743R ( P <0.01, n =6)""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Gly292Ser,,,,"[""G292S ( P <0.01, n =6)""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Lys317Asn,,,,"[""K317N ( P <0.01, n =5)""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Phe1473Ser,,,,"[""F1473S ( P <0.01, n =6)""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Thr353Ile,,,,"[""the threonine-to-isoleucine missense mutation (T353I or TI) reported by Pfahnl et al. (2007)""]",Functional study - assay data only
+SCN5A,25261036,text,corpus_as_locked,p.Val294Met,,,,"[""V294M ( P <0.05, n =7)""]",Functional study - assay data only
+SCN5A,19808432,text,corpus_as_locked,G1631D,2,2,0,no quote captured; source_layer=figure,figure-reader
+SCN5A,19808432,text,corpus_as_locked,p.Arg1623Gln,,,,"[""tal loss due to inheritance of an SCN5A mutation (R1623Q) from a mother who was mosaic for this deleteriou""]",Text scan (protein_single_letter)
+SCN5A,16039271,text,corpus_as_locked,p.Ala1330Pro,,,,"[""Like the A1330P, LQT3 mutation, A1330T, causes LQT3 in the absence of a persistent current.""]",Functional study - assay data only
+SCN5A,16039271,text,corpus_as_locked,p.Ala1330Thr,,,,"[""A1330T, A1330P and wild-type sodium channels were expressed in HEK-293 cells and characterized using the whole-cell configuration of the patch-clamp technique."", ""Like the A1330P, LQT3 mutation, A1330T, causes LQT3 in the absence of a persistent current.""]",Functional study - assay data only
+SCN5A,23612926,text,corpus_as_locked,p.Asp1430Asn,,,,"[""Two novel SCN5A mutations, D1430N and Q1476X, were identified in two unrelated families comprising patients with Brugada-like ST elevation located in the inferior leads or isolated conduction disturbances."", ""Wild-type (WT) and D1430N mutant channels were expressed in tsA201 cells. Patch clamp electrophysiological experiments revealed total absence of Na(+) current resulting from Nav1.5 mutant when compared to WT channels.""]",Abstract (functional study with clinical family association)
+SCN5A,23612926,text,corpus_as_locked,p.Gln1476*,,,,"[""The nonsense mutation Q1476X was leading to a premature stop codon and was not expressed.""]",Abstract
+SCN5A,27539165,text,corpus_as_locked,R1623Q,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,27539165,text,corpus_as_locked,p.Glu1784Lys,1,,,"[""The subject with false negative results (Figure 3A) had a family history of an SCN5A E1784K mutation.""]","Results, fMCG evaluation of fetuses at risk for LQTS; Figure 3A"
+SCN5A,20586826,text,corpus_as_locked,p.His558Arg,,,,no quote captured; source_layer=regex_table,Table 4 (regex extraction)
+SCN5A,18929331,text,corpus_as_locked,p.Tyr1795Cys,8,8,,"[""Genetic analysis identified the mutation Y1795C in the SCN5A gene in all the affected individuals."", ""We identified a three-generation family (eight members), all of them showing long QT intervals.""]","Results, Genetic analysis; Family screening"
+SCN5A,22874086,text,corpus_as_locked,F1760A,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,22155680,text,corpus_as_locked,C373Y,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,25179549,text,corpus_as_locked,G1318A,,,,"[""o recessive, syndromic disease. 23 , 24 The SCN5A G1318A variant was considered pathogenic since SCN5A gen""]",Text scan (protein_single_letter)
+SCN5A,25179549,text,corpus_as_locked,G1318V,2,2,,no quote captured; source_layer=figure,figure-reader
+SCN5A,25179549,text,corpus_as_locked,p.Arg814Trp,,,,"[""Segregation analysis of SCN5A R814W in 16 family members confirmed its association with disease"", ""SCN5A R814W was both rare and considered highly deleterious by all algorithms""]","Table 2, Results paragraph on SD-303, Supplemental Figure 1"
+SCN5A,29759671,text,corpus_as_locked,c.934+1G>A,1,1,,"[""c.934+1G>A splicing Class 5 FH-SUD 0.75""]","Table 2, row 3"
+SCN5A,29759671,text,corpus_as_locked,p.Arg1232Gln c.3695G>A,1,1,,"[""c.3695G>A p.(Arg1232Gln) Class 4 FH-SUD 0.64""]","Table 2, row 2"
+SCN5A,29759671,text,corpus_as_locked,p.Arg1362fs*12 c.4086delG,1,1,,"[""c.4086delG p.(Arg1362fs*12) Class 5 FH-SUD 0.93""]","Table 2, row 4"
+SCN5A,29759671,text,corpus_as_locked,p.Arg1897Trp c.5689C>T,1,1,,"[""c.5689C>T p.(Arg1897Trp) Class 3 UCA 1.60 Patient also carries the DPP6 risk haplotype""]","Table 2, row 12"
+SCN5A,29759671,text,corpus_as_locked,p.Arg893His c.2678G>A,1,1,,"[""c.2678G>A p.(Arg893His) Class 4 FH-SUD 1.00""]","Table 2, row 6"
+SCN5A,29759671,text,corpus_as_locked,p.Asn1380del c.4140_4142delCAA,1,1,,"[""c.4140_4142delCAA p.(Asn1380del) Class 3 FH-UCA 0.58""]","Table 2, row 10"
+SCN5A,29759671,text,corpus_as_locked,p.Asp501Gly c.1502A>G,1,1,,"[""c.1502A>G p.(Asp501Gly) Class 4 FH-SUD 1.00""]","Table 2, row 5"
+SCN5A,29759671,text,corpus_as_locked,p.Gly1319Val c.3956G>T,1,,,"[""c.3956G>T p.(Gly1319Val) Class 4 FH-UCA 1.03""]","Table 2, row 8"
+SCN5A,29759671,text,corpus_as_locked,p.Ile1660Val c.4978A>G,1,1,,"[""c.4978A>G p.(Ile1660Val) Class 5 FH-SUD 0.27""]","Table 2, row 1"
+SCN5A,29759671,text,corpus_as_locked,p.Phe861fs*90 c.2582_2583delTT,1,1,,"[""c.2582_2583delTT p.(Phe861fs*90) Class 5 FH-UCA 0.71 Recurrent Dutch mutation""]","Table 2, row 7"
+SCN5A,29759671,text,corpus_as_locked,p.Trp879Arg c.2635T>C,1,1,,"[""c.2635T>C p.(Trp879Arg) Class 4 UCA 0.53""]","Table 2, row 9"
+SCN5A,16798729,text,corpus_as_locked,I1853E,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,L1854E,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,W1798E,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795A,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795C,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795E,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795F,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795H,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795R,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,Y1795W,,,,no quote captured; source_layer=figure,figure-reader
+SCN5A,16798729,text,corpus_as_locked,p.Ile1853Ala,,,,"[""I1853A""]",Functional study - assay data only
+SCN5A,16798729,text,corpus_as_locked,p.Leu1854Ala,,,,"[""L1854A""]",Functional study - assay data only
+SCN5A,16798729,text,corpus_as_locked,p.Trp1798Ala,,,,"[""W1798A""]",Functional study - assay data only
+SCN5A,16798729,text,corpus_as_locked,p.Trp1798Leu,,,,"[""W1798L""]",Functional study - assay data only
+SCN5A,16798729,text,corpus_as_locked,p.Trp1798Phe,,,,"[""W1798F""]",Functional study - assay data only
+SCN5A,17198989,text,corpus_as_locked,p.Thr353Ile c.1058C>T,5,5,,"[""We have identified a novel threonine to isoleucine missense mutation at position 353 (T353I)"", ""All members of the family with symptoms and/or abnormal ECGs carried the mutation (Individuals 1-5, Figure 1A)"", ""Both male and female carriers are symptomatic at young ages, have typical Brugada-type ECG changes""]","Results, Table I, Figure 1, Figure 3"
+SCN5A,24144883,text,corpus_as_locked,p.Arg1626His,1,,,"[""the patch clamp studies of the R1626H variant in SCN5A showed a 2-3-fold increase in sodium current. Flecanide testing of this patient revealed a 52-ms increase in the corrected QT interval duration. 17""]",Discussion section (functional data on R1626H)
+SCN5A,24144883,text,corpus_as_locked,p.Asp1819Asn,,,,"[""the variant SCN5A D1819N showed a 6-10-fold increase in the sustained sodium current and a 48-ms increase in the corrected QT interval duration during flecainide testing. 17""]",Discussion section (functional data on D1819N)
+SCN5A,15184283,text,corpus_as_locked,p.Arg1623Gln,3,,1,"[""The surviving infant was found to have a heterozygous mutation in SCN5A (R1623Q), previously reported as a de novo mutation causing neonatal ventricular arrhythmia and LQTS."", ""a sensitive restriction enzyme-based assay identified a small (8% to 10%) percentage of cells harboring the mutation in her blood, skin, and buccal mucosa. Cord blood from the third fetus also harbored the mutant allele""]",Abstract
+SCN5A,15890323,text,corpus_as_locked,p.Arg535*,,,,"[""Two mutations in SCN5A, L325R and R535X, were identified.""]",Functional study - assay data only; Abstract/Results
+SCN5A,15890323,text,corpus_as_locked,p.Leu325Arg,,,,"[""Two mutations in SCN5A, L325R and R535X, were identified.""]",Functional study - assay data only; Abstract/Results
+SCN5A,15737654,text,corpus_as_locked,p.Ala410Trp,,,,"[""The QuikChange XL Site-Directed Mutagenesis Kit ... was used to create hNav1.5-L409C/A410W (hNav1.5-CW)""]","Functional study - assay data only; Results, Figs 1-4"
+SCN5A,15737654,text,corpus_as_locked,p.Leu409Cys,,,,"[""The QuikChange XL Site-Directed Mutagenesis Kit ... was used to create hNav1.5-L409C/A410W (hNav1.5-CW)""]","Functional study - assay data only; Results, Figs 1-4"
+SCN5A,15737654,text,corpus_as_locked,p.Phe1760Lys,,,,"[""A mutation at F1760K (D4S6) was added in the hNav1.5-CW backbone""]","Functional study - assay data only; Results, Figs 5-6"
+KCNH2,22727609,text,corpus_as_locked,p.A228V c.815C>T,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.A448T c.1342G>A,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.G572S c.1714G>A,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.P632S c.1894C>T,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.R1047L c.3131G>T,,,,"[""In one family of 4 members, the compound heterozygosity of KCNQ1 and KCNH2 mutations was present ( KCNQ1: p.[Thr309ILe], KCNH2: p.[Arg1047Leu]). We detected 2 mutation carriers-proband and his father, mother and older brother were healthy."", ""Both of the mutation carriers were asymptomatic.""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.R534C c.1600C>T,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,22727609,text,corpus_as_locked,p.T1054TfsX2 c.3161delG,,,,"[""The mutations of KCNH2 gene (LQTS2) were found in 7 families ( Table 1 ). We detected 15 mutation carriers""]",Table 1
+KCNH2,29431731,text,corpus_as_locked,R752W,26,,,no quote captured; source_layer=figure,figure-reader
+KCNH2,24112685,text,corpus_as_locked,p.G628D c.1883G>A,1,1,,"[""1 mutation (p.G628D) in KCNH2"", ""G628D (c. 1883G > A) in KCNH2 was a missense mutation that replaced glycine with aspartic acid"", ""KCNH2-G628D exhibited loss of channel function""]","Table 1, Results section, Figure 5"
+KCNH2,10517660,text,corpus_as_locked,p.Asn629Lys,1,1,,"[""In a 26-year-old woman with LQTS, we identified a novel missense mutation in the pore of HERG ... (N629K)."", ""Functional analyses of a novel missense mutation in the pore of HERG suggest that the mutation causes marked reduction of I(Kr) via a dominant negative effect.""]",Abstract (functional study with one clinical case)
+KCNH2,22402334,text,corpus_as_locked,p.G604S,1,1,,"[""A 13-year-old boy with a severe KCNH2 G604S mutation""]",Case 2
+KCNH2,22402334,text,corpus_as_locked,p.Leu1045Phe,1,1,,"[""An 18-year-old man with a novel mutation in KCNH2 L1045F""]",Case 4
+KCNH2,22402334,text,corpus_as_locked,p.Leu586Met,1,1,,"[""An 11-year-old girl with a single severe mutation in KCNH2 L586M""]",Case 1
+KCNH2,22402334,text,corpus_as_locked,p.Thr613Met,1,1,,"[""A 12-year-old girl with a severe KCNH2 T613M mutation and a mutation in SCN5A R190G""]",Case 3
+KCNH2,17171344,text,corpus_as_locked,p.G604S,10,,,"[""Ten of the family members carrying the mutation showed a prolongation of the corrected QT interval (QTc), and seven of these had experienced multiple syncopal episodes."", ""this study is the first to demonstrate a close correlation between clinical phenotype and genotype with a 100% penetrance based on the pedigree of a Chinese family with LQT2.""]",Abstract
+KCNH2,30582040,text,corpus_as_locked,Q725X,,,,"[""nctional studies for two nonsense KCNH2 variants, p.Q725TER and p.R1014TER [25], both are upstream of our var""]",Text scan (nonsense)
+KCNH2,30582040,text,corpus_as_locked,p.Gln1068*,1,1,,"[""novel nonsense variant, NP_000229.1:p.Gln1068Ter, in the long QT syndrome type II gene KCNH2 in the decedent"", ""Targeted variant testing in the family showed that the variant in KCNH2 arose de novo""]","Results, molecular analysis and Variant classification using 2015 ACMG-AMP guidelines"
+KCNH2,11997281,text,corpus_as_locked,p.R784W,,,,"[""1 in HERG"", ""The R784W HERG mutation produced similar effects, as follows: although the mutant did generate current, it was reduced by \u224875% compared with that of the wild-type HERG (37.6\u00b16.1 versus 9.5\u00b11.1, tail currents at -40 mV after a 1-second pulse to +20 mV, P<0.01), and its voltage dependence of activation was shifted positively (Figure 3).""]",Results (mutation identification and electrophysiology); Table 2
+KCNH2,18593567,text,corpus_as_locked,F640V,,,,"[""N629D HERG channel [19] , while V630L, V630A, and F640V were found to be trafficking-deficient mutations""]",Text scan (protein_single_letter)
+KCNH2,18593567,text,corpus_as_locked,N629D,,,,"[""echanisms. Change of ion selectivity was found in N629D HERG channel [19] , while V630L, V630A, and F640V""]",Text scan (protein_single_letter)
+KCNH2,18593567,text,corpus_as_locked,V630A,,,,"[""s found in N629D HERG channel [19] , while V630L, V630A, and F640V were found to be trafficking-deficient""]",Text scan (protein_single_letter)
+KCNH2,18593567,text,corpus_as_locked,V630L,,,,"[""vity was found in N629D HERG channel [19] , while V630L, V630A, and F640V were found to be trafficking-de""]",Text scan (protein_single_letter)
+KCNH2,18593567,text,corpus_as_locked,p.N633D c.1897A>G,,,,"[""The missense mutation, c.1897A>G led to an amino acid change at residue 633 from asparagine to aspartic acid (p.N633D)"", ""We found no HERG current when p.N633D HERG channel was expressed in HEK293T cells. However, confocal images showed normal plasma membrane expression pattern""]","Functional study - assay data only; Results, Genetic analysis and Western blot/confocal sections"
+KCNH2,18593567,text,corpus_as_locked,p.P923fs c.2768delC,,,,"[""The other deletion mutation, c.2768 delC, introduced a premature stop codon at amino acid position 972 with a change at amino acid residue 923 ... (p.P923RfsX51 or p.P923fs in brief)"", ""HERG current with a significantly reduced current amplitude (p < 0.05) was observed for the p.P923fs mutant HERG channel""]","Functional study - assay data only; Results, Genetic analysis, activation kinetics and Western blot sections"
+KCNH2,18593567,text,corpus_as_locked,p.R744fs c.2230delC,,,,"[""One frameshift mutation had a C deletion at position 2230 bp (c.2230 delC) which produced a premature stop codon at amino acid position 755 ... (p.R744EfsX13 or p.R744fs in brief)"", ""The p.R744fs mutant was the only one revealed a clustering pattern without reaching the plasma membrane indicating that p.R744fs mutant was trafficking deficient""]","Functional study - assay data only; Results, Genetic analysis, confocal, Western blot and pharmacological rescue sections"
+KCNH2,18984536,text,corpus_as_locked,A915FS,,,,"[""## A new C-terminal hERG mutation A915fs+47X associated with symptomatic LQT2 and auditory-trigger syncope""]",Text scan (protein_single_letter)
+KCNH2,18984536,text,corpus_as_locked,G965X,,,,"[""alter any of these parameters. Similarly, neither G965X nor R1014PfsX39 or V1038AfsX21, three other C-ter""]",Text scan (protein_single_letter)
+KCNH2,18984536,text,corpus_as_locked,R1014X,,,,"[""ncation mutations Another C-terminal truncation, R1014X, has also been associated with a trafficking defe""]",Text scan (protein_single_letter)
+KCNH2,23995044,text,corpus_as_locked,p.Gly628Ser,1,1,,"[""1 each with ... KCNH2-G628S 10""]","Results, Genetic Analysis; Discussion"
+KCNH2,23995044,text,corpus_as_locked,p.Thr612Leu,1,,,"[""Two mutations were novel: (KCNH2-T612L and CALM2)""]","Results, Genetic Analysis paragraph"
+KCNH2,28049825,text,corpus_as_locked,p.Q1068R c.3203A>G,4,,,"[""p.Q1068R is considered a \u201crare control\u201d variant ... has not been considered pathogenic by itself""]","Results, KCNH2 Variants and Functional Analysis"
+KCNH2,28049825,text,corpus_as_locked,p.T152HfsX180 c.453dupC,3,,,"[""p.T152HfsX180 hERG is a 332-aa peptide ... we considered to be highly pathogenic and responsible for the LQTS in this family"", ""the p.T152HfsX180 hERG mutation was found in the proband and in all of the affected relatives that were genotyped but in none of the nonaffected family members""]","Results, KCNH2 Variants and Functional Analysis; Discussion"
+KCNH2,27761169,text,corpus_as_locked,A78G,,,,no quote captured; source_layer=figure,figure-reader
+KCNH2,27761169,text,corpus_as_locked,A78T c.232G>A,1,1,,no quote captured; source_layer=figure,figure-reader
+KCNH2,27761169,text,corpus_as_locked,A78V,,,,no quote captured; source_layer=figure,figure-reader
+KCNH2,11170080,text,corpus_as_locked,p.Ala490Thr,1,1,,"[""a novel HERG mutation (A490T)"", ""heterozygous single nucleotide substitution of HERG (G to A at nt 1468)"", ""This mutational change was not present in 140 Japanese control individuals."", ""A 27-year-old woman exhibited recurrent syncope due to torsades de pointes""]",Abstract
+KCNH2,30929919,text,corpus_as_locked,p.His562Arg,2,1,1,"[""NGS-based LQTS panel diagnostic revealed a heterozygous KCNH2-H562R mutation in the index patient (I:1) and in the clinically non-affected sister (I:3)"", ""Injection of water or mutant KCNH2-H562R did not yield any specific Kv11.1 channel signal. However, co-injection of KCNH2 mutant and wild-type mRNA resulted in currents with a magnitude between a single and a double concentration of the wild-type""]","Results, Genetic analysis; Electrophysiological properties of wild-type and mutant Kv11.1 channels; HEK 293 cell expression"
+KCNH2,23237912,text,corpus_as_locked,p.Asn45Asp c.133A>G,,,,"[""Genetic analysis of the proband showed triple gene abnormalities: mutations in KCNH2 (N45D, 133A>G)"", ""The N45D in KCNH2 and A1428S in SCN5A were de novo mutations, unique to this family."", ""The father had KCNH2 mutation... The youngest brother had KCNH2 mutation and a gene variant in KCNE1.""]","Results of mutation analysis, Figure 3"
+KCNH2,20636320,text,corpus_as_locked,p.Lys897Thr,,,,"[""two previously reported LQT gene polymorphisms were found V1951L in the SCN5A gene and K897T in the KCNH2 gene"", ""the probable lack of pathogenicity of the K897T variant in isolation is further supported by the fact that the patient's sister was homozygous for this alteration and yet still had normal QTc""]","Case Report, paragraph describing genetic testing results"
+KCNH2,26847485,text,corpus_as_locked,A561V,1,1,,no quote captured; source_layer=figure,figure-reader
+KCNH2,24218437,text,corpus_as_locked,G628S,1,,,no quote captured; source_layer=figure,figure-reader
+KCNH2,24218437,text,corpus_as_locked,T613K,1,,,no quote captured; source_layer=figure,figure-reader
+KCNH2,24218437,text,corpus_as_locked,p.Ala614Val,1,,,"[""KCNH2 A614V""]","Table 1, subject 17; Results, fetal echocardiography and TWA sections"
+KCNH2,24218437,text,corpus_as_locked,p.Leu1064fs*1068,1,1,,"[""KCNH2 L1064fsX1068""]","Table 1, subject 21; Results, fetal cardiac intervals section"
+KCNH2,24218437,text,corpus_as_locked,p.Trp1001*,1,1,,"[""KCNH2 W1001X""]","Table 1, subject 2; Results section"
+KCNH2,24623279,text,corpus_as_locked,p.Ala561Val,,,,"[""We generated LQTS2-specific CMs (A561V missense mutation in KCNH2) from iPSCs using the virus-free reprogramming method."", ""These CMs recapitulate dysfunction of hERG potassium channel with diminished IKr currents, prolonged repolarization durations, and elevated arrhythmogenesis due to reduced membrane localization of glycosylated/mature hERG.""]",Functional study - assay data only; Abstract and Results
+KCNH2,21483829,text,corpus_as_locked,P1086FS,,,,"[""mal dominant frameshift mutation at proline 1086 (P1086fs+32X; 3256InsG). Co-immunoprecipitation demonstrat""]",Text scan (protein_single_letter)
+KCNH2,21483829,text,corpus_as_locked,c.3256insG,2,1,1,"[""Sequence analysis revealed that the proband and her brother both possessed a point mutation in KCNH2. A guanosine insertion in the codon sequence at nucleotide 3256 produced the frameshift mutation localized at the Kv11.1 channel C-terminus (P1086fs+32X; Figure 2)."", ""The proband's 28-year-old brother was asymptomatic, but manifested mild QTc prolongation (451 ms) with bifid T waves and resting ST segment elevation.""]","Results, Patient Characteristics and Mutation Analysis; Abstract"
+KCNH2,16754261,text,corpus_as_locked,p.Arg176Trp,,,,"[""The HERG R176W mutation has been identified in 16 Finnish LQTS families and 92 carriers by now."", ""About 35% of a total of 92 HERG R176W carriers have suffered from symptoms."", ""the QTc interval in 62 mutation carriers was 448\u00b130 ms versus 416\u00b126 ms in 65 non-carriers""]","Results, Discussion, Table II"
+KCNH2,16754261,text,corpus_as_locked,p.Leu552Ser,13,,,"[""HERG L552S in 13 of the 700 probands""]","Results, Identification of Finnish LQTS compound heterozygous patients"
+KCNH2,18362022,text,corpus_as_locked,Q1070X,6,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,31899541,text,corpus_as_locked,p.A150T c.448G>A,,,,"[""I Ks -A150T showed significantly decreased current amplitudes from above +20 mV (approximately 52% decrease at +40 mV)"", ""K V 7.1-A150T behaved similarly to WT both in the absence and presence of KCNE1""]","Results 3.2, 3.3, 3.5; Functional study - assay data only"
+KCNQ1,31899541,text,corpus_as_locked,p.L374H c.1120T>A,,,,"[""I Ks -L374H, however, exhibited a complete LOF compared to WT channels"", ""this variant co-segregates with LQTS in six members of this patient's family""]","Results 3.2, 3.4, 3.5; Functional study - assay data only"
+KCNQ1,25616976,text,corpus_as_locked,R397Q,1,1,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,25616976,text,corpus_as_locked,p.Arg366Gln,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,29372044,text,corpus_as_locked,p.A512Pfs*81 c.1532_1534delG,3,1,,"[""Bidirectional Sanger Sequencing of the KCNQ1 gene for the patient revealed a novel frameshift mutation c.1532_1534delG (p. A512Pfs*81) in homozygous form."", ""True homozygosity was confirmed by parental testing; parents were both heterozygous for the mutation.""]","Results, Figure 2"
+KCNQ1,29488358,text,corpus_as_locked,G229D,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,12710526,text,corpus_as_locked,p.Leu251Pro,,,,"[""we report the biophysical characteristics of a new mutation (L251P) in the transmembrane segment 5 (S5) of the KCNQ1 potassium channel"", ""no current is observed with the KCNQ1 (L251P) mutant either in the presence or in the absence of KCNE1"", ""Coexpressing KCNE1 with equal amount of cDNAs encoding wild type and mutant KCNQ1 results in an 11-fold reduction in the amplitude of potassium currents"", ""the dominant negative effect of the P251L mutation on KCNQ1 channel explains the prolonged repolarization in patients carrying this mutation""]",Functional study - assay data only
+KCNQ1,15469540,text,corpus_as_locked,p.Arg243Cys c.835C>T,2,,,"[""A missense mutation was detected in exon 5 of the KCNQ1 gene, R243C (835C > T). This mutation has been previously reported as causing long QT syndrome (type 1)."", ""This same mutation was subsequently identified in the mother, but was not present in father or the boy's only other sib.""]",Molecular analysis section
+KCNQ1,21964171,text,corpus_as_locked,L273F,1,1,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,21964171,text,corpus_as_locked,P408A,2,2,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,21964171,text,corpus_as_locked,P448R,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,21964171,text,corpus_as_locked,V524G,1,1,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,21964171,text,corpus_as_locked,p.Gly589Asp,,,,"[""fic LQTS Finish founder mutations in this cohort: G589D-KCNQ1 (LQT1) and L522S-KCNH2 (LQT2), which encomp""]",Text scan (protein_single_letter)
+KCNQ1,9702906,text,corpus_as_locked,p.Phe339del,10,,,"[""Examination of the KVLQT1 gene revealed a novel 3-bp deletion resulting in an in-frame deltaF339 (phenylalanine) deletion in the proband. This deltaF339 mutation was confirmed in nine additional family members who shared both an assigned affected phenotype and the disease-associated linked haplotype.""]",Abstract
+KCNQ1,20044973,text,corpus_as_locked,p.Gly269Ser,,,,"[""One responsible mutation, G269S, in the S5 segment of KvLQT1, that affects the proper expression and function of channel protein leads to LQTS1."", ""It has been reported that a LQT1 syndrome is associated with the substitution of glycine to serine at position 269 of S5 segment.""]",Functional study - assay data only
+KCNQ1,17276182,text,corpus_as_locked,p.Arg14Cys c.40C>T,,,,"[""One missense mutation in the KCNQ1 gene was identified in the proband of Family D.R."", ""This sequence variant, 40C to T, in exon 1A of the KCNQ1 gene, alters the amino acid at codon 14 from arginine to cysteine (R14C)"", ""Atrial fibrillation was present only in those individuals who were genotype positive and who had atrial dilation""]","Results, Mutation screening; Family phenotype evaluation; Functional studies"
+KCNQ1,17224687,text,corpus_as_locked,S546S,,,,"[""To establish that RNA amplification detected both alleles, and that genotypes from RNA and DNA were concordant, we sought to detect common heterozygous single nucleotide polymorphisms (SNPs) from each of the genes tested in both RNA and DNA. The SNPs used for KCNQ1 were 1638G>A (S546S, rs1057128) and 1986C>T (Y662Y, rs11601907). For KCNH2, we used 1956T>C (Y652Y, rs10226664) and 2690A>C (K897T, rs1805123). For MYBPC3, a SNP with 2 common alleles in exon 31, 3288A>G (E1096D, rs1052373), was used.""]",Text scan (protein_single_letter)
+KCNQ1,17224687,text,corpus_as_locked,Y662Y,,,,"[""To establish that RNA amplification detected both alleles, and that genotypes from RNA and DNA were concordant, we sought to detect common heterozygous single nucleotide polymorphisms (SNPs) from each of the genes tested in both RNA and DNA. The SNPs used for KCNQ1 were 1638G>A (S546S, rs1057128) and 1986C>T (Y662Y, rs11601907). For KCNH2, we used 1956T>C (Y652Y, rs10226664) and 2690A>C (K897T, rs1805123). For MYBPC3, a SNP with 2 common alleles in exon 31, 3288A>G (E1096D, rs1052373), was used.""]",Text scan (protein_single_letter)
+KCNQ1,17224687,text,corpus_as_locked,p.Arg594Pro c.1781G>C,2,1,1,"[""The second proband, a 15-month-old male with a QTc of 490 milliseconds, had two mutations: 430A>G (T144A) and 1781G>C (R594P)."", ""His asymptomatic mother, who had a QTc of 460 milliseconds, harbored both mutations""]","Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+KCNQ1,17224687,text,corpus_as_locked,p.Phe339Ser c.1016T>C,1,1,0,"[""One proband, a male newborn with bradycardia and a QTc of 570 milliseconds, had a novel missense mutation, 1016T>C (F339S).""]","Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+KCNQ1,17224687,text,corpus_as_locked,p.Thr144Ala c.430A>G,2,1,1,"[""The second proband, a 15-month-old male with a QTc of 490 milliseconds, had two mutations: 430A>G (T144A) and 1781G>C (R594P)."", ""His asymptomatic mother, who had a QTc of 460 milliseconds, harbored both mutations""]","Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+KCNQ1,19167356,text,corpus_as_locked,E261K,,,,"[""However, mutations outside these domains (R243H, E261K) can impair trafficking to varying degrees [16] .""]",Text scan (protein_single_letter)
+KCNQ1,19167356,text,corpus_as_locked,R243H,,,,"[""2-35] . However, mutations outside these domains (R243H, E261K) can impair trafficking to varying degrees""]",Text scan (protein_single_letter)
+KCNQ1,19167356,text,corpus_as_locked,p.Phe275Ser,,,,"[""We previously identified a missense mutation F275S located within the S5 transmembrane domain of the KCNQ1 ion channel in a Chinese family with long QT syndrome."", ""We previously identified the KCNQ1 F275S mutation that co-segregates in a patient diagnosed with LQT1-syndrome and who died from ventricular tachycardia and ventricular fibrillation. Her grandmother also died from arrhythmia apparently triggered by emotional stress.""]",Functional study - assay data only; Results and Discussion sections
+KCNQ1,32443288,text,corpus_as_locked,p.Ala341Val c.1022C>T,2,1,1,"[""DNA sequencing revealed \u201cmissense mutation\u201d in KCNQ1 gene, c. 1022C>T. p. Ala341Val (heterozygosis)."", ""The patient's father was carrier of this mutation (heterozygosis)"", ""Screening ECGs of the parents were normal.""]","Clinical data section, DNA sequencing paragraph"
+KCNQ1,15528464,text,corpus_as_locked,G589D,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,26481773,text,corpus_as_locked,p.Arg594Gln,,,,"[""our missense mutation causes an arginine-to-glutamine substitution in the C-terminal intracellular domain of KvLQT1 (R594Q)"", ""This individual was originally diagnosed as an LQT1 patient on the basis of a prolonged QT interval. She was, however, asymptomatic""]","Functional study - assay data only. Main text, Results section describing missense mutation models"
+KCNQ1,23350853,text,corpus_as_locked,p.Arg231His,14,11,3,"[""the absolute risk for early-onset AF in the genotype positive R231H carriers is ~ 80% (11 out of 14 R231H patients)"", ""We now report four additional multi-generational families with familial early-onset AF that are genotype-positive for R231H"", ""R231H is a missense mutation that disrupts a conserved charge in the KCNQ1 voltage-sensor""]","Results, paragraph 1; Abstract; Figure 1"
+KCNQ1,11761407,text,corpus_as_locked,p.Gly643Ser c.1727G>A,6,,,"[""six patients who carried only a single nucleotide polymorphism in KCNQ1"", ""1727G>A substitution that changes the sense of its coding sequence from glycine to serine at position 643 (G643S)"", ""mostly associated with a milder phenotype, often precipitated by hypokalemia and bradyarrhythmias"", ""approximately 30% reduction in the slow delayed rectifier K+ current I(Ks)""]",Abstract
+KCNQ1,34088017,text,corpus_as_locked,p.I145Sfs*92 c.431delC,2,1,,"[""The mother carries a heterozygous c.431delC (p.I145Sfs*92) variant in KCNQ1 gene and her QTc is 397 ms."", ""Genetic testing identified the boy carries frameshift heterozygous c.431delC (p.I145Sfs*92) and c.1175G > A (p.W392X) variants in KCNQ1 gene that inherited from his mother and father respectively.""]","Resource details, paragraph describing family and genetic testing"
+KCNQ1,34088017,text,corpus_as_locked,p.W392* c.1175G>A,2,1,,"[""The father carries a heterozygous c.1175G > A (p.W392X) variant in KCNQ1 gene whose QTc is 378 ms."", ""Genetic testing identified the boy carries frameshift heterozygous c.431delC (p.I145Sfs*92) and c.1175G > A (p.W392X) variants in KCNQ1 gene that inherited from his mother and father respectively.""]","Resource details, paragraph describing family and genetic testing"
+KCNQ1,30244407,text,corpus_as_locked,p.T587R,2,1,1,"[""Heterozygous missense mutation in KCNQ1 gene causing a protein change p.T587R"", ""Family segregation shows uncompleted penetration"", ""Based on phenotype-genotype correlation and the pore localisation of the KCNQ1, p.T587R variant strongly suggests its causative role but only men are symptomatic""]","Results, Family number 1; Discussion"
+KCNQ1,25634836,text,corpus_as_locked,p.Ala341Val,32,22,10,"[""32 MCs and 14 non-MCs (NMCs)"", ""MCs were further subdivided in SMCs or AMCs according to having suffered or not... either syncope... or aborted cardiac arrest"", ""We defined as AMC an individual who had reached age 20 without cardiac events while not being treated with beta-blocker therapy""]",Methods: STUDY POPULATION AND PROTOCOL; Results: COMPARISON BETWEEN NMCs AND MCs
+KCNQ1,19934648,text,corpus_as_locked,p.Arg174Cys,,,,"[""R174C (S2-S3)""]",Functional study - assay data only; Abstract
+KCNQ1,19934648,text,corpus_as_locked,p.Arg243Cys,,,,"[""R243C (S4-S5)""]",Functional study - assay data only; Abstract
+KCNQ1,19934648,text,corpus_as_locked,p.Arg366Gln,,,,"[""R366Q (proximal c-terminus)""]",Functional study - assay data only; Abstract
+KCNQ1,19934648,text,corpus_as_locked,p.Arg555Cys,,,,"[""R555C (distal c-terminus)""]",Functional study - assay data only; Abstract
+KCNQ1,20138589,text,corpus_as_locked,p.R190L,4,,,"[""Mutation R190L in the region between transmembrane segments S2-S3 of the KCNQ1 gene was identified in all members of the family. The children were homozygous for this mutation; the parents were heterozygous. The mutation has not been described yet."", ""the parents were asymptomatic, had no history of syncope, and the resting QTc was normal. During the stress test, there was a prolongation of QTc in both parents (470 ms in the father, 500 ms in the mother); the diagnosis of LQTS also was established in parents.""]","Case report, Results and Discussion sections"
+KCNQ1,17984373,text,corpus_as_locked,p.Ala341Val,,,,"[""78 patients, all with a single KCNQ1-A341V mutation, from 21 families and 8 countries were compared with 166 SA patients with A341V"", ""the 244 A341V patients were more likely to have cardiac events (75% versus 24%)"", ""In the 2 A341V populations (SA and non-SA), the probability of a first event through 40 years of age was similar (76% and 82%)""]",Abstract
+KCNQ1,29855564,text,corpus_as_locked,p.Gly643Ser c.1927G>A,7,,,"[""G643S, a KCNQ1 missense polymorphism, was significantly more common among sudden deaths involving NPSs (6 subjects) than those involving MP (1 subject) and healthy Japanese subjects (P = 0.001)."", ""Previous functional analyses have indicated that the G643S polymorphism in the KCNQ1 potassium channel gene causes mild IKs channel dysfunction.""]","Table 1, Results, Discussion"
+KCNQ1,29855564,text,corpus_as_locked,p.Ile145Ile c.435C>T,2,,,"[""Eight single nucleotide polymorphisms were identified, 3 in KCNQ1 and 5 in KCNH2.""]","Table 1, Results"
+KCNQ1,29855564,text,corpus_as_locked,p.Ser546Ser c.1638G>A,2,,,"[""Eight single nucleotide polymorphisms were identified, 3 in KCNQ1 and 5 in KCNH2.""]","Table 1, Results"
+KCNQ1,30462975,text,corpus_as_locked,p.R16R c.47G>A,,,,"[""The gene test evidenced a polymorphism of KCNQ1 gene exon 13:47G\u279dA(R16R)."", ""The ECG of the control group were normal, and there were no KCNQ1 gene mutations in control group.""]","Abstract, Results paragraph"
+KCNQ1,16109388,text,corpus_as_locked,p.Val141Met,1,1,,"[""Genetic analysis identified a de novo missense mutation in the potassium channel KCNQ1 (V141M)."", ""In contrast, oocytes injected with cRNA encoding V141M KCNQ1+KCNE1 subunits exhibited an instantaneous and voltage-independent K+-selective current.""]","Abstract, Results"
+KCNQ1,20421371,text,corpus_as_locked,D202A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 5, row 2"
+KCNQ1,20421371,text,corpus_as_locked,D202E,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 5, row 3"
+KCNQ1,20421371,text,corpus_as_locked,D202H,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,D202K,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 5, row 5"
+KCNQ1,20421371,text,corpus_as_locked,D202M,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 5, row 4"
+KCNQ1,20421371,text,corpus_as_locked,D202N,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,I204A,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,I204F,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,I204M,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,I204N,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,S209A,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,S209F,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,S209L,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,S209M,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V205A,,,,no quote captured; source_layer=regex_table,Table S2 (regex extraction)
+KCNQ1,20421371,text,corpus_as_locked,V205L,,,,no quote captured; source_layer=regex_table,Table S2 (regex extraction)
+KCNQ1,20421371,text,corpus_as_locked,V205M,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V207M,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V215A,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V215L,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V215M,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,20421371,text,corpus_as_locked,V215P,,,,no quote captured; source_layer=figure,figure-reader
+KCNQ1,22508963,text,corpus_as_locked,p.Ser140Gly,,,,"[""KCNQ1 S140G mutation"", ""familial missense mutation of KCNQ1 at nucleotide 418 from adenine to guanine, which results in a change of amino acid from serine to glycine at position 140 (S140G)""]",Functional study - modeling data only; references Chen et al. 2003 for original identification
+RYR2,34597909,text,corpus_as_locked,A1377V c.4130C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 24"
+RYR2,34597909,text,corpus_as_locked,A3222T c.9664G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 29"
+RYR2,34597909,text,corpus_as_locked,A3814V c.11441C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 17"
+RYR2,34597909,text,corpus_as_locked,A4051V c.12152C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 35"
+RYR2,34597909,text,corpus_as_locked,C2277G c.6829T>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 27"
+RYR2,34597909,text,corpus_as_locked,D1872N c.5614G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 68"
+RYR2,34597909,text,corpus_as_locked,D400H c.1198G>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 78"
+RYR2,34597909,text,corpus_as_locked,D401G c.1202A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 39"
+RYR2,34597909,text,corpus_as_locked,E1127G c.3380A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 18"
+RYR2,34597909,text,corpus_as_locked,E4213D c.12639G>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 70"
+RYR2,34597909,text,corpus_as_locked,F1942C c.5825T>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 6"
+RYR2,34597909,text,corpus_as_locked,G155R c.463G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 20"
+RYR2,34597909,text,corpus_as_locked,G1750R c.5248G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 5"
+RYR2,34597909,text,corpus_as_locked,G1885E c.5654G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 75"
+RYR2,34597909,text,corpus_as_locked,G1886S c.5656G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 55"
+RYR2,34597909,text,corpus_as_locked,G2227V c.6680G>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 83"
+RYR2,34597909,text,corpus_as_locked,G2342R c.7024G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 19"
+RYR2,34597909,text,corpus_as_locked,G2367R c.7099G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 69"
+RYR2,34597909,text,corpus_as_locked,G3946S c.11836G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 12"
+RYR2,34597909,text,corpus_as_locked,G4315E c.12944G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 71"
+RYR2,34597909,text,corpus_as_locked,G4936R c.14803G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 48"
+RYR2,34597909,text,corpus_as_locked,H2168R c.6503A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 26"
+RYR2,34597909,text,corpus_as_locked,H240R,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 40"
+RYR2,34597909,text,corpus_as_locked,H2486Q c.7458T>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 8"
+RYR2,34597909,text,corpus_as_locked,H4579Y c.13735C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 72"
+RYR2,34597909,text,corpus_as_locked,I217V c.649A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 74"
+RYR2,34597909,text,corpus_as_locked,I2721T c.8162T>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 9"
+RYR2,34597909,text,corpus_as_locked,K1800K c.5400A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 54"
+RYR2,34597909,text,corpus_as_locked,L2302L c.6906T>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 56"
+RYR2,34597909,text,corpus_as_locked,L3879P c.11636T>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 44"
+RYR2,34597909,text,corpus_as_locked,L4767L c.14301C>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 73"
+RYR2,34597909,text,corpus_as_locked,M4002V c.12004A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 34"
+RYR2,34597909,text,corpus_as_locked,P4596S c.13786C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 36"
+RYR2,34597909,text,corpus_as_locked,Q3925E c.11773C>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 45"
+RYR2,34597909,text,corpus_as_locked,Q4164E c.12490C>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 16"
+RYR2,34597909,text,corpus_as_locked,R332Q c.995G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 21"
+RYR2,34597909,text,corpus_as_locked,R407I c.1220G>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 79"
+RYR2,34597909,text,corpus_as_locked,R420W c.1258C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 41"
+RYR2,34597909,text,corpus_as_locked,R4608Q c.13823G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 13"
+RYR2,34597909,text,corpus_as_locked,S2246L c.6739C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 42"
+RYR2,34597909,text,corpus_as_locked,S3959L c.11876C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 46"
+RYR2,34597909,text,corpus_as_locked,S4168T c.12502T>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 38"
+RYR2,34597909,text,corpus_as_locked,S453S c.1359C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 53"
+RYR2,34597909,text,corpus_as_locked,T153I c.458C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 3"
+RYR2,34597909,text,corpus_as_locked,T4158P,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 40"
+RYR2,34597909,text,corpus_as_locked,V2113M c.6337G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 82"
+RYR2,34597909,text,corpus_as_locked,W4645R c.13933T>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 47"
+RYR2,34597909,text,corpus_as_locked,c.10231-4T>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 10"
+RYR2,34597909,text,corpus_as_locked,c.13260+48G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 60"
+RYR2,34597909,text,corpus_as_locked,c.13913+12A>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 62"
+RYR2,34597909,text,corpus_as_locked,c.14298+55A>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 63"
+RYR2,34597909,text,corpus_as_locked,c.14756+12C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 64"
+RYR2,34597909,text,corpus_as_locked,c.14809-20C>T,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 65"
+RYR2,34597909,text,corpus_as_locked,c.464-8A>C,,,,no quote captured; source_layer=regex_table,"Table T1, row 52 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,c.7115+58T>C,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 57"
+RYR2,34597909,text,corpus_as_locked,p.Arg2401His c.7202G>A,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 7"
+RYR2,34597909,text,corpus_as_locked,p.F4174l c.12520T>A,,,,no quote captured; source_layer=regex_table,"Table T1, row 14 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.G2166E c.6497G>A,,,,no quote captured; source_layer=regex_table,"Table T1, row 1 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.K4392R c.13175A>G,,,,no quote captured; source_layer=regex_table,"Table T1, row 66 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.L3561V c.10681C>G,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 11"
+RYR2,34597909,text,corpus_as_locked,p.P164S c.490C>T,,,,no quote captured; source_layer=regex_table,"Table T1, row 15 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.Pro1584Thr c.4750C>A,1,,,no quote captured; source_layer=llm_text,Molecular analysis
+RYR2,34597909,text,corpus_as_locked,p.Q486H c.1458A>C,,,,no quote captured; source_layer=regex_table,"Table T1, row 67 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.R420Q c.1259G>A,,,,no quote captured; source_layer=regex_table,"Table T1, row 49 (router+deterministic)"
+RYR2,34597909,text,corpus_as_locked,p.Y4590C c.13769A>G,,,,no quote captured; source_layer=regex_table,"Table T1, row 2 (router+deterministic)"
+RYR2,26018045,text,corpus_as_locked,L433P,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 6"
+RYR2,26018045,text,corpus_as_locked,R176Q,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 4"
+RYR2,26018045,text,corpus_as_locked,R420W,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 5"
+RYR2,26018045,text,corpus_as_locked,T2504M,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 1, row 7"
+RYR2,26018045,text,corpus_as_locked,deletion of exon 3 (1128 nucleotides),,,,"[""Recently, exon 3 deletion of RYR2 has been reported to be associated with left ventricular noncompaction""]",Text scan (exon_event)
+RYR2,26018045,text,corpus_as_locked,p.Ala77Val,,,,no quote captured; source_layer=regex_table,"Table T1, row 3 (router+deterministic)"
+RYR2,24793461,text,corpus_as_locked,p.Q4159P c.12476A>C,1,1,,"[""A single nucleotide transversion n.A12476C was identified in the RyR2 gene leading to the amino acid substitution p.Q4159P"", ""This variant was not present in a panel of 200 DNA samples from healthy controls"", ""n.A12476C is not present in the general population as reported in the ESV database"", ""SFIT algorithm ... predicted the amino acid change to be \u201cdamaging.\u201d""]","Case report section, genetic characterization paragraph"
+RYR2,31786768,text,corpus_as_locked,L4115F,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,31786768,text,corpus_as_locked,P2328S,,,,"[""onfirmed and there was no difference between RYR2-P2328S CPVT and control CMs [ 23 ]. In that same study,""]",Text scan (protein_single_letter)
+RYR2,31786768,text,corpus_as_locked,deletion of exon 3 (1128 nucleotides),,,,"[""iPSC-CMs were generated from skin biopsies of CPVT patients carrying exon 3 deletion (E3D) and L4115F mutation in RYR2""]",Functional study - assay data only
+RYR2,22519458,text,corpus_as_locked,p.Glu4182Ala c.12545A>C,1,,,"[""In four of seven probands (57%), coding variants of the RyR2 gene not previously described were detected ( Table II ). These four variants were not found in 141 control individuals."", ""The exons containing rare coding variants found in CPVT probands were sequenced in all clinically investigated family members. In none of them, these variants were present.""]","Table II, Results - Mutation Analysis Results"
+RYR2,22519458,text,corpus_as_locked,p.Met4107Val c.12643A>G,,,,"[""In four of seven probands (57%), coding variants of the RyR2 gene not previously described were detected ( Table II ). These four variants were not found in 141 control individuals."", ""The exons containing rare coding variants found in CPVT probands were sequenced in all clinically investigated family members. In none of them, these variants were present.""]","Table II, Results - Mutation Analysis Results"
+RYR2,22519458,text,corpus_as_locked,p.Ser4122Arg c.12364A>C,1,1,0,"[""In four of seven probands (57%), coding variants of the RyR2 gene not previously described were detected ( Table II ). These four variants were not found in 141 control individuals."", ""The exons containing rare coding variants found in CPVT probands were sequenced in all clinically investigated family members. In none of them, these variants were present.""]","Table II, Results - Mutation Analysis Results"
+RYR2,22519458,text,corpus_as_locked,p.Trp4949Arg c.15162T>C,1,,,"[""In four of seven probands (57%), coding variants of the RyR2 gene not previously described were detected ( Table II ). These four variants were not found in 141 control individuals."", ""The exons containing rare coding variants found in CPVT probands were sequenced in all clinically investigated family members. In none of them, these variants were present.""]","Table II, Results - Mutation Analysis Results"
+RYR2,17199967,text,corpus_as_locked,p.Gly3946Ser,1,1,,"[""a heterozygous missense mutation was found in exon 88 of her hRyR2gene ... (G3946S)"", ""It was a de novo mutation as neither of her parents carried the same mutation"", ""This mutation has been reported in at least two European families with CPVT in the medical literature""]",Case Report and Discussion sections
+RYR2,20851825,text,corpus_as_locked,p.Arg2401His c.7202G>A,2,1,1,"[""a heterozygous c.7202G>A; p.Arg2401His mutation in exon 47 was identified"", ""we demonstrated the presence of the mutated allele in the mother's DNA"", ""We estimated the level of the mosaicism between 10 and 25% in mother's buccal swab, urinary cells, and leukocytes DNA""]","Results, paragraph 2-3; Abstract"
+RYR2,33984427,text,corpus_as_locked,M3695T,3,2,1,"[""f unknown significance (VUS) in RYR2 (c.11084T>C; p.(Met3695Thr)), which was not found in gnomAD, and leads to the""]",Text scan (protein_hgvs_paren)
+RYR2,33984427,text,corpus_as_locked,c.1827+140_1961+426del deletion of exon 19,4,2,2,"[""Copy number variation analysis of the NGS data revealed a heterozygous deletion of exon 19 (c.1827+140_1961+426del), putatively introducing a frame shift, resulting in a null allele secondary to nonsense mediated decay"", ""A healthy girl was born without echocardiographic evidence of left ventricular noncompaction""]","Case Presentation, Figure 2"
+RYR2,29132927,text,corpus_as_locked,R169Q,,,,"[""www.ncbi.nlm.nih.gov/clinvar ). For example, RYR2 p.R169Q has been reported in two Asian individuals with C""]",Text scan (protein_hgvs_short)
+RYR2,29132927,text,corpus_as_locked,R176Q,,,,"[""in two Asian individuals with CPVT [25,26] ; RYR2 p.R176Q has been reported in three relatives with exercis""]",Text scan (protein_hgvs_short)
+RYR2,29132927,text,corpus_as_locked,p.P164S c.490C>T,3,3,,"[""II: 3, III:1 and III:2 were heterozygous for RYR2 p.P164S, whereas II:4 did not carry this mutation"", ""RYR2 p.P164S is associated with the risk of sudden cardiac death, such as in catecholaminergic polymorphic ventricular tachycardia""]","Results, Table 1, Figure 3"
+RYR2,21699856,text,corpus_as_locked,M4109R,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,21699856,text,corpus_as_locked,p.Ile460Thr c.1379T>C,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,21699856,text,corpus_as_locked,p.R420Q,,,,"[""two members of another CPVT family with a R420Q RyR2 mutation were used as controls"", ""There were no significant post-pacing changes in QT ... in the two control patients of the other family carrying the R420Q - RYR2 mutation""]","Methods, Study protocol; Results, Clinical and EP results"
+RYR2,17875969,text,corpus_as_locked,p.Asn57_Gly91del deletion of exon 3 plus 198 bp of intron 2 and 819 bp of intron 3; Alu-mediated,16,,,"[""segregated in all the affected family members (n=16) in these 2 unlinked families"", ""This deletion of the complete exon 3 (c.161 to c.272) is expected to make an RYR2 protein with an in-frame deletion of 35 amino acids p.Asn57_Gly91""]",Results; MLPA and linkage analysis paragraphs
+RYR2,29477366,text,corpus_as_locked,G1886S,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 38, row 2"
+RYR2,29477366,text,corpus_as_locked,P2328S,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 63"
+RYR2,29477366,text,corpus_as_locked,R420W,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 59"
+RYR2,29477366,text,corpus_as_locked,S2246L,,,,no quote captured; source_layer=regex_table,"Table (regex extraction), block 62"
+RYR2,29477366,text,corpus_as_locked,p.Ala165Asp c.494C>A,,,,"[""Only mutation C494A in the RYR2 gene is uniquely identified in proband and absent from unaffected family members and healthy controls.""]","Table S5, Supplemental Figure S1, main text case description"
+RYR2,32179276,text,corpus_as_locked,p.Ile4756Ser c.14267T>G,2,,,"[""resulting in one plausible candidate variant which was located in the cardiac ryanodine receptor (RyR2) gene: NM_001035.2:c.14267T>G, p.(Ile4756Ser). The variant was novel and characterized as variant of unknown significance according to ACMG criteria."", ""Her mother was found to be heterozygous for the mutation while her brother and sister were found homozygous for the wild type allele.""]","Genetic test section, Results"
+RYR2,28405885,text,corpus_as_locked,p.Gly155Gly c.465G>A,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,31289932,text,corpus_as_locked,p.Gly2166Arg c.6496G>A,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,31605164,text,corpus_as_locked,p.Tyr4590Cys c.13769A>G,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,26705554,text,corpus_as_locked,P2328S,13,,,"[""Thirteen CPVT patients from a single family harboured a RyR2-P2328S mutation""]","Main text, Results and Abstract"
+RYR2,26705554,text,corpus_as_locked,p.Val4653Phe,6,,,"[""six patients from another family harboured a RyR2-V4653F mutation""]","Main text, Results and Abstract"
+RYR2,34393635,text,corpus_as_locked,p.Ser3006Arg c.9018C>G,,,,"[""The evaluation of the contribution of the c.9018C>G variant in RYR2 gene to the clinical features of our patient was also difficult."", ""this variant and any other variants in close positions have not been reported in the literature in individuals related with ARVC, and the predictions of pathogenicity using in silico tools are conflicting."", ""According to ACMG criteria we decided to classify the missense variant of RYR2 gene as VUS (variant of unknown significance).""]","Case report section, genetic testing paragraph"
+RYR2,25955245,text,corpus_as_locked,L4115F,1,1,,no quote captured; source_layer=figure,figure-reader
+RYR2,25955245,text,corpus_as_locked,P2328S,1,1,,no quote captured; source_layer=figure,figure-reader
+RYR2,25955245,text,corpus_as_locked,Q4201R,1,1,,no quote captured; source_layer=figure,figure-reader
+RYR2,25955245,text,corpus_as_locked,S406L,,,,"[""rived CMs from a CPVT1 patient with an N-terminal S406L mutation [20], but no studies in patients have so""]",Text scan (protein_single_letter)
+RYR2,25955245,text,corpus_as_locked,T2538R,1,1,,no quote captured; source_layer=figure,figure-reader
+RYR2,25955245,text,corpus_as_locked,V4653F,1,1,,no quote captured; source_layer=figure,figure-reader
+RYR2,25955245,text,corpus_as_locked,deletion of exon 3 (1128 nucleotides),1,1,,"[""CPVT1 patients carried the following mutations: c.168-301_c.273+722del1128 mutation"", ""Dantrolene abolished 97% of PVCs in the patient with exon 3 deletion (cluster 1)""]","Materials and Methods, Patients; Results, Antiarrhythmic Effects of Dantrolene in Cpvt1 Patients"
+RYR2,27988446,text,corpus_as_locked,p.Ile11Ser c.32T>G,7,6,0,"[""Genetic analysis of the index case identified only one rare novel variant p.Ile11Ser (c.32T>G) in the RyR2 gene."", ""All family members who carried the novel variant in RyR2 showed clinical diagnosis of CPVT except one-the 2 year-old cousin (III.2).""]","Results, Genotype-phenotype section and Abstract"
+RYR2,21659649,text,corpus_as_locked,G230C,,,,no quote captured; source_layer=figure,figure-reader
+RYR2,21659649,text,corpus_as_locked,P2328S,,,,"[""G230C mutation and whether this mutation and RyR2-P2328S alter the sensitivity of the channel to luminal c""]",Text scan (protein_single_letter)
+RYR2,34656916,text,corpus_as_locked,p.Gln4936Lys,1,,,"[""The genetic test revealed a de novo RyR2 mutation, Gln4936Lys in mosaicism"", ""Gln4936Lys significantly increased Amax and KI, and reduced KA compared to WT"", ""The calculated activity of Gln4936Lys was more than 6-fold greater than that of WT""]","Results, Genetic analysis; Functional analysis of RyR2 Gln4936Lys mutation"
+RYR2,34873534,text,corpus_as_locked,c.3932C>T,1,,,"[""Subsequent genetic testing using Invitae Diagnostic (Invitae, San Francisco, CA) ultimately revealed two uncertain variants of the KCNH2 and RYR2 genes with c.2692+7c>T and c.3932C>T variants, respectively."", ""We have not observed any episodes of ventricular tachycardia indicating CPVT on her loop recorder or during the admission""]",Case presentation
+BRCA2,21356067,text,corpus_as_locked,c.793+34T>G,1,1,,"[""three of the nine identified variants were novel, c.68-80insT, c.72A > T, and c.793 + 34T > G""]","Table 2, Table 3, Results BRCA2 mutation analysis"
+BRCA2,21356067,text,corpus_as_locked,p.I3412V c.10234A>G,1,1,,"[""the clinical significance of the variants is yet uncertain especially with the three missense variants, c.8182G > A, c.9976A > T and c.10234A > G""]","Table 2, Table 3, Results BRCA2 mutation analysis"
+BRCA2,21356067,text,corpus_as_locked,p.Leu24Phe c.72A>T,1,1,,"[""One of the novel variants, BRCA2 c.72A > T (Leu24Phe) was predicted to be likely pathogenic in silico."", ""Protein predictions by PON-P suggested that substitution of leucine by phenylalanine in position 24 changes significantly the properties of the side chain and the substitution would not be tolerated.""]","Table 2, Table 3, Results BRCA2 mutation analysis"
+BRCA2,21356067,text,corpus_as_locked,p.Lys3326* c.9976A>T,1,1,,"[""the clinical significance of the variants is yet uncertain especially with the three missense variants, c.8182G > A, c.9976A > T and c.10234A > G""]","Table 2, Table 3, Results BRCA2 mutation analysis"
+BRCA2,21356067,text,corpus_as_locked,p.Val2728Ile c.8182G>A,1,1,,"[""the clinical significance of the variants is yet uncertain especially with the three missense variants, c.8182G > A, c.9976A > T and c.10234A > G""]","Table 2, Table 3, Results BRCA2 mutation analysis"
+BRCA2,15365993,text,corpus_as_locked,p.I1929V c.5785A>G,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.I3412V c.10234A>G,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.K1445T c.4334A>C,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.M784V c.2350A>G,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.N289H c.865A>C,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.N372H c.1114A>C,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.N991D c.2971A>G,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,15365993,text,corpus_as_locked,p.S754fs* c.2259delT,1,,,"[""Mutation c.2259delT in BRCA2 introduces a frameshift and causes a stop codon at codon 771 leading to a truncated protein. This is a novel mutation not reported in the BIC database.""]","Table 2, Pathogenic Mutations row"
+BRCA2,15365993,text,corpus_as_locked,p.T2031A c.6091A>G,,,,no quote captured; source_layer=llm_table,"Table 2, Missense Mutations"
+BRCA2,22655046,text,corpus_as_locked,c.2639_2640delTG,,,,"[""c.2639_2640delTG and c.5114_5117delTAAA in BRCA2""]","Table 4, Results paragraph on deleterious mutations"
+BRCA2,22655046,text,corpus_as_locked,c.2808_2811delACAA,,,,no quote captured; source_layer=regex_table,"Table 1. Evaluation of the methodological strategy for the detection of BRCA mutations., row 2 (router+deterministic)"
+BRCA2,22655046,text,corpus_as_locked,c.5114_5117delTAAA,11,1,10,"[""we found 10 clinically asymptomatic carriers (Fig. 4)""]","Table 4, Results, Figure 4"
+BRCA2,22655046,text,corpus_as_locked,c.6841+80delTTAA,4,4,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,c.9382C>T,1,,,no quote captured; source_layer=regex_table,"Table 1. Evaluation of the methodological strategy for the detection of BRCA mutations., row 3 (router+deterministic)"
+BRCA2,22655046,text,corpus_as_locked,p.H1561N,1,,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.I2490T,7,,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.I3412V,4,,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.K2950N,1,1,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.S1733S,1,1,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.T1915M,1,,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,22655046,text,corpus_as_locked,p.V2138F,1,,,no quote captured; source_layer=llm_table,Table 5
+BRCA2,25802882,text,corpus_as_locked,I2675V,3,1,,no quote captured; source_layer=figure,figure-reader
+BRCA2,25802882,text,corpus_as_locked,N2113fs,,,,no quote captured; source_layer=figure,figure-reader
+BRCA2,25802882,text,corpus_as_locked,N2135F c.6402_6406delTAACT,1,1,,no quote captured; source_layer=regex_table,Table 1 (regex extraction)
+BRCA2,25802882,text,corpus_as_locked,Q850F c.2547_2548insCC,1,1,,no quote captured; source_layer=regex_table,Table 1 (regex extraction)
+BRCA2,25802882,text,corpus_as_locked,Q850fs,,,,no quote captured; source_layer=figure,figure-reader
+BRCA2,25802882,text,corpus_as_locked,R2318X,1,1,0,no quote captured; source_layer=figure,figure-reader
+BRCA2,25802882,text,corpus_as_locked,S1882X,3,1,2,no quote captured; source_layer=figure,figure-reader
+BRCA2,25802882,text,corpus_as_locked,p.D1990A c.5969A>C,1,1,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.G2044V c.6131G>T,5,5,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.I1929V c.5785A>G,1,1,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.I3412V,3,3,,no quote captured; source_layer=llm_table,Table 3
+BRCA2,25802882,text,corpus_as_locked,p.K2729N c.8187G>T,6,6,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.K322Q c.964A>C,4,4,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.M784V c.2350A>G,21,21,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.N289H,31,31,,no quote captured; source_layer=llm_table,Table 3
+BRCA2,25802882,text,corpus_as_locked,p.N372H,46,46,,no quote captured; source_layer=llm_table,Table 3
+BRCA2,25802882,text,corpus_as_locked,p.N991D,30,30,,no quote captured; source_layer=llm_table,Table 3
+BRCA2,25802882,text,corpus_as_locked,p.V2109I c.6325G>A,2,2,,no quote captured; source_layer=llm_table,Table 2
+BRCA2,25802882,text,corpus_as_locked,p.V2466A,,,,no quote captured; source_layer=llm_table,Table 3
+BRCA2,25802882,text,corpus_as_locked,p.V2503I c.7507G>A,1,1,,no quote captured; source_layer=llm_table,Table 2

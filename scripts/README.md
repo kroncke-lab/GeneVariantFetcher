@@ -107,8 +107,6 @@ new recall work unless a runbook points here.
 | `enrich_from_variantfeatures.py` | Manual enrichment helper for legacy VariantFeatures data. |
 | `run_priority_extraction.py` | Historical priority-walk driver support; prefer `gvf gvf-run` unless reproducing that experiment. |
 | `targeted_land.py` | Historical acceptance-gated DB promotion helper. |
-| `replay_cap_trip_extractions.py` | Deprecated 2026-08-20; retained only to reproduce existing dense-table/scanner cap-trip run artifacts until `gvf-run` owns equivalent targeted replay. |
-| `retry_failed_extractions.py` | Deprecated 2026-08-20; retained for targeted repair of an existing run's failure CSV. New runs use the retry path in `pipeline.steps.extract_variants`. |
 | `smoke_azure_models.py` | Opt-in live connectivity/JSON smoke test for configured Azure LLM deployments. |
 
 ## Cleanup Rule

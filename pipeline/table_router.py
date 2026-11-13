@@ -78,6 +78,9 @@ class MarkdownTable:
     # disables a destructive row-level gene guard), but it must never be able to
     # whole-table-reject, because it is not an anchored "Table N." caption.
     sheet_title: Optional[str] = None
+    # Converter-supplied workbook digest and physical row coordinates. Empty
+    # for ordinary Markdown/HTML tables; these are locators, never trust stamps.
+    spreadsheet_source: Optional[Dict[str, Any]] = None
 
     def header_preview(self, max_chars: int = 240) -> str:
         # Render parsed cells with `|` separators and per-cell trimming so the
@@ -206,14 +209,16 @@ def build_router_decision_metadata(
 
 
 _TABLE_CAPTION_RE = re.compile(
-    r"^\s*(e?table\s+\d+[a-z]?[.:]|tbl\.?\s*\d+[.:])", re.IGNORECASE
+    r"^\s*(?:\*\*)?(?:(?:supplementary|supplemental)\s+)?"
+    r"(e?table\s+s?\d+[a-z]?[.:]|tbl\.?\s*s?\d+[.:])",
+    re.IGNORECASE,
 )
 
 # A markdown heading that names a table ("### Table 1", "## eTable 2A"). PMC's
 # XML→markdown conversion emits the label as a heading and the descriptive
 # caption as a separate paragraph beneath it.
 _TABLE_HEADING_RE = re.compile(
-    r"^\s*#{1,6}\s*(e?table\s+\d+[a-z]?|tbl\.?\s*\d+[a-z]?)\s*[.:]?\s*$",
+    r"^\s*#{1,6}\s*(e?table\s+s?\d+[a-z]?|tbl\.?\s*s?\d+[a-z]?)\s*[.:]?\s*$",
     re.IGNORECASE,
 )
 
@@ -980,6 +985,11 @@ def _is_non_variant_count_header(
     )
     return (
         row_identifier
+        # "normalization_factor" is an assay measurement; substring matching
+        # "normal" must never create an unaffected-person count (nor should a
+        # normalized continuous measurement be truncated to an integer).
+        or "normaliz" in header
+        or "normalis" in header
         or _is_population_frequency_header(header)
         or _is_denominator_header_when_carrier_present(header, normalized_headers)
         or clinical_measure
@@ -1053,7 +1063,11 @@ def _infer_column_mapping_from_headers(
     for idx, header in enumerate(normalized_headers):
         values = _column_values(table, idx)
         protein_by_data = any(_normalize_protein(v) for v in values)
-        cdna_by_data = any(_looks_like_cdna_or_legacy(v, target_gene) for v in values)
+        cdna_by_data = any(
+            _looks_like_cdna_or_legacy(v, target_gene)
+            or re.match(r"^(?:[NX]M_\d+(?:\.\d+)?:)?c\.", v, re.I)
+            for v in values
+        )
         non_variant_count_header = _is_non_variant_count_header(
             header, normalized_headers
         )
@@ -1277,12 +1291,28 @@ def _promote_spreadsheet_title_header(table: MarkdownTable) -> MarkdownTable:
     if not table.data_lines or not _is_spreadsheet_title_header(table.header_cells):
         return table
 
-    promoted = [c.strip() for c in _split_pipe_row(table.data_lines[0])]
+    # Historical conversions left title notes and blank rows above the labels.
+    # Search only a short preamble, and never step past a notation-bearing row.
+    header_offset = 0
+    while header_offset < min(20, len(table.data_lines)):
+        candidate = [
+            c.strip() for c in _split_pipe_row(table.data_lines[header_offset])
+        ]
+        if _promoted_field_hits(candidate) >= _MIN_PROMOTED_FIELD_HITS:
+            break
+        if any(
+            _normalize_protein(c) or _looks_like_cdna_or_legacy(c) for c in candidate
+        ):
+            return table
+        header_offset += 1
+    if header_offset >= min(20, len(table.data_lines)):
+        return table
+    promoted = [c.strip() for c in _split_pipe_row(table.data_lines[header_offset])]
     if _promoted_field_hits(promoted) < _MIN_PROMOTED_FIELD_HITS:
         # Row 0 is data, not a header. Leave the table alone.
         return table
 
-    idx = 1
+    idx = header_offset + 1
     while idx < len(table.data_lines):
         fragment = [c.strip() for c in _split_pipe_row(table.data_lines[idx])]
         if not fragment or not _is_header_continuation(fragment):
@@ -1306,7 +1336,7 @@ def _promote_spreadsheet_title_header(table: MarkdownTable) -> MarkdownTable:
 
     return replace(
         table,
-        header_line=table.data_lines[0],
+        header_line=table.data_lines[header_offset],
         header_cells=promoted,
         data_lines=table.data_lines[idx:],
         caption=caption,
@@ -1517,12 +1547,20 @@ def enumerate_markdown_tables(
                 i += 1
                 continue
 
+            # A one-column text export (for example a CSV rendered inside a
+            # Markdown cell) cannot supply a two-column mapping. Consume the
+            # block once: retrying every suffix repeatedly concatenated tens of
+            # thousands of rows as a wrapped header, taking minutes or longer.
+            if len(_split_pipe_row(lines[i])) < 2:
+                i = j
+                continue
+
             header_cells, data_start = _join_wrapped_header(lines, i, j)
             data_lines = [
                 row for row in lines[data_start:j] if row.strip().startswith("|")
             ]
             if len(header_cells) < 2 or not data_lines:
-                i += 1
+                i = j
                 continue
 
             # Same anchored lookback as the bordered branch above — this
@@ -1551,6 +1589,24 @@ def enumerate_markdown_tables(
     # BEFORE the variant-like filter, so a promoted table is judged on its real
     # column names rather than on "Unnamed: 3".
     tables = [_promote_spreadsheet_title_header(t) for t in tables]
+
+    # Comments are emitted once per converted worksheet block. Do not borrow a
+    # previous block's coordinates across another table or worksheet heading.
+    previous_end = 0
+    for table in tables:
+        prefix = text[previous_end : table.char_start]
+        markers = list(re.finditer(r"<!-- gvf-spreadsheet (\{[^\n]+\}) -->", prefix))
+        if markers:
+            try:
+                metadata = json.loads(markers[-1].group(1))
+                if isinstance(metadata, dict) and isinstance(
+                    metadata.get("data_start_row"), int
+                ):
+                    table.spreadsheet_source = metadata
+                    table.sheet_title = metadata.get("sheet_title") or table.sheet_title
+            except (ValueError, TypeError):
+                pass
+        previous_end = table.char_end
 
     if only_variant_like:
         tables = [t for t in tables if _looks_like_variant_table(t)]
@@ -1791,6 +1847,15 @@ _CDNA_VARIANT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# A common single cell holds one cDNA identity with its protein consequence.
+# Require the complete paired shape so narrative/compound cells cannot be
+# truncated into a fabricated single allele.
+_PAIRED_HGVS_CELL_RE = re.compile(
+    r"^\s*((?:[NX]M_\d+(?:\.\d+)?:)?c\.[^\s()]+)\s+"
+    r"\(((?:[NX]P_\d+(?:\.\d+)?:)?p\..+)\)\s*$",
+    re.I,
+)
+
 
 def _normalize_cdna(value: str, gene_symbol: Optional[str] = None) -> Optional[str]:
     # Shared character policy first: publisher cells carry no-break/thin
@@ -1798,6 +1863,10 @@ def _normalize_cdna(value: str, gene_symbol: Optional[str] = None) -> Optional[s
     # and this route used to reject every one of them while other routes
     # accepted them. ``normalize_notation_token`` also refuses to fuse a cell
     # that holds two whitespace-separated alleles.
+    pair = _PAIRED_HGVS_CELL_RE.fullmatch(str(value or ""))
+    if pair and _normalize_protein(pair.group(2)):
+        value = pair.group(1)
+    value = re.sub(r"^[NX]M_\d+(?:\.\d+)?:\s*(?=c\.)", "", str(value or ""), flags=re.I)
     s = normalize_notation_token(value, strip_trailing_markers=False)
     if s is None:
         return None
@@ -1840,6 +1909,10 @@ _PREDICTED_PROTEIN_PARENS_RE = re.compile(r"^p\.\(((?:[A-Z][a-z]{2}|[A-Z])\d.*)\
 
 
 def _normalize_protein(value: str) -> Optional[str]:
+    pair = _PAIRED_HGVS_CELL_RE.fullmatch(str(value or ""))
+    if pair:
+        value = pair.group(2)
+    value = re.sub(r"^[NX]P_\d+(?:\.\d+)?:\s*(?=p\.)", "", str(value or ""), flags=re.I)
     s = normalize_notation_token(value, strip_trailing_markers=False)
     if s is None:
         return None
@@ -1905,7 +1978,13 @@ def _normalize_cdna_identities(
             continue
         cdna = _normalize_cdna(part, gene_symbol)
         if cdna:
-            identities.append({"cdna": cdna, "legacy": None, "source_notation": None})
+            identities.append(
+                {
+                    "cdna": cdna,
+                    "legacy": None,
+                    "source_notation": part if ":" in part else None,
+                }
+            )
     return identities
 
 
@@ -2847,6 +2926,14 @@ def _router_fact_rows(
         "evidence_quote": row_text.strip(),
         "source_layer": "llm_table",
     }
+    if table.spreadsheet_source:
+        base.update(
+            {
+                "source_file": table.spreadsheet_source.get("source_file"),
+                "source_sha256": table.spreadsheet_source.get("source_sha256"),
+                "source_sheet": table.spreadsheet_source.get("sheet"),
+            }
+        )
     for value in (protein, cdna, legacy):
         if value:
             rows.append(
@@ -2873,6 +2960,11 @@ def _router_fact_rows(
                     else _header_label(table, idx)
                 ),
                 "count_type": count_type,
+                **(
+                    {"source_column_index": idx + 1}
+                    if idx is not None and idx >= 0
+                    else {}
+                ),
             }
         )
 
@@ -2961,6 +3053,11 @@ def _router_observation_provenance(
         "locator_extra": {
             "parser": "table_router",
             "table_id": table.table_id,
+            **(
+                {"spreadsheet": table.spreadsheet_source}
+                if table.spreadsheet_source
+                else {}
+            ),
         },
     }
 
@@ -3013,6 +3110,24 @@ def parse_routed_table(
     unc_idx = _usable_count_index(table, mapping.get("uncertain"), normalized_headers)
     pheno_idx = mapping.get("phenotype")
     clin_idx = mapping.get("clinical_significance")
+    # Retain explicitly labelled alternative count columns (for example
+    # training/final or two registry views) as source cells. They are not
+    # additional carriers and must not be pooled merely because they share a
+    # row. Primary scalar fields retain the router's selected mapping.
+    count_view_columns: Dict[str, List[int]] = {}
+    for role in ("patient_count", "affected", "unaffected"):
+        candidates = [
+            idx
+            for idx, header in enumerate(normalized_headers)
+            if any(word in header for word in _HEADER_FIELD_KEYWORDS[role])
+            and not _is_non_variant_count_header(header, normalized_headers)
+            and not (
+                role == "affected"
+                and any(word in header for word in _HEADER_FIELD_KEYWORDS["unaffected"])
+            )
+        ]
+        if len(candidates) > 1:
+            count_view_columns[role] = candidates
 
     if count_idx is None and aff_idx is None and unaff_idx is None:
         sanitized_mapping = {
@@ -3115,6 +3230,8 @@ def parse_routed_table(
     seen_divider = False
 
     for row_number, row in enumerate(table.data_lines, start=1):
+        if table.spreadsheet_source:
+            row_number += table.spreadsheet_source["data_start_row"] - 1
         cells = _split_pipe_row(row)
         if not cells or len(cells) < 2:
             continue
@@ -3302,9 +3419,12 @@ def parse_routed_table(
                 "legacy_notation": legacy,
                 "source_notation": source_notation,
                 "protein_notation": protein,
-                "clinical_significance": (clinical or "pathogenic").strip().lower()
-                if clinical
-                else "pathogenic",
+                # A listed variant or carrier count is not a pathogenicity
+                # assertion. Preserve only a source classification column;
+                # table absence must not classify every recovered allele P/LP.
+                "clinical_significance": clinical.strip().lower()
+                if clinical and clinical.strip()
+                else None,
                 "patients": {
                     "count": total,
                     "phenotype": phenotype.strip() if phenotype else None,
@@ -3337,6 +3457,21 @@ def parse_routed_table(
                 ),
                 "fact_provenance": fact_rows,
             }
+            if count_view_columns:
+                variant["count_view_audit"] = {
+                    "policy": "alternative_source_columns_not_added",
+                    "columns": [
+                        {
+                            "role": role,
+                            "source_column_index": idx + 1,
+                            "source_column": _header_label(table, idx),
+                            "source_cell": cell(idx),
+                            "selected": mapping.get(role) == idx,
+                        }
+                        for role, indices in count_view_columns.items()
+                        for idx in indices
+                    ],
+                }
             by_key[dedup_key] = variant
             variants.append(variant)
 

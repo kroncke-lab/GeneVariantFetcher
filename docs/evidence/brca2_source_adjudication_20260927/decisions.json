@@ -1,0 +1,1479 @@
+{
+  "schema_version": 1,
+  "gene": "BRCA2",
+  "endpoint": "female_germline_breast_cancer",
+  "review_date": "2026-09-27",
+  "reviewer": "Codex_source_review_with_independent_root_review",
+  "decisions": [
+    {
+      "review_id": "28283652_legacy_verified_partition",
+      "selector": {
+        "pmid": "28283652",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28283652_FULL_CONTEXT.md",
+          "sha256": "002338be4376534c440580870701efc7c56e9cca8c96f9ab10c12cee73b00954",
+          "anchors": [
+            "Analyses were restricted to either Caucasian or Asian women"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "BCAC",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required"
+    },
+    {
+      "review_id": "28222693_legacy_verified_partition",
+      "selector": {
+        "pmid": "28222693",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28222693_FULL_CONTEXT.md",
+          "sha256": "085e950b0c874107d111601f72a1eeb37fe2ce5d3357d8465507c560bcfdf29a",
+          "anchors": [
+            "1,530 women with no personal history of breast cancer"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "MyBrCa",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required"
+    },
+    {
+      "review_id": "29755871_legacy_verified_partition",
+      "selector": {
+        "pmid": "29755871",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/29755871_FULL_CONTEXT.md",
+          "sha256": "d41ccd63d32f1e50810e9a7e3f779182d7a924c792187a80b89d388cecf83137",
+          "anchors": [
+            "156 Kazakhstan women"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "Kazakhstan",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required",
+      "sampled_cases": 156,
+      "sampled_controls": 112,
+      "denominator_source": "Main text Materials and Methods; per-variant genotyping missingness not separately enumerated"
+    },
+    {
+      "review_id": "38863777_legacy_verified_partition",
+      "selector": {
+        "pmid": "38863777",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/38863777_FULL_CONTEXT.md",
+          "sha256": "84a727c924b5b658b84f5596aff4cde18cc53c180391e7cd4ce613ba07c833dc",
+          "anchors": [
+            "Seventy women"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "Kurdish",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required"
+    },
+    {
+      "review_id": "37816281_legacy_verified_partition",
+      "selector": {
+        "pmid": "37816281",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/37816281_FULL_CONTEXT.md",
+          "sha256": "dedcc21f1471033ee0a8875a62aa386402de41fc80794dd18a945254d6c950b1",
+          "anchors": [
+            "54-year-old white female"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "functional_carrier",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "iPSC",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required"
+    },
+    {
+      "review_id": "17100994_legacy_verified_partition",
+      "selector": {
+        "pmid": "17100994",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/17100994_FULL_CONTEXT.md",
+          "sha256": "d2b0c9e5755cdad93743036f61c67fbe3bc3d74bf3ffcebbca20ac9b604e9e43",
+          "anchors": [
+            "167 normal control women with normal mammography"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "control_only",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "Han_controls",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required"
+    },
+    {
+      "review_id": "30287823_legacy_verified_partition",
+      "selector": {
+        "pmid": "30287823",
+        "legacy_retained": true
+      },
+      "state": "included",
+      "reason": "Previously source-reviewed female partition, primary cohort evidence rechecked; counts retain prior source-review provenance.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/30287823_FULL_CONTEXT.md",
+          "sha256": "13c426dcec4836b1d0c650bb44745436d9ff05d44d0ea4afdca28afe8da60c7d",
+          "anchors": [
+            "We analyzed women and men separately"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": "legacy_partition",
+      "count_status": "previous_source_review_preserved",
+      "cohort_id": "BBJ_female_SD1",
+      "ascertainment": "see_primary_source",
+      "pooling_block_reason": "design_and_participant_overlap_gate_required",
+      "sampled_cases": 7051,
+      "sampled_controls": 11241,
+      "denominator_source": "Female SD1 header; main text study sample; variant call-rate limitations retained",
+      "sampling_denominators_verified": true
+    },
+    {
+      "review_id": "33278427_I247T",
+      "selector": {
+        "pmid": "33278427",
+        "keys": [
+          "I247T"
+        ]
+      },
+      "state": "included",
+      "reason": "Table 3 explicitly reports this variant and patient count. Source agreement verified; high reported prevalence is not independently validated and case-only ascertainment cannot estimate absolute risk.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/33278427_FULL_CONTEXT.md",
+          "sha256": "9d8b514ef25d27beb01be084135f65bee54197a7b5fab316a0527365215111d5",
+          "anchors": [
+            "p.I247T",
+            "103 unrelated Egyptian female breast cancer patients",
+            "Genomic DNA was isolated from peripheral blood"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "count_status": "source_report_verified_not_independently_validated",
+      "cohort_id": "Egypt_AinShams_103",
+      "ascertainment": "unselected_case_series",
+      "pooling_block_reason": "case_only_no_control_arm_or_population_risk_denominator"
+    },
+    {
+      "review_id": "33278427_I247F",
+      "selector": {
+        "pmid": "33278427",
+        "keys": [
+          "I247F"
+        ]
+      },
+      "state": "included",
+      "reason": "Table 3 explicitly reports this variant and patient count. Source agreement verified; high reported prevalence is not independently validated and case-only ascertainment cannot estimate absolute risk.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/33278427_FULL_CONTEXT.md",
+          "sha256": "9d8b514ef25d27beb01be084135f65bee54197a7b5fab316a0527365215111d5",
+          "anchors": [
+            "p.I247F",
+            "103 unrelated Egyptian female breast cancer patients",
+            "Genomic DNA was isolated from peripheral blood"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 9,
+        "unaffected": null
+      },
+      "count_status": "source_report_verified_not_independently_validated",
+      "cohort_id": "Egypt_AinShams_103",
+      "ascertainment": "unselected_case_series",
+      "pooling_block_reason": "case_only_no_control_arm_or_population_risk_denominator"
+    },
+    {
+      "review_id": "33278427_N1098Y",
+      "selector": {
+        "pmid": "33278427",
+        "keys": [
+          "N1098Y"
+        ]
+      },
+      "state": "included",
+      "reason": "Table 3 explicitly reports this variant and patient count. Source agreement verified; high reported prevalence is not independently validated and case-only ascertainment cannot estimate absolute risk.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/33278427_FULL_CONTEXT.md",
+          "sha256": "9d8b514ef25d27beb01be084135f65bee54197a7b5fab316a0527365215111d5",
+          "anchors": [
+            "p.N1098Y",
+            "103 unrelated Egyptian female breast cancer patients",
+            "Genomic DNA was isolated from peripheral blood"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 5,
+        "unaffected": null
+      },
+      "count_status": "source_report_verified_not_independently_validated",
+      "cohort_id": "Egypt_AinShams_103",
+      "ascertainment": "unselected_case_series",
+      "pooling_block_reason": "case_only_no_control_arm_or_population_risk_denominator"
+    },
+    {
+      "review_id": "33278427_V1214L",
+      "selector": {
+        "pmid": "33278427",
+        "keys": [
+          "V1214L"
+        ]
+      },
+      "state": "included",
+      "reason": "Table 3 explicitly reports this variant and patient count. Source agreement verified; high reported prevalence is not independently validated and case-only ascertainment cannot estimate absolute risk.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/33278427_FULL_CONTEXT.md",
+          "sha256": "9d8b514ef25d27beb01be084135f65bee54197a7b5fab316a0527365215111d5",
+          "anchors": [
+            "p.V1214L",
+            "103 unrelated Egyptian female breast cancer patients",
+            "Genomic DNA was isolated from peripheral blood"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 2,
+        "unaffected": null
+      },
+      "count_status": "source_report_verified_not_independently_validated",
+      "cohort_id": "Egypt_AinShams_103",
+      "ascertainment": "unselected_case_series",
+      "pooling_block_reason": "case_only_no_control_arm_or_population_risk_denominator"
+    },
+    {
+      "review_id": "37719058_quality_quarantine",
+      "selector": {
+        "pmid": "37719058"
+      },
+      "state": "quarantined",
+      "reason": "Source reports R3052W in JR01/JR04/JR06, but low-stringency calling plus numerous shared pathogenic calls require independent genotype confirmation; retain source record but block model use.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/37719058_FULL_CONTEXT.md",
+          "sha256": "9eeb3b8c148f69fa1566a741a5609a6fa996341797fc5c801ea782b50b1ec65e",
+          "anchors": [
+            "c.9154C>T was shared among JR01, JR04, and JR06",
+            "germline low-stringency parameters",
+            "43 were shared among 5 study participants"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "reported_germline",
+      "study_design": "case_only",
+      "cohort_id": "Kenya_selected_TNBC_6",
+      "count_status": "source_report_verified_quality_unresolved",
+      "pooling_block_reason": "independent_genotype_confirmation_required"
+    },
+    {
+      "review_id": "35409996_N3124I",
+      "selector": {
+        "pmid": "35409996",
+        "keys": [
+          "N3124I"
+        ]
+      },
+      "state": "included",
+      "reason": "Breast cohort only; ovarian carrier counts are neither breast controls nor unaffected observations. Source explicitly enumerates 7 N3124I breast cases and one each of other breast variants.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/35409996_FULL_CONTEXT.md",
+          "sha256": "a7c499025c01916637ec13bd6e6df2e6b8c01c02d342e653dc645df3c53e5031",
+          "anchors": [
+            "250 women of Romanian ethnicity with BC",
+            "genomic DNA from blood samples",
+            "c.9371A>T",
+            "All the other identified pathogenic mutations were observed in only one patient."
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 7,
+        "unaffected": null
+      },
+      "count_status": "source_partition_verified",
+      "cohort_id": "Romania_OICN_2014_2019_BC",
+      "ascertainment": "NCCN_BCLC_selected_cases",
+      "pooling_block_reason": "case_only_selected_and_Romanian_overlap_unresolved"
+    },
+    {
+      "review_id": "35409996_D2723H",
+      "selector": {
+        "pmid": "35409996",
+        "keys": [
+          "D2723H"
+        ]
+      },
+      "state": "included",
+      "reason": "Breast cohort only; ovarian carrier counts are neither breast controls nor unaffected observations. Source explicitly enumerates 7 N3124I breast cases and one each of other breast variants.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/35409996_FULL_CONTEXT.md",
+          "sha256": "a7c499025c01916637ec13bd6e6df2e6b8c01c02d342e653dc645df3c53e5031",
+          "anchors": [
+            "250 women of Romanian ethnicity with BC",
+            "genomic DNA from blood samples",
+            "c.8167G>C",
+            "All the other identified pathogenic mutations were observed in only one patient."
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "count_status": "source_partition_verified",
+      "cohort_id": "Romania_OICN_2014_2019_BC",
+      "ascertainment": "NCCN_BCLC_selected_cases",
+      "pooling_block_reason": "case_only_selected_and_Romanian_overlap_unresolved"
+    },
+    {
+      "review_id": "35409996_R2336H",
+      "selector": {
+        "pmid": "35409996",
+        "keys": [
+          "R2336H"
+        ]
+      },
+      "state": "included",
+      "reason": "Breast cohort only; ovarian carrier counts are neither breast controls nor unaffected observations. Source explicitly enumerates 7 N3124I breast cases and one each of other breast variants.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/35409996_FULL_CONTEXT.md",
+          "sha256": "a7c499025c01916637ec13bd6e6df2e6b8c01c02d342e653dc645df3c53e5031",
+          "anchors": [
+            "250 women of Romanian ethnicity with BC",
+            "genomic DNA from blood samples",
+            "c.7007G>A",
+            "All the other identified pathogenic mutations were observed in only one patient."
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "count_status": "source_partition_verified",
+      "cohort_id": "Romania_OICN_2014_2019_BC",
+      "ascertainment": "NCCN_BCLC_selected_cases",
+      "pooling_block_reason": "case_only_selected_and_Romanian_overlap_unresolved"
+    },
+    {
+      "review_id": "31782247_female_family_partition",
+      "selector": {
+        "pmid": "31782247",
+        "keys": [
+          "R2336L"
+        ]
+      },
+      "state": "included",
+      "reason": "The two genotyped breast-cancer sisters and five clinically normal female carriers are explicit; sixth unaffected carrier is male IV:10. Relatives without genotype and 100 unrelated noncarrier controls do not enter carrier denominators.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/31782247_FULL_CONTEXT.md",
+          "sha256": "0ca1a90a3e5b6b71de7df4e0d6b05efcb8797d82864096eabf947aa29bab99f2",
+          "anchors": [
+            "proband and her elder sister who both had breast cancer",
+            "another five women in this family",
+            "whereas IV:10 had the same heterozygous mutation",
+            "Blood samples were taken, and gDNA was extracted."
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "family",
+      "counts": {
+        "affected": 2,
+        "unaffected": 5
+      },
+      "count_status": "source_partition_verified",
+      "cohort_id": "Hunan_R2336L_family",
+      "ascertainment": "ascertained_family_no_independent_carrier_sampling",
+      "pooling_block_reason": "family_ascertainment_and_relatedness_model_required"
+    },
+    {
+      "review_id": "41349144_V211I_confounded",
+      "selector": {
+        "pmid": "41349144",
+        "keys": [
+          "V211I"
+        ]
+      },
+      "state": "excluded",
+      "reason": "V211I is in cis with c.7008-2A>T in every reported double-mutation carrier; counts cannot identify an isolated V211I effect. Other cancer diagnoses also invalidate the raw unaffected field.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/41349144_FULL_CONTEXT.md",
+          "sha256": "44a7ee509a6510ea3cb786aace9b9f3c0a96fbc4aabd2d45dc24eee49ad90a0a",
+          "anchors": [
+            "Both variants were confirmed to co-segregate in cis",
+            "no patients in our dataset harbored either the c.631G>A (p.Val211Ile) or the c.7008-2A>T (IVS13-2A>T) variant as a single mutation"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "mixed_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "count_status": "compound_genotype_confounded",
+      "pooling_block_reason": "inseparable_cis_splice_variant"
+    },
+    {
+      "review_id": "41349144_R2336H_partition",
+      "selector": {
+        "pmid": "41349144",
+        "keys": [
+          "R2336H"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "The comparison arm includes 17 women/2 men and breast, ovarian and colorectal diagnoses. Aggregate A/U is not a female breast partition; individual table ownership required.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/41349144_FULL_CONTEXT.md",
+          "sha256": "44a7ee509a6510ea3cb786aace9b9f3c0a96fbc4aabd2d45dc24eee49ad90a0a",
+          "anchors": [
+            "including 17 females and 2 males",
+            "3 had OC and 1 had CRC and OC"
+          ]
+        }
+      ],
+      "sex": "mixed",
+      "endpoint": "mixed_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "pooling_block_reason": "individual_sex_endpoint_partition_required"
+    },
+    {
+      "review_id": "20927582_male_index_cohort",
+      "selector": {
+        "pmid": "20927582"
+      },
+      "state": "excluded",
+      "reason": "Reported index cohort is male and outside the female breast endpoint; any female relatives require separately owned genotype/phenotype observations.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_1/BRCA2/20260909_115040/pmc_fulltext/20927582_FULL_CONTEXT.md",
+          "sha256": "d8d736c355161ffbf55d7b1d087358a9942db4a5511273047b0e41fd7952d856",
+          "anchors": [
+            "Pathogenic BRCA2 mutations were identified in 18 of the 115 MBC cases"
+          ]
+        }
+      ],
+      "sex": "male",
+      "endpoint": "male_breast_or_other_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "pooling_block_reason": "male_index_cohort"
+    },
+    {
+      "review_id": "28008555_male_index_cohort",
+      "selector": {
+        "pmid": "28008555"
+      },
+      "state": "excluded",
+      "reason": "Reported index cohort is male and outside the female breast endpoint; any female relatives require separately owned genotype/phenotype observations.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28008555_FULL_CONTEXT.md",
+          "sha256": "99e3943ed49a52c880f95ddcf2f0b56c4d461b2c83603c3fb9e0c083225e7589",
+          "anchors": [
+            "715 MBC patients"
+          ]
+        }
+      ],
+      "sex": "male",
+      "endpoint": "male_breast_or_other_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "pooling_block_reason": "male_index_cohort"
+    },
+    {
+      "review_id": "34575694_male_index_cohort",
+      "selector": {
+        "pmid": "34575694"
+      },
+      "state": "excluded",
+      "reason": "Reported index cohort is male and outside the female breast endpoint; any female relatives require separately owned genotype/phenotype observations.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/34575694_FULL_CONTEXT.md",
+          "sha256": "2afe8a04f253c98d62274c36f53b5e850f0a30cb6515131616abf65af1c55347",
+          "anchors": [
+            "All men with germline BRCA1/2 mutations"
+          ]
+        }
+      ],
+      "sex": "male",
+      "endpoint": "male_breast_or_other_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "pooling_block_reason": "male_index_cohort"
+    },
+    {
+      "review_id": "38974244_male_index_cohort",
+      "selector": {
+        "pmid": "38974244"
+      },
+      "state": "excluded",
+      "reason": "Reported index cohort is male and outside the female breast endpoint; any female relatives require separately owned genotype/phenotype observations.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/38974244_FULL_CONTEXT.md",
+          "sha256": "5ca4dc74e5be96fe37bb40d13a9990b7c3d2efd95542107336965a8c4243ca17",
+          "anchors": [
+            "352 HBOC-associated male cancer patients"
+          ]
+        }
+      ],
+      "sex": "male",
+      "endpoint": "male_breast_or_other_cancer",
+      "germline_status": "germline",
+      "study_design": "selected_case_series",
+      "pooling_block_reason": "male_index_cohort"
+    },
+    {
+      "review_id": "32058061_male_family_mixed",
+      "selector": {
+        "pmid": "32058061"
+      },
+      "state": "unresolved",
+      "reason": "Male index cohort also sequenced relatives; row-level carrier ownership required before excluding or rescuing female relatives.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/32058061_FULL_CONTEXT.md",
+          "sha256": "00bca5d1eaf350fb1e3d4500dc4c0173572889c2cfb87ee836fe4c7dd106f9a2",
+          "anchors": [
+            "Screening for BRCA1, BRCA2 and PALB2 genes was performed on all 28 MBC patients",
+            "Mutational analysis was extended to family members"
+          ]
+        }
+      ],
+      "sex": "mixed",
+      "endpoint": "male_index_family",
+      "germline_status": "germline",
+      "study_design": "family",
+      "pooling_block_reason": "female_relative_partition_required"
+    },
+    {
+      "review_id": "39889220_male_index_cohort",
+      "selector": {
+        "pmid": "39889220"
+      },
+      "state": "excluded",
+      "reason": "Primary clinical cohort explicitly concerns male breast cancer, not the female endpoint.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39889220_FULL_CONTEXT.md",
+          "sha256": "4a67ddd409fb4e0ea5ea4db9675e215280af178202ec160747b684fda0a531ad",
+          "anchors": [
+            "Our study underscores the critical role of BRCA2 in mBC predisposition"
+          ]
+        }
+      ],
+      "sex": "male",
+      "endpoint": "male_breast_cancer",
+      "study_design": "case_control",
+      "pooling_block_reason": "male_index_cohort"
+    },
+    {
+      "review_id": "37809048_ovarian_tumor",
+      "selector": {
+        "pmid": "37809048"
+      },
+      "state": "excluded",
+      "reason": "Ovarian cancer tumor assay; no female breast germline phenotype count can be assigned from this cohort.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/37809048_FULL_CONTEXT.md",
+          "sha256": "36b88616ab5aae43b00f1b3149572f093d8f498c8c9cb2e47942299f68d00864",
+          "anchors": [
+            "444 consecutive patients with ovarian cancer",
+            "Genomic DNA was extracted from the FFPE tumor biopsies"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "ovarian_cancer",
+      "germline_status": "tumor_unresolved",
+      "study_design": "tumor_assay",
+      "pooling_block_reason": "wrong_endpoint_and_tumor_origin"
+    },
+    {
+      "review_id": "35382848_ovarian_cohort",
+      "selector": {
+        "pmid": "35382848"
+      },
+      "state": "excluded",
+      "reason": "The clinical cohort is ovarian cancer; breast status is not ascertained by a negative ovarian comparator.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/35382848_FULL_CONTEXT.md",
+          "sha256": "9915a7582d334df5fa29c4f1bd8f3829a2a2a417579f492f91d34c6318af2af2",
+          "anchors": [
+            "158 consecutive, newly diagnosed cases of ovarian cancer"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "ovarian_cancer",
+      "study_design": "case_only",
+      "pooling_block_reason": "wrong_endpoint"
+    },
+    {
+      "review_id": "33810291_nonbreast_compound",
+      "selector": {
+        "pmid": "33810291"
+      },
+      "state": "excluded",
+      "reason": "Pancreatic neoplasm/desmoid case with V211I plus c.7008-2A>T; not an isolated female breast observation.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_1/BRCA2/20260909_115040/pmc_fulltext/33810291_FULL_CONTEXT.md",
+          "sha256": "a270739d42e4fedd175db09f7d35fa0ba41a31733014c2e0dd7ffad5feed1d10",
+          "anchors": [
+            "41 year-old woman with a solid pseudopapillary neoplasm",
+            "two BRCA2 pathogenic mutations",
+            "c.7008-2A>T"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "pancreatic_neoplasm_desmoid",
+      "germline_status": "germline",
+      "study_design": "case_report",
+      "pooling_block_reason": "wrong_endpoint_and_compound_genotype"
+    },
+    {
+      "review_id": "36980780_sex_and_overlap",
+      "selector": {
+        "pmid": "36980780",
+        "keys": [
+          "N3124I"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "N3124I nine breast cases are explicit, but patient sex is not explicitly enumerated in the cached cohort description; one co-occurs with pathogenic BRCA1 and Romanian cohort overlap is unproven.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/36980780_FULL_CONTEXT.md",
+          "sha256": "d0638e96a2f3dc67d8c1a72709a8339073ad4e9cab09e74df1f84967a7c42e14",
+          "anchors": [
+            "255 patients diagnosed with BC",
+            "Out of the nine cases identified in our study",
+            "just one case of overlapping pathogenic variants for BRCA1"
+          ]
+        }
+      ],
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "pooling_block_reason": "sex_compound_and_overlap_review_required"
+    },
+    {
+      "review_id": "35641994_reclassification_mixed",
+      "selector": {
+        "pmid": "35641994"
+      },
+      "state": "unresolved",
+      "reason": "Registry includes personal cancer or risk of breast cancer with or without ovarian disease; variant-specific proband and family phenotypes need supplement partition.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/35641994_FULL_CONTEXT.md",
+          "sha256": "d3f67529db427bc7b8053906619d2a386b573b7e05c8a02bd6f97ad9eb514dd5",
+          "anchors": [
+            "3,544 patients with personal cancer or with risk of breast cancers, with or without ovarian cancers"
+          ]
+        }
+      ],
+      "study_design": "clinical_testing",
+      "endpoint": "mixed_cancer_or_risk",
+      "germline_status": "germline",
+      "pooling_block_reason": "supplement_individual_phenotype_partition_required"
+    },
+    {
+      "review_id": "39684352_I2627F",
+      "selector": {
+        "pmid": "39684352",
+        "keys": [
+          "I2627F"
+        ]
+      },
+      "state": "included",
+      "reason": "Distinct sample IDs in complete Table S2 give breast carriers; complete Table S3 contains two BRCA2 controls, K944Ter and Tyr1762Ter, neither this variant. Selected referrals and age/family-history matching require sensitivity treatment.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_FULL_CONTEXT.md",
+          "sha256": "164cc71f994a9e687e2e24a3666c965b195430e518a362aacde8a97dcae55b73",
+          "anchors": [
+            "860 female patients with BC and 520 healthy females",
+            "Genomic DNA was isolated from leukocytes"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_supplements/PMC11641773_supplements/ijms-25-12640-s001/Supplementary/Table S2. PLP genetic variants found in patients with breast cancer.xlsx",
+          "sha256": "62aee4c3a1455eea150e64dca35fa240fcfdbab9e1d69c9c0fcd04f079ebacba",
+          "worksheet": "table S2",
+          "cells": {
+            "F1": "Gene",
+            "K1": "p.HGVS",
+            "K90": "p.Ile2627Phe",
+            "K91": "p.Ile2627Phe",
+            "K92": "p.Ile2627Phe",
+            "K93": "p.Ile2627Phe"
+          }
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_supplements/PMC11641773_supplements/ijms-25-12640-s001/Supplementary/Table S3. PLP genetic variants found in healthy controls.xlsx",
+          "sha256": "65337cfa29e69e3fa9f84b5aa9e8e3b6022d42dfe85bf6a1614ad019c485a97f",
+          "worksheet": "table S3",
+          "cells": {
+            "E9": "BRCA2",
+            "J9": "p.Tyr1762Ter",
+            "E10": "BRCA2",
+            "J10": "p.Lys944Ter"
+          }
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": {
+        "affected": 4,
+        "unaffected": 0
+      },
+      "count_status": "primary_workbook_distinct_samples_verified",
+      "cohort_id": "Central_Russia_Loginov_2019_2022",
+      "ascertainment": "clinical_referrals_age_and_family_history_matched",
+      "sampled_cases": 860,
+      "sampled_controls": 520,
+      "denominator_source": "Main text Characteristics/Patients; Table S2 cases and exhaustive S3 controls",
+      "pooling_block_reason": "selected_case_control_ascertainment_requires_separate_arm",
+      "sampling_denominators_verified": true
+    },
+    {
+      "review_id": "39684352_S3018G",
+      "selector": {
+        "pmid": "39684352",
+        "keys": [
+          "S3018G"
+        ]
+      },
+      "state": "included",
+      "reason": "Distinct sample IDs in complete Table S2 give breast carriers; complete Table S3 contains two BRCA2 controls, K944Ter and Tyr1762Ter, neither this variant. Selected referrals and age/family-history matching require sensitivity treatment.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_FULL_CONTEXT.md",
+          "sha256": "164cc71f994a9e687e2e24a3666c965b195430e518a362aacde8a97dcae55b73",
+          "anchors": [
+            "860 female patients with BC and 520 healthy females",
+            "Genomic DNA was isolated from leukocytes"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_supplements/PMC11641773_supplements/ijms-25-12640-s001/Supplementary/Table S2. PLP genetic variants found in patients with breast cancer.xlsx",
+          "sha256": "62aee4c3a1455eea150e64dca35fa240fcfdbab9e1d69c9c0fcd04f079ebacba",
+          "worksheet": "table S2",
+          "cells": {
+            "F1": "Gene",
+            "K1": "p.HGVS",
+            "K84": "p.Ser3018Gly"
+          }
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/39684352_supplements/PMC11641773_supplements/ijms-25-12640-s001/Supplementary/Table S3. PLP genetic variants found in healthy controls.xlsx",
+          "sha256": "65337cfa29e69e3fa9f84b5aa9e8e3b6022d42dfe85bf6a1614ad019c485a97f",
+          "worksheet": "table S3",
+          "cells": {
+            "E9": "BRCA2",
+            "J9": "p.Tyr1762Ter",
+            "E10": "BRCA2",
+            "J10": "p.Lys944Ter"
+          }
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_control",
+      "counts": {
+        "affected": 1,
+        "unaffected": 0
+      },
+      "count_status": "primary_workbook_distinct_samples_verified",
+      "cohort_id": "Central_Russia_Loginov_2019_2022",
+      "ascertainment": "clinical_referrals_age_and_family_history_matched",
+      "sampled_cases": 860,
+      "sampled_controls": 520,
+      "denominator_source": "Main text Characteristics/Patients; Table S2 cases and exhaustive S3 controls",
+      "pooling_block_reason": "selected_case_control_ascertainment_requires_separate_arm",
+      "sampling_denominators_verified": true
+    },
+    {
+      "review_id": "39226054_cohort_only",
+      "selector": {
+        "pmid": "39226054"
+      },
+      "state": "included",
+      "reason": "Women with first invasive breast cancer and blood-based testing verified. Existing count extraction retained as unverified pending eTable inspection.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/39226054_FULL_CONTEXT.md",
+          "sha256": "783c620d9b5f6d51749181d85732e3d35ecbab283a6e95e032111a6b9741f60c",
+          "anchors": [
+            "729 female patients with a first diagnosis of breast cancer",
+            "DNA from the patient\u2019s blood sample"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": "none",
+      "count_status": "individual_counts_require_supplement_verification",
+      "cohort_id": "McGill_2019_2022",
+      "ascertainment": "phase2_upper_age_restriction",
+      "pooling_block_reason": "source_count_and_overlap_verification_required"
+    },
+    {
+      "review_id": "37664050_I2675V_breast_partition",
+      "selector": {
+        "pmid": "37664050",
+        "keys": [
+          "I2675V"
+        ]
+      },
+      "state": "included",
+      "reason": "Table2 reports I2675V OC5/TNBC1. Supplement ID673 explicitly F/breast confirms the one breast carrier; five ovarian cases are not negatives. Route allele to splice model.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/37664050_FULL_CONTEXT.md",
+          "sha256": "080fffbe0f03718d03d84a3e271721b674aefa0103f4505a8fec17c42e927f70",
+          "anchors": [
+            "Peripheral blood samples were taken to assess mutations",
+            "| 8023A>G | Ile2675Val | I2675V | 18 | 16.67% (6) | OC (5), TNBC (1)",
+            "| 673                                                                                     | F            | III            | CUSCO                       | HIGHLANDS                | nan                     | 2021-01-29 00:00:00            | breast       | HER2- RH-                   | BRCA2             | TMR15-1862    | I2675V         | 18            | 8023A>G              | Ile2675Val        | missense variant  | pathogenic                      |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "source_partition": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "count_status": "primary_source_individual_partition_verified",
+      "cohort_id": "Peru_Oncogenomics_2019_2021",
+      "ascertainment": "advanced_cases_PARP_candidates",
+      "mechanism_hint": "splice_acting_missense",
+      "pooling_block_reason": "case_only_and_splice_mechanism_requires_separate_arm"
+    },
+    {
+      "review_id": "32885271_L3101R",
+      "selector": {
+        "pmid": "32885271",
+        "keys": [
+          "L3101R"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement patient row explicitly establishes female sex and personal phenotype. Corrected candidate partition recorded; germline specimen/method absent from cached main article stub, so no clinical model input emitted.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/32885271_FULL_CONTEXT.md",
+          "sha256": "d6a5bf17f6d548e9baecc8c2c1b1705bee21eb191052c3386d4c3d7880a23874",
+          "anchors": [
+            "| P0020    | Inconclusive     | Expanded Breast and Ovarian Cancer Panel                                 | FEMALE | HBOC (Breast Cancer)  | WHITE                 | UNAFFECTED   | nan                                          | 13                      | nan                            | YES              | nan              | nan                          | nan                     | Uncertain Significance | BRCA2    | c.9302T>G                   | p.Leu3101Arg                   | Substitution           | Missense                  | nan                    | nan      | nan                        | nan              | nan            | nan                       | nan                    | nan      | nan                     | nan              | nan            | nan                       | nan                    | nan      | nan                  | nan         | nan            | nan                | nan                    | nan      | nan       | nan         | nan            | nan                |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "not_source_verified",
+      "study_design": "clinical_testing",
+      "count_status": "individual_phenotype_verified_germline_unresolved",
+      "source_partition": {
+        "affected": 0,
+        "unaffected": 1
+      },
+      "cohort_id": "Ontario_AMDL_3251",
+      "pooling_block_reason": "germline_source_and_ascertainment_verification_required"
+    },
+    {
+      "review_id": "32885271_R2336P",
+      "selector": {
+        "pmid": "32885271",
+        "keys": [
+          "R2336P"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement patient row explicitly establishes female sex and personal phenotype. Corrected candidate partition recorded; germline specimen/method absent from cached main article stub, so no clinical model input emitted.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/32885271_FULL_CONTEXT.md",
+          "sha256": "d6a5bf17f6d548e9baecc8c2c1b1705bee21eb191052c3386d4c3d7880a23874",
+          "anchors": [
+            "| P3232    | Positive         | Comprehensive Hereditary Cancer Panel                                    | FEMALE | HBOC (Breast Cancer)  | ASHKENAZI JEWISH      | UNAFFECTED   | nan                                          | 11, 12, 13              | nan                            | YES              | nan              | nan                          | nan                     | Pathogenic             | BRCA2    | c.7007G>C                   | p.Arg2336Pro                   | Substitution           | Missense                  | nan                    | nan      | nan                        | nan              | nan            | nan                       | nan                    | nan      | nan                     | nan              | nan            | nan                       | nan                    | nan      | nan                  | nan         | nan            | nan                | nan                    | nan      | nan       | nan         | nan            | nan                |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "not_source_verified",
+      "study_design": "clinical_testing",
+      "count_status": "individual_phenotype_verified_germline_unresolved",
+      "source_partition": {
+        "affected": 0,
+        "unaffected": 1
+      },
+      "cohort_id": "Ontario_AMDL_3251",
+      "pooling_block_reason": "germline_source_and_ascertainment_verification_required"
+    },
+    {
+      "review_id": "32885271_W2626C",
+      "selector": {
+        "pmid": "32885271",
+        "keys": [
+          "W2626C"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement patient row explicitly establishes female sex and personal phenotype. Corrected candidate partition recorded; germline specimen/method absent from cached main article stub, so no clinical model input emitted.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/32885271_FULL_CONTEXT.md",
+          "sha256": "d6a5bf17f6d548e9baecc8c2c1b1705bee21eb191052c3386d4c3d7880a23874",
+          "anchors": [
+            "| P0402    | Positive         | Expanded Breast and Ovarian Cancer Panel                                 | FEMALE | HBOC (Breast Cancer)  | ASHKENAZI JEWISH      | AFFECTED     | BREAST                                       | 1, 5, 9, 20             | nan                            | YES              | nan              | 39                           | nan                     | Likely Pathogenic      | BRCA2    | c.7878G>C                   | p.Trp2626Cys                   | Substitution           | Missense                  | Pathogenic             | BRCA1    | c.2035A>T                  | p.Lys679X        | Substitution   | Nonsense                  | nan                    | nan      | nan                     | nan              | nan            | nan                       | nan                    | nan      | nan                  | nan         | nan            | nan                | nan                    | nan      | nan       | nan         | nan            | nan                |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "not_source_verified",
+      "study_design": "clinical_testing",
+      "count_status": "individual_phenotype_verified_germline_unresolved",
+      "source_partition": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "cohort_id": "Ontario_AMDL_3251",
+      "pooling_block_reason": "germline_source_and_ascertainment_verification_required"
+    },
+    {
+      "review_id": "32885271_E2663K",
+      "selector": {
+        "pmid": "32885271",
+        "keys": [
+          "E2663K"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement patient row explicitly establishes female sex and personal phenotype. Corrected candidate partition recorded; germline specimen/method absent from cached main article stub, so no clinical model input emitted.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/32885271_FULL_CONTEXT.md",
+          "sha256": "d6a5bf17f6d548e9baecc8c2c1b1705bee21eb191052c3386d4c3d7880a23874",
+          "anchors": [
+            "| P1085    | Inconclusive     | Expanded Breast and Ovarian Cancer Panel                                 | FEMALE | HBOC (Breast Cancer)  | nan                   | AFFECTED     | BREAST                                       | 2                       | nan                            | NO               | nan              | 35                           | nan                     | Uncertain Significance | BRCA2    | c.7987G>A                   | p.Glu2663Lys                   | Substitution           | Missense                  | nan                    | nan      | nan                        | nan              | nan            | nan                       | nan                    | nan      | nan                     | nan              | nan            | nan                       | nan                    | nan      | nan                  | nan         | nan            | nan                | nan                    | nan      | nan       | nan         | nan            | nan                |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "not_source_verified",
+      "study_design": "clinical_testing",
+      "count_status": "individual_phenotype_verified_germline_unresolved",
+      "source_partition": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "cohort_id": "Ontario_AMDL_3251",
+      "pooling_block_reason": "germline_source_and_ascertainment_verification_required"
+    },
+    {
+      "review_id": "32885271_R2659K",
+      "selector": {
+        "pmid": "32885271",
+        "keys": [
+          "R2659K"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement patient row explicitly establishes female sex and personal phenotype. Corrected candidate partition recorded; germline specimen/method absent from cached main article stub, so no clinical model input emitted.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/32885271_FULL_CONTEXT.md",
+          "sha256": "d6a5bf17f6d548e9baecc8c2c1b1705bee21eb191052c3386d4c3d7880a23874",
+          "anchors": [
+            "| P1757    | Positive         | Expanded Breast and Ovarian Cancer Panel                                 | FEMALE | HBOC (Breast Cancer)  | WHITE                 | AFFECTED     | BREAST                                       | 10                      | nan                            | nan              | nan              | 47                           | nan                     | Pathogenic             | BRCA2    | c.7976G>A                   | p.Arg2659Lys                   | Substitution           | Missense                  | nan                    | nan      | nan                        | nan              | nan            | nan                       | nan                    | nan      | nan                     | nan              | nan            | nan                       | nan                    | nan      | nan                  | nan         | nan            | nan                | nan                    | nan      | nan       | nan         | nan            | nan                |"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "not_source_verified",
+      "study_design": "clinical_testing",
+      "count_status": "individual_phenotype_verified_germline_unresolved",
+      "source_partition": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "cohort_id": "Ontario_AMDL_3251",
+      "pooling_block_reason": "germline_source_and_ascertainment_verification_required"
+    },
+    {
+      "review_id": "34296289_tumor_only_patient_rows",
+      "selector": {
+        "pmid": "34296289",
+        "keys": [
+          "G2748D",
+          "R2659K"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Index patient specimens are FFPE tumors; only relatives use blood. No inherited pathogenic variant found in same family. G2748D/R2659K case rows lack matched germline confirmation.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/34296289_FULL_CONTEXT.md",
+          "sha256": "4786489afa404c70fc4dd44754b6867c3822f0921fca4dbb88b2ae80ab62a887",
+          "anchors": [
+            "For patients with both FBC and SBC, formalin-fixed paraffin-embedded (FFPE) tissue blocks were collected",
+            "For relatives, genomic DNA was extracted from the peripheral blood",
+            "no inherited pathogenic variant was found in the same family"
+          ]
+        }
+      ],
+      "endpoint": "breast_cancer",
+      "germline_status": "tumor_only_unconfirmed",
+      "study_design": "tumor_assay",
+      "pooling_block_reason": "matched_germline_confirmation_required"
+    },
+    {
+      "review_id": "31742824_S2670L_wrong_partition",
+      "selector": {
+        "pmid": "31742824",
+        "keys": [
+          "S2670L"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Supplement labels S2670L OC(2);FHx(1). Two affected are ovarian and family-history entry is not a confirmed female unaffected breast carrier. Neither A nor U is assignable to female breast endpoint.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/31742824_FULL_CONTEXT.md",
+          "sha256": "5927d173b2cc63c2a755f38d53e79ab3e743a622b66c5d13cb24f4cdb21a4831",
+          "anchors": [
+            "p.Ser2670Leu",
+            "OC(2);FHx(1)",
+            "participants\u2019 peripheral blood samples"
+          ]
+        }
+      ],
+      "endpoint": "ovarian_and_family_history",
+      "germline_status": "germline",
+      "study_design": "clinical_testing",
+      "count_status": "raw_breast_partition_contradicted",
+      "pooling_block_reason": "source_sex_and_endpoint_partition_required"
+    },
+    {
+      "review_id": "29785153_N3124I_nested_cohort",
+      "selector": {
+        "pmid": "29785153",
+        "keys": [
+          "N3124I"
+        ]
+      },
+      "state": "unresolved",
+      "reason": "Three N3124I cases from Oncosurg Jan2015-Jun2017, nested inside later 2015-2019 recruitment frame. Sex unenumerated and one ATM co-carrier; do not assume new independent women.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_1/BRCA2/20260909_115040/pmc_fulltext/29785153_FULL_CONTEXT.md",
+          "sha256": "1f57251266f83d5e8f6f9855c6639041fafe349fc4a65dfbb923013ec8b421d3",
+          "anchors": [
+            "Oncosurg Surgical Oncology Clinic of Cluj-Napoca between January 2015 and June 2017",
+            "c.9371A> T (3 cases)",
+            "BRCA2 c.9371A>T + ATM c.2735G>A"
+          ]
+        }
+      ],
+      "endpoint": "breast_cancer",
+      "germline_status": "not_individually_verified",
+      "study_design": "case_only",
+      "pooling_block_reason": "nested_recruitment_sex_and_compound_genotype_review_required"
+    },
+    {
+      "review_id": "37239058_N3124I_female_cases",
+      "selector": {
+        "pmid": "37239058",
+        "keys": [
+          "N3124I"
+        ]
+      },
+      "state": "included",
+      "reason": "Three N3124I female breast cases confirmed in germline study; seven cohort patients carry two variants, requiring variant-level compound-genotype follow-up.",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_4/BRCA2/20260909_115049/pmc_fulltext/37239058_FULL_CONTEXT.md",
+          "sha256": "b768873cd4a687c436259fb5ba400cb6c48877b557d5295f7930d05df4e651c4",
+          "anchors": [
+            "624 women diagnosed with BC",
+            "heterozygous germline mutation",
+            "only one BRCA2 mutation was found in 3 patients, the c.9371A>T"
+          ]
+        }
+      ],
+      "sex": "female",
+      "endpoint": "breast_cancer",
+      "germline_status": "germline",
+      "study_design": "case_only",
+      "counts": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "count_status": "source_report_verified_compound_status_unresolved",
+      "cohort_id": "Romania_Syndrome_411",
+      "ascertainment": "NCCN_selected_cases",
+      "pooling_block_reason": "case_only_compound_and_Romanian_overlap_review_required"
+    }
+  ],
+  "overlap_edges": [
+    {
+      "edge_id": "BBJ_requoted_in_Yamazawa",
+      "pmids": [
+        "30287823",
+        "37067535"
+      ],
+      "status": "confirmed_source_reuse",
+      "reason": "Yamazawa explicitly repeats Momozawa female S2616F 3/7051 and 0/11241; do not add those review counts a second time.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/37067535_FULL_CONTEXT.md",
+          "sha256": "d6c17dca6aa47c6252ace5d4c14ea6d7e297894e7a7434ec03c88e058a28916f",
+          "anchors": [
+            "Momozawa et al.",
+            "3 of 7051 Japanese females",
+            "none of 11,241 females"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "BCAC_MyBrCa",
+      "pmids": [
+        "28283652",
+        "28222693"
+      ],
+      "status": "possible_overlap_unresolved",
+      "reason": "BCAC consortium and Malaysian MyBrCa reports need participant/study roster reconciliation; existing K2729N hold remains and new shared alleles must not bypass it.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28283652_FULL_CONTEXT.md",
+          "sha256": "002338be4376534c440580870701efc7c56e9cca8c96f9ab10c12cee73b00954",
+          "anchors": [
+            "Breast Cancer Association Consortium (BCAC)"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28222693_FULL_CONTEXT.md",
+          "sha256": "085e950b0c874107d111601f72a1eeb37fe2ce5d3357d8465507c560bcfdf29a",
+          "anchors": [
+            "Malaysian Breast Cancer Genetic Study (MyBrCa)"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "Romania_clinic_reports",
+      "pmids": [
+        "35409996",
+        "36980780",
+        "29785153",
+        "37239058"
+      ],
+      "status": "possible_overlap_unresolved",
+      "reason": "Romanian studies overlap geographic recruitment/time windows; no participant identifiers or de-duplication mapping verified. Do not pool N3124I counts.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/35409996_FULL_CONTEXT.md",
+          "sha256": "a7c499025c01916637ec13bd6e6df2e6b8c01c02d342e653dc645df3c53e5031",
+          "anchors": [
+            "Cluj-Napoca, Romania (OICN) from 2014 to 2019"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/36980780_FULL_CONTEXT.md",
+          "sha256": "d0638e96a2f3dc67d8c1a72709a8339073ad4e9cab09e74df1f84967a7c42e14",
+          "anchors": [
+            "Cluj-Napoca, between January 2015 and December 2019"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "BRIDGES_MyBrCa_shared_recruitment",
+      "pmids": [
+        "35585550",
+        "28222693"
+      ],
+      "status": "shared_recruitment_participant_overlap_unresolved",
+      "reason": "BRIDGES TableS1 names MYBRCA and recruitment Jan2003-Jul2014 at UMMC/SJMC, overlapping MyBrCa2017 frames. Shared cohort membership is established; no participant-level de-duplication map.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/35585550_FULL_CONTEXT.md",
+          "sha256": "17c8171421cf4ad6afab299738445f6ec8d1d6cbb09bc07e5e5c68ca214f593d",
+          "anchors": [
+            "| Malaysian Breast Cancer Genetic Study | MYBRCA | Malaysia | Hospital-based case-control study |"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28222693_FULL_CONTEXT.md",
+          "sha256": "085e950b0c874107d111601f72a1eeb37fe2ce5d3357d8465507c560bcfdf29a",
+          "anchors": [
+            "Malaysian Breast Cancer Genetic Study (MyBrCa)",
+            "recruited from July 2010 to March 2014"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "BRIDGES_BCAC",
+      "pmids": [
+        "35585550",
+        "33471991",
+        "28283652"
+      ],
+      "status": "shared_consortium_participant_overlap_unresolved",
+      "reason": "Dorling2022 explicitly reuses44 BCAC/BRIDGES studies previously documented; original Dorling2021 and Shimelis2017 are not independent additional carrier pools. Resolve study and participant identifiers or analyze separately.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/35585550_FULL_CONTEXT.md",
+          "sha256": "17c8171421cf4ad6afab299738445f6ec8d1d6cbb09bc07e5e5c68ca214f593d",
+          "anchors": [
+            "44 studies participating in the BRIDGES project, as previously documented",
+            "These studies are a subset of studies participating in the Breast Cancer Association Consortium"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_2/BRCA2/20260909_115043/pmc_fulltext/33471991_FULL_CONTEXT.md",
+          "sha256": "dd0b1e194fb2ece1e3661965508507b13d4a9c9653d4f567a4399e7ff1bddbfa",
+          "anchors": [
+            "44 BCAC studies"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28283652_FULL_CONTEXT.md",
+          "sha256": "002338be4376534c440580870701efc7c56e9cca8c96f9ab10c12cee73b00954",
+          "anchors": [
+            "Breast Cancer Association Consortium (BCAC)"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "Shanghai_BCAC",
+      "pmids": [
+        "24470074",
+        "28283652"
+      ],
+      "status": "possible_overlap_unresolved",
+      "reason": "Shanghai source draws SBCS/SWHS/SBCSS/SECS cohorts; BCAC study roster/participant mapping was not verified. G2508S16/1 cannot be added to BCAC31/12 until overlap resolved.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_1/BRCA2/20260909_115040/pmc_fulltext/24470074_FULL_CONTEXT.md",
+          "sha256": "ebe7c17dca7270614160aa8f06ca498d0c5f028dd0c04c6ae1dfe15b298a3c19",
+          "anchors": [
+            "Shanghai Breast Cancer Study (SBCS)",
+            "This variant was observed in 16 heterozygous breast cancer cases and only one control participant"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/28283652_FULL_CONTEXT.md",
+          "sha256": "002338be4376534c440580870701efc7c56e9cca8c96f9ab10c12cee73b00954",
+          "anchors": [
+            "nine studies of Asian ancestry"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "Huang_BRIDGES_reuse",
+      "pmids": [
+        "39779857",
+        "35585550",
+        "33471991"
+      ],
+      "status": "confirmed_study_data_reuse",
+      "reason": "Huang risk association uses BRIDGES matched case-control data. Functional SGE scores may be used as features, but quoted clinical associations are not new independent participants.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_3/BRCA2/20260909_115046/pmc_fulltext/39779857_FULL_CONTEXT.md",
+          "sha256": "e60f6886dbdfb7a171b044e71f707dce7597d7debdd9608869f8cb7129780154",
+          "anchors": [
+            "Matching case\u2013control data for breast cancer were also available from the CARRIERS and BRIDGES"
+          ]
+        }
+      ]
+    },
+    {
+      "edge_id": "Romania_Oncosurg_nested",
+      "pmids": [
+        "29785153",
+        "36980780"
+      ],
+      "status": "nested_recruitment_frame_overlap_unresolved",
+      "reason": "Same Oncosurg clinic, Jan2015-Jun2017 versus Jan2015-Dec2019. Exact identity overlap unresolved; count sets must not be pooled.",
+      "resolution": "keep_studies_separate_no_pooled_counts",
+      "evidence": [
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_1/BRCA2/20260909_115040/pmc_fulltext/29785153_FULL_CONTEXT.md",
+          "sha256": "1f57251266f83d5e8f6f9855c6639041fafe349fc4a65dfbb923013ec8b421d3",
+          "anchors": [
+            "Oncosurg Surgical Oncology Clinic of Cluj-Napoca between January 2015 and June 2017"
+          ]
+        },
+        {
+          "path": "results/grant_e2e_20260909/shards/BRCA2_0/BRCA2/20260909_115038/pmc_fulltext/36980780_FULL_CONTEXT.md",
+          "sha256": "d0638e96a2f3dc67d8c1a72709a8339073ad4e9cab09e74df1f84967a7c42e14",
+          "anchors": [
+            "Oncosurg Surgical Oncology Clinic, Cluj-Napoca, between January 2015 and December 2019"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Source inspection incomplete; untouched papers remain unresolved.",
+    "Source-supported count verification does not establish independent genotype validation, independent participants or absolute risk.",
+    "GEMO and independent Japanese family cohorts remain separate; incomplete participant mapping prevents global pooling.",
+    "Source-partition fields preserve demonstrated count corrections even where unresolved germline status prevents model input."
+  ]
+}

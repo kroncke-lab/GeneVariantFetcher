@@ -24,6 +24,13 @@ frozen protocol and launch contract are in [`FREEZE.md`](FREEZE.md).
 
 ## Results (HNF1A, GCK, LDLR, BRCA2, KCNQ1 control) — updated 2026-09-12 11:30
 
+> **Superseded interpretation — read with [`../penetrance_audit_20260912/README.md`](../penetrance_audit_20260912/README.md).**
+> The counts, posterior CSVs and figures below reproduce, but the audit of 2026-09-12 corrects several
+> explanations given here and withdraws any claim of population calibration. The corrections are carried
+> inline below and marked **[audit]**. The scores are conditional on a constructed
+> `affected / (literature carriers + gnomAD allele count)` denominator; they are not validated population risk.
+
+
 Headline arm = **the lab's standing protocol** (`<GENE>_protocol`, `scripts/fit_protocol.py`): a
 feature-conditioned prior fitted across variants, `logit(prior_v) = α + x_v·β`, updated by each variant's own
 carriers as `p_v ~ Beta(prior_v·10 + affected_v, (1 − prior_v)·10 + unaffected_v)`. This is the Variant Browser
@@ -45,10 +52,18 @@ deviations 3–8.
 | BRCA2 | 3,759 | 575 | 5,962 | 15,689 | 2,006,331 | 552 | 31 | 0.0020 | 0.885 | 0.896 | 4 | 0 |
 | KCNQ1 (control) | 2,383 | — | 691 | 10,656 | 7,225 | 259 | 0.0164 | 0.803 | 0.814 | 4 | 9 |
 
-The known-outcome check passes in every gene: **46 common alleles across the five, every one with its 97.5%
-bound below 0.10**, against a literature fraction whose median is 1.00. The held-out feature prior — which never
-sees a variant's own counts — ranks high-penetrance variants at AUC 0.78–0.92, beating ClinVar class on LDLR
-(0.88 vs 0.75) and matching it on BRCA2 and KCNQ1. Machine-readable copy: `analysis/PROTOCOL_SUMMARY.csv`.
+All 46 common alleles across the five genes have a 97.5% bound below 0.10, against a literature fraction whose
+median is 1.00. **[audit]** This shows that the synthetic unaffected counts pull those scores down; it is *not*
+evidence of calibrated population risk, and a benign allele carries the background disease risk of the endpoint
+rather than zero.
+
+**[audit]** The AUC columns above compare different row sets, because the ClinVar scorer drops keys with no
+joined classification while the feature scorer keeps them. Recomputed on the same eligible rows (`n ≥ 5`, finite
+scores, joined ClinVar present), the held-out in-silico prior versus ClinVar ordinal is: HNF1A 0.929 / 0.970
+(52 variants), GCK 0.742 / 0.932 (48), LDLR 0.857 / 0.751 (176), BRCA2 0.846 / 0.896 (427), KCNQ1 0.853 / 0.814
+(207). LDLR and KCNQ1 still favour the prior; **BRCA2 does not — the earlier claim that it "matches ClinVar" is
+withdrawn.** These are descriptive rankings against a synthetic label, with no paired significance test.
+Machine-readable copy: `analysis/PROTOCOL_SUMMARY.csv`.
 
 ### KCNQ1 control (existing 2,383-paper extraction, curated Variant Browser penetrance as reference)
 
@@ -63,10 +78,11 @@ sees a variant's own counts — ranks high-penetrance variants at AUC 0.78–0.9
 134 variants with ≥5 carriers in both. Two things this table settles. First, the literature-only model fails the
 known-outcome check because common alleles are reported almost only in affected probands: the population
 denominator, not any ascertainment machinery, is what recovers their true outcome. Second, the comparison is
-count-limited rather than model-limited — our extraction supplies 14,182 matched carriers against the
-reference's 2,492, and the raw observed fractions themselves agree only at Spearman 0.771, so every anchored arm
-is scoring near the ceiling that count difference imposes. The protocol arm's advantage is that it is the same
-construction as the reference, so its numbers are directly interpretable against the published ones.
+a concordance check, not an independent validation: the reference `p_mean_w` is built with this same
+construction and also counts gnomAD carriers as unaffected, so the two share their central assumption.
+**[audit]** The "14,182 versus 2,492 carriers, therefore a count-imposed ceiling" argument I gave earlier is
+withdrawn — it compares our `n` including gnomAD against the reference's literature-only counts, which are not
+the same quantity, so it establishes no ceiling.
 
 The protocol also shows its intended behaviour on this gene: V417M, ClinVar B/LB with 7 of 7 affected probands
 and no gnomAD record, has a feature prior of 0.041 and a posterior of 0.44 [0.22, 0.67], where plain pooling
@@ -144,10 +160,14 @@ quota, source recovery + replay ~3–5 h per shard, retry pass ~2 h, analysis ~4
   in the union database, 575 with usable carrier counts, 8,182 variant × paper observations, **6,106 variants,
   15,689 literature carriers** (76% affected; 87% of observations are single probands), 2,006,331 gnomAD
   carriers counted as unaffected. 14,518 count rows had no usable phenotype split.
-- Known-outcome check passes: all **31** common alleles sit at a posterior median of 0.002 with every 97.5%
-  bound below 0.10 — N372H (gnomAD AF 0.28, 122/140 affected in the literature) at 0.000, K3326X (AF 0.008,
-  140/182) at 0.012, I3412V (AF 0.036, 91/112) at 0.016. These are the cases a literature-only estimate calls
-  penetrant and a population denominator correctly does not.
+- Known-outcome check: all **31** common alleles sit at a posterior median of 0.002 with every 97.5% bound
+  below 0.10 — N372H (gnomAD AF 0.28, 122/140 affected in the literature) at 0.000, K3326X (AF 0.008, 140/182)
+  at 0.012, I3412V (AF 0.036, 91/112) at 0.016. **[audit]** This demonstrates that the synthetic unaffected
+  counts dominate those variants, not that the estimate is calibrated.
+- **[audit]** The 2,006,331 added carriers are allele counts, not distinct unaffected people, and they are
+  highly concentrated: only 1,399 of 5,962 variants have any added count at all, and five keys supply 96.4% of
+  the total. A frequent allele counts both copies in a homozygote, and gnomAD participants are not screened to
+  be disease-free.
 - Ranking: held-out feature prior AUC **0.885 [0.847, 0.916]** for in-silico features, 0.917 with ClinVar added,
   against ClinVar class alone at 0.896 and AlphaMissense alone at 0.708 (552 variants with ≥5 carriers).
   Held-out per-carrier negative log score 0.033 for the in-silico prior versus 0.040 for the intercept.
@@ -157,6 +177,13 @@ quota, source recovery + replay ~3–5 h per shard, retry pass ~2 h, analysis ~4
 - The prior's influence is visible where the literature is thin: S1982fs, a frameshift with no ClinVar record,
   has a truncating prior of 0.26 and 72 of 102 carriers affected, giving 0.67; K751Q, a missense with no record
   and 252 of 459 affected, stays near its data at 0.55.
+- Arm comparison on BRCA2 (all three pass the common-variant check on the same 31 alleles): the protocol gives
+  4 discordant P/LP variants and 0 discordant non-P/LP; pooled counts give 3 and 2; the anchored no-mixture arm
+  gives 8 and 0. The no-mixture arm is the unstable one, as it was on LDLR — it pushes Y1894X to 0.02 and
+  W2586X to 0.04 while lifting L2865X (2 of 12 affected) to 0.92 and S1982fs to 0.97, because the between-study
+  effect lets it read each variant's rows almost independently. The protocol and pooled arms agree closely with
+  each other; the protocol's prior is what separates them on thin evidence, holding L2865X (2/12) at 0.21 where
+  pooling puts it at 0.30 and the no-mixture arm at 0.92.
 
 ## Stage log
 
@@ -201,3 +228,8 @@ quota, source recovery + replay ~3–5 h per shard, retry pass ~2 h, analysis ~4
 | 2026-09-12 06:25 | BRCA2 shard 3's replay wedged identically, on an **879 MB** cleaned document (PMID 40024972): 17 h of CPU, nothing staged for 14 h, main thread in the regex engine. Killed it; the shard resumed into recovery layers. Only 7 of its 544 candidates were still pending |
 | 2026-09-12 06:26 | **Both wedged shards' replay work recovered.** `refresh_run_db.py` applies its acceptance gate per PMID *inside* the replay loop and writes the accepted extraction into `staged_extractions/`; only the database rebuild was still outstanding when the processes were killed. So the staged directories already hold gated output — originals for gated PMIDs, replays for accepted ones — plus papers the replay extracted that were never in the top-400 set. Promoted them into each run's `extractions/` (pass-1 originals kept in `pass1_pre_staged_backup/`): shard 2 397 → **661** extractions, shard 3 400 → **773**. The retry pass now rebuilds each shard's database from them and applies variantFeatures enrichment, the wrong-gene false-positive quarantine and the trust gate through the normal pipeline, rather than any hand-built database. Shards 0, 1 and 4 already carry their replay rows in their pass-1 refresh databases, which the analysis unions with the pass-2 rebuild, so all five shards end up on the same footing. Net BRCA2 corpus: 397+400+661+773+398 extractions across the shards, up from the 1,992 papers of the pass-1 dry run |
 | 2026-09-12 10:18 | BRCA2 extraction complete (both passes). Final extractions per shard 397 / 400 / 655 / 743 / 398; the retry pass was restricted to each shard's extracted PMIDs (deviation 6) and logged 53–69 extraction failures per shard. Union corpus for the analysis: **3,759 papers**, 575 with usable carrier counts, 8,182 variant × paper observations, **6,106 variants, 15,689 carriers** (76% affected; 87% of observations are single probands), 14,518 count rows without a usable denominator. Analysis arms launched 10:18; the protocol (headline) arm runs after the primary |
+| 2026-09-12 16:25 | Report-generator bug found and fixed (FREEZE deviation 10): the protocol arm's reports were never written — the generator printed the protocol model table and then fell through into the hierarchical one, raising `KeyError: 'sigma_mean'` for all five genes. The fits, metrics and CSVs were fine, so no quoted number changes; the REPORT.md files and figures simply did not exist. Guarded the hierarchical table, made the held-out metrics row tolerate missing columns, and added the one common-check key the report reads directly. All five protocol reports regenerated with 6 figures each |
+| 2026-09-12 16:30 | Disk: the data volume is at **97% (16 GiB free)**. The grant run directory is 90 GB, of which `source_qc/fetch` recovered-source payloads are 55 GB, `pmc_fulltext` 51 GB (shared via hard links), and pre-fold duplicates 5.4 GB across 2,326 `.pre_fold_bak` files. Nothing was deleted — these are recovered full text and fall under the never-delete rule. Flagged for Brett; the remaining analysis needs only megabytes |
+| 2026-09-12 16:30 | The BRCA2 pooled and no-mixture arms had failed at 11:23 with `sqlite3.OperationalError: disk I/O error`. Cause was my launcher passing run directories where `run_gene.sh` expects database paths, not the disk; every shard database opens and reads cleanly. Relaunched with the databases resolved from `RUN_STATUS.json` / `RUN_STATUS.pass1.json` the way `auto_analyze_multi.sh` does (8 databases across the five shards) |
+| 2026-09-12 18:10 | Read the independent [`penetrance_audit_20260912`](../penetrance_audit_20260912/README.md) (numerical re-derivation of the five protocol CSVs, plus a Grok review) and carried its corrections into this file, marked **[audit]**. Four claims of mine are withdrawn: (a) the BRCA2 low peak is **not** variants meeting a large population denominator — 96.1% of the 1,997 variants between 0.09 and 0.11 have zero added gnomAD count and n=1, so the score is singleton arithmetic, `(1 + 10×0.00309)/11 = 0.094`; likewise the 0.30–0.36 cluster is 1,290 truncating singletons taking the shared truncating prior 0.2554, giving 0.323; (b) the held-out prior does **not** match ClinVar on BRCA2 — my AUC table compared different row sets, and on the same rows it is 0.846 vs 0.896; (c) the KCNQ1 "count-imposed ceiling" argument compares our `n` including gnomAD against literature-only reference counts and establishes nothing; (d) the common-variant check shows the synthetic negatives pull those scores down, not that the model is calibrated. The counts, CSVs and figures are unaffected |
+| 2026-09-12 18:10 | Audit items still open in this run's outputs, recorded not fixed (the freeze holds): three synonymous keys survive the synonymous exclusion because they are labelled `substitution_cdna` (LDLR G207=, BRCA2 P2827=, KCNQ1 I145=, the last contributing 1,192 added gnomAD counts); "no ClinVar record" in the figures and tables means **no joined annotation**, and is mostly failed allele mapping (LDLR 353 of 401, BRCA2 1,804 of 2,005); seven BRCA2 truncating rows carry AlphaMissense values; the population query reads but does not filter `filter_status`; and missing AlphaMissense is itself acting as a fitted predictor (152 LDLR keys share prior 0.956, 47 GCK 0.962, 18 HNF1A 0.947) |

@@ -98,7 +98,7 @@ def normalize_variant(raw: str, gene: str = "KCNH2") -> str | None:
 # Offline unit suite — matches CI; bare `pytest` resolves to this
 pytest tests/unit -q
 
-# Broader offline coverage (unit + recall)
+# Broader offline coverage (unit + bounded recall wiring test)
 pytest tests/unit tests/recall -q
 
 # Run specific test file

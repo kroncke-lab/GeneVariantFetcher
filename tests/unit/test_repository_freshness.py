@@ -85,6 +85,8 @@ def test_tasks_is_the_single_forward_checklist_with_active_goal_progress():
     headings = re.findall(r"^## (.+)$", tasks, flags=re.MULTILINE)
 
     assert headings == [
+        "Recall/precision plan from the GCF brief — 2026-10-17",
+        "Active grant continuation — 2026-09-19",
         "Grant penetrance interpretation and next analysis gate",
         "Completed $150 model-routing tests; derived-count acceptance gate",
         "Previous $100 improvement campaign",

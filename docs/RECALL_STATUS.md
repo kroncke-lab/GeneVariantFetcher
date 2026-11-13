@@ -319,7 +319,11 @@ points, below the identity gate; V2 changed recall by -0.330 points on Mixed 02
 and -0.521 points on Mixed 120, so it did not replicate. A temporary-copy replay
 of the `tg6` source-backed table-outlier exception found zero eligible rows and
 zero aggregate changes in these two locks. No candidate is promoted. The formal
-`gold_120b` replication tier is registered but still unrun and has no metric.
+`gold_120b` replication tier was opened once on 2026-09-19 as an untouched evaluation
+(paper-derived lane 217/163/131, precision 0.571, recall 0.624; RYR2 0.246/0.329; BRCA2 arm
+0.913/0.677 reported separately); see
+[`docs/evidence/gold_120b_untouched_evaluation_20260919/README.md`](evidence/gold_120b_untouched_evaluation_20260919/README.md).
+It is burned for tuning; continuation tranches 06-11 remain unopened.
 
 ### Affected/unaffected source diagnostic (2026-09-05; no new score)
 

@@ -1,0 +1,57 @@
+{
+  "azure_base_present": true,
+  "blinding": "Gold was used only to confirm PMID eligibility and the presence of carrier/affected/unaffected assertions. No gold identities, values, or row counts were written into this run or supplied to extraction.",
+  "cohort": {
+    "attempt_count": 125,
+    "comparison_arm": "single",
+    "consumption_log": null,
+    "evaluation_design": null,
+    "gene_attempt_counts": {
+      "BRCA2": 5,
+      "KCNH2": 30,
+      "KCNQ1": 30,
+      "RYR2": 30,
+      "SCN5A": 30
+    },
+    "gold_root": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/gold_120b_answer_key",
+    "gold_root_sha256": null,
+    "id": "gold_120b",
+    "manifest": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/tier4_gold_120b.tsv",
+    "registry": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/evaluation_tiers/registry.json",
+    "registry_sha256": "d8d02c77a574659dd700edf65605f5ed5a31ee611ea18ad092e6710a61b9a1d5",
+    "selection_seed": 2026082501,
+    "sha256": "5265761e59a637f38130962dab2c9ff138029da9f075d4dc84e33eb76203a913",
+    "unique_pmid_count": 124
+  },
+  "created_at": "2026-09-19T12:00:42.045638+00:00",
+  "provider_configuration_present": {
+    "ANTHROPIC_API_KEY": true,
+    "AZURE_AI_API_KEY": true,
+    "OPENAI_API_KEY": false
+  },
+  "python": "/Users/kronckbm/GitRepos/GeneVariantFetcher/.venv/bin/python",
+  "repository": {
+    "dirty": true,
+    "head": "db71b6aca6d3b657479b3ea1ff5081cc475d8532",
+    "runtime_source": {
+      "file_count": 258,
+      "sha256": "a6ae8d7f556eb76cc55561112f81c9e2950c26021f8c565f2eaca29e2db5a09c"
+    },
+    "status_sha256": "5e85e9ea9683be009368898b027f5d5d2808f97894722b7073b56092519ca749"
+  },
+  "route": {
+    "calibrated_pmid_files": true,
+    "corpus_sync": false,
+    "driver": "python -m cli gvf-run",
+    "frozen_source_manifest": "/Users/kronckbm/GitRepos/GeneVariantFetcher/benchmarks/codex_paper_eval/runs/20260919_gold_120b_untouched_evaluation/frozen_corpus/source_snapshot.json",
+    "full_coverage": false,
+    "parallel_gene_processes": 5,
+    "primary_projection": "trusted_paper_derived_count_and_identity",
+    "publish_review": false,
+    "reason": "Registry-pinned, source-frozen protocol-regression arm with paper-derived identity as the primary score lane.",
+    "secondary_projection": "trusted_linkage_assisted_diagnostic",
+    "source_recovery": false
+  },
+  "run_id": "20260919_gold_120b_untouched_evaluation",
+  "schema_version": 1
+}

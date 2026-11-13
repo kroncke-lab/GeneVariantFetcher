@@ -15,6 +15,18 @@ recall numbers below are **figures-skipped, DB-observed** scoring via
 `scripts/run_recall_suite.py` unless noted, and depend on the Vanderbilt
 Elsevier insttoken.
 
+## 2026-09-27 — BRCA2 shared source-table repairs (no new gold score)
+
+Replayed cached source after repairing spreadsheet headers, structured overflow,
+transcript/paired identities and supplementary captions. Dorling S7 yields 12
+BRCA2 identities with 43 cases and 4 controls; S16 yields 1,222 identities with
+training/final views kept separate and missing final counts preserved. GEMO
+carrier-only rows and GCK/LDLR assay negative controls are separately audited.
+Source adjudication and design-aware association tools produce new artifacts;
+historical databases, gold, figures and gnomAD handling remain unchanged. These
+are source-recovery measurements, not recall or precision scores. See the
+[repair evidence](evidence/brca2_repairs_20260927/README.md).
+
 ## 2026-09-08 — SCN5A gold adjudications applied (20129283 per-centre rows, 30059973 phenotype)
 
 With Brett's approval, 301 SCN5A gold rows received `gold_v2_*` adjudications:

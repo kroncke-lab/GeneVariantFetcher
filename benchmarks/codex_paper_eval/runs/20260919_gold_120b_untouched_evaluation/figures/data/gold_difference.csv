@@ -1,0 +1,1045 @@
+analysis_run,arm,gene,pmid,gold_row_index,gold_variant,predicted_variant,measure,gold_count,automated_count_raw,automated_count_evaluated,status,difference,absolute_difference,exact,gold_value_set,gold_v2_status,gold_provenance,prediction_source_layer,prediction_source_location
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19648062,0,V1340I,V1340I c.4018G>A,carriers,1,2,2,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19648062,0,V1340I,V1340I c.4018G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19648062,0,V1340I,V1340I c.4018G>A,unaffected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,0,A1225V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,0,A1225V,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,0,A1225V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,1,A572F,p.Ala572Phe,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,1,A572F,p.Ala572Phe,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,1,A572F,p.Ala572Phe,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,2,A572S,p.Ala572Ser,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,2,A572S,p.Ala572Ser,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,2,A572S,p.Ala572Ser,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,3,A572V,p.Ala572Val,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,3,A572V,p.Ala572Val,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,3,A572V,p.Ala572Val,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,4,D1790G,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,4,D1790G,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,4,D1790G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,5,E1784K,p.Glu1784Lys,carriers,13,13,13,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,5,E1784K,p.Glu1784Lys,affected,13,13,13,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,5,E1784K,p.Glu1784Lys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,6,F1486L,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,6,F1486L,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,6,F1486L,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,7,K1505N,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,7,K1505N,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,7,K1505N,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,8,L409V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,8,L409V,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,8,L409V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,9,N406K,p.Asn406Lys,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,9,N406K,p.Asn406Lys,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,9,N406K,p.Asn406Lys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,10,P2006A,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,10,P2006A,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,10,P2006A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,11,P627L,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,11,P627L,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,11,P627L,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,12,Q654K,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,12,Q654K,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,12,Q654K,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,13,R1623Q,p.Arg1623Gln,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths and mexiletine"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,13,R1623Q,p.Arg1623Gln,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths and mexiletine"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,13,R1623Q,p.Arg1623Gln,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, paragraph on deaths and mexiletine"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,14,R1644H,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,14,R1644H,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,14,R1644H,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,15,R1739W,p.Arg1739Trp,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,15,R1739W,p.Arg1739Trp,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,15,R1739W,p.Arg1739Trp,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,16,R225W,p.Arg225Trp,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,16,R225W,p.Arg225Trp,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,16,R225W,p.Arg225Trp,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, novel mutations paragraph"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,17,R535G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,17,R535G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,17,R535G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,18,T1304M,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,18,T1304M,,affected,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,18,T1304M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,19,V1763M,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,19,V1763M,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,19,V1763M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,20,V411M,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,20,V411M,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22360817,20,V411M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23955615,0,c.5321_5324dupACTT,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23955615,0,c.5321_5324dupACTT,,affected,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23955615,0,c.5321_5324dupACTT,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,28361098,0,R535X,p.Arg535* c.1603G>A,carriers,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,llm_text,Proband 1 and Family history 1 sections
+20260919_gold_120b_untouched_evaluation,run,SCN5A,28361098,0,R535X,p.Arg535* c.1603G>A,affected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,llm_text,Proband 1 and Family history 1 sections
+20260919_gold_120b_untouched_evaluation,run,SCN5A,28361098,0,R535X,p.Arg535* c.1603G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Proband 1 and Family history 1 sections
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24879950,0,R225P,p.Arg225Pro,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"main text, discussion of Beckermann et al"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24879950,0,R225P,p.Arg225Pro,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"main text, discussion of Beckermann et al"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24879950,0,R225P,p.Arg225Pro,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"main text, discussion of Beckermann et al"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24445991,0,A1427S,A1427S,carriers,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24445991,0,A1427S,A1427S,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24445991,0,A1427S,A1427S,unaffected,0,0,0,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,0,S216L,p.S216L,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A S216L row"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,0,S216L,p.S216L,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A S216L row"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,0,S216L,p.S216L,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A S216L row"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,1,V1951L,p.V1951L,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A V1951L row; Table 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,1,V1951L,p.V1951L,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A V1951L row; Table 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22378279,1,V1951L,p.V1951L,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Supplementary Table, SCN5A V1951L row; Table 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,21498565,0,S1103Y,p.Ser1103Tyr,carriers,0,20,20,supplied,20,20,0,baseline,,human_curated_cardiac,llm_table,"Results, Association of S1103Y and ICD therapy; supplemental Table 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,21498565,0,S1103Y,p.Ser1103Tyr,affected,0,8,8,supplied,8,8,0,baseline,,human_curated_cardiac,llm_table,"Results, Association of S1103Y and ICD therapy; supplemental Table 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,21498565,0,S1103Y,p.Ser1103Tyr,unaffected,0,12,12,supplied,12,12,0,baseline,,human_curated_cardiac,llm_table,"Results, Association of S1103Y and ICD therapy; supplemental Table 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19083750,0,H558R,p.His558Arg,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,[ABSTRACT ONLY - FULL TEXT NOT AVAILABLE]
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19083750,0,H558R,p.His558Arg,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,[ABSTRACT ONLY - FULL TEXT NOT AVAILABLE]
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19083750,0,H558R,p.His558Arg,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,[ABSTRACT ONLY - FULL TEXT NOT AVAILABLE]
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,0,A1428S,p.Ala1428Ser c.4282G>T,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Cases 4 and 11"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,0,A1428S,p.Ala1428Ser c.4282G>T,affected,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Cases 4 and 11"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,0,A1428S,p.Ala1428Ser c.4282G>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Cases 4 and 11"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,1,D1275N,p.Asp1275Asn c.3823G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,1,D1275N,p.Asp1275Asn c.3823G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,1,D1275N,p.Asp1275Asn c.3823G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,2,G400R,p.Gly400Arg c.1198G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,2,G400R,p.Gly400Arg c.1198G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,2,G400R,p.Gly400Arg c.1198G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,3,R1898C,p.Arg1898Cys c.5692C>T,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,3,R1898C,p.Arg1898Cys c.5692C>T,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,3,R1898C,p.Arg1898Cys c.5692C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,4,V1098L,p.Val1098Leu c.3292G>T,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 40"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,4,V1098L,p.Val1098Leu c.3292G>T,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 40"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,4,V1098L,p.Val1098Leu c.3292G>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 40"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,5,V1340I,p.Val1340Ile c.4018G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,5,V1340I,p.Val1340Ile c.4018G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,5,V1340I,p.Val1340Ile c.4018G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 3, Case 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,6,c.5676delC,p.Thr1893Profs*29 c.5676delC,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,6,c.5676delC,p.Thr1893Profs*29 c.5676delC,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27707468,6,c.5676delC,p.Thr1893Profs*29 c.5676delC,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 4, Case 14"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22426227,0,S1904L,S1904L,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22426227,0,S1904L,S1904L,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22426227,0,S1904L,S1904L,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25261036,0,T353I,p.Thr353Ile,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25261036,0,T353I,p.Thr353Ile,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25261036,0,T353I,p.Thr353Ile,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19808432,0,G1631D,G1631D,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19808432,0,G1631D,G1631D,affected,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,19808432,0,G1631D,G1631D,unaffected,0,0,0,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,0,A1330P,p.Ala1330Pro,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,0,A1330P,p.Ala1330Pro,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,0,A1330P,p.Ala1330Pro,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,1,A1330T,p.Ala1330Thr,carriers,5,,0,abstained,-5,5,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,1,A1330T,p.Ala1330Thr,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16039271,1,A1330T,p.Ala1330Thr,unaffected,4,,0,abstained,-4,4,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,0,D1430N,p.Asp1430Asn,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with clinical family association)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,0,D1430N,p.Asp1430Asn,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with clinical family association)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,0,D1430N,p.Asp1430Asn,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with clinical family association)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,1,Q1476X,p.Gln1476*,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,1,Q1476X,p.Gln1476*,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,23612926,1,Q1476X,p.Gln1476*,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27539165,0,R1623Q,R1623Q,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27539165,0,R1623Q,R1623Q,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,27539165,0,R1623Q,R1623Q,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,20586826,0,H558R,p.His558Arg,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,regex_table,Table 4 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,20586826,0,H558R,p.His558Arg,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,regex_table,Table 4 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,20586826,0,H558R,p.His558Arg,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,regex_table,Table 4 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18929331,0,Y1795C,p.Tyr1795Cys,carriers,11,8,8,supplied,-3,3,0,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Family screening"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18929331,0,Y1795C,p.Tyr1795Cys,affected,11,8,8,supplied,-3,3,0,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Family screening"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18929331,0,Y1795C,p.Tyr1795Cys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Family screening"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18362431,0,T559I,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18362431,0,T559I,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,18362431,0,T559I,,unaffected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29718149,0,P.1795INSD,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29718149,0,P.1795INSD,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29718149,0,P.1795INSD,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22874086,0,F1760A,F1760A,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22874086,0,F1760A,F1760A,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22874086,0,F1760A,F1760A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22155680,0,C373Y,C373Y,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22155680,0,C373Y,C373Y,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,22155680,0,C373Y,C373Y,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,0,G1319V,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,0,G1319V,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,0,G1319V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,1,R814W,p.Arg814Trp,carriers,5,,0,abstained,-5,5,0,baseline,,human_curated_cardiac,figure,"Table 2, Results paragraph on SD-303, Supplemental Figure 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,1,R814W,p.Arg814Trp,affected,5,,0,abstained,-5,5,0,baseline,,human_curated_cardiac,figure,"Table 2, Results paragraph on SD-303, Supplemental Figure 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,25179549,1,R814W,p.Arg814Trp,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Table 2, Results paragraph on SD-303, Supplemental Figure 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,0,D501G,p.Asp501Gly c.1502A>G,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 5"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,0,D501G,p.Asp501Gly c.1502A>G,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 5"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,0,D501G,p.Asp501Gly c.1502A>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 5"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,1,G1319V,p.Gly1319Val c.3956G>T,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 8"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,1,G1319V,p.Gly1319Val c.3956G>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 2, row 8"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,1,G1319V,p.Gly1319Val c.3956G>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 8"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,2,I1660V,p.Ile1660Val c.4978A>G,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,2,I1660V,p.Ile1660Val c.4978A>G,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,2,I1660V,p.Ile1660Val c.4978A>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 1"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,3,P.N1380DEL,p.Asn1380del c.4140_4142delCAA,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 10"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,3,P.N1380DEL,p.Asn1380del c.4140_4142delCAA,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 10"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,3,P.N1380DEL,p.Asn1380del c.4140_4142delCAA,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 10"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,4,R1232Q,p.Arg1232Gln c.3695G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,4,R1232Q,p.Arg1232Gln c.3695G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,4,R1232Q,p.Arg1232Gln c.3695G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 2"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,5,R1897W,p.Arg1897Trp c.5689C>T,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 12"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,5,R1897W,p.Arg1897Trp c.5689C>T,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 12"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,5,R1897W,p.Arg1897Trp c.5689C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 12"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,6,R893H,p.Arg893His c.2678G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 6"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,6,R893H,p.Arg893His c.2678G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 6"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,6,R893H,p.Arg893His c.2678G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 6"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,7,W879R,p.Trp879Arg c.2635T>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 9"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,7,W879R,p.Trp879Arg c.2635T>C,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 9"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,7,W879R,p.Trp879Arg c.2635T>C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 9"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,8,c.2582_2583delTT,p.Phe861fs*90 c.2582_2583delTT,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 7"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,8,c.2582_2583delTT,p.Phe861fs*90 c.2582_2583delTT,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 7"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,8,c.2582_2583delTT,p.Phe861fs*90 c.2582_2583delTT,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 7"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,9,c.4086delG,p.Arg1362fs*12 c.4086delG,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,9,c.4086delG,p.Arg1362fs*12 c.4086delG,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,9,c.4086delG,p.Arg1362fs*12 c.4086delG,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 4"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,10,c.934+1G>A,c.934+1G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,10,c.934+1G>A,c.934+1G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,29759671,10,c.934+1G>A,c.934+1G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 2, row 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,0,I1853A,p.Ile1853Ala,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,0,I1853A,p.Ile1853Ala,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,0,I1853A,p.Ile1853Ala,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,1,I1853E,I1853E,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,1,I1853E,I1853E,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,1,I1853E,I1853E,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,2,L1854A,p.Leu1854Ala,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,2,L1854A,p.Leu1854Ala,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,2,L1854A,p.Leu1854Ala,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,3,L1854E,L1854E,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,3,L1854E,L1854E,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,3,L1854E,L1854E,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,4,W1798A,p.Trp1798Ala,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,4,W1798A,p.Trp1798Ala,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,4,W1798A,p.Trp1798Ala,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,5,W1798E,W1798E,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,5,W1798E,W1798E,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,5,W1798E,W1798E,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,6,W1798F,p.Trp1798Phe,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,6,W1798F,p.Trp1798Phe,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,6,W1798F,p.Trp1798Phe,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,7,W1798L,p.Trp1798Leu,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,7,W1798L,p.Trp1798Leu,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,7,W1798L,p.Trp1798Leu,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,8,Y1795A,Y1795A,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,8,Y1795A,Y1795A,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,8,Y1795A,Y1795A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,9,Y1795C,Y1795C,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,9,Y1795C,Y1795C,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,9,Y1795C,Y1795C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,10,Y1795E,Y1795E,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,10,Y1795E,Y1795E,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,10,Y1795E,Y1795E,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,11,Y1795F,Y1795F,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,11,Y1795F,Y1795F,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,11,Y1795F,Y1795F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,12,Y1795H,Y1795H,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,12,Y1795H,Y1795H,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,12,Y1795H,Y1795H,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,13,Y1795R,Y1795R,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,13,Y1795R,Y1795R,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,13,Y1795R,Y1795R,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,14,Y1795S,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,14,Y1795S,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,16798729,14,Y1795S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,17198989,0,T353I,p.Thr353Ile c.1058C>T,carriers,5,5,5,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table I, Figure 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,17198989,0,T353I,p.Thr353Ile c.1058C>T,affected,5,5,5,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table I, Figure 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,17198989,0,T353I,p.Thr353Ile c.1058C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table I, Figure 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,0,D1819N,p.Asp1819Asn,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on D1819N)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,0,D1819N,p.Asp1819Asn,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on D1819N)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,0,D1819N,p.Asp1819Asn,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on D1819N)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,1,F1596I,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,1,F1596I,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,1,F1596I,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,2,R1626H,p.Arg1626His,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on R1626H)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,2,R1626H,p.Arg1626His,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on R1626H)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,2,R1626H,p.Arg1626His,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Discussion section (functional data on R1626H)
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,3,R1897W,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,3,R1897W,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,3,R1897W,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,4,R340Q,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,4,R340Q,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,4,R340Q,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,5,T1304M,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,5,T1304M,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,5,T1304M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,6,T220I,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,6,T220I,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,6,T220I,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,7,V1951M,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,7,V1951M,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,24144883,7,V1951M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15184283,0,R1623Q,p.Arg1623Gln,carriers,2,3,3,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15184283,0,R1623Q,p.Arg1623Gln,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15184283,0,R1623Q,p.Arg1623Gln,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,0,L325R,p.Leu325Arg,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,0,L325R,p.Leu325Arg,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,0,L325R,p.Leu325Arg,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,1,R535X,p.Arg535*,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,1,R535X,p.Arg535*,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15890323,1,R535X,p.Arg535*,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract/Results
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15737654,0,F1760K,p.Phe1760Lys,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Figs 5-6"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15737654,0,F1760K,p.Phe1760Lys,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Figs 5-6"
+20260919_gold_120b_untouched_evaluation,run,SCN5A,15737654,0,F1760K,p.Phe1760Lys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Figs 5-6"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,0,A228V,p.A228V c.815C>T,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,0,A228V,p.A228V c.815C>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,0,A228V,p.A228V c.815C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,1,A448T,p.A448T c.1342G>A,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,1,A448T,p.A448T c.1342G>A,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,1,A448T,p.A448T c.1342G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,2,F640del,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,2,F640del,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,2,F640del,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,3,G572S,p.G572S c.1714G>A,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,3,G572S,p.G572S c.1714G>A,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,3,G572S,p.G572S c.1714G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,4,P632S,p.P632S c.1894C>T,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,4,P632S,p.P632S c.1894C>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,4,P632S,p.P632S c.1894C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,5,R1047L,p.R1047L c.3131G>T,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,5,R1047L,p.R1047L c.3131G>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,5,R1047L,p.R1047L c.3131G>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,6,R534C,p.R534C c.1600C>T,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,6,R534C,p.R534C c.1600C>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,6,R534C,p.R534C c.1600C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,7,T1054fsX,p.T1054TfsX2 c.3161delG,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,7,T1054fsX,p.T1054TfsX2 c.3161delG,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22727609,7,T1054fsX,p.T1054TfsX2 c.3161delG,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Table 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,29431731,0,R752W,R752W,carriers,26,26,26,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,29431731,0,R752W,R752W,affected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,29431731,0,R752W,R752W,unaffected,23,,0,abstained,-23,23,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24112685,0,G628D,p.G628D c.1883G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Table 1, Results section, Figure 5"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24112685,0,G628D,p.G628D c.1883G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Table 1, Results section, Figure 5"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24112685,0,G628D,p.G628D c.1883G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Table 1, Results section, Figure 5"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,10517660,0,N629K,p.Asn629Lys,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with one clinical case)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,10517660,0,N629K,p.Asn629Lys,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with one clinical case)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,10517660,0,N629K,p.Asn629Lys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract (functional study with one clinical case)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,0,G604S,p.G604S,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,0,G604S,p.G604S,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,0,G604S,p.G604S,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,1,L1045F,p.Leu1045Phe,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 4
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,1,L1045F,p.Leu1045Phe,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 4
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,1,L1045F,p.Leu1045Phe,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 4
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,2,L586M,p.Leu586Met,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,2,L586M,p.Leu586Met,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,2,L586M,p.Leu586Met,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 1
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,3,T613M,p.Thr613Met,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 3
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,3,T613M,p.Thr613Met,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 3
+20260919_gold_120b_untouched_evaluation,run,KCNH2,22402334,3,T613M,p.Thr613Met,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case 3
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30844837,0,D609G,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30844837,0,D609G,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30844837,0,D609G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18272172,0,c.2398+1G>C,,carriers,7,,0,identity_miss,-7,7,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18272172,0,c.2398+1G>C,,affected,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18272172,0,c.2398+1G>C,,unaffected,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17171344,0,G604S,p.G604S,carriers,10,10,10,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17171344,0,G604S,p.G604S,affected,9,,0,abstained,-9,9,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17171344,0,G604S,p.G604S,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18452873,0,G189ins,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18452873,0,G189ins,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18452873,0,G189ins,,unaffected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30582040,0,Q1068X,p.Gln1068*,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, molecular analysis and Variant classification using 2015 ACMG-AMP guidelines"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30582040,0,Q1068X,p.Gln1068*,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, molecular analysis and Variant classification using 2015 ACMG-AMP guidelines"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30582040,0,Q1068X,p.Gln1068*,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, molecular analysis and Variant classification using 2015 ACMG-AMP guidelines"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11997281,0,R784W,p.R784W,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Results (mutation identification and electrophysiology); Table 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11997281,0,R784W,p.R784W,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,Results (mutation identification and electrophysiology); Table 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11997281,0,R784W,p.R784W,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,Results (mutation identification and electrophysiology); Table 2
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,0,A561V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,0,A561V,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,0,A561V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,1,N633D,p.N633D c.1897A>G,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis and Western blot/confocal sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,1,N633D,p.N633D c.1897A>G,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis and Western blot/confocal sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,1,N633D,p.N633D c.1897A>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis and Western blot/confocal sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,2,P923fsX,p.P923fs c.2768delC,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, activation kinetics and Western blot sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,2,P923fsX,p.P923fs c.2768delC,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, activation kinetics and Western blot sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,2,P923fsX,p.P923fs c.2768delC,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, activation kinetics and Western blot sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,3,R744fsX,p.R744fs c.2230delC,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, confocal, Western blot and pharmacological rescue sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,3,R744fsX,p.R744fs c.2230delC,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, confocal, Western blot and pharmacological rescue sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18593567,3,R744fsX,p.R744fs c.2230delC,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only; Results, Genetic analysis, confocal, Western blot and pharmacological rescue sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18984536,0,A915fsX,A915FS,carriers,5,,0,abstained,-5,5,0,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18984536,0,A915fsX,A915FS,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18984536,0,A915fsX,A915FS,unaffected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,0,G628S,p.Gly628Ser,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,0,G628S,p.Gly628Ser,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,0,G628S,p.Gly628Ser,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,1,T613L,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,1,T613L,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23995044,1,T613L,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,0,Q1068R,p.Q1068R c.3203A>G,carriers,4,4,4,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,0,Q1068R,p.Q1068R c.3203A>G,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,0,Q1068R,p.Q1068R c.3203A>G,unaffected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,1,T152fsX,p.T152HfsX180 c.453dupC,carriers,3,3,3,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,1,T152fsX,p.T152HfsX180 c.453dupC,affected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,28049825,1,T152fsX,p.T152HfsX180 c.453dupC,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, KCNH2 Variants and Functional Analysis; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,27761169,0,A78T,A78T c.232G>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,27761169,0,A78T,A78T c.232G>A,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,27761169,0,A78T,A78T c.232G>A,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,0,C39X,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,0,C39X,,affected,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,0,C39X,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,1,D460fsX,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,1,D460fsX,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,1,D460fsX,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,2,E1053fsX,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,2,E1053fsX,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,2,E1053fsX,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,3,G572S,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,3,G572S,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,3,G572S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,4,IVS13+1G>A,,carriers,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,4,IVS13+1G>A,,affected,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,4,IVS13+1G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,5,R273X,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,5,R273X,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,5,R273X,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,6,W497X,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,6,W497X,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15176425,6,W497X,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11170080,0,A490T,p.Ala490Thr,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11170080,0,A490T,p.Ala490Thr,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,11170080,0,A490T,p.Ala490Thr,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30929919,0,H562R,p.His562Arg,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Electrophysiological properties of wild-type and mutant Kv11.1 channels; HEK 293 cell expression"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30929919,0,H562R,p.His562Arg,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Electrophysiological properties of wild-type and mutant Kv11.1 channels; HEK 293 cell expression"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,30929919,0,H562R,p.His562Arg,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Electrophysiological properties of wild-type and mutant Kv11.1 channels; HEK 293 cell expression"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,0,K897T,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,0,K897T,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,0,K897T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,1,R273Q,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,1,R273Q,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,1,R273Q,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,2,R885C,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,2,R885C,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,2,R885C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,3,R954C,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,3,R954C,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,3,R954C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,4,S1040G,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,4,S1040G,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,4,S1040G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,5,V279M,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,5,V279M,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,17210839,5,V279M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23237912,0,N45D,p.Asn45Asp c.133A>G,carriers,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,figure,"Results of mutation analysis, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23237912,0,N45D,p.Asn45Asp c.133A>G,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,figure,"Results of mutation analysis, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,23237912,0,N45D,p.Asn45Asp c.133A>G,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,"Results of mutation analysis, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,20636320,0,K897T,p.Lys897Thr,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Case Report, paragraph describing genetic testing results"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,20636320,0,K897T,p.Lys897Thr,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case Report, paragraph describing genetic testing results"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,20636320,0,K897T,p.Lys897Thr,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Case Report, paragraph describing genetic testing results"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15364333,0,c.1945+6T>C,,carriers,20,,0,identity_miss,-20,20,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15364333,0,c.1945+6T>C,,affected,20,,0,identity_miss,-20,20,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,15364333,0,c.1945+6T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,26847485,0,A561V,A561V,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,26847485,0,A561V,A561V,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,26847485,0,A561V,A561V,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,0,A614V,p.Ala614Val,carriers,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 17; Results, fetal echocardiography and TWA sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,0,A614V,p.Ala614Val,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 17; Results, fetal echocardiography and TWA sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,0,A614V,p.Ala614Val,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 17; Results, fetal echocardiography and TWA sections"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,1,G628S,G628S,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,1,G628S,G628S,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,1,G628S,G628S,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,2,L1064fsX,p.Leu1064fs*1068,carriers,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 21; Results, fetal cardiac intervals section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,2,L1064fsX,p.Leu1064fs*1068,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 21; Results, fetal cardiac intervals section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,2,L1064fsX,p.Leu1064fs*1068,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 21; Results, fetal cardiac intervals section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,3,T613K,T613K,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,3,T613K,T613K,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,3,T613K,T613K,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,4,W1001X,p.Trp1001*,carriers,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 2; Results section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,4,W1001X,p.Trp1001*,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 2; Results section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24218437,4,W1001X,p.Trp1001*,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, subject 2; Results section"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24623279,0,A561V,p.Ala561Val,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract and Results
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24623279,0,A561V,p.Ala561Val,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract and Results
+20260919_gold_120b_untouched_evaluation,run,KCNH2,24623279,0,A561V,p.Ala561Val,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract and Results
+20260919_gold_120b_untouched_evaluation,run,KCNH2,21483829,0,P1086fsX,P1086FS,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,21483829,0,P1086fsX,P1086FS,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,21483829,0,P1086fsX,P1086FS,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,regex_text,Text scan (protein_single_letter)
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,0,L552S,p.Leu552Ser,carriers,13,13,13,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Identification of Finnish LQTS compound heterozygous patients"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,0,L552S,p.Leu552Ser,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Identification of Finnish LQTS compound heterozygous patients"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,0,L552S,p.Leu552Ser,unaffected,13,,0,abstained,-13,13,0,baseline,,human_curated_cardiac,llm_text,"Results, Identification of Finnish LQTS compound heterozygous patients"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,1,R176W,p.Arg176Trp,carriers,12,,0,abstained,-12,12,0,baseline,,human_curated_cardiac,llm_table,"Results, Discussion, Table II"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,1,R176W,p.Arg176Trp,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Results, Discussion, Table II"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16754261,1,R176W,p.Arg176Trp,unaffected,12,,0,abstained,-12,12,0,baseline,,human_curated_cardiac,llm_table,"Results, Discussion, Table II"
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16969682,0,G601S,,carriers,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16969682,0,G601S,,affected,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,16969682,0,G601S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18362022,0,Q1070X,Q1070X,carriers,7,6,6,supplied,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18362022,0,Q1070X,Q1070X,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNH2,18362022,0,Q1070X,Q1070X,unaffected,3,,0,abstained,-3,3,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,0,A150T,p.A150T c.448G>A,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.3, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,0,A150T,p.A150T c.448G>A,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.3, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,0,A150T,p.A150T c.448G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.3, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,1,L374H,p.L374H c.1120T>A,carriers,6,,0,abstained,-6,6,0,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.4, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,1,L374H,p.L374H c.1120T>A,affected,6,,0,abstained,-6,6,0,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.4, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,31899541,1,L374H,p.L374H c.1120T>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results 3.2, 3.4, 3.5; Functional study - assay data only"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25616976,0,R397Q,R397Q,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25616976,0,R397Q,R397Q,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25616976,0,R397Q,R397Q,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29372044,0,A512fsX,p.A512Pfs*81 c.1532_1534delG,carriers,3,3,3,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29372044,0,A512fsX,p.A512Pfs*81 c.1532_1534delG,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,"Results, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29372044,0,A512fsX,p.A512Pfs*81 c.1532_1534delG,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29488358,0,G229D,G229D,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29488358,0,G229D,G229D,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29488358,0,G229D,G229D,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,12710526,0,L251P,p.Leu251Pro,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,12710526,0,L251P,p.Leu251Pro,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,12710526,0,L251P,p.Leu251Pro,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15469540,0,R243C,p.Arg243Cys c.835C>T,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Molecular analysis section
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15469540,0,R243C,p.Arg243Cys c.835C>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Molecular analysis section
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15469540,0,R243C,p.Arg243Cys c.835C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Molecular analysis section
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,0,L273F,L273F,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,0,L273F,L273F,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,0,L273F,L273F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,1,V524G,V524G,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,1,V524G,V524G,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,21964171,1,V524G,V524G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,9702906,0,F339del,p.Phe339del,carriers,10,10,10,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,9702906,0,F339del,p.Phe339del,affected,10,,0,abstained,-10,10,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,9702906,0,F339del,p.Phe339del,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20044973,0,G269V,,carriers,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20044973,0,G269V,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20044973,0,G269V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17276182,0,R14C,p.Arg14Cys c.40C>T,carriers,10,,0,abstained,-10,10,0,baseline,,human_curated_cardiac,llm_text,"Results, Mutation screening; Family phenotype evaluation; Functional studies"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17276182,0,R14C,p.Arg14Cys c.40C>T,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Mutation screening; Family phenotype evaluation; Functional studies"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17276182,0,R14C,p.Arg14Cys c.40C>T,unaffected,10,,0,abstained,-10,10,0,baseline,,human_curated_cardiac,llm_text,"Results, Mutation screening; Family phenotype evaluation; Functional studies"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,0,G460S,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,0,G460S,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,0,G460S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,1,I274V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,1,I274V,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,1,I274V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,2,P448R,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,2,P448R,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17210839,2,P448R,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,0,F339S,p.Phe339Ser c.1016T>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,0,F339S,p.Phe339Ser c.1016T>C,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,0,F339S,p.Phe339Ser c.1016T>C,unaffected,0,0,0,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,1,R59RP,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,1,R59RP,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,1,R59RP,,unaffected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,2,T144A,p.Thr144Ala c.430A>G,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,2,T144A,p.Thr144Ala c.430A>G,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17224687,2,T144A,p.Thr144Ala c.430A>G,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Long QT syndrome ( KCNQ1 and KCNH2 ) paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19167356,0,F275S,p.Phe275Ser,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Results and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19167356,0,F275S,p.Phe275Ser,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Results and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19167356,0,F275S,p.Phe275Ser,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Results and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,32443288,0,A341V,p.Ala341Val c.1022C>T,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Clinical data section, DNA sequencing paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,32443288,0,A341V,p.Ala341Val c.1022C>T,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Clinical data section, DNA sequencing paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,32443288,0,A341V,p.Ala341Val c.1022C>T,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Clinical data section, DNA sequencing paragraph"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15528464,0,G589D,G589D,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15528464,0,G589D,G589D,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,15528464,0,G589D,G589D,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26481773,0,R594Q,p.Arg594Gln,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only. Main text, Results section describing missense mutation models"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26481773,0,R594Q,p.Arg594Gln,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only. Main text, Results section describing missense mutation models"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26481773,0,R594Q,p.Arg594Gln,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Functional study - assay data only. Main text, Results section describing missense mutation models"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,23350853,0,R231H,p.Arg231His,carriers,14,14,14,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, paragraph 1; Abstract; Figure 1"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,23350853,0,R231H,p.Arg231His,affected,2,11,11,supplied,9,9,0,baseline,,human_curated_cardiac,figure,"Results, paragraph 1; Abstract; Figure 1"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,23350853,0,R231H,p.Arg231His,unaffected,12,3,3,supplied,-9,9,0,baseline,,human_curated_cardiac,figure,"Results, paragraph 1; Abstract; Figure 1"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,11761407,0,G643S,p.Gly643Ser c.1727G>A,carriers,12,6,6,supplied,-6,6,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,11761407,0,G643S,p.Gly643Ser c.1727G>A,affected,5,,0,abstained,-5,5,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,11761407,0,G643S,p.Gly643Ser c.1727G>A,unaffected,7,,0,abstained,-7,7,0,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,0,I145SFS*92,p.I145Sfs*92 c.431delC,carriers,1,2,2,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,0,I145SFS*92,p.I145Sfs*92 c.431delC,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,0,I145SFS*92,p.I145Sfs*92 c.431delC,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,1,W392X,p.W392* c.1175G>A,carriers,1,2,2,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,1,W392X,p.W392* c.1175G>A,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,34088017,1,W392X,p.W392* c.1175G>A,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Resource details, paragraph describing family and genetic testing"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,0,F617V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,0,F617V,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,0,F617V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,1,T587R,p.T587R,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Family number 1; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,1,T587R,p.T587R,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Family number 1; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30244407,1,T587R,p.T587R,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Family number 1; Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25634836,0,A341V,p.Ala341Val,carriers,32,32,32,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Methods: STUDY POPULATION AND PROTOCOL; Results: COMPARISON BETWEEN NMCs AND MCs
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25634836,0,A341V,p.Ala341Val,affected,22,22,22,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Methods: STUDY POPULATION AND PROTOCOL; Results: COMPARISON BETWEEN NMCs AND MCs
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,25634836,0,A341V,p.Ala341Val,unaffected,10,10,10,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Methods: STUDY POPULATION AND PROTOCOL; Results: COMPARISON BETWEEN NMCs AND MCs
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,0,R174C,p.Arg174Cys,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,0,R174C,p.Arg174Cys,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,0,R174C,p.Arg174Cys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,1,R243C,p.Arg243Cys,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,1,R243C,p.Arg243Cys,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,1,R243C,p.Arg243Cys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,2,R366Q,p.Arg366Gln,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,2,R366Q,p.Arg366Gln,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,2,R366Q,p.Arg366Gln,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,3,R555C,p.Arg555Cys,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,3,R555C,p.Arg555Cys,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,19934648,3,R555C,p.Arg555Cys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only; Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20138589,0,R190L,p.R190L,carriers,4,4,4,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report, Results and Discussion sections"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20138589,0,R190L,p.R190L,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report, Results and Discussion sections"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20138589,0,R190L,p.R190L,unaffected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Case report, Results and Discussion sections"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17984373,0,A341V,p.Ala341Val,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17984373,0,A341V,p.Ala341Val,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,17984373,0,A341V,p.Ala341Val,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Abstract
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29855564,0,G643S,p.Gly643Ser c.1927G>A,carriers,7,7,7,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, Results, Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29855564,0,G643S,p.Gly643Ser c.1927G>A,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, Results, Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,29855564,0,G643S,p.Gly643Ser c.1927G>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table 1, Results, Discussion"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30462975,0,G45S,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30462975,0,G45S,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,30462975,0,G45S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,16109388,0,V141M,p.Val141Met,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Abstract, Results"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,16109388,0,V141M,p.Val141Met,affected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Abstract, Results"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,16109388,0,V141M,p.Val141Met,unaffected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Abstract, Results"
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,0,A46T,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,0,A46T,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,0,A46T,,unaffected,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,1,R583H,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,1,R583H,,affected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,26423924,1,R583H,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,0,D202H,D202H,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,0,D202H,D202H,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,0,D202H,D202H,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,1,D202N,D202N,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,1,D202N,D202N,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,1,D202N,D202N,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,2,I204F,I204F,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,2,I204F,I204F,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,2,I204F,I204F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,3,I204M,I204M,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,3,I204M,I204M,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,3,I204M,I204M,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,4,S209F,S209F,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,4,S209F,S209F,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,4,S209F,S209F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,5,V205M,V205M,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,5,V205M,V205M,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,5,V205M,V205M,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,6,V215M,V215M,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,6,V215M,V215M,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,20421371,6,V215M,V215M,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,22508963,0,S140G,p.Ser140Gly,carriers,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - modeling data only; references Chen et al. 2003 for original identification
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,22508963,0,S140G,p.Ser140Gly,affected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - modeling data only; references Chen et al. 2003 for original identification
+20260919_gold_120b_untouched_evaluation,run,KCNQ1,22508963,0,S140G,p.Ser140Gly,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - modeling data only; references Chen et al. 2003 for original identification
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,0,11200 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,0,11200 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,0,11200 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,1,11590 A>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,1,11590 A>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,1,11590 A>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,2,11812 A>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,2,11812 A>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,2,11812 A>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,3,11812 A>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,3,11812 A>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,3,11812 A>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,4,11836 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,4,11836 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,4,11836 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,5,11836 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,5,11836 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,5,11836 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,6,11997 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,6,11997 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,6,11997 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,7,12066_12067INS CAA G5656A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,7,12066_12067INS CAA G5656A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,7,12066_12067INS CAA G5656A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,8,1221 A>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,8,1221 A>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,8,1221 A>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,9,12301 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,9,12301 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,9,12301 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,10,12331 A>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,10,12331 A>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,10,12331 A>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,11,1244 C>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,11,1244 C>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,11,1244 C>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,12,12475 C>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,12,12475 C>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,12,12475 C>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,13,12513 G>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,13,12513 G>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,13,12513 G>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,14,12559 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,14,12559 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,14,12559 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,15,1258 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,15,1258 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,15,1258 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,16,1259 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,16,1259 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,16,1259 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,17,13175 A>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,17,13175 A>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,17,13175 A>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,18,13489 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,18,13489 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,18,13489 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,19,13759 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,19,13759 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,19,13759 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,20,14427 G>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,20,14427 G>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,20,14427 G>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,21,14461 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,21,14461 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,21,14461 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,22,14593 C>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,22,14593 C>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,22,14593 C>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,23,40-2 A/G SPLICING ERROR,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,23,40-2 A/G SPLICING ERROR,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,23,40-2 A/G SPLICING ERROR,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,24,4652 A>G,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,24,4652 A>G,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,24,4652 A>G,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,25,5170 G>A,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,25,5170 G>A,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,25,5170 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,26,535 G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,26,535 G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,26,535 G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,27,6507 G>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,27,6507 G>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,27,6507 G>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,28,6643 T>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,28,6643 T>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,28,6643 T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,29,6649 C>T,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,29,6649 C>T,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,29,6649 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,30,6737 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,30,6737 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,30,6737 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,31,6737 C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,31,6737 C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,31,6737 C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,32,718 T>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,32,718 T>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,32,718 T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,33,7204 T>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,33,7204 T>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,27452199,33,7204 T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,34597909,0,P1584T,p.Pro1584Thr c.4750C>A,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Molecular analysis
+20260919_gold_120b_untouched_evaluation,run,RYR2,34597909,0,P1584T,p.Pro1584Thr c.4750C>A,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Molecular analysis
+20260919_gold_120b_untouched_evaluation,run,RYR2,34597909,0,P1584T,p.Pro1584Thr c.4750C>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Molecular analysis
+20260919_gold_120b_untouched_evaluation,run,RYR2,26018045,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,regex_text,Text scan (exon_event)
+20260919_gold_120b_untouched_evaluation,run,RYR2,26018045,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,regex_text,Text scan (exon_event)
+20260919_gold_120b_untouched_evaluation,run,RYR2,26018045,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,regex_text,Text scan (exon_event)
+20260919_gold_120b_untouched_evaluation,run,RYR2,15175074,0,L2354V,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,15175074,0,L2354V,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,15175074,0,L2354V,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,24793461,0,Q4159P,p.Q4159P c.12476A>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic characterization paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,24793461,0,Q4159P,p.Q4159P c.12476A>C,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic characterization paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,24793461,0,Q4159P,p.Q4159P c.12476A>C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic characterization paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,0,EXON 3 DELETION,deletion of exon 3 (1128 nucleotides),unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Functional study - assay data only
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,1,L4115F,L4115F,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,1,L4115F,L4115F,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,31786768,1,L4115F,L4115F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,0,P164S,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,0,P164S,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,0,P164S,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,1,S3938R,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,1,S3938R,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,1,S3938R,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,2,T4196A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,2,T4196A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,2,T4196A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,3,V186M,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,3,V186M,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,16918210,3,V186M,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,0,E4182A,p.Glu4182Ala c.12545A>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,0,E4182A,p.Glu4182Ala c.12545A>C,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,0,E4182A,p.Glu4182Ala c.12545A>C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,1,M4107V,p.Met4107Val c.12643A>G,carriers,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,1,M4107V,p.Met4107Val c.12643A>G,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,1,M4107V,p.Met4107Val c.12643A>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,2,S4122R,p.Ser4122Arg c.12364A>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,2,S4122R,p.Ser4122Arg c.12364A>C,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,2,S4122R,p.Ser4122Arg c.12364A>C,unaffected,0,0,0,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,3,W4949R,p.Trp4949Arg c.15162T>C,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,3,W4949R,p.Trp4949Arg c.15162T>C,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22519458,3,W4949R,p.Trp4949Arg c.15162T>C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_table,"Table II, Results - Mutation Analysis Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,0,169-198_273+823DEL,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,0,169-198_273+823DEL,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,0,169-198_273+823DEL,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,1,1827+140_1961+426DEL,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,1,1827+140_1961+426DEL,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,1,1827+140_1961+426DEL,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,2,4299+1DELG,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,2,4299+1DELG,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,2,4299+1DELG,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,3,E4431K,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,3,E4431K,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,3,E4431K,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,4,F4016Y,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,4,F4016Y,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,4,F4016Y,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,5,K2716I,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,5,K2716I,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,5,K2716I,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,6,M3695T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,6,M3695T,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,6,M3695T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,7,R4114Q,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,7,R4114Q,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,7,R4114Q,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,8,R4608W,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,8,R4608W,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29447731,8,R4608W,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,17199967,0,G3946S,p.Gly3946Ser,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case Report and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,RYR2,17199967,0,G3946S,p.Gly3946Ser,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case Report and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,RYR2,17199967,0,G3946S,p.Gly3946Ser,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case Report and Discussion sections
+20260919_gold_120b_untouched_evaluation,run,RYR2,20851825,0,R2401H,p.Arg2401His c.7202G>A,carriers,1,2,2,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph 2-3; Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,20851825,0,R2401H,p.Arg2401His c.7202G>A,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, paragraph 2-3; Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,20851825,0,R2401H,p.Arg2401His c.7202G>A,unaffected,0,1,1,supplied,1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, paragraph 2-3; Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,0,EXON 19 DELETION,c.1827+140_1961+426del deletion of exon 19,carriers,4,4,4,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Case Presentation, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,0,EXON 19 DELETION,c.1827+140_1961+426del deletion of exon 19,affected,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Case Presentation, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,0,EXON 19 DELETION,c.1827+140_1961+426del deletion of exon 19,unaffected,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Case Presentation, Figure 2"
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,1,EXON 19 DELETION,,carriers,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,1,EXON 19 DELETION,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,1,EXON 19 DELETION,,unaffected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,2,M3695T,M3695T,carriers,3,3,3,supplied,0,0,1,baseline,,human_curated_cardiac,regex_text,Text scan (protein_hgvs_paren)
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,2,M3695T,M3695T,affected,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,regex_text,Text scan (protein_hgvs_paren)
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,2,M3695T,M3695T,unaffected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,regex_text,Text scan (protein_hgvs_paren)
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,3,M3695T,,carriers,3,,0,identity_miss,-3,3,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,3,M3695T,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,33984427,3,M3695T,,unaffected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29132927,0,P164S,p.P164S c.490C>T,carriers,3,3,3,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,RYR2,29132927,0,P164S,p.P164S c.490C>T,affected,3,3,3,supplied,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,RYR2,29132927,0,P164S,p.P164S c.490C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Results, Table 1, Figure 3"
+20260919_gold_120b_untouched_evaluation,run,RYR2,18052993,0,102,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,18052993,0,102,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,18052993,0,102,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,0,I406T,,carriers,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,0,I406T,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,0,I406T,,unaffected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,1,M4109R,M4109R,carriers,6,,0,abstained,-6,6,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,1,M4109R,M4109R,affected,6,,0,abstained,-6,6,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,21699856,1,M4109R,M4109R,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,17875969,0,EXON 3 DELETION,p.Asn57_Gly91del deletion of exon 3 plus 198 bp of intron 2 and 819 bp of intron 3; Alu-mediated,carriers,13,16,16,supplied,3,3,0,baseline,,human_curated_cardiac,llm_text,Results; MLPA and linkage analysis paragraphs
+20260919_gold_120b_untouched_evaluation,run,RYR2,17875969,0,EXON 3 DELETION,p.Asn57_Gly91del deletion of exon 3 plus 198 bp of intron 2 and 819 bp of intron 3; Alu-mediated,affected,13,,0,abstained,-13,13,0,baseline,,human_curated_cardiac,llm_text,Results; MLPA and linkage analysis paragraphs
+20260919_gold_120b_untouched_evaluation,run,RYR2,17875969,0,EXON 3 DELETION,p.Asn57_Gly91del deletion of exon 3 plus 198 bp of intron 2 and 819 bp of intron 3; Alu-mediated,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Results; MLPA and linkage analysis paragraphs
+20260919_gold_120b_untouched_evaluation,run,RYR2,18554199,0,G3946A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,18554199,0,G3946A,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,18554199,0,G3946A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,29477366,0,A165D,p.Ala165Asp c.494C>A,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,"Table S5, Supplemental Figure S1, main text case description"
+20260919_gold_120b_untouched_evaluation,run,RYR2,29477366,0,A165D,p.Ala165Asp c.494C>A,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,"Table S5, Supplemental Figure S1, main text case description"
+20260919_gold_120b_untouched_evaluation,run,RYR2,29477366,0,A165D,p.Ala165Asp c.494C>A,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,"Table S5, Supplemental Figure S1, main text case description"
+20260919_gold_120b_untouched_evaluation,run,RYR2,32179276,0,I4756S,p.Ile4756Ser c.14267T>G,carriers,2,2,2,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Genetic test section, Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,32179276,0,I4756S,p.Ile4756Ser c.14267T>G,affected,2,,0,abstained,-2,2,0,baseline,,human_curated_cardiac,llm_text,"Genetic test section, Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,32179276,0,I4756S,p.Ile4756Ser c.14267T>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Genetic test section, Results"
+20260919_gold_120b_untouched_evaluation,run,RYR2,28405885,0,G155R,,carriers,5,,0,identity_miss,-5,5,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,28405885,0,G155R,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,28405885,0,G155R,,unaffected,4,,0,identity_miss,-4,4,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,31289932,0,G2166E,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,31289932,0,G2166E,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,31289932,0,G2166E,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,31605164,0,Y4590C,p.Tyr4590Cys c.13769A>G,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,31605164,0,Y4590C,p.Tyr4590Cys c.13769A>G,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,31605164,0,Y4590C,p.Tyr4590Cys c.13769A>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,0,P2328S,P2328S,carriers,13,13,13,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,0,P2328S,P2328S,affected,13,,0,abstained,-13,13,0,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,0,P2328S,P2328S,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,1,V4653F,p.Val4653Phe,carriers,6,6,6,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,1,V4653F,p.Val4653Phe,affected,6,,0,abstained,-6,6,0,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,26705554,1,V4653F,p.Val4653Phe,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Main text, Results and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,0,S3006R,p.Ser3006Arg c.9018C>G,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic testing paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,0,S3006R,p.Ser3006Arg c.9018C>G,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic testing paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,0,S3006R,p.Ser3006Arg c.9018C>G,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Case report section, genetic testing paragraph"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,1,S3006R,,carriers,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,1,S3006R,,affected,1,,0,identity_miss,-1,1,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,34393635,1,S3006R,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,0,L4115F,L4115F,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,0,L4115F,L4115F,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,0,L4115F,L4115F,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,1,T2538R,T2538R,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,1,T2538R,T2538R,affected,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,25955245,1,T2538R,T2538R,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,27988446,0,I11S,p.Ile11Ser c.32T>G,carriers,7,7,7,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genotype-phenotype section and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,27988446,0,I11S,p.Ile11Ser c.32T>G,affected,6,6,6,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genotype-phenotype section and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,27988446,0,I11S,p.Ile11Ser c.32T>G,unaffected,1,0,0,supplied,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, Genotype-phenotype section and Abstract"
+20260919_gold_120b_untouched_evaluation,run,RYR2,21659649,0,G230C,G230C,carriers,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,21659649,0,G230C,G230C,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,21659649,0,G230C,G230C,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,RYR2,34656916,0,Q4936K,p.Gln4936Lys,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Functional analysis of RyR2 Gln4936Lys mutation"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34656916,0,Q4936K,p.Gln4936Lys,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Functional analysis of RyR2 Gln4936Lys mutation"
+20260919_gold_120b_untouched_evaluation,run,RYR2,34656916,0,Q4936K,p.Gln4936Lys,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,"Results, Genetic analysis; Functional analysis of RyR2 Gln4936Lys mutation"
+20260919_gold_120b_untouched_evaluation,run,RYR2,22334434,0,R420Q,,carriers,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,22334434,0,R420Q,,affected,2,,0,identity_miss,-2,2,0,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,22334434,0,R420Q,,unaffected,0,,0,identity_miss,0,0,1,baseline,,human_curated_cardiac,,
+20260919_gold_120b_untouched_evaluation,run,RYR2,34873534,0,3932 C>T,c.3932C>T,carriers,1,1,1,supplied,0,0,1,baseline,,human_curated_cardiac,llm_text,Case presentation
+20260919_gold_120b_untouched_evaluation,run,RYR2,34873534,0,3932 C>T,c.3932C>T,affected,1,,0,abstained,-1,1,0,baseline,,human_curated_cardiac,llm_text,Case presentation
+20260919_gold_120b_untouched_evaluation,run,RYR2,34873534,0,3932 C>T,c.3932C>T,unaffected,0,,0,abstained,0,0,1,baseline,,human_curated_cardiac,llm_text,Case presentation
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,0,c.10234A>G,p.I3412V c.10234A>G,carriers,9,1,1,supplied,-8,8,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,0,c.10234A>G,p.I3412V c.10234A>G,affected,0,1,1,supplied,1,1,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,0,c.10234A>G,p.I3412V c.10234A>G,unaffected,9,,0,abstained,-9,9,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,1,c.68-80insT,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,1,c.68-80insT,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,1,c.68-80insT,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,2,c.72A>T,p.Leu24Phe c.72A>T,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,2,c.72A>T,p.Leu24Phe c.72A>T,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,2,c.72A>T,p.Leu24Phe c.72A>T,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,3,c.793+34T>G,c.793+34T>G,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,3,c.793+34T>G,c.793+34T>G,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,3,c.793+34T>G,c.793+34T>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,4,c.8182G>A,p.Val2728Ile c.8182G>A,carriers,2,1,1,supplied,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,4,c.8182G>A,p.Val2728Ile c.8182G>A,affected,0,1,1,supplied,1,1,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,4,c.8182G>A,p.Val2728Ile c.8182G>A,unaffected,2,,0,abstained,-2,2,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,5,c.9976A>T,p.Lys3326* c.9976A>T,carriers,12,1,1,supplied,-11,11,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,5,c.9976A>T,p.Lys3326* c.9976A>T,affected,0,1,1,supplied,1,1,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,21356067,5,c.9976A>T,p.Lys3326* c.9976A>T,unaffected,12,,0,abstained,-12,12,0,baseline,,curated_override,llm_table,"Table 2, Table 3, Results BRCA2 mutation analysis"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,10398279,0,c.6174delT,,carriers,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,10398279,0,c.6174delT,,affected,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,10398279,0,c.6174delT,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,0,c.1-26G>A,,carriers,41,,0,identity_miss,-41,41,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,0,c.1-26G>A,,affected,41,,0,identity_miss,-41,41,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,0,c.1-26G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,1,c.2138-51G>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,1,c.2138-51G>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,1,c.2138-51G>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,2,c.2138-73T>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,2,c.2138-73T>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,2,c.2138-73T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,3,c.653+67A>C,,carriers,24,,0,identity_miss,-24,24,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,3,c.653+67A>C,,affected,24,,0,identity_miss,-24,24,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,3,c.653+67A>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,4,c.7070-9T>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,4,c.7070-9T>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,4,c.7070-9T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,5,c.7663+10G>C,,carriers,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,5,c.7663+10G>C,,affected,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,5,c.7663+10G>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,6,c.8034-14T>C,,carriers,37,,0,identity_miss,-37,37,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,6,c.8034-14T>C,,affected,37,,0,identity_miss,-37,37,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,6,c.8034-14T>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,7,c.909+54G>C,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,7,c.909+54G>C,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,7,c.909+54G>C,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,8,c.909+56C>T,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,8,c.909+56C>T,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,8,c.909+56C>T,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,9,c.9877-19G>A,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,9,c.9877-19G>A,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,9,c.9877-19G>A,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,10,p.A565,,carriers,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,10,p.A565,,affected,2,,0,identity_miss,-2,2,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,10,p.A565,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,11,p.H743,,carriers,27,,0,identity_miss,-27,27,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,11,p.H743,,affected,27,,0,identity_miss,-27,27,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,11,p.H743,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,12,p.I1929V,p.I1929V c.5785A>G,carriers,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,12,p.I1929V,p.I1929V c.5785A>G,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,12,p.I1929V,p.I1929V c.5785A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,13,p.I3412V,p.I3412V c.10234A>G,carriers,3,,0,abstained,-3,3,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,13,p.I3412V,p.I3412V c.10234A>G,affected,3,,0,abstained,-3,3,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,13,p.I3412V,p.I3412V c.10234A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,14,p.K1132,,carriers,41,,0,identity_miss,-41,41,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,14,p.K1132,,affected,41,,0,identity_miss,-41,41,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,14,p.K1132,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,15,p.K1445T,p.K1445T c.4334A>C,carriers,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,15,p.K1445T,p.K1445T c.4334A>C,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,15,p.K1445T,p.K1445T c.4334A>C,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,16,p.K454,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,16,p.K454,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,16,p.K454,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,17,p.M784V,p.M784V c.2350A>G,carriers,5,,0,abstained,-5,5,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,17,p.M784V,p.M784V c.2350A>G,affected,5,,0,abstained,-5,5,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,17,p.M784V,p.M784V c.2350A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,18,p.N289H,p.N289H c.865A>C,carriers,25,,0,abstained,-25,25,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,18,p.N289H,p.N289H c.865A>C,affected,25,,0,abstained,-25,25,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,18,p.N289H,p.N289H c.865A>C,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,19,p.N372H,p.N372H c.1114A>C,carriers,30,,0,abstained,-30,30,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,19,p.N372H,p.N372H c.1114A>C,affected,30,,0,abstained,-30,30,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,19,p.N372H,p.N372H c.1114A>C,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,20,p.N830,,carriers,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,20,p.N830,,affected,1,,0,identity_miss,-1,1,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,20,p.N830,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,21,p.N991D,p.N991D c.2971A>G,carriers,26,,0,abstained,-26,26,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,21,p.N991D,p.N991D c.2971A>G,affected,26,,0,abstained,-26,26,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,21,p.N991D,p.N991D c.2971A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,22,p.S2414,,carriers,39,,0,identity_miss,-39,39,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,22,p.S2414,,affected,39,,0,identity_miss,-39,39,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,22,p.S2414,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,23,p.S455,,carriers,27,,0,identity_miss,-27,27,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,23,p.S455,,affected,27,,0,identity_miss,-27,27,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,23,p.S455,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,24,p.S754fsX,p.S754fs* c.2259delT,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,"Table 2, Pathogenic Mutations row"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,24,p.S754fsX,p.S754fs* c.2259delT,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Pathogenic Mutations row"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,24,p.S754fsX,p.S754fs* c.2259delT,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Pathogenic Mutations row"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,25,p.T2031A,p.T2031A c.6091A>G,carriers,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,25,p.T2031A,p.T2031A c.6091A>G,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,25,p.T2031A,p.T2031A c.6091A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 2, Missense Mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,26,p.V1269,,carriers,22,,0,identity_miss,-22,22,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,26,p.V1269,,affected,22,,0,identity_miss,-22,22,0,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,15365993,26,p.V1269,,unaffected,0,,0,identity_miss,0,0,1,baseline,,curated_override,,
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,0,K2950N,p.K2950N,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,0,K2950N,p.K2950N,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,0,K2950N,p.K2950N,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,1,c.2639_2640delTG,c.2639_2640delTG,carriers,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 4, Results paragraph on deleterious mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,1,c.2639_2640delTG,c.2639_2640delTG,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,"Table 4, Results paragraph on deleterious mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,1,c.2639_2640delTG,c.2639_2640delTG,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,"Table 4, Results paragraph on deleterious mutations"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,2,c.5114_5117delTAAA,c.5114_5117delTAAA,carriers,11,11,11,supplied,0,0,1,baseline,,curated_override,figure,"Table 4, Results, Figure 4"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,2,c.5114_5117delTAAA,c.5114_5117delTAAA,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,figure,"Table 4, Results, Figure 4"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,2,c.5114_5117delTAAA,c.5114_5117delTAAA,unaffected,10,10,10,supplied,0,0,1,baseline,,curated_override,figure,"Table 4, Results, Figure 4"
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,3,c.6841+80delTTAA,c.6841+80delTTAA,carriers,4,4,4,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,3,c.6841+80delTTAA,c.6841+80delTTAA,affected,4,4,4,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,3,c.6841+80delTTAA,c.6841+80delTTAA,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,4,p.H1561N,p.H1561N,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,4,p.H1561N,p.H1561N,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,4,p.H1561N,p.H1561N,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,5,p.I2490T,p.I2490T,carriers,7,7,7,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,5,p.I2490T,p.I2490T,affected,7,,0,abstained,-7,7,0,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,5,p.I2490T,p.I2490T,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,6,p.I3412V,p.I3412V,carriers,4,4,4,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,6,p.I3412V,p.I3412V,affected,4,,0,abstained,-4,4,0,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,6,p.I3412V,p.I3412V,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,7,p.S1733S,p.S1733S,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,7,p.S1733S,p.S1733S,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,7,p.S1733S,p.S1733S,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,8,p.T1915M,p.T1915M,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,8,p.T1915M,p.T1915M,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,8,p.T1915M,p.T1915M,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,9,p.V2138F,p.V2138F,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,9,p.V2138F,p.V2138F,affected,1,,0,abstained,-1,1,0,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,22655046,9,p.V2138F,p.V2138F,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 5
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,0,c.10234A>G,p.I3412V,carriers,3,3,3,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,0,c.10234A>G,p.I3412V,affected,3,3,3,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,0,c.10234A>G,p.I3412V,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,1,c.2350A>G,p.M784V c.2350A>G,carriers,21,21,21,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,1,c.2350A>G,p.M784V c.2350A>G,affected,21,21,21,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,1,c.2350A>G,p.M784V c.2350A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,2,c.2547_2548insCC,Q850F c.2547_2548insCC,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,2,c.2547_2548insCC,Q850F c.2547_2548insCC,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,2,c.2547_2548insCC,Q850F c.2547_2548insCC,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,3,c.5645C>A,S1882X,carriers,3,3,3,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,3,c.5645C>A,S1882X,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,3,c.5645C>A,S1882X,unaffected,2,2,2,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,4,c.5785A>G,p.I1929V c.5785A>G,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,4,c.5785A>G,p.I1929V c.5785A>G,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,4,c.5785A>G,p.I1929V c.5785A>G,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,5,c.5969A>C,p.D1990A c.5969A>C,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,5,c.5969A>C,p.D1990A c.5969A>C,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,5,c.5969A>C,p.D1990A c.5969A>C,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,6,c.6131G>T,p.G2044V c.6131G>T,carriers,5,5,5,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,6,c.6131G>T,p.G2044V c.6131G>T,affected,5,5,5,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,6,c.6131G>T,p.G2044V c.6131G>T,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,7,c.6325G>A,p.V2109I c.6325G>A,carriers,2,2,2,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,7,c.6325G>A,p.V2109I c.6325G>A,affected,2,2,2,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,7,c.6325G>A,p.V2109I c.6325G>A,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,8,c.6402_6406delTAACT,N2135F c.6402_6406delTAACT,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,8,c.6402_6406delTAACT,N2135F c.6402_6406delTAACT,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,8,c.6402_6406delTAACT,N2135F c.6402_6406delTAACT,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,regex_table,Table 1 (regex extraction)
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,9,c.6952C>T,R2318X,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,9,c.6952C>T,R2318X,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,9,c.6952C>T,R2318X,unaffected,0,0,0,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,10,c.7507G>A,p.V2503I c.7507G>A,carriers,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,10,c.7507G>A,p.V2503I c.7507G>A,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,10,c.7507G>A,p.V2503I c.7507G>A,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,11,c.8023A>G,I2675V,carriers,1,3,3,supplied,2,2,0,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,11,c.8023A>G,I2675V,affected,1,1,1,supplied,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,11,c.8023A>G,I2675V,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,figure,figure-reader
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,12,c.8187G>T,p.K2729N c.8187G>T,carriers,6,6,6,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,12,c.8187G>T,p.K2729N c.8187G>T,affected,6,6,6,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,12,c.8187G>T,p.K2729N c.8187G>T,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,13,c.964A>C,p.K322Q c.964A>C,carriers,4,4,4,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,13,c.964A>C,p.K322Q c.964A>C,affected,4,4,4,supplied,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,13,c.964A>C,p.K322Q c.964A>C,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 2
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,14,p.N289H,p.N289H,carriers,31,31,31,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,14,p.N289H,p.N289H,affected,31,31,31,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,14,p.N289H,p.N289H,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,15,p.N372H,p.N372H,carriers,46,46,46,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,15,p.N372H,p.N372H,affected,46,46,46,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,15,p.N372H,p.N372H,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,16,p.N991D,p.N991D,carriers,30,30,30,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,16,p.N991D,p.N991D,affected,30,30,30,supplied,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,16,p.N991D,p.N991D,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,17,p.V2466A,p.V2466A,carriers,135,,0,abstained,-135,135,0,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,17,p.V2466A,p.V2466A,affected,135,,0,abstained,-135,135,0,baseline,,curated_override,llm_table,Table 3
+20260919_gold_120b_untouched_evaluation,run,BRCA2,25802882,17,p.V2466A,p.V2466A,unaffected,0,,0,abstained,0,0,1,baseline,,curated_override,llm_table,Table 3

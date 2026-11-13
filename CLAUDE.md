@@ -107,6 +107,18 @@ GVF_TEST_OUTPUT_DIR="$PWD/tmp/tests" .venv/bin/python -m pytest -m requires_netw
   target has been verified. `.gitignore` ignores it with an anchored, slashless
   `/corpus` rule — a trailing-slash `corpus/` pattern matches directories only,
   so a recreated symlink would show as untracked in a fresh clone.
+- Run outputs on the same workstation: the repo path `results/` is an absolute
+  symlink to `/Volumes/Seagate 4TB/ResearchData/GeneVariantFetcher/results`,
+  and each ignored `benchmarks/codex_paper_eval/runs/*/production_runs` is a
+  per-run symlink into the same tree (moved off the internal disk 2026-10-19/20;
+  `MIGRATION_LOG.md` and SHA-256 manifests sit in that volume's `ResearchData/`).
+  Before a run, `test -L results && test -d results`; if it fails, attach the
+  APFS volume named `Seagate 4TB`, on a front USB-C port of the Mac mini (the
+  drive drops its link on the rear ports). With the volume unmounted, `mkdir`
+  under the dangling link fails instead of creating a local `results/`, so the
+  run stops rather than splitting outputs. Same rules as `corpus/`: do not
+  replace a broken link with a local directory, and `.gitignore` uses a
+  slashless `/results` rule so the link itself stays ignored.
 - Corpus write guard: `utils/local_storage.py` enforces the above in code. A
   *missing* `corpus` link does not fail on its own — `mkdir(parents=True)` would
   create a real local `corpus/` and the run would build a second corpus on the

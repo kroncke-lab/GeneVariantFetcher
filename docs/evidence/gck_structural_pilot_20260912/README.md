@@ -4,7 +4,7 @@ Completed 2026-09-12. **The structural calculation works, but this first interna
 comparison shows essentially no incremental benefit over AlphaMissense.** The
 input audit also found canonical-reference errors and mixed clinical endpoints.
 The output is exploratory pooled GCK clinical evidence, not a validated
-GCK-MODY penetrance model.
+yes, penetrance model.
 
 ![GCK pilot distributions, support and conformation comparison](analysis/GCK_STRUCTURAL_PILOT.png)
 

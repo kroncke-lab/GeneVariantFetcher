@@ -1,0 +1,26 @@
+{
+  "date": "2026-09-26",
+  "destination": "/Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/Figures",
+  "method": "Finder copy to OneDrive folder, Finder readback, SHA256 comparison",
+  "files": [
+    {
+      "file": "extraction_workflow.png",
+      "bytes": 461833,
+      "sha256": "2d1670e97c46adaf206e322a913dde1df33f76007d9b02d4a5780c28d088feed",
+      "verified": true
+    },
+    {
+      "file": "extraction_workflow.svg",
+      "bytes": 14739,
+      "sha256": "5bc1b2a6fb88c084117fc8d190f2d01508eeb6f4d6db6618203c0e0ce2bec5bd",
+      "verified": true
+    },
+    {
+      "file": "extraction_workflow_legend.txt",
+      "bytes": 1033,
+      "sha256": "3e4574bc8d885577ca025d00de2a259fca7f13332b512b3c7fd7be9a21a143cc",
+      "verified": true
+    }
+  ],
+  "cloud_sync_status": "not independently checked"
+}

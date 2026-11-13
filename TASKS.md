@@ -1,6 +1,251 @@
 # GVF Handoff Tasks
 
-Last reviewed: 2026-09-14.
+Last reviewed: 2026-10-17.
+
+## Recall/precision plan from the GCF brief — 2026-10-17
+
+- [x] Review the GCF-written brief against the code and record the $0
+      measurements it asked for on the seven opened locks (no lock opened, no
+      gold read beyond opened locks, no LLM calls). Evidence and the resulting
+      priority order: [`docs/evidence/zero_cost_measurements_20261017/README.md`](docs/evidence/zero_cost_measurements_20261017/README.md).
+      Corrected plan draft awaiting review: `tmp/gvf_recall_plan_draft_20261016.md`.
+      Routing for `grok-4.7` / `gpt-6.1-sol` landed in `utils/llm_utils.py`;
+      no arm has run.
+- [ ] **Brett decides (plan §0):** commit or split the uncommitted 2026-09-27
+      iteration and the 2026-10-17 dead-code removal; gitignore or relocate the
+      untracked `reports/` tree that this file links into; choose which of
+      cont120 06–11 any confirmation may burn, since `TASKS.md` reserves them
+      for the projection confirmation below; whether the guard's two copy
+      rules (`copied_carriers_onto_affected`, `figure_copied_phenotype`) stay
+      "clear" or become "flag" now that opened locks show ~3 gold-exact values
+      destroyed per wrong value killed.
+- [x] Deterministic short-circuit replay (2026-10-17): of the 101
+      "condensing" rows, 63 are per-centre duplicate gold rows on SCN5A
+      20129283 that the predictions already contain, 26 are `IVS`-named gold
+      rows on RYR2 28404607, 5 are unpairable notations, and 7 on three papers
+      are real (all found by the regex pre-scan; the parser skipped Tier 3, or
+      the 350-char condensed text tripped the 500-char floor on KCNH2
+      19157587). Not a lever. Decomposition and the Tier 3 probe:
+      [`docs/evidence/zero_cost_measurements_20261017/README.md`](docs/evidence/zero_cost_measurements_20261017/README.md).
+- [ ] **Fix before committing the 2026-09-27 parser changes:** on KCNQ1
+      19841300 the new paired-HGVS logic emits 51 `c.` identities from a
+      header-less table whose "nucleotide change" column holds gene-relative
+      genomic positions (`101352 G>A` → `c.101355G>A`); KCNQ1's CDS is ~2 kb.
+      Add a plausibility bound (cDNA position ≤ transcript length from
+      `utils/gene_metadata.py`) or refuse the cDNA label when the header is
+      inferred from a data row. Regression: replay the frozen source with
+      `scripts/replay_structured_tables.py`.
+- [ ] Carry unmatched pre-scan identities forward as identity-only rows when
+      the deterministic parser short-circuits (the forced Tier 3 probe on RYR2
+      28237968 recovered 0 of 5 and hit the 15,000-token Grok output cap on a
+      137k-char body), and send FULL_CONTEXT when the condensed text is under
+      the 500-char floor (KCNH2 19157587 was skipped at 350 chars with a
+      7,505-char body on disk; Tier 3 on the full text returns Q738X). Small,
+      cheap; measure counted extras on the same replay before enabling.
+- [ ] Per-deployment request pacing for the Grok deployment (52 retried 429s
+      across the seven locks; cost and wall-clock, not recall).
+- [ ] Discovery ($0): the production query set returns 82.3% of the 1,534
+      gold PMIDs without synonyms and the 1,500-per-source recency cut then
+      drops 128 of those (KCNQ1 62, RYR2 43). Rerun
+      `scripts/recall_audit/discovery_gold_coverage.py` with the synonyms
+      `gvf-run` resolves, then replace the cut with paging through all hits and
+      re-measure. Do not switch to a relevance sort (worse on SCN5A) and do not
+      add Europe PMC as wired (+1 PMID).
+
+## Active grant continuation — 2026-09-19
+
+### Approved Figure 2 delivery — 2026-09-27
+
+- [x] Ship the user-approved compact Figure 2 with four named reduced-penetrance
+      examples and Tukey whiskers to the canonical OneDrive grant paths. All 54
+      shipped files, including the prior-version archive, match their SHA256
+      readbacks; the portable recipe reproduces both approved PNGs byte for byte.
+      Updated root discovery files, figure plans, captions, final status and the
+      Claude restart handoff. See the [application-builder entry point and delivery evidence](docs/evidence/grant_figure2_reduced_penetrance_20260927/README.md).
+      The frozen 791-variant cohort and model outputs are unchanged; source-count
+      reconciliation, particularly L552S, remains pending. The application handoff
+      tells the document builder where to insert the approved image/caption;
+      Word/PDF application masters were not rebuilt in this delivery.
+
+
+### BRCA2 repair continuation — 2026-09-27
+
+- [x] Repair shared dense-table/header extraction and replay cached Dorling
+      S7/S16 and GEMO tables into separate, source-hashed views. Include
+      GCK/LDLR negative controls; normalization measurements must never become
+      unaffected counts. See the [repair evidence](docs/evidence/brca2_repairs_20260927/README.md).
+- [x] Replace silent female-source whitelist exclusion with an auditable
+      decision ledger, explicit unresolved states, corrected endpoint/sex
+      partitions and participant-overlap blockers. Inventory all 575 observed
+      PMIDs; completed scoped source decisions cover 31 papers, including 22
+      of the 74 priority papers. This is not a completed review of every paper.
+- [x] Add and test an exact case/control association likelihood, source-bound
+      model intake, fold-safe DBD/functional-feature comparisons, splice routing
+      and truncating controls. Preserve gnomAD handling and S=10. Absolute risk
+      requires compatible calibration evidence; case-only fractions are not
+      lifetime penetrance estimates.
+- [x] Validate the repairs with 3,156 passing offline unit tests, followed by
+      44 passing model-boundary tests after the final verification-flag guard.
+      DBD/SGE expansions did not improve BBJ held-out prediction; retain the
+      negative result and do not promote an unvalidated prior.
+- [ ] Finish the remaining source/count/sex/endpoint adjudications, resolve
+      consortium participant overlap and align recovered table denominators
+      before a pooled BRCA2 release. Keep raw databases and historical figures
+      frozen. Do not promote G2508S as a validated high-penetrance example.
+
+- [x] Finish the interrupted September 23 full figure audit (2026-09-24).
+      The [completed audit](results/grant_figure_selection_20260921/audit_20260923/FIGURE_SET_AUDIT_20260923.md)
+      closes all required verification and preserves the original figures.
+- [x] Build and locally verify all five replacement thesis figures (2026-09-24).
+      The [gallery, separate legends and build notes](results/grant_figure_selection_20260921/continuation_20260924/build/03_Preliminary_Data/Figures/figure_set_20260923_thesis/README.md)
+      use corrected clinical ledgers, clean held-out feature fitting, actual
+      hierarchical refits, and rare/unfiltered sensitivity analyses. BRCA2 is
+      female breast cancer with the source limitation retained. Mixed and
+      negative results remain visible. Artwork has no titles, subtitles or
+      explanatory footnotes. Frozen evidence and gold_120b remain untouched.
+- [x] Complete the plan-required Codex/Grok CLI reviews and OneDrive delivery
+      (2026-09-24). GPT-6 Astra/ultra and Grok-4.7/xhigh independently passed
+      all five figures with no actionable defects. All 108 package files were
+      delivered to the plan's live OneDrive paths and read back with matching
+      SHA256 hashes. Both review reports, their reconciled disposition, the
+      full audit, portable gallery, separate legends, data/ledgers, recipe,
+      top-level build notes and manifest are included. Grant Word files,
+      Zotero and bibliography are unchanged. See
+      [the continuation evidence](results/grant_figure_selection_20260921/continuation_20260924/).
+- [x] Mine the existing grant literature sets for stronger variant-specific
+      clinical examples (2026-09-21). The [curated-source shortlist](results/curated_variant_search_20260921/README.md)
+      prioritizes BRCA2 W2626C (Li2022/Pal2024), HNF1A P475L (current expert
+      VUS with replicated association), LDLR C352Y/P181R/T434R, GCK D124N
+      (diagnosis-specific observation), and optional HNF4A R114W already in
+      the MODY sources. L3101R is now P/LP. Direct source/supplement reviews,
+      current classifications, denominator checks and three completed public
+      CLI consultations (Claude Opus5, Agy/Gemini, Grok) are retained. The
+      11,063-record lexical screen is not manual adjudication of every paper.
+      No frozen inputs, fits, figures or grant master files changed; the map
+      readiness ledger identifies missing clinical evidence and endpoint work.
+- [x] Reframe the funding rationale around established cardiac feasibility,
+      noncardiac clinical need and proposed generalization (2026-09-21).
+      The [grant rationale](reports/figure_build_20260919/codex_resume/penetrance_grant_rationale_20260921/README.md)
+      links independently checked cardiac studies, current condition-specific
+      ClinVar assertions and measured clinical expression. GCK V455E is expert
+      LP with explicitly intermediate effects; LDLR G137S and BRCA2 Y3035S add
+      P/LP or conflicting examples. Separate BRCA2 breast/ovarian maps are a
+      proposed endpoint-specific test, analogous to SCN5A LQT3/Brugada.
+      Published BCCR/OCCR evidence remains distinct from missense 3D estimates.
+      Claude Opus 5, Agy/Gemini and Grok reviewed this revised public rationale.
+      Current noncardiac 3D superiority is not a prerequisite for demonstrating
+      the clinical need or motivating the funded work; model validation remains
+      a proposed scientific task. No frozen counts or grant master files changed.
+- [x] Scrutinize BRCA2 structures and modest-risk divergence examples
+      (2026-09-21). The [expert audit and two companion figures](reports/figure_build_20260919/codex_resume/structure_scrutiny_20260921/README.md)
+      distinguish predicted human F12 from mouse 1MIU/1MJE, quantify domain,
+      fragment and side-chain-COM sensitivity, and record unavailable PAE.
+      Screened all 5,734 substitutions with complete donor attribution for
+      20 cases. LDLR G335S has an appealing 8.37% density but genotype-confounded
+      source evidence; G137S is genuinely associated, with little 3D/sequence
+      difference and only a pediatric negative in the frozen ledger. GCK V455E
+      has 3/28 diagnosed-diabetes observations, an endpoint distinct from mild
+      hyperglycemia. No example validates 5–10% clinical risk from 3D density.
+      Claude Opus 5, Agy/Gemini and Grok public-topic consultations completed;
+      their factual errors and applicability limits are explicitly adjudicated.
+      BRCA1 R1699Q–ovarian cancer is documented only as a prospective extension.
+- [ ] Before promoting a 3D clinical-utility claim, reconcile the audit's
+      age/endpoint/compound-genotype findings and define independent cohorts
+      plus matched sequence/domain baselines. Existing maps remain descriptive;
+      no clinical calibration or held-out performance evaluation was added.
+- [x] Add BRCA2–female breast cancer and audit clinical/AVI divergences
+      (2026-09-21). The [four-gene comparison and case figures](reports/figure_build_20260919/codex_resume/brca2_divergence_20260921/README.md)
+      use 3,017 corrected female protein substitutions, native BRCA2 MAVE
+      scores, matched score coverage, and labeled local structures. The mapped
+      candidate analysis retains 1,767 substitutions and complete donor
+      attribution for 20 mapped examples. GCK G68D is a qualified geometric
+      illustration; most supporting low fractions are population-only, and
+      V455E has excluded clinical diabetes evidence. BRCA2 Y3035S and LDLR
+      D482N are failure controls. No general incremental 3D accuracy or
+      statistical orthogonality claim is supported; no model fitting or
+      held-out evaluation was performed. Preserve all earlier freezes.
+- [x] Add AlphaGenome Atlas HNF1A/GCK/LDLR residue/structure plots and LDLR
+      uptake/abundance MAVE plots, including direct residue means and the
+      unchanged distance-only kernel. See the
+      [functional comparisons](reports/figure_build_20260919/codex_resume/functional_comparison_20260921/README.md).
+      All-score and common-substitution controls are shown (1,267 LDLR variants
+      shared across counts, AVI and both assays). Scores retain their native
+      meanings; no risk calibration, fitting, evaluation or clinical-input
+      repair was performed. V4 clinical curves remain unchanged.
+- [x] Revise HNF1A/GCK/LDLR to density profiles with nine variant-count callouts,
+      removing reference bins and pooled-region plots. Prefer the
+      [new noncardiac density figure](reports/figure_build_20260919/codex_resume/noncardiac_residue_density_v4_20260920/README.md).
+      V4 enlarges LDLR's ectodomain with a separate full-width plate and uses
+      GCK V401I (0/24, all gnomAD) as the zero-fraction example. All 1,956 density
+      values are exactly V3's; only rendering and that callout changed.
+      Latest revision colors low/medium/high profiles and uses one donor per
+      unique protein substitution, with distance-only weights and gnomAD
+      presumed unaffected inside A/(A+U+G). Brett explicitly prefers no strong
+      carrier weighting; selected implementation has none. Source counts and
+      previous figures are preserved; the new densities consolidate alternative
+      DNA encodings of the same population-only amino-acid substitution.
+      The ~20% examples and eight structure dots remain. HNF1A P379S is outside
+      the fragment. See the [gnomAD/weighting audit](reports/figure_build_20260919/codex_resume/density_gnomad_audit_20260920/README.md).
+- [x] Select BRCA2–female breast cancer as the fourth noncardiac pair, following
+      Brett's request and the existing corrected female evidence. This
+      supersedes the earlier VHL-first candidate preference. VHL/RET remain
+      unstarted alternatives; no new extraction was needed for BRCA2.
+- [ ] Before a disease-specific release, resolve the additional source
+      findings in the [divergence source review](reports/figure_build_20260919/codex_resume/brca2_divergence_20260921/SOURCE_REVIEW.md):
+      LDLR W443C/G343S and other PMID24916650 negatives concern CHD absence in
+      FH carriers; G663E omits an affected mother and has a splice mechanism;
+      L479P's negative is unresolved. Do not silently repair frozen inputs.
+      GCK V455E needs explicit endpoint/clinical-evidence handling, not a claim
+      that its population-only selected zero establishes benignity.
+- [ ] Reconcile the additional HNF1A/LDLR phenotype and carrier-ownership
+      conflicts documented in the [example source review](reports/figure_build_20260919/codex_resume/noncardiac_residue_density_20260920/EXAMPLE_REVIEW.md)
+      before disease-specific release, in a separate version. Do not silently
+      repair frozen inputs. R272H's current A4/U1 source contribution is verified.
+- [x] Make KCNQ1 residue-level penetrance density the primary browser comparison,
+      using matched estimator/geometry, paired structures, full sequence profiles
+      and a common-donor control. See [residue-density comparison](reports/figure_build_20260919/codex_resume/kcnq1_residue_density_20260920/README.md).
+      It is additive, agent-performed and exploratory; the original WP7 donor
+      grain and figures are preserved. Predictive-ceiling prerequisites below remain.
+- [x] Compare frozen KCNQ1 evidence with the archived Variant Browser reference
+      as a headroom benchmark. See the [reference comparison](reports/figure_build_20260919/codex_resume/kcnq1_reference_headroom_20260920/README.md).
+      KCNQ1 is useful for paired automated-versus-curated evidence studies;
+      reference agreement is not an independently measured predictive ceiling.
+- [ ] Before estimating a KCNQ1 predictive ceiling, reconcile source endpoints,
+      unknown phenotypes and cohort duplication; register matched model/data
+      arms and an admissible independent outcome cohort. Preserve existing
+      freezes and do not recycle the exposed WP8 split or gold_120b.
+- [x] Strengthen structure contrast and research biological plausibility with
+      Grok consultation and primary literature. Prefer the
+      [Sept 20 structure revision and research](reports/figure_build_20260919/codex_resume/biology_review_20260920/README.md).
+      The three-gene noncardiac panel is the main draft; current KCNQ1 is an
+      exploratory companion. Frozen counts and previous figures are preserved.
+- [ ] Before disease-specific release, resolve the confirmed KCNQ1 AF/SQTS
+      source contributions and repeated family in a separately versioned
+      analysis; do not edit frozen shards or rerun gold_120b. GCK's existing
+      bins are contiguous sequence regions, not its discontinuous structural
+      domains. See the dated biological appraisal for exact provenance.
+- [x] Appraise and continue Claude's interrupted figure build without changing
+      frozen extraction/shards or inspecting gold_120b failures. Agent-performed
+      report, corrected tables, nine figure drafts/design panels and restart
+      instructions are in
+      [the dated build report](reports/figure_build_20260919/codex_resume/FIGURE_BUILD_20260919.md)
+      and [restart handoff](reports/figure_build_20260919/codex_resume/CLAUDE_RESTART_HANDOFF_20260919.md).
+- [x] Revise all nine panels for a clear takeaway, stronger contrast and simpler
+      comparisons after user feedback. Prefer the
+      [revised figure gallery](reports/figure_build_20260919/codex_resume/visual_v2/GALLERY.md).
+      Original scientific tables and detailed panels are preserved; the visual
+      revision does not satisfy pending scientific release prerequisites.
+- [x] Required external numerical reviews and grant-plan/style checks were
+      completed for the replacement thesis set on September 24. The user
+      authorized both CLI reviews and OneDrive delivery; all 108 package files
+      passed Finder readback hash verification. This supersedes the former
+      approval/access blockers for this build.
+- [x] The older figure-build dependency order is superseded by the completed
+      [September 24 continuation](results/grant_figure_selection_20260921/continuation_20260924/README.md)
+      and its final build notes. Preserve the once-only gold_120b freeze and
+      treat the exposed, leaking WP8 analysis as exploratory. The completed
+      thesis build does not clear unrelated disease-specific release gates
+      or authorize older protocol-improvement tasks against gold_120b.
 
 This is the only active GVF checklist. Current measurements and caveats live in
 [`docs/RECALL_STATUS.md`](docs/RECALL_STATUS.md); completed benchmark history

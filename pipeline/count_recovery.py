@@ -666,11 +666,6 @@ def parse_response(raw: str) -> list[dict]:
     raise CountRecoveryError("no JSON object with a 'variants' key")
 
 
-def _single_table_row(quote: str) -> bool:
-    lines = [line.strip() for line in quote.splitlines() if line.strip()]
-    return len(lines) == 1 and "|" in lines[0]
-
-
 def _adjacent_word(text: str, offset: int, *, before: bool) -> Optional[str]:
     fragment = text[:offset] if before else text[offset:]
     pattern = r"([a-z]+)\s*$" if before else r"^\s*([a-z]+)"
@@ -1128,17 +1123,6 @@ def _table_row_evidence(
     return None
 
 
-def _table_row_binds_count(
-    quote: str,
-    target: VariantGap,
-    gene: str,
-    field: str,
-    value: int,
-) -> bool:
-    """Boolean view of :func:`_table_row_evidence` (kept for callers/tests)."""
-    return _table_row_evidence(quote, target, gene, field, value) is not None
-
-
 def quote_binds_variant(
     quote: str,
     target: VariantGap,
@@ -1227,16 +1211,6 @@ def _count_evidence(
     if locator is None:
         return None
     return {"count_role": PER_VARIANT_ROLES[field], "evidence_locator": locator}
-
-
-def _binding_supports_count(
-    quote: str,
-    target: VariantGap,
-    gene: str,
-    field: str,
-    value: int,
-) -> bool:
-    return _count_evidence(quote, target, gene, field, value) is not None
 
 
 def _binding_rejection_reason(

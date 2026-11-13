@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="12in" height="8.3in" viewBox="0 0 2400 1660" role="img" aria-labelledby="title desc">
+<title id="title">GeneVariantFetcher extraction and evaluation protocol</title>
+<desc id="desc">Five source-grounded extraction steps, four failure responses, a prompt contract, a dated configurable model roster, and a proposed human evaluation cycle. Unknown values remain null.</desc>
+<rect width="2400" height="1660" fill="white"/>
+<rect x="55" y="30" width="2290" height="106" rx="18" fill="#EBF6F4" stroke="none" stroke-width="2"/>
+<text x="82" y="69" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#087F83">WHAT WE EXTRACT · VARIANT-LEVEL EVIDENCE FROM EACH PAPER</text>
+<text x="82" y="111" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="400" fill="#153449">Identity  •  Total carriers + affected / unaffected / uncertain  •  Patient / cohort context  •  Exact evidence</text>
+<rect x="55" y="178" width="434" height="365" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="80" y="202" width="53" height="46" rx="12" fill="#087F83" stroke="none" stroke-width="2"/>
+<text x="95" y="235" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF">1</text>
+<text x="80" y="297" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#153449">Find &amp; screen</text>
+<text x="80" y="342" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Gene + disease → PubMed /</text>
+<text x="80" y="380" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">PubMind.</text>
+<text x="80" y="418" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Deduplicate; screen relevance</text>
+<text x="80" y="456" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">with rules and a model.</text>
+<line x1="80" y1="480" x2="464" y2="480" stroke="#CBD9E0" stroke-width="2"/>
+<text x="80" y="517" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#087F83">Keep the paper trail</text>
+<line x1="493" y1="335" x2="515" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="506" y1="327" x2="515" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="506" y1="343" x2="515" y2="335" stroke="#087F83" stroke-width="3"/>
+<rect x="519" y="178" width="434" height="365" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="544" y="202" width="53" height="46" rx="12" fill="#087F83" stroke="none" stroke-width="2"/>
+<text x="559" y="235" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF">2</text>
+<text x="544" y="297" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#153449">Assemble sources</text>
+<text x="544" y="342" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Reuse cached evidence.</text>
+<text x="544" y="380" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Acquire full text, tables,</text>
+<text x="544" y="418" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">supplements and figures.</text>
+<line x1="544" y1="480" x2="928" y2="480" stroke="#CBD9E0" stroke-width="2"/>
+<text x="544" y="517" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#087F83">Check source completeness</text>
+<line x1="957" y1="335" x2="979" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="970" y1="327" x2="979" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="970" y1="343" x2="979" y2="335" stroke="#087F83" stroke-width="3"/>
+<rect x="983" y="178" width="434" height="365" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="1008" y="202" width="53" height="46" rx="12" fill="#087F83" stroke="none" stroke-width="2"/>
+<text x="1023" y="235" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF">3</text>
+<text x="1008" y="297" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#153449">Extract facts</text>
+<text x="1008" y="342" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Parse suitable tables first.</text>
+<text x="1008" y="380" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Route other evidence to table,</text>
+<text x="1008" y="418" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">text or vision models.</text>
+<line x1="1008" y1="480" x2="1392" y2="480" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1008" y="517" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#087F83">Use the route the source needs</text>
+<line x1="1421" y1="335" x2="1443" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="1434" y1="327" x2="1443" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="1434" y1="343" x2="1443" y2="335" stroke="#087F83" stroke-width="3"/>
+<rect x="1447" y="178" width="434" height="365" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="1472" y="202" width="53" height="46" rx="12" fill="#087F83" stroke="none" stroke-width="2"/>
+<text x="1487" y="235" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF">4</text>
+<text x="1472" y="297" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#153449">Verify evidence</text>
+<text x="1472" y="342" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Check identity, count units,</text>
+<text x="1472" y="380" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">phenotype and provenance.</text>
+<text x="1472" y="418" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Unsupported fields stay null.</text>
+<line x1="1472" y1="480" x2="1856" y2="480" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1472" y="517" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#087F83">Unknown is not zero</text>
+<line x1="1885" y1="335" x2="1907" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="1898" y1="327" x2="1907" y2="335" stroke="#087F83" stroke-width="3"/>
+<line x1="1898" y1="343" x2="1907" y2="335" stroke="#087F83" stroke-width="3"/>
+<rect x="1911" y="178" width="434" height="365" rx="22" fill="#F3EFF8" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="1936" y="202" width="53" height="46" rx="12" fill="#69538E" stroke="none" stroke-width="2"/>
+<text x="1951" y="235" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#FFFFFF">5</text>
+<text x="2009" y="233" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#69538E">WHEN ENABLED</text>
+<text x="1936" y="297" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#153449">Human review</text>
+<text x="1936" y="342" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Review source; confirm or</text>
+<text x="1936" y="380" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">correct.</text>
+<text x="1936" y="418" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">Lead approves versioned</text>
+<text x="1936" y="456" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#496170">corrections.</text>
+<line x1="1936" y1="480" x2="2320" y2="480" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1936" y="517" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#69538E">Retain raw + corrected records</text>
+<rect x="55" y="561" width="2290" height="232" rx="20" fill="#FFF6E9" stroke="none" stroke-width="2"/>
+<text x="82" y="606" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#975816">WHEN A STEP FAILS</text>
+<text x="82" y="653" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#975816">Missing source</text>
+<text x="82" y="697" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Alternate access / repository;</text>
+<text x="82" y="733" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">recover supplements; queue blocked</text>
+<text x="82" y="769" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">papers.</text>
+<line x1="633" y1="634" x2="633" y2="762" stroke="#E4D6C0" stroke-width="2"/>
+<text x="655" y="653" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#975816">Unreadable evidence</text>
+<text x="655" y="697" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Alternate table representation</text>
+<text x="655" y="733" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">or figure / pedigree reading.</text>
+<line x1="1206" y1="634" x2="1206" y2="762" stroke="#E4D6C0" stroke-width="2"/>
+<text x="1228" y="653" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#975816">Call or JSON failure</text>
+<text x="1228" y="697" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Bounded retry / repair; next model</text>
+<text x="1228" y="733" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">only if configured. Log failures.</text>
+<line x1="1779" y1="634" x2="1779" y2="762" stroke="#E4D6C0" stroke-width="2"/>
+<text x="1801" y="653" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#975816">Unresolved claim</text>
+<text x="1801" y="697" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Review evidence; retain supported</text>
+<text x="1801" y="733" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">fields and abstain on the rest.</text>
+<rect x="55" y="835" width="742" height="536" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="83" y="884" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#087F83">PROMPT CONTRACT</text>
+<line x1="83" y1="905" x2="769" y2="905" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="829" y="835" width="742" height="536" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="857" y="884" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#246799">STARTING MODELS</text>
+<line x1="857" y1="905" x2="1543" y2="905" stroke="#CBD9E0" stroke-width="2"/>
+<rect x="1603" y="835" width="742" height="536" rx="22" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1631" y="884" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#087F83">MEASURE PERFORMANCE</text>
+<line x1="1631" y1="905" x2="2317" y2="905" stroke="#CBD9E0" stroke-width="2"/>
+<text x="83" y="946" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">SYSTEM</text>
+<text x="83" y="981" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Target gene only; this study’s human evidence. Follow</text>
+<text x="83" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">count rules; return the defined JSON schema.</text>
+<text x="83" y="1053" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">USER</text>
+<text x="83" y="1088" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Gene + paper ID / title + source text, with table headers,</text>
+<text x="83" y="1122" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">captions and footnotes.</text>
+<text x="83" y="1160" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">RECORD</text>
+<text x="83" y="1195" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Variant + counts + phenotype context + count role +</text>
+<text x="83" y="1229" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">exact quote / location.</text>
+<text x="83" y="1267" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">ABSTAIN</text>
+<text x="83" y="1302" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">No unsupported unaffected counts or calculated</text>
+<text x="83" y="1336" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">penetrance. Derived counts require an audited rule.</text>
+<text x="857" y="945" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="400" fill="#496170">Local configuration · 2026-09-25</text>
+<text x="857" y="995" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#496170">Relevance</text>
+<text x="857" y="1030" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#153449">GPT-5.6 Luna · xhigh</text>
+<text x="857" y="1072" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#496170">Table routing</text>
+<text x="857" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#153449">Kimi K2.6</text>
+<text x="857" y="1149" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#496170">Text extraction</text>
+<text x="857" y="1184" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#153449">Grok 4.3</text>
+<text x="857" y="1226" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#496170">Vision / claim QA</text>
+<text x="857" y="1261" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" fill="#153449">GPT-5.6 Sol</text>
+<rect x="851" y="1279" width="698" height="73" rx="12" fill="#EEF5FB" stroke="none" stroke-width="2"/>
+<text x="864" y="1308" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" fill="#496170">Versioned and replaceable. Text extraction has no alternate model</text>
+<text x="864" y="1335" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" fill="#496170">configured. New models require controlled comparison.</text>
+<text x="1631" y="947" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">IDENTITY</text>
+<text x="1631" y="982" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Precision + recall of variant–paper links.</text>
+<text x="1631" y="1029" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">COUNTS</text>
+<text x="1631" y="1064" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Exact agreement + mean absolute error on paired</text>
+<text x="1631" y="1099" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">values; coverage + end-to-end error.</text>
+<text x="1631" y="1146" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">OPERATIONS</text>
+<text x="1631" y="1181" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Source gaps, failures, fallback use, time and cost per</text>
+<text x="1631" y="1216" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">paper.</text>
+<text x="1631" y="1263" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#087F83">BREAKDOWNS</text>
+<text x="1631" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">By gene and source; paper extraction separate from</text>
+<text x="1631" y="1333" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">database linkage.</text>
+<rect x="55" y="1415" width="2290" height="195" rx="20" fill="#F3EFF8" stroke="#D7CDE3" stroke-width="2"/>
+<text x="82" y="1460" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#69538E">PROPOSED EVALUATION &amp; IMPROVEMENT CYCLE</text>
+<text x="82" y="1514" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="700" fill="#153449">Develop on opened papers  →  Freeze sources, prompts and models  →  Test once on unopened papers</text>
+<text x="82" y="1570" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#496170">Human validation: two independent curators + adjudication; audit flagged and random cases; measure agreement and review time.</text>
+</svg>

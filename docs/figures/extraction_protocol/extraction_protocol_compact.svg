@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="7.2in" height="2.95in" viewBox="0 0 1440 590" role="img" aria-labelledby="title desc">
+<title id="title">GeneVariantFetcher extraction and evaluation protocol</title>
+<desc id="desc">Compact workflow: find sources, extract variants and counts, verify evidence with human review as needed, and evaluate accuracy, coverage, cost and review effort. A prompt line, failure response, and proposed improvement cycle summarize the method.</desc>
+<rect width="1440" height="590" fill="white"/>
+<rect x="35" y="30" width="326" height="272" rx="16" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="58" y="69" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#087F83">01</text>
+<text x="58" y="112" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#153449">Find sources</text>
+<text x="58" y="161" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Papers, tables</text>
+<text x="58" y="196" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">and supplements</text>
+<line x1="58" y1="249" x2="338" y2="249" stroke="#CBD9E0" stroke-width="2"/>
+<text x="58" y="282" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#087F83">Luna 5.6 · relevance</text>
+<line x1="361" y1="165" x2="383" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="374" y1="157" x2="383" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="374" y1="173" x2="383" y2="165" stroke="#087F83" stroke-width="3"/>
+<rect x="383" y="30" width="326" height="272" rx="16" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="406" y="69" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#087F83">02</text>
+<text x="406" y="112" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#153449">Extract</text>
+<text x="406" y="161" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Variants, counts</text>
+<text x="406" y="196" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">and phenotypes</text>
+<line x1="406" y1="249" x2="686" y2="249" stroke="#CBD9E0" stroke-width="2"/>
+<text x="406" y="282" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#087F83">Kimi K2.6 + Grok 4.3</text>
+<line x1="709" y1="165" x2="731" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="722" y1="157" x2="731" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="722" y1="173" x2="731" y2="165" stroke="#087F83" stroke-width="3"/>
+<rect x="731" y="30" width="326" height="272" rx="16" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="2"/>
+<text x="754" y="69" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#087F83">03</text>
+<text x="754" y="112" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#153449">Verify &amp; review</text>
+<text x="754" y="161" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Check source evidence</text>
+<text x="754" y="196" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Curator reviews flags</text>
+<line x1="754" y1="249" x2="1034" y2="249" stroke="#CBD9E0" stroke-width="2"/>
+<text x="754" y="282" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#087F83">Sol 5.6 · vision / QA</text>
+<line x1="1057" y1="165" x2="1079" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="1070" y1="157" x2="1079" y2="165" stroke="#087F83" stroke-width="3"/>
+<line x1="1070" y1="173" x2="1079" y2="165" stroke="#087F83" stroke-width="3"/>
+<rect x="1079" y="30" width="326" height="272" rx="16" fill="#F3EFF8" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1102" y="69" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#69538E">04</text>
+<text x="1102" y="112" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#153449">Evaluate</text>
+<text x="1102" y="161" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Precision / recall</text>
+<text x="1102" y="196" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Count error + coverage</text>
+<text x="1102" y="231" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="400" fill="#496170">Cost + review time</text>
+<line x1="1102" y1="249" x2="1382" y2="249" stroke="#CBD9E0" stroke-width="2"/>
+<text x="1102" y="282" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#69538E">Proposed validation</text>
+<text x="51" y="355" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#087F83">PROMPT</text>
+<text x="181" y="356" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#153449">Gene + source evidence + rules → structured JSON</text>
+<rect x="35" y="389" width="1370" height="79" rx="13" fill="#FFF6E9" stroke="none" stroke-width="2"/>
+<text x="51" y="438" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#975816">FALLBACK</text>
+<text x="181" y="439" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" fill="#153449">Recover missing sources · Retry failed calls · Unresolved → unknown</text>
+<line x1="35" y1="504" x2="1405" y2="504" stroke="#CBD9E0" stroke-width="2"/>
+<text x="51" y="551" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#69538E">REFINE</text>
+<text x="181" y="552" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#153449">Adjudicate → improve prompts / models → freeze → test on unseen papers</text>
+</svg>

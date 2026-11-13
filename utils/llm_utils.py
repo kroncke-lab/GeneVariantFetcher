@@ -80,9 +80,15 @@ MODEL_TOKEN_LIMITS = {
     "gpt-5.6-sol": (128000, 64000),  # OpenAI GPT-5.6 Sol via Azure Foundry
     "gpt-5.6": (128000, 64000),  # OpenAI GPT-5.6 family via Azure
     "gpt-6-astra": (128000, 64000),  # Includes hidden reasoning plus emitted JSON
+    # GPT-6.1 Sol (Azure, 2026-10): same reasoning-inclusive policy as Sol 5.6.
+    # Routed since 2026-10-17; no scored GVF arm yet.
+    "gpt-6.1-sol": (128000, 64000),
     # Local request policy for the new deployment, not a provider maximum.
     # The inherited 15k Grok cap truncated full-paper JSON in live calibration.
     "grok-4.6": (32000, 32000),
+    # Grok 4.7 (Azure, 2026-10): without this row it would match the generic
+    # "grok-4" 15k cap below. Routed since 2026-10-17; no scored GVF arm yet.
+    "grok-4.7": (32000, 32000),
     # Generic GPT-5 family fallback. Lookup is longest-pattern-first, so the
     # specific gpt-5.x entries above still win; this only catches gpt-5.x ids we
     # haven't enumerated yet. Without it an unrecognized gpt-5.x falls to
@@ -156,7 +162,9 @@ _REASONING_EFFORT_MODEL_HINTS = (
     "gpt-5",
     "gpt5",
     "gpt-6-astra",
+    "gpt-6.1-sol",
     "grok-4.6",
+    "grok-4.7",
     "o1",
     "o3",
     "o4-mini",
@@ -164,9 +172,13 @@ _REASONING_EFFORT_MODEL_HINTS = (
 
 
 def _requires_reasoning(model: Optional[str]) -> bool:
-    """These explicitly supported deployments cannot disable reasoning."""
+    """These explicitly supported deployments cannot disable reasoning.
+
+    Grok 4.7 is deliberately absent: its deployment accepts ``minimal`` through
+    ``xhigh``, so a requested ``minimal`` is sent as-is.
+    """
     name = (model or "").lower().rsplit("/", 1)[-1]
-    return name.startswith(("gpt-6-astra", "grok-4.6"))
+    return name.startswith(("gpt-6-astra", "gpt-6.1-sol", "grok-4.6"))
 
 
 # =============================================================================

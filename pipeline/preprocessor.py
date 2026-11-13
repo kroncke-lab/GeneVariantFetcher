@@ -16,7 +16,6 @@ Output: CLEANED_CONTEXT.md — ready for LLM extraction
 
 import os
 import re
-import json
 from pathlib import Path
 
 
@@ -225,43 +224,3 @@ class PaperPreprocessor:
                 f.write(cleaned)
 
         return cleaned, stats
-
-    def process_directory(self, input_dir, output_dir):
-        """Process all FULL_CONTEXT.md files in a directory."""
-        os.makedirs(output_dir, exist_ok=True)
-
-        files = [f for f in os.listdir(input_dir) if f.endswith("_FULL_CONTEXT.md")]
-        print(f"Processing {len(files)} files...")
-
-        all_stats = []
-        classifications = {}
-
-        for i, filename in enumerate(sorted(files)):
-            filepath = os.path.join(input_dir, filename)
-            pmid = filename.replace("_FULL_CONTEXT.md", "").replace("KCNH2_PMID_", "")
-
-            _, stats = self.process_file(filepath, pmid, output_dir)
-            all_stats.append(stats)
-
-            cls = stats["classification"]
-            classifications[cls] = classifications.get(cls, 0) + 1
-
-            if (i + 1) % 100 == 0:
-                print(f"  {i + 1}/{len(files)} processed...")
-
-        # Summary
-        print(f"\n=== PREPROCESSING SUMMARY ===")
-        print(f"Total files: {len(files)}")
-        for cls, count in sorted(classifications.items(), key=lambda x: -x[1]):
-            print(f"  {cls}: {count} ({count * 100 // len(files)}%)")
-
-        avg_reduction = sum(s["reduction_pct"] for s in all_stats) / max(
-            1, len(all_stats)
-        )
-        print(f"Average size reduction: {avg_reduction:.1f}%")
-
-        # Save stats
-        with open(os.path.join(output_dir, "_preprocessing_stats.json"), "w") as f:
-            json.dump({"summary": classifications, "files": all_stats}, f, indent=2)
-
-        return all_stats

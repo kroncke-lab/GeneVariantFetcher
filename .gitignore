@@ -152,6 +152,7 @@ benchmarks/curated_extraction_eval/gold150_preregistered_*/**/*.zip
 # external storage, and a trailing-slash pattern matches directories only — it
 # would leave a recreated symlink showing as untracked in a fresh checkout.
 /corpus
+/results
 
 # Ad-hoc local recall debugging helpers
 scripts/_analyze_missing.py

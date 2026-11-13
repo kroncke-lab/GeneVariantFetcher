@@ -1,0 +1,231 @@
+{
+  "am_standardization": {
+    "mean": 0.1921744671201814,
+    "sd": 0.20660324613813383
+  },
+  "ascertainment_mixture": false,
+  "class_fallback": "none",
+  "class_source_counts": {
+    "clinvar": 3957,
+    "none": 2005
+  },
+  "common_variant_check": {
+    "expectation": "common alleles carry no Mendelian effect (or a modest GWAS-scale risk), so penetrance should be near the population risk; case-series literature fractions are the ascertainment artifact",
+    "literature_fraction_median": 1.0,
+    "n_common": 31,
+    "posterior_mean_median": 0.0027731114928923476,
+    "share_literature_fraction_ge_0_5": 0.9032258064516129,
+    "share_posterior_mean_below_0_10": 1.0,
+    "share_posterior_q975_below_0_10": 1.0,
+    "threshold_af": 0.001
+  },
+  "common_variants_excluded": 0,
+  "common_variants_excluded_literature_carriers": 0,
+  "cv": {
+    "chains": 2,
+    "draws": 500,
+    "folds": 5,
+    "skipped": false
+  },
+  "discordant_non_plp_high": 2,
+  "discordant_plp_low": 5,
+  "elapsed_seconds": 1128.102970123291,
+  "gene": "BRCA2",
+  "genotype_first_carriers": 2008483,
+  "genotype_first_rows": 1521,
+  "gnomad_as_unaffected": true,
+  "gnomad_carriers_added": 2006331,
+  "high_threshold": 0.5,
+  "input": "/Users/kronckbm/GitRepos/BayesianPenetranceEstimator/iterations/grant_e2e_20260909/results/BRCA2_pooled/variants_features.csv",
+  "level": "paper",
+  "max_gnomad_af": 0.0,
+  "min_carriers_eval": 5,
+  "models": {
+    "base": {
+      "alpha_mean": 2.29572578362307,
+      "beta_mean": {},
+      "diagnostics": {
+        "chains": 4,
+        "divergences": 0,
+        "draws": 1000,
+        "max_r_hat": 1.0,
+        "min_ess_bulk": 675.0,
+        "min_ess_tail": 1313.0,
+        "mixture": false,
+        "rows": 7926,
+        "variants": 5962
+      },
+      "features": [],
+      "g2_frequency_mean": 0.0,
+      "mixture": false,
+      "p_ascertained_mean": 1.0,
+      "pi_common_variant_rows_mean": 0.0,
+      "pi_genotype_first_mean": 0.0,
+      "pi_phenotype_first_mean": 0.0,
+      "sigma_mean": 2.5399642912009703,
+      "tau_mean": 0.3708087150217632
+    },
+    "class": {
+      "alpha_mean": 1.3434676473432554,
+      "beta_mean": {
+        "trunc": 2.9585760055493684
+      },
+      "diagnostics": {
+        "chains": 4,
+        "divergences": 0,
+        "draws": 1000,
+        "max_r_hat": 1.0,
+        "min_ess_bulk": 659.0,
+        "min_ess_tail": 1381.0,
+        "mixture": false,
+        "rows": 7926,
+        "variants": 5962
+      },
+      "features": [
+        "trunc"
+      ],
+      "g2_frequency_mean": 0.0,
+      "mixture": false,
+      "p_ascertained_mean": 1.0,
+      "pi_common_variant_rows_mean": 0.0,
+      "pi_genotype_first_mean": 0.0,
+      "pi_phenotype_first_mean": 0.0,
+      "sigma_mean": 2.235182639211644,
+      "tau_mean": 0.3709669162865383
+    },
+    "clinvar": {
+      "alpha_mean": 1.2776073791059246,
+      "beta_mean": {
+        "clinvar_blb": -1.1554502038022203,
+        "clinvar_none": 1.9883557571048074,
+        "clinvar_plp": -0.5218920212094144,
+        "trunc": 1.850915448796484
+      },
+      "diagnostics": {
+        "chains": 4,
+        "divergences": 0,
+        "draws": 1000,
+        "max_r_hat": 1.0,
+        "min_ess_bulk": 1020.0,
+        "min_ess_tail": 1732.0,
+        "mixture": false,
+        "rows": 7926,
+        "variants": 5962
+      },
+      "features": [
+        "trunc",
+        "clinvar_plp",
+        "clinvar_blb",
+        "clinvar_none"
+      ],
+      "g2_frequency_mean": 0.0,
+      "mixture": false,
+      "p_ascertained_mean": 1.0,
+      "pi_common_variant_rows_mean": 0.0,
+      "pi_genotype_first_mean": 0.0,
+      "pi_phenotype_first_mean": 0.0,
+      "sigma_mean": 2.025191378872955,
+      "tau_mean": 0.3724995859617543
+    },
+    "insilico": {
+      "alpha_mean": 1.1262841783461752,
+      "beta_mean": {
+        "am": 0.13731397772408255,
+        "am_missing": 3.041992561975209,
+        "trunc": 3.088859082773955
+      },
+      "diagnostics": {
+        "chains": 4,
+        "divergences": 0,
+        "draws": 1000,
+        "max_r_hat": 1.0,
+        "min_ess_bulk": 775.0,
+        "min_ess_tail": 1407.0,
+        "mixture": false,
+        "rows": 7926,
+        "variants": 5962
+      },
+      "features": [
+        "trunc",
+        "am",
+        "am_missing"
+      ],
+      "g2_frequency_mean": 0.0,
+      "mixture": false,
+      "p_ascertained_mean": 1.0,
+      "pi_common_variant_rows_mean": 0.0,
+      "pi_genotype_first_mean": 0.0,
+      "pi_phenotype_first_mean": 0.0,
+      "sigma_mean": 2.1616243203020997,
+      "tau_mean": 0.3713301941584301
+    },
+    "insilico_clinvar": {
+      "alpha_mean": 1.2684504860634136,
+      "beta_mean": {
+        "am": 0.1417502137186169,
+        "am_missing": 1.7384132205988108,
+        "clinvar_blb": -1.1334300602163105,
+        "clinvar_none": 1.1665722570824004,
+        "clinvar_plp": -1.1741519365162698,
+        "trunc": 2.5755233714279613
+      },
+      "diagnostics": {
+        "chains": 4,
+        "divergences": 0,
+        "draws": 1000,
+        "max_r_hat": 1.0,
+        "min_ess_bulk": 951.0,
+        "min_ess_tail": 1704.0,
+        "mixture": false,
+        "rows": 7926,
+        "variants": 5962
+      },
+      "features": [
+        "trunc",
+        "am",
+        "am_missing",
+        "clinvar_plp",
+        "clinvar_blb",
+        "clinvar_none"
+      ],
+      "g2_frequency_mean": 0.0,
+      "mixture": false,
+      "p_ascertained_mean": 1.0,
+      "pi_common_variant_rows_mean": 0.0,
+      "pi_genotype_first_mean": 0.0,
+      "pi_phenotype_first_mean": 0.0,
+      "sigma_mean": 2.0149369796315106,
+      "tau_mean": 0.37245896560561287
+    }
+  },
+  "n_affected": 10678,
+  "n_carriers": 2019559,
+  "n_eval_variants": 552,
+  "n_rows": 7926,
+  "n_variants": 5962,
+  "pooled_rate": 0.005287292918899621,
+  "seed": 20260909,
+  "single_carrier_rows_merged": true,
+  "split_alternating": {
+    "held_out_carriers": 1190,
+    "status": "ok",
+    "variants": 121
+  },
+  "split_design": {
+    "held_out_carriers": 842,
+    "status": "ok",
+    "variants": 33
+  },
+  "split_genotype_first_eligible_variants": 32,
+  "split_min_b": 3,
+  "split_mode": "alternating",
+  "split_mode_design": true,
+  "split_modes": [
+    "alternating",
+    "design"
+  ],
+  "split_validation_variants": 121,
+  "synonymous_or_unkeyed_rows_excluded": 144,
+  "target_accept": 0.95,
+  "tau_prior_sd": 0.01
+}

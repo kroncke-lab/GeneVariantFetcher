@@ -1,0 +1,115 @@
+{
+  "arms": {
+    "current": {
+      "cleared": {
+        "affected:copied_carriers_onto_affected": 8,
+        "affected:figure_copied_phenotype": 1,
+        "affected:figure_incomplete_phenotype": 1,
+        "affected:unsourced_zero_affected": 1,
+        "unaffected:implied_unaffected_zero": 1,
+        "unaffected:unsourced_zero_without_closed_cohort": 2
+      },
+      "cleared_verdicts": {
+        "affected:copied_carriers_onto_affected": {
+          "exact": 7,
+          "unmatched": 0,
+          "wrong": 1
+        },
+        "affected:figure_copied_phenotype": {
+          "exact": 1,
+          "unmatched": 0,
+          "wrong": 0
+        },
+        "affected:figure_incomplete_phenotype": {
+          "exact": 0,
+          "unmatched": 0,
+          "wrong": 1
+        },
+        "affected:unsourced_zero_affected": {
+          "exact": 1,
+          "unmatched": 0,
+          "wrong": 0
+        },
+        "unaffected:implied_unaffected_zero": {
+          "exact": 1,
+          "unmatched": 0,
+          "wrong": 0
+        },
+        "unaffected:unsourced_zero_without_closed_cohort": {
+          "exact": 2,
+          "unmatched": 0,
+          "wrong": 0
+        }
+      },
+      "fields": {
+        "affected": {
+          "errors": 7,
+          "exact": 38,
+          "mae": 0.2,
+          "precision": 0.8444444444444444,
+          "supplied": 45
+        },
+        "carriers": {
+          "errors": 23,
+          "exact": 184,
+          "mae": 0.1932367149758454,
+          "precision": 0.8888888888888888,
+          "supplied": 207
+        },
+        "unaffected": {
+          "errors": 6,
+          "exact": 19,
+          "mae": 0.36,
+          "precision": 0.76,
+          "supplied": 25
+        }
+      },
+      "identity": {
+        "counted_extra_precision": 0.9787985865724381,
+        "counted_extra_rows": 12,
+        "fn": 78,
+        "fp": 282,
+        "raw_precision": 0.6626794258373205,
+        "recall": 0.8765822784810127,
+        "tp": 554
+      }
+    },
+    "none": {
+      "cleared": {},
+      "cleared_verdicts": {},
+      "fields": {
+        "affected": {
+          "errors": 9,
+          "exact": 47,
+          "mae": 0.32142857142857145,
+          "precision": 0.8392857142857143,
+          "supplied": 56
+        },
+        "carriers": {
+          "errors": 23,
+          "exact": 184,
+          "mae": 0.1932367149758454,
+          "precision": 0.8888888888888888,
+          "supplied": 207
+        },
+        "unaffected": {
+          "errors": 6,
+          "exact": 22,
+          "mae": 0.32142857142857145,
+          "precision": 0.7857142857142857,
+          "supplied": 28
+        }
+      },
+      "identity": {
+        "counted_extra_precision": 0.9787985865724381,
+        "counted_extra_rows": 12,
+        "fn": 78,
+        "fp": 282,
+        "raw_precision": 0.6626794258373205,
+        "recall": 0.8765822784810127,
+        "tp": 554
+      }
+    }
+  },
+  "run_dir": "benchmarks/codex_paper_eval/runs/20260824_aha_table_sourcebound_gold118"
+}

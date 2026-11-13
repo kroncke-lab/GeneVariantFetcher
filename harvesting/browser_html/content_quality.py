@@ -167,9 +167,6 @@ def _body_content_chars(text: str, min_para_line_chars: int = 80) -> int:
     return total
 
 
-# Kept for back-compat with any external caller that imported the old name.
-
-
 def _detect_repeated_line_padding(
     text: str, min_line_chars: int = 20, min_repeats: int = 5
 ) -> Tuple[bool, int, str]:

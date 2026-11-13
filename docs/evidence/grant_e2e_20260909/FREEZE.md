@@ -178,6 +178,21 @@ Papers that still fail after the retry pass are counted in each shard's
    database and applied variantFeatures enrichment, the wrong-gene false-positive
    quarantine and the trust gate through the normal pipeline. No database was
    hand-assembled and nothing bypassed the acceptance gate.
+10. Report-generator fixes for the protocol arm (2026-09-12 16:25,
+   `make_report.py` only; no fit, metric or figure input changed). The protocol
+   branch added in deviation 8 printed its own model table but execution still
+   fell through to the hierarchical table below it, which indexes
+   `sigma_mean` — so every `<GENE>_protocol` report raised `KeyError` and no
+   REPORT.md was written for any gene, while the fits, metrics and CSVs were all
+   produced normally. Three changes: the hierarchical model table is now guarded
+   by `lvl != "protocol"`; the held-out metrics row renders missing
+   `calibration_slope` / `lpd_per_row` as `—` instead of raising; and
+   `fit_protocol.py` now emits `share_literature_fraction_ge_0_5` in its
+   common-variant check, which the report reads directly (backfilled into the
+   five existing `fit_summary.json` files from their own
+   `common_variant_check.csv`, no refitting). All five protocol reports and their
+   figures regenerated and re-copied. Every number previously quoted from
+   `fit_summary.json` and the CSVs is unaffected.
 
 ## Runs
 

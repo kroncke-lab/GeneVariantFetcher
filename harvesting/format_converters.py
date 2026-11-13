@@ -642,32 +642,9 @@ class FormatConverter:
             Markdown formatted tables
         """
         try:
-            xl_file = pd.ExcelFile(file_path)
-            markdown = ""
+            from utils.spreadsheet_tables import excel_markdown
 
-            for sheet_name in xl_file.sheet_names:
-                df = pd.read_excel(file_path, sheet_name=sheet_name)
-
-                if df.empty:
-                    continue
-
-                markdown += f"#### Sheet: {sheet_name}\n\n"
-
-                # NOTE: Previously truncated to 100 rows which silently dropped variant data
-                # from Excel supplements. Increased to 10000 to preserve full tables.
-                # Fix applied 2026-02-10 for GVF pipeline accuracy.
-                if len(df) > 10000:
-                    markdown += (
-                        f"*Note: Showing first 10000 rows of {len(df)} total rows*\n\n"
-                    )
-                    df_display = df.head(10000)
-                else:
-                    df_display = df
-
-                markdown += df_display.to_markdown(index=False)
-                markdown += "\n\n"
-
-            return markdown
+            return excel_markdown(Path(file_path))
         except Exception as e:
             print(f"    Error converting Excel {file_path}: {e}")
             return f"[Error converting Excel file: {e}]\n\n"
