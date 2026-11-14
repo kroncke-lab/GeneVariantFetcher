@@ -3788,12 +3788,14 @@ def main():
     # ========================================================================
     # STEP 4: Migrate extraction data
     # ========================================================================
+    failed_files = 0
     if not args.dry_run:
         migration_stats = migrate_extraction_directory(
             conn,
             extraction_dir,
             replace_existing_paper=not args.preserve_existing_paper,
         )
+        failed_files = migration_stats["failed"]
 
         logger.info("\n" + "=" * 80)
         logger.info("MIGRATION STATISTICS")
@@ -3803,9 +3805,9 @@ def main():
         logger.info(f"Failed: {migration_stats['failed']}")
 
         if migration_stats["errors"]:
-            logger.info("\nErrors:")
+            logger.error("\nErrors:")
             for error in migration_stats["errors"]:
-                logger.info(f"  - {error}")
+                logger.error(f"  - {error}")
     else:
         logger.info(
             f"[DRY RUN] Would migrate {len(list(extraction_dir.glob('*.json')))} JSON files"
@@ -3867,6 +3869,15 @@ def main():
                 logger.info(f"  - {error}")
 
     logger.info("\n" + "=" * 80)
+    if failed_files:
+        # Each failed file was rolled back, so the database is missing those
+        # papers: a nonzero exit keeps callers from treating it as complete.
+        logger.error(
+            f"✗ MIGRATION INCOMPLETE: {failed_files} extraction file(s) failed "
+            f"to import; {db_path} is missing those papers"
+        )
+        logger.info("=" * 80)
+        return 1
     logger.info("✓ MIGRATION COMPLETE")
     logger.info("=" * 80)
 

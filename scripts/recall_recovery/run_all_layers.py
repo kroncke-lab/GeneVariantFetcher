@@ -14,6 +14,12 @@ runs and writes progression/QC artifacts.
                    v12 baseline was only ever produced for KCNH2 and is NOT
                    cold-start capability.
 
+A child step that fails (a layer script or its scoring run exits nonzero, or a
+requested v12 merge is refused) is recorded under ``failures`` in
+progression.json, and the driver exits ``EXIT_LAYER_FAILURES`` after writing
+every progression artifact, so callers keep the partial progression but never
+read it as a complete recovery pass.
+
 Usage::
 
     # KCNH2 — opt in to the consolidated baseline merge
@@ -49,6 +55,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 logger = logging.getLogger("run_all_layers")
 
+# Exit status after every progression artifact was written but at least one
+# child step failed; progression.json lists them under "failures".
+EXIT_LAYER_FAILURES = 3
+
+LAYERS = ("clinvar", "pubtator", "figures")
+
+
+def _exit_error(script: str, result: subprocess.CompletedProcess) -> Optional[str]:
+    """Describe a nonzero child exit, or None when the child succeeded."""
+    if result.returncode == 0:
+        return None
+    return f"{script} exited {result.returncode}"
+
 
 # ---------------------------------------------------------------------------
 # Scoring
@@ -60,8 +79,8 @@ def score_layer(
     db: Path,
     gold: Path,
     outdir: Path,
-) -> dict:
-    """Run the recall suite and return the aggregate-recall dict."""
+) -> tuple[dict, Optional[str]]:
+    """Run the recall suite; return (aggregate-recall dict, error or None)."""
     outdir.mkdir(parents=True, exist_ok=True)
     # The recall suite's --gold-dir is the PACKAGE ROOT (parent of normalized/),
     # not the normalized dir itself.
@@ -95,20 +114,22 @@ def score_layer(
     ]
     logger.info("score → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0:
+    error = _exit_error("run_recall_suite.py", result)
+    if error:
         logger.error("run_recall_suite.py failed: %s", result.stderr[-400:])
-        return {}
+        return {}, error
     summary_path = outdir / "summary.json"
     if not summary_path.exists():
         logger.error("no summary.json under %s", outdir)
-        return {}
+        return {}, f"run_recall_suite.py wrote no summary.json under {outdir}"
     data = json.loads(summary_path.read_text())
     agg = data.get("aggregate_recall", {})
-    return {k: v.get("recall") for k, v in agg.items() if isinstance(v, dict)}
+    return {k: v.get("recall") for k, v in agg.items() if isinstance(v, dict)}, None
 
 
 # ---------------------------------------------------------------------------
-# Layer runners
+# Layer runners. Each returns its parsed summary; a failed child also carries
+# an "error" string so main() can record it.
 # ---------------------------------------------------------------------------
 
 
@@ -128,8 +149,10 @@ def run_clinvar(gene: str, db: Path, gold: Optional[Path], pmid_source: str) -> 
     logger.info("clinvar → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     logger.debug("stdout: %s", result.stdout)
-    if result.returncode != 0:
+    error = _exit_error("ingest_clinvar.py", result)
+    if error:
         logger.error("ingest_clinvar failed: %s", result.stderr[-400:])
+        return {"added": None, "error": error}
     try:
         return json.loads(result.stdout.strip().splitlines()[-1])
     except Exception:
@@ -152,8 +175,10 @@ def run_pubtator(gene: str, db: Path, gold: Optional[Path], pmid_source: str) ->
     logger.info("pubtator → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     logger.debug("stdout: %s", result.stdout)
-    if result.returncode != 0:
+    error = _exit_error("ingest_pubtator.py", result)
+    if error:
         logger.error("ingest_pubtator failed: %s", result.stderr[-400:])
+        return {"added": None, "error": error}
     try:
         return json.loads(result.stdout.strip().splitlines()[-1])
     except Exception:
@@ -181,12 +206,18 @@ def run_figures(gene: str, db: Path, pmc_dir: Optional[Path], out: Path) -> dict
     logger.info("figures → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     logger.debug("stdout (tail): %s", result.stdout[-600:])
-    if result.returncode != 0:
+    error = _exit_error("extract_figure_variants.py", result)
+    if error:
         logger.error("extract_figure_variants failed: %s", result.stderr[-400:])
     summary_path = out / "summary.json"
-    if summary_path.exists():
-        return json.loads(summary_path.read_text())
-    return {"added": None}
+    info = (
+        json.loads(summary_path.read_text())
+        if summary_path.exists()
+        else {"added": None}
+    )
+    if error:
+        info["error"] = error
+    return info
 
 
 def run_v12_merge(gene: str, db: Path, gold: Path, v12_db: Path) -> dict:
@@ -197,10 +228,10 @@ def run_v12_merge(gene: str, db: Path, gold: Path, v12_db: Path) -> dict:
             "be mis-leading.",
             gene,
         )
-        return {"refused": True}
+        return {"refused": True, "error": f"v12 merge refused for {gene}"}
     if not v12_db.exists():
         logger.error("v12 db not found: %s", v12_db)
-        return {"refused": True}
+        return {"refused": True, "error": f"v12 db not found: {v12_db}"}
     # Build the gold pmids file the merger expects
     gold_pmids = sorted(
         {r["pmid"] for r in csv.DictReader(open(gold)) if r.get("pmid")}
@@ -221,9 +252,12 @@ def run_v12_merge(gene: str, db: Path, gold: Path, v12_db: Path) -> dict:
     logger.info("v12_merge → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     Path(gold_pmids_path).unlink(missing_ok=True)
-    if result.returncode != 0:
+    info = {"stdout_tail": result.stdout[-400:]}
+    error = _exit_error("merge_v12_db.py", result)
+    if error:
         logger.error("merge_v12_db failed: %s", result.stderr[-400:])
-    return {"stdout_tail": result.stdout[-400:]}
+        info["error"] = error
+    return info
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +306,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--skip",
         action="append",
         default=[],
+        choices=LAYERS,
         help="Layer to skip: clinvar, pubtator, figures",
     )
     p.add_argument(
@@ -333,13 +368,18 @@ def main() -> int:
     outdir.mkdir(parents=True, exist_ok=True)
 
     progression: list[dict] = []
+    failures: list[str] = []
+
+    def layer_failed(name: str, info: dict) -> None:
+        if info.get("error"):
+            failures.append(f"{name} layer: {info['error']}")
 
     def record(label: str, extra: Optional[dict] = None) -> None:
-        recall = (
-            score_layer(gene, db, gold, outdir / f"score_{label}")
-            if scoring_enabled and gold
-            else {}
-        )
+        recall: dict = {}
+        if scoring_enabled and gold:
+            recall, error = score_layer(gene, db, gold, outdir / f"score_{label}")
+            if error:
+                failures.append(f"{label} scoring: {error}")
         row = {
             "layer": label,
             **{
@@ -364,18 +404,23 @@ def main() -> int:
 
     if "clinvar" not in skip:
         info = run_clinvar(gene, db, gold, pmid_source)
+        layer_failed("clinvar", info)
         record("1_clinvar", extra={"clinvar_added": info.get("added")})
     if "pubtator" not in skip:
         info = run_pubtator(gene, db, gold, pmid_source)
+        layer_failed("pubtator", info)
         record("2_pubtator", extra={"pubtator_added": info.get("added")})
     if "figures" not in skip:
         info = run_figures(gene, db, pmc_dir, outdir / "figure_reads")
+        layer_failed("figures", info)
         record("3_figures", extra={"figures_added": info.get("total_db_added")})
     if v12:
         if not gold:
             logger.error("Skipping v12 merge because --gold is required for gold PMIDs")
+            failures.append("v12_merge layer: --with-v12 requires --gold")
         else:
             info = run_v12_merge(gene, db, gold, v12)
+            layer_failed("v12_merge", info)
             record("4_v12_merge", extra={"v12": str(v12)})
 
     summary = {
@@ -388,6 +433,7 @@ def main() -> int:
         "enrichment_pmid_source": pmid_source,
         "scoring_enabled": scoring_enabled,
         "progression": progression,
+        "failures": failures,
     }
     (outdir / "progression.json").write_text(json.dumps(summary, indent=2))
 
@@ -411,6 +457,10 @@ def main() -> int:
             w.writerow(row)
 
     print(json.dumps(summary, indent=2))
+    if failures:
+        for failure in failures:
+            logger.error("recovery layer failure: %s", failure)
+        return EXIT_LAYER_FAILURES
     return 0
 
 

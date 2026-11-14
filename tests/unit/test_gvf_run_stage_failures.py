@@ -36,14 +36,14 @@ def _report(
 
 def test_report_surfaces_stage_failures(tmp_path):
     text = _report(tmp_path, ["recovery layers (run_all_layers.py) exited 1"])
-    assert "## Stage Warnings" in text
+    assert "## Stage Failures" in text
     assert "run_all_layers.py) exited 1" in text
-    assert "completed with warnings" in text
+    assert "INCOMPLETE — 1 stage failure(s)" in text
 
 
 def test_report_clean_when_no_stage_failures(tmp_path):
     text = _report(tmp_path, [])
-    assert "## Stage Warnings" not in text
+    assert "## Stage Failures" not in text
     assert "all stages ok" in text
 
 

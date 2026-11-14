@@ -13,9 +13,11 @@ import requests
 
 
 def _ncbi_email() -> str:
-    email = os.environ.get("ENTREZ_EMAIL") or os.environ.get("NCBI_EMAIL")
+    # NCBI_EMAIL wins over its ENTREZ_EMAIL alias, so the address gvf-run sets
+    # from --email is the one recovery reports to NCBI.
+    email = os.environ.get("NCBI_EMAIL") or os.environ.get("ENTREZ_EMAIL")
     if not email:
-        raise RuntimeError("Set ENTREZ_EMAIL or NCBI_EMAIL before querying NCBI.")
+        raise RuntimeError("Set NCBI_EMAIL (or ENTREZ_EMAIL) before querying NCBI.")
     return email
 
 

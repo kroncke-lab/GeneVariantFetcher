@@ -61,6 +61,26 @@ def test_run_directory_override_keeps_the_self_contained_layout(tmp_path, monkey
     assert common.resolve_gene_db("KCNH2", db) == db
 
 
+def test_status_without_a_current_database_asks_for_the_path(tmp_path, monkeypatch):
+    # RECALL_STATUS lists its databases under a historical heading only.
+    status = tmp_path / "RECALL_STATUS.md"
+    status.write_text(
+        "## Historical all-paper baseline (pre-lock; not current headline)\n"
+        "- `validation_runs/canonical_baseline/KCNH2.db`\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(common, "STATUS_DOC", status)
+    monkeypatch.setattr(common, "REPO_ROOT", tmp_path)
+    monkeypatch.delenv(common.RUN_DIR_ENV, raising=False)
+
+    with pytest.raises(SystemExit) as excinfo:
+        common.resolve_gene_db("kcnh2")
+
+    message = str(excinfo.value)
+    assert "--db path/to/KCNH2.db" in message
+    assert common.STATUS_DB_HEADING in message
+
+
 def test_missing_status_target_fails_with_actionable_message(tmp_path, monkeypatch):
     status = tmp_path / "RECALL_STATUS.md"
     status.write_text(

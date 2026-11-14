@@ -106,6 +106,10 @@ def _corpus_bridge_cmd(gene: str, corpus: Path, harvest: Path) -> list[str]:
 
 def _score(gene: str, db: Path, gold_dir: Path, outdir: Path) -> dict | None:
     outdir.mkdir(parents=True, exist_ok=True)
+    # run_recall_suite.py takes the gold PACKAGE ROOT (it appends normalized/);
+    # accept the normalized/ directory itself too.
+    if gold_dir.name == "normalized":
+        gold_dir = gold_dir.parent
     cmd = [
         PY,
         str(REPO / "scripts" / "run_recall_suite.py"),
@@ -114,6 +118,8 @@ def _score(gene: str, db: Path, gold_dir: Path, outdir: Path) -> dict | None:
         gene,
         "--db",
         f"{gene}={db}",
+        "--gold-dir",
+        str(gold_dir),
         "--outdir",
         str(outdir),
         # This land diagnostic mutates/rebuilds rows without recomposing trust.
@@ -297,12 +303,15 @@ def _promotion_decision(
 
 def _land(
     gene: str, canonical_db: Path, staged_dir: Path, changed_pmids: list[str]
-) -> Path:
+) -> tuple[Path, list[str]]:
     """Surgically inject re-extracted papers into a copy of the canonical DB.
 
     Preserves layer (clinvar/pubtator/figure) variant_papers rows; replaces each
     paper's extraction-origin penetrance/individual/variant_papers with the fresh
-    (supplement-folded) re-extraction. Returns the path to the injected copy.
+    (supplement-folded) re-extraction. Each paper lands inside its own
+    SAVEPOINT: a paper whose staged JSON is missing or fails to import keeps its
+    canonical rows. Returns the injected copy and one message per paper that did
+    not land.
     """
     from harvesting.migrate_to_sqlite import (
         migrate_extraction_file,
@@ -314,25 +323,53 @@ def _land(
     con = create_database_schema(str(out))  # idempotent + ALTERs any missing columns
     cur = con.cursor()
     recovery_layer = _recovery_layer_predicate(con)
-    for pm in changed_pmids:
-        js = staged_dir / f"{gene}_PMID_{pm}.json"
-        if not js.exists():
-            continue
-        cur.execute(
-            "DELETE FROM age_dependent_penetrance WHERE penetrance_id IN "
-            "(SELECT penetrance_id FROM penetrance_data WHERE pmid=?)",
-            (pm,),
-        )
-        cur.execute("DELETE FROM penetrance_data WHERE pmid=?", (pm,))
-        cur.execute("DELETE FROM individual_records WHERE pmid=?", (pm,))
-        cur.execute(
-            f"DELETE FROM variant_papers WHERE pmid=? AND NOT {recovery_layer}",
-            (pm,),
-        )
-        migrate_extraction_file(cur, js, replace_existing_paper=True)
-    con.commit()
-    con.close()
-    return out
+    failures: list[str] = []
+    prev_isolation = con.isolation_level
+    con.isolation_level = None
+    try:
+        cur.execute("BEGIN")
+        for idx, pm in enumerate(changed_pmids):
+            js = staged_dir / f"{gene}_PMID_{pm}.json"
+            if not js.exists():
+                failures.append(f"PMID {pm}: staged extraction {js} is missing")
+                continue
+            savepoint = f"gvf_land_{idx}"
+            cur.execute(f"SAVEPOINT {savepoint}")
+            cur.execute(
+                "DELETE FROM age_dependent_penetrance WHERE penetrance_id IN "
+                "(SELECT penetrance_id FROM penetrance_data WHERE pmid=?)",
+                (pm,),
+            )
+            cur.execute("DELETE FROM penetrance_data WHERE pmid=?", (pm,))
+            cur.execute("DELETE FROM individual_records WHERE pmid=?", (pm,))
+            cur.execute(
+                f"DELETE FROM variant_papers WHERE pmid=? AND NOT {recovery_layer}",
+                (pm,),
+            )
+            ok, message = migrate_extraction_file(cur, js, replace_existing_paper=True)
+            if not ok:
+                # Restore the canonical rows the deletes above removed.
+                cur.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                failures.append(f"PMID {pm}: {message}")
+            cur.execute(f"RELEASE SAVEPOINT {savepoint}")
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.isolation_level = prev_isolation
+        con.close()
+    return out, failures
+
+
+def _incomplete_land_message(failures: list[str]) -> str:
+    """Explain why a land with failed papers is never promoted."""
+    lines = [
+        f"\nLand INCOMPLETE: {len(failures)} paper(s) did not import and kept "
+        "their canonical rows. Not promoting; canonical untouched."
+    ]
+    lines.extend(f"  - {failure}" for failure in failures)
+    return "\n".join(lines)
 
 
 def _changed_pmids(refresh_summary: Path) -> list[str]:
@@ -448,7 +485,12 @@ def main() -> int:
         if refresh_dir is None:
             print("Cannot land: no refresh dir found.")
             return 1
-        landed = _land(gene, canonical_db, refresh_dir / "staged_extractions", changed)
+        landed, land_failures = _land(
+            gene, canonical_db, refresh_dir / "staged_extractions", changed
+        )
+        if land_failures:
+            print(_incomplete_land_message(land_failures))
+            return 1
         landed_summary = _score(gene, landed, gold_dir, work / "score_landed")
         lm, lg = _uniqv(landed_summary)
         lr, _lrg = _rows(landed_summary)

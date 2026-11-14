@@ -27,13 +27,23 @@ credential details live in `docs/API_KEYS.md`.
 source .venv/bin/activate
 ```
 
-Recommended credentials:
+Required for any run:
 
-- `NCBI_EMAIL` and `NCBI_API_KEY`: higher rate limits for PubMed, ClinVar, and metadata calls.
-- One LLM provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Azure AI/OpenAI credentials):
-  table/figure extraction and Tier 2 triage.
-- `ELSEVIER_INSTTOKEN`: major gain for Elsevier-hosted full text and figures when institutional access is allowed.
-- `WILEY_API_KEY` and `SPRINGER_API_KEY`: improves publisher full-text and supplement recovery.
+- One LLM provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Azure AI/OpenAI
+  credentials) with the matching `MODEL_PROVIDER`: table/figure extraction and
+  Tier 2 triage.
+- An NCBI email, passed as `--email` (it sets `NCBI_EMAIL` for the run).
+
+Optional, each widening which papers arrive as full text:
+
+- `NCBI_API_KEY`: higher rate limits for PubMed, ClinVar, and metadata calls.
+- `ELSEVIER_API_KEY` + `ELSEVIER_INSTTOKEN`: Elsevier-hosted full text,
+  supplements and figures when institutional access is allowed.
+- `WILEY_API_KEY` and `SPRINGER_API_KEY`: publisher full-text and supplement
+  recovery.
+- A library EZproxy (`GVF_EZPROXY_HOST`): Cloudflare-fronted subscription
+  publishers. See the EZproxy section of `docs/API_KEYS.md`.
+- `VARIANTFEATURES_DB`: the wrong-gene false-positive quarantine (Step 3.6).
 
 Do not use SSO cookie scraping or institutional paywall credentials unless the run policy explicitly allows it.
 
@@ -50,13 +60,17 @@ production path is `gvf-run`.
 gvf gvf-run GENE --email "$NCBI_EMAIL" --output results/
 ```
 
-With source recovery on and no `--pmid-file`, `gvf-run` first probes live
-institutional access through EZproxy and stops with exit code 5 before
-extraction when EZproxy is not configured or its session cookie is missing or
-expired. When the run policy excludes institutional access, add
-`--allow-degraded-institutional` (paywalled papers stay abstract-only and the
-run is recorded as degraded) or `--no-source-recovery`; `GVF_PREFLIGHT_SKIP=1`
-skips the probe.
+With no library proxy configured, the run is an open-access run: it logs that
+at the start, does not probe, completes, and lists every paper left
+abstract-only, with the reason, in `results/GENE/<timestamp>/source_qc/not_acquired.csv`.
+When the run policy excludes institutional access, leave `GVF_EZPROXY_HOST` /
+`GVF_EZPROXY_PREFIX` unset. With a proxy configured, source recovery on and no
+`--pmid-file`, `gvf-run` first checks the proxy live and stops with exit code 5
+before extraction when its session cookie is missing or expired, printing the
+commands that refresh it; `--allow-degraded-institutional` proceeds anyway and
+records the run as degraded.
+
+A misspelled `--skip` token stops the run before any work starts.
 
 The workflow should discover PMIDs through PubMind and PubMed (Europe PMC is added only when `USE_EUROPEPMC=1`), then write `results/GENE/<timestamp>/GENE_pmids.txt`.
 
@@ -84,8 +98,14 @@ The harvester should reuse non-empty `pmc_fulltext/*_FULL_CONTEXT.md` files and 
 ## 5. Verify Migration And Refresh Recovered Source
 
 `gvf-run` performs extraction, aggregation, migration, recovery layers, trust,
-and reporting. Check that its final DB has non-zero `papers`, `variants`,
-`variant_papers`, and, for clinical papers, `individual_records` or
+and reporting. It ends with a `GVF RUN SUMMARY` block (also at the top of
+`RUN_REPORT.md` and under `summary` in `RUN_STATUS.json`): papers discovered,
+passing the filters, landing full text, extracted and in the database, every
+stage failure and warning, and where to look. Exit code 3 means the run
+finished but a completeness-affecting stage failed — for example a recovery
+layer, or extraction files that failed to import into SQLite — so the
+database may be missing data. Check that its final DB has non-zero `papers`,
+`variants`, `variant_papers`, and, for clinical papers, `individual_records` or
 `penetrance_data`.
 
 If source recovery lands after the initial run, do not patch SQLite rows
@@ -102,7 +122,9 @@ This selects stale or under-counted PMIDs from reusable source files, rewrites
 canonical extraction JSONs, rebuilds a fresh DB from the complete extraction
 directory, then runs DB-observed recovery layers. A gold standard is optional;
 without one, recall scoring is skipped but the same ClinVar, PubTator, and
-figure recovery layers still run.
+figure recovery layers still run. When an extraction file fails to import or a
+recovery layer fails, the refresh exits 3, lists why under `incomplete` in its
+`refresh_summary.json`, and `--replace-db` leaves the run's DB untouched.
 
 `gvf-run` also writes a no-gold source QC bundle under
 `results/GENE/<timestamp>/source_qc/`:
@@ -121,6 +143,12 @@ figure recovery layers still run.
   `scripts/fetch_elsevier_supplements.py --input`.
 - `source_override.csv`: PMIDs with usable source text that should be replayed
   with `refresh_run_db.py --source-override-csv`.
+- `linked_supplement_report.csv` (source recovery): per-paper outcome of
+  linked-supplement recovery. A paper that already holds some supplements but
+  lacks other advertised files is listed as `partial_set_not_topped_up` and
+  counted in the run summary; `scripts/fetch_linked_supplements.py
+  --include-partial` fetches the rest, but can fetch a file already present
+  under another name, so review the fold before re-extracting.
 - `source_acquisition_summary.json`: coverage for usable full text, selected
   fetch PMIDs, selected source-refresh PMIDs, manual/blocked PMIDs, and
   zero-variant full-text PMIDs. It also counts
@@ -216,6 +244,10 @@ python scripts/recall_recovery/run_all_layers.py \
   --pmc-dir results/GENE/<timestamp>/pmc_fulltext \
   --backup
 ```
+
+When a layer script or its scoring fails, the driver still writes its
+progression files, lists the failure under `failures` in `progression.json`,
+and exits 3; `gvf-run` records each one as a stage failure.
 
 The layer driver uses DB-observed PMIDs by default:
 

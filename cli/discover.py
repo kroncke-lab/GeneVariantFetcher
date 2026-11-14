@@ -34,6 +34,20 @@ from utils.logging_utils import get_logger, setup_logging
 
 logger = get_logger(__name__)
 
+# Header of every <GENE>_discover.csv, including the empty result, so readers
+# see the same columns whether or not discovery found anything.
+DISCOVER_COLUMNS = (
+    "pmid",
+    "passed_filters",
+    "title",
+    "abstract_snippet",
+    "relevance_score",
+    "data_type",
+    "reason",
+    "year",
+    "journal",
+)
+
 
 def _classify_data_type(reason: str) -> str:
     """Best-effort label for the kind of data the Tier-2 LLM said the paper has.
@@ -159,10 +173,7 @@ def run_discover(
     logger.info("Discovered %d unique PMIDs", len(pmids))
     if not pmids:
         csv_path = gene_dir / f"{gene_symbol}_discover.csv"
-        csv_path.write_text(
-            "pmid,title,abstract_snippet,relevance_score,data_type,reason,year,journal\n",
-            encoding="utf-8",
-        )
+        csv_path.write_text(",".join(DISCOVER_COLUMNS) + "\n", encoding="utf-8")
         logger.warning("No PMIDs found — wrote empty CSV at %s", csv_path)
         return csv_path
 
@@ -211,19 +222,7 @@ def run_discover(
     rows = 0
     with csv_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
-        writer.writerow(
-            [
-                "pmid",
-                "passed_filters",
-                "title",
-                "abstract_snippet",
-                "relevance_score",
-                "data_type",
-                "reason",
-                "year",
-                "journal",
-            ]
-        )
+        writer.writerow(DISCOVER_COLUMNS)
         for pmid in pmids:
             record_path = abstract_records.get(pmid)
             title = ""

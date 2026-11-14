@@ -191,7 +191,10 @@ def main() -> int:
 
     # 4. surgical inject + score + gated promote
     staged = refresh_dir / "staged_extractions"
-    landed = RR._land(gene, canonical_db, staged, accepted)
+    landed, land_failures = RR._land(gene, canonical_db, staged, accepted)
+    if land_failures:
+        print(RR._incomplete_land_message(land_failures))
+        return 1
     before, (bm, _bg), (br, _brg) = _score_uniqv_rows(
         gene, canonical_db, gold_dir, work / "score_before"
     )

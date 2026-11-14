@@ -28,17 +28,27 @@ def _build_supplement_markdown(
     converter: Any,
     logger: Any,
     pmid: str,
-) -> str:
-    """Build supplement markdown for mixed supplement metadata/file inputs."""
+) -> Tuple[str, int, int]:
+    """Build supplement markdown for mixed supplement metadata/file inputs.
+
+    Returns ``(markdown, downloaded, advertised)``. A dict entry is a link the
+    publisher page advertised, not a file: it is written as a ``_link_:`` line
+    (the form ``scripts/fetch_linked_supplements.py`` reads back to fetch it)
+    and counted as advertised, never as downloaded. Only a file converted to
+    text counts as downloaded.
+    """
     supplement_markdown = ""
+    downloaded = 0
+    advertised = 0
     for supp_file in supp_files:
         try:
             if isinstance(supp_file, dict):
                 supp_name = supp_file.get("name", "supplement")
                 supp_url = supp_file.get("url", "")
                 supplement_markdown += (
-                    f"\n\n## Supplement: {supp_name}\n\n[Available at: {supp_url}]\n"
+                    f"\n\n## Supplement: {supp_name}\n\n_link_: {supp_url}\n"
                 )
+                advertised += 1
                 continue
 
             supp_path = Path(supp_file)
@@ -48,10 +58,11 @@ def _build_supplement_markdown(
                     supplement_markdown += (
                         f"\n\n## Supplement: {supp_path.name}\n\n{supp_md}"
                     )
+                    downloaded += 1
         except (TypeError, ValueError) as exc:
             logger.warning(f"Skipping supplement for PMID {pmid}: {exc}")
             continue
-    return supplement_markdown
+    return supplement_markdown, downloaded, advertised
 
 
 def initialize_free_text_access(
@@ -150,16 +161,21 @@ def initialize_free_text_access(
 
         if main_markdown:
             supp_files = doi_resolver.resolve_and_scrape_supplements(doi, pmid, scraper)
-            supplement_markdown = _build_supplement_markdown(
+            supplement_markdown, downloaded, advertised = _build_supplement_markdown(
                 supp_files=supp_files, converter=converter, logger=logger, pmid=pmid
             )
+            if advertised:
+                print(
+                    f"  - {advertised} advertised supplement(s) not downloaded; "
+                    "recorded as _link_ lines for linked-supplement recovery"
+                )
             output_file, unified_content = write_free_text_output(
                 output_dir=output_dir,
                 success_log=success_log,
                 pmid=pmid,
                 main_markdown=main_markdown,
                 supplement_markdown=supplement_markdown,
-                downloaded_count=len(supp_files),
+                downloaded_count=downloaded,
                 source=publisher_api_fallback_source(),
                 write_pmid_status=write_pmid_status,
                 download_label="Downloaded via publisher API",

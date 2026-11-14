@@ -124,9 +124,10 @@ def _fake_extract_factory(captured: dict, name: str = "run1"):
 def test_full_run_blocks_when_institutional_access_degraded(
     tmp_path: Path, monkeypatch
 ):
-    """A full-dataset run (source_recovery on, no --pmid-file) must HALT at the
-    institutional preflight when EZproxy is unconfigured — before any extraction —
-    rather than silently harvesting abstract-only. This is the guard's whole point.
+    """A full-dataset run (source_recovery on, no --pmid-file) with an EZproxy
+    configured must HALT at the institutional preflight when the proxy session is
+    not live — before any extraction — rather than silently harvesting
+    abstract-only. This is the guard's whole point.
     """
     # Run the real guard, but mock the probe to report degraded access. The live
     # probe is non-deterministic (network) and run_gvf_pipeline reloads .env at
@@ -135,6 +136,7 @@ def test_full_run_blocks_when_institutional_access_degraded(
     # test_institutional_preflight.py; here we assert a should_block report HALTS
     # the run before extraction.
     monkeypatch.delenv("GVF_PREFLIGHT_SKIP", raising=False)
+    monkeypatch.setattr(gvf_run, "_institutional_proxy_configured", lambda: True)
     import cli.institutional_preflight as ip
 
     monkeypatch.setattr(
@@ -170,6 +172,7 @@ def test_allow_degraded_institutional_overrides_block(tmp_path: Path, monkeypatc
     RUN_STATUS.json) so it is never a silent success.
     """
     monkeypatch.delenv("GVF_PREFLIGHT_SKIP", raising=False)
+    monkeypatch.setattr(gvf_run, "_institutional_proxy_configured", lambda: True)
     import cli.institutional_preflight as ip
 
     monkeypatch.setattr(
@@ -229,6 +232,7 @@ def test_allow_degraded_institutional_overrides_block(tmp_path: Path, monkeypatc
     assert rc == gvf_run.EXIT_STAGE_WARNINGS
     status = json.loads((output / "TESTGENE" / "run1" / "RUN_STATUS.json").read_text())
     assert any("institutional access degraded" in f for f in status["stage_failures"])
+    assert status["summary"]["institutional_access"]["mode"] == "degraded"
 
 
 def test_pipeline_completes_and_writes_report(tmp_path: Path, monkeypatch):
@@ -297,8 +301,6 @@ def test_gold_free_run_never_discovers_or_passes_gold_to_layers(
         skip=[
             "source-qc",
             "count-repair",
-            "phenotype-count-guard",
-            "claim-verification",
             "count-recovery",
             "vf-enrich",
             "trust-gate",

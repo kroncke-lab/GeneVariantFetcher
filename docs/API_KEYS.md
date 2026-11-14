@@ -16,7 +16,15 @@ How to obtain API keys for each service GVF uses, and what works without them.
 | **Elsevier Insttoken** | Recommended | Institutional | Highest-leverage unlock for subscription full text |
 | **Springer** | Optional | Depends on access plan | Springer/Nature routes; article access varies |
 | **Wiley** | Optional | Depends on TDM access | Wiley routes; subscription/access may be required |
+| **Library EZproxy** | Optional | Institutional | Cloudflare-fronted subscription publishers (Wiley, AHA, Karger, Sage, NEJM) |
 | **PMC** | No publisher key | Yes | Available archive articles; not all PubMed records |
+
+**Minimum for a first run:** one LLM provider key with the matching
+`MODEL_PROVIDER`, plus the email passed as `gvf gvf-run --email`. Everything
+else is optional and only changes which papers arrive as full text rather than
+abstract only. Without a library proxy the run is an open-access run: it
+completes and lists every paper it could not acquire, with the reason, in
+`<run>/source_qc/not_acquired.csv`.
 
 ## Required: One LLM Provider Key
 
@@ -91,6 +99,10 @@ This is just your email address, not an API key. NCBI uses it to contact you if 
 gvf extract KCNH2 --email you@institution.edu --output ./results
 ```
 
+`gvf gvf-run --email` sets `NCBI_EMAIL` for the whole run. `ENTREZ_EMAIL` and
+`ENTREZ_API_KEY` are accepted as aliases and read only when the `NCBI_*` name
+is unset.
+
 ---
 
 ## Recommended: NCBI API Key
@@ -136,12 +148,12 @@ NCBI_API_KEY=your-ncbi-api-key
 
 ### Insttoken
 
-The API key alone does not unlock many Vanderbilt-subscribed ScienceDirect
-articles. Institutional access can require an `X-ELS-Insttoken` header,
-configured as `ELSEVIER_INSTTOKEN`. Current measured blockers live in
+The API key alone does not unlock many subscribed ScienceDirect articles.
+Institutional access can require an `X-ELS-Insttoken` header, configured as
+`ELSEVIER_INSTTOKEN`. Current measured blockers live in
 [RECALL_STATUS.md](RECALL_STATUS.md), not this credential guide.
 
-Obtain it through Vanderbilt library/e-resources support or an approved
+Obtain it through your library's e-resources support or an approved
 ScienceDirect TDM workflow. Treat it like a credential.
 
 ### Configuration
@@ -230,6 +242,44 @@ supplements separately; publisher presence alone does not prove count coverage.
 
 ---
 
+## Optional: Library EZproxy (institutional access)
+
+**Purpose:** route Cloudflare-fronted subscription publishers (Wiley, AHA,
+Karger, Sage, NEJM) through your library's proxy, whose subscriber IP returns
+licensed full text and supplements.
+
+### Configuration
+
+```bash
+# In your .env file: your library's EZproxy login host (or the full prefix)
+GVF_EZPROXY_HOST=login.proxy.library.your-institution.edu
+# GVF_EZPROXY_PREFIX=https://login.proxy.library.your-institution.edu/login?url=
+# Optional: a cookies.txt exported from Chrome, for headless runs or when GVF
+# cannot read Chrome's cookie store
+# GVF_COOKIE_FILE=/absolute/path/to/cookies.txt
+```
+
+Sign in through the proxy once in Chrome, then check the session:
+`.venv/bin/python scripts/check_ezproxy.py` must exit 0.
+
+### How gvf-run uses it
+
+- **Not configured:** the run is an open-access run. It does not probe or
+  stop, uses open-access copies and your publisher API keys, and lists the
+  papers it could not acquire, with the reason, in
+  `<run>/source_qc/not_acquired.csv`. `RUN_STATUS.json` records
+  `summary.institutional_access.mode = "open_access"`.
+- **Configured, session live:** paywalled recovery goes through the proxy
+  (`mode = "institutional"`).
+- **Configured, session missing or expired:** the run stops before extraction
+  with exit code 5 and prints the refresh commands: sign in through the proxy
+  in Chrome, or after a one-time `scripts/ezproxy_relogin.py --bootstrap` run
+  `scripts/ezproxy_relogin.py` (both relogin commands need `GVF_COOKIE_FILE`),
+  then `scripts/check_ezproxy.py`. `--allow-degraded-institutional` proceeds
+  anyway and records the run as degraded (exit 3).
+
+---
+
 ## Free: PubMed Central (PMC)
 
 **No API key needed!**
@@ -255,8 +305,9 @@ completeness nor a fixed download percentage is guaranteed.
 
 `--no-source-recovery` skips the later recovery pass. It does not restrict
 ordinary harvesting to PMC. Start with the selected provider and NCBI email,
-then use the actual blocked-paper worklist to decide which publisher access
-would help. Keep provider-token usage and source availability as separate
+then use `<run>/source_qc/not_acquired.csv` (papers left abstract-only, with
+the reason) and the source-QC worklist to decide which publisher access would
+help. Keep provider-token usage and source availability as separate
 measurements.
 
 ---
@@ -266,10 +317,11 @@ measurements.
 Create a `.env` file in your GeneVariantFetcher directory:
 
 ```bash
-# === REQUIRED ===
+# === REQUIRED (gvf-run --email sets it for the run) ===
 NCBI_EMAIL=your-email@example.org
 
-# === REQUIRED: one LLM provider ===
+# === REQUIRED: one LLM provider, matching MODEL_PROVIDER ===
+MODEL_PROVIDER=anthropic
 ANTHROPIC_API_KEY=your-anthropic-key
 # OPENAI_API_KEY=sk-your-openai-key
 # AZURE_AI_API_KEY=your-azure-ai-key
@@ -282,6 +334,8 @@ SPRINGER_API_KEY=your-springer-key
 
 # === OPTIONAL ===
 WILEY_API_KEY=your-wiley-key
+# Library proxy; leave unset for an open-access run
+# GVF_EZPROXY_HOST=login.proxy.library.your-institution.edu
 
 # Private review-gold pipeline (project-owner provisioned)
 GVF_REVIEW_GOLD_TOKEN=your-machine-token
@@ -317,7 +371,8 @@ Service setting and the GVF GitHub Actions secret; rotate both together.
 
 ### Papers still missing
 
-1. Check `pmc_fulltext/paywalled_missing.csv` for blocked papers
+1. Check `source_qc/not_acquired.csv` (end of run) and
+   `pmc_fulltext/paywalled_missing.csv` (harvest time) for blocked papers
 2. Some papers require institutional access regardless of API keys
 3. Very recent papers may not be available yet
 

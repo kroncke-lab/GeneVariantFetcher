@@ -48,6 +48,51 @@ ARCHIVE_MAX_TOTAL_UNCOMPRESSED_BYTES = 1024 * 1024 * 1024
 ARCHIVE_SUFFIXES = frozenset({".zip"})
 
 
+def read_delimited_keeping_rows(file_path: Path, sep: str) -> pd.DataFrame:
+    """Parse a delimited supplement table without losing rows or fields.
+
+    In supplementary tables the rows with more fields than the header are
+    often the carrier rows, and ``pd.read_csv`` loses them two ways: when only
+    some rows are long it raises (``on_bad_lines="skip"`` would drop them
+    silently), and when every row has one extra field it turns the first field
+    into an index that ``to_markdown(index=False)`` never renders (R
+    ``write.table`` output, or a title line read as the header). A well-formed
+    file parses exactly as ``pd.read_csv`` would. The inferred index is kept
+    as a leading ``Unnamed: 0`` column, and a file with some long rows is
+    re-read with the header widened by ``Unnamed: N`` columns; the number of
+    long rows is logged.
+    """
+    try:
+        df = pd.read_csv(file_path, sep=sep, dtype=str)
+    except pd.errors.ParserError:
+        df = None
+    if df is not None:
+        if not isinstance(df.index, pd.RangeIndex):
+            df = df.rename_axis("Unnamed: 0").reset_index()
+        return df
+
+    import csv
+
+    with open(file_path, newline="", encoding="utf-8", errors="replace") as handle:
+        rows = list(csv.reader(handle, delimiter=sep))
+    lead = next((i for i, row in enumerate(rows) if row), 0)
+    header = rows[lead] if rows else []
+    width = max((len(row) for row in rows), default=0)
+    long_rows = sum(1 for row in rows[lead + 1 :] if len(row) > len(header))
+    logger.warning(
+        "%s: %d row(s) have more fields than the %d-column header; keeping "
+        "them with %d extra column(s)",
+        Path(file_path).name,
+        long_rows,
+        len(header),
+        width - len(header),
+    )
+    names = header + [f"Unnamed: {i}" for i in range(len(header), width)]
+    return pd.read_csv(
+        file_path, sep=sep, dtype=str, header=None, skiprows=lead + 1, names=names
+    )
+
+
 def _file_sha256(path: Path) -> Optional[str]:
     """Content digest of a file, or None when unreadable. Never raises."""
     import hashlib
@@ -1330,11 +1375,11 @@ class FormatConverter:
         """Convert a TSV file to markdown tables.
 
         Treats the file as tab-separated CSV. Rows with more fields than the
-        header are dropped without a warning (``on_bad_lines="skip"``). Falls
-        back to raw text only when pandas raises or the parsed frame is empty.
+        header are kept (see :func:`read_delimited_keeping_rows`). Falls back
+        to raw text only when pandas raises or the parsed frame is empty.
         """
         try:
-            df = pd.read_csv(file_path, sep="\t", dtype=str, on_bad_lines="skip")
+            df = read_delimited_keeping_rows(file_path, sep="\t")
             if df.empty:
                 return file_path.read_text(encoding="utf-8", errors="ignore") + "\n\n"
             if len(df) > 10000:
@@ -1589,7 +1634,7 @@ class FormatConverter:
                         md = self.pdf_to_markdown(nested)
                 elif ext in {".csv"}:
                     try:
-                        df = pd.read_csv(nested, dtype=str, on_bad_lines="skip")
+                        df = read_delimited_keeping_rows(nested, sep=",")
                         md = (
                             (df.to_markdown(index=False) + "\n\n")
                             if not df.empty

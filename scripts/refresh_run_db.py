@@ -47,6 +47,8 @@ from pipeline.count_provenance import (  # noqa: E402
 )
 from pipeline.extraction import ExpertExtractor  # noqa: E402
 from pipeline.source_quality import is_usable_fulltext_source  # noqa: E402
+from pipeline.steps import abstract_record_title  # noqa: E402
+from scripts.recall_recovery.run_all_layers import EXIT_LAYER_FAILURES  # noqa: E402
 from utils.legacy_notation import (  # noqa: E402
     normalize_legacy_notation,
     preserve_source_only_legacy_identity,
@@ -67,6 +69,11 @@ from utils.variant_normalizer import (  # noqa: E402
 )
 
 logger = logging.getLogger("refresh_run_db")
+
+# Exit status after refresh_summary.json was written but the refreshed DB is
+# incomplete (rolled-back imports or failed recovery layers); the summary's
+# "incomplete" list says why.
+EXIT_INCOMPLETE = 3
 
 DETERMINISTIC_ABSOLUTE_LIFT_OVERRIDE = 50
 
@@ -1244,6 +1251,19 @@ def reconcile_source_count_observations(
     }
 
 
+def _run_prompt_disease(run_dir: Path) -> str | None:
+    """Disease the run's extraction prompts used, from gene_disease_context.json."""
+    try:
+        context = json.loads(
+            (run_dir / "gene_disease_context.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return None
+    if not isinstance(context, dict):
+        return None
+    return context.get("prompt_disease") or context.get("requested_disease") or None
+
+
 def replay_candidates(
     *,
     candidates: list[ReplayCandidate],
@@ -1259,6 +1279,7 @@ def replay_candidates(
     explosion_min_new: int = 400,
     explosion_min_delta: int = 300,
     replay_models: list[str] | None = None,
+    run_dir: Path | None = None,
 ) -> dict[str, Any]:
     if dry_run:
         return {
@@ -1295,6 +1316,10 @@ def replay_candidates(
     source_evidence_merges: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
 
+    # The replay reads the run's own title and disease, as first extraction did.
+    context_dir = run_dir or harvest_dir.parent
+    disease = _run_prompt_disease(context_dir)
+
     for candidate in candidates:
         attempted += 1
         backup_file = backup_dir / candidate.output_file.name
@@ -1307,7 +1332,15 @@ def replay_candidates(
 
             text = candidate.source_file.read_text(encoding="utf-8", errors="replace")
             result = extractor.extract(
-                Paper(pmid=candidate.pmid, full_text=text, gene_symbol=gene)
+                Paper(
+                    pmid=candidate.pmid,
+                    title=abstract_record_title(
+                        context_dir / "abstract_json" / f"{candidate.pmid}.json"
+                    ),
+                    full_text=text,
+                    gene_symbol=gene,
+                    disease=disease,
+                )
             )
             if not result.success or not result.extracted_data:
                 raise RuntimeError(result.error or "empty extraction result")
@@ -1701,12 +1734,34 @@ def run_recovery_layers(
         cmd.extend(["--skip", layer])
     logger.info("recovery → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    summary_path = outdir / "progression.json"
+    if result.returncode == EXIT_LAYER_FAILURES and summary_path.exists():
+        # The driver finished and listed the layers that failed under
+        # "failures"; keep the partial recovery for main() to report.
+        return json.loads(summary_path.read_text(encoding="utf-8"))
     if result.returncode != 0:
         raise RuntimeError(result.stderr[-1000:] or result.stdout[-1000:])
-    summary_path = outdir / "progression.json"
     if summary_path.exists():
         return json.loads(summary_path.read_text(encoding="utf-8"))
     return {"outdir": str(outdir), "stdout_tail": result.stdout[-1000:]}
+
+
+def refresh_incomplete_reasons(
+    db_stats: Optional[dict[str, Any]],
+    recovery_summary: Optional[dict[str, Any]],
+) -> list[str]:
+    """Why the refreshed DB is incomplete: rolled-back imports, failed layers."""
+    reasons: list[str] = []
+    failed = int((db_stats or {}).get("failed") or 0)
+    if failed:
+        reasons.append(
+            f"DB rebuild: {failed} of {db_stats.get('total_files', '?')} extraction "
+            f"file(s) failed to import; {db_stats.get('output_db')} is missing "
+            "those papers"
+        )
+    for failure in (recovery_summary or {}).get("failures") or []:
+        reasons.append(f"recovery layers: {failure}")
+    return reasons
 
 
 def _default_gold(gene: str) -> Optional[Path]:
@@ -2046,6 +2101,7 @@ def main() -> int:
                 candidates=candidates,
                 gene=gene,
                 harvest_dir=harvest_dir,
+                run_dir=run_dir,
                 backup_dir=refresh_dir / "extraction_json_backup",
                 tier_threshold=args.tier_threshold,
                 dry_run=args.dry_run,
@@ -2099,10 +2155,15 @@ def main() -> int:
         dry_run=args.dry_run,
     )
 
+    incomplete = refresh_incomplete_reasons(db_stats, recovery_summary)
     replace_info = None
     active_db = output_db
     current_db = run_dir / f"{gene}.db"
-    if args.replace_db and not args.dry_run:
+    if args.replace_db and not args.dry_run and incomplete:
+        # An incomplete rebuild never overwrites the run's DB.
+        logger.error("--replace-db refused: the refreshed DB is incomplete")
+        replace_info = {"refused": True}
+    elif args.replace_db and not args.dry_run:
         backup_db = run_dir / f"{gene}.db.before_refresh_{timestamp}.db"
         if current_db.exists():
             shutil.copy2(current_db, backup_db)
@@ -2129,10 +2190,15 @@ def main() -> int:
         "recovery": recovery_summary,
         "replace": replace_info,
         "active_db": str(active_db),
+        "incomplete": incomplete,
     }
     summary_path = refresh_dir / "refresh_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
+    if incomplete:
+        for reason in incomplete:
+            logger.error("refresh incomplete: %s", reason)
+        return EXIT_INCOMPLETE
     return 0
 
 

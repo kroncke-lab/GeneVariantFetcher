@@ -78,6 +78,40 @@ def test_partially_fetched_paper_is_skipped_by_default_and_kept_with_the_flag(tm
     assert [link.href for link in partial[0].links] == ["mmc2.pdf"]
 
 
+def test_partial_set_left_alone_is_reported(tmp_path, monkeypatch):
+    pdir = _corpus_paper(tmp_path, "KCNQ1", "111")
+    supp = pdir / "111_supplements"
+    supp.mkdir()
+    (supp / "mmc1.xls").write_bytes(b"x")
+    skipped: list = []
+
+    assert fls.discover_targets(tmp_path, skipped_partial=skipped) == []
+    assert [(t.pmid, [link.href for link in t.links]) for t in skipped] == [
+        ("111", ["mmc2.pdf"])
+    ]
+
+    report = tmp_path / "report.csv"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "fetch_linked_supplements.py",
+            "--corpus",
+            str(tmp_path),
+            "--report-out",
+            str(report),
+        ],
+    )
+    assert fls.main() == 0
+    import csv
+
+    rows = list(csv.DictReader(report.open()))
+    assert [(row["pmid"], row["route"]) for row in rows] == [
+        ("111", fls.PARTIAL_SET_ROUTE)
+    ]
+    assert "1 advertised file(s) not fetched" in rows[0]["error"]
+
+
 def test_gene_and_pmid_filters_narrow_discovery(tmp_path):
     _corpus_paper(tmp_path, "KCNQ1", "111")
     _corpus_paper(tmp_path, "SCN5A", "222")

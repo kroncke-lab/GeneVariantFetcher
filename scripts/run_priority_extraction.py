@@ -388,6 +388,8 @@ def main() -> int:
         )
         stats["migration_successful"] = migrate_result.stats.get("successful", 0)
         stats["migration_failed"] = migrate_result.stats.get("failed", 0)
+        if not migrate_result.success:
+            stats["migration_error"] = migrate_result.error or "unknown error"
         output_locations["sqlite_database"] = str(db_path)
 
     summary_path = priority_dir / "priority_extraction_summary.json"
@@ -421,6 +423,17 @@ def main() -> int:
         output_locations=output_locations,
     )
     logger.info("Priority extraction complete: %s", stats)
+    if stats.get("migration_error"):
+        # The migration crashed and rolled back, so the DB lacks this batch.
+        logger.error("SQLite migration failed: %s", stats["migration_error"])
+        return 1
+    if stats.get("migration_failed"):
+        logger.warning(
+            "SQLite migration: %d extraction file(s) failed and were rolled back; "
+            "%s is missing those papers",
+            stats["migration_failed"],
+            output_locations.get("sqlite_database"),
+        )
     return 0
 
 

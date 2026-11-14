@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Shared helpers for recall-audit scripts.
 
-These scripts intentionally use the canonical artifacts named in
-``docs/RECALL_STATUS.md`` rather than a separate fixture schema. The current
-baseline may split its databases and scored CSVs across two roots:
+Default inputs come from what ``docs/RECALL_STATUS.md`` names: the scored
+artifact on its "Current local scored artifact:" line, and a gene database
+only when one is listed under a ``## Current Canonical Baseline`` heading.
+When the doc names no current database, a DB-backed script needs the path
+passed explicitly. Scored CSVs and gold inputs live at:
 
-  validation_runs/canonical_baseline/{GENE}.db
   recall_metrics/current/{GENE}/discrepancies.csv
   gene_variant_fetcher_gold_standard/normalized/{GENE}_recall_input.csv
 
@@ -29,6 +30,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 STATUS_DOC = REPO_ROOT / "docs" / "RECALL_STATUS.md"
+STATUS_DB_HEADING = "## Current Canonical Baseline"
 RUN_DIR_ENV = "GVF_RECALL_RUN_DIR"
 DEFAULT_GOLD_DIR = REPO_ROOT / "gene_variant_fetcher_gold_standard" / "normalized"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
@@ -87,12 +89,12 @@ def current_status_recall_score() -> Path | None:
 
 
 def current_status_gene_db(gene: str) -> Path | None:
-    """Return the gene DB named in the current canonical-baseline section."""
+    """Return the gene DB listed under ``STATUS_DB_HEADING``, if any."""
     if not STATUS_DOC.exists():
         return None
     text = STATUS_DOC.read_text(encoding="utf-8")
     section = re.search(
-        r"(?ms)^## Current Canonical Baseline\s*\n(.*?)(?=^##\s|\Z)", text
+        rf"(?ms)^{re.escape(STATUS_DB_HEADING)}\s*\n(.*?)(?=^##\s|\Z)", text
     )
     if not section:
         return None
@@ -282,9 +284,11 @@ def resolve_status_gene_db(gene: str) -> Path:
     current = current_status_gene_db(gene)
     if current is None:
         raise SystemExit(
-            f"No current {gene.upper()} database configured. Pass --db, set "
-            f"{RUN_DIR_ENV}/--run-dir, or name the database in "
-            f"{STATUS_DOC.relative_to(REPO_ROOT)}."
+            f"No default {gene.upper()} database: "
+            f"{STATUS_DOC.relative_to(REPO_ROOT)} lists none under a "
+            f"'{STATUS_DB_HEADING}' heading. Pass the database path explicitly "
+            f"(--db path/to/{gene.upper()}.db), or --run-dir / {RUN_DIR_ENV} "
+            "for a run with a dbs/ directory."
         )
     if not current.is_file():
         raise SystemExit(

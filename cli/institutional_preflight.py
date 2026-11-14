@@ -13,8 +13,9 @@ with a dead EZproxy session churns through and looks like it worked.)
    actually routes a Wiley DOI through the configured EZproxy with the loaded
    Chrome session cookie and verifies the response is real licensed full text —
    NOT an SSO/login redirect (the tell of an expired cookie) and NOT a Cloudflare
-   wall. ``gvf-run`` BLOCKS a full run when this fails, unless the operator opts
-   out with ``--allow-degraded-institutional`` (or ``GVF_PREFLIGHT_SKIP=1``).
+   wall. ``gvf-run`` probes only when a proxy is configured, and BLOCKS a full
+   run when this fails, unless the operator opts out with
+   ``--allow-degraded-institutional`` (or ``GVF_PREFLIGHT_SKIP=1``).
 
    Why a live probe: the presence checks (and any naive "200 + >4KB + not-CF"
    test) FALSE-PASS on an expired session, because an expired cookie
@@ -33,11 +34,11 @@ with a dead EZproxy session churns through and looks like it worked.)
    docs/QUICKSTART.md) — so a normal run is already ~50-70% abstract-only and a
    low threshold would false-alarm on every healthy run.
 
-Calibration note: the preflight block is tuned for the VUMC/Vanderbilt setup
-(EZproxy + Elsevier insttoken + publisher keys), where a missing/dead EZproxy IS
-a real coverage gap worth stopping for. A deliberate non-EZproxy run (pure
-open-access, or API-token-only) should use ``--allow-degraded-institutional`` or
-``--no-source-recovery``.
+Scope: the block applies only where a proxy is configured, because there a
+dead session IS a real coverage gap worth stopping for. With no
+``GVF_EZPROXY_PREFIX``/``HOST`` set, ``gvf-run`` runs in open-access mode
+(open-access and publisher-API-key sources) without probing, and lists the
+papers it could not acquire in ``<run>/source_qc/not_acquired.csv``.
 """
 
 from __future__ import annotations
@@ -322,43 +323,52 @@ def _summary_lines(rpt: AccessReport) -> list[str]:
     ]
 
 
+def _proxy_sign_in_url() -> str:
+    """Where to sign in to the configured proxy, or '' when unconfigured."""
+    try:
+        from harvesting.browser_html import ezproxy
+
+        prefix = ezproxy.proxy_prefix()
+    except Exception:  # noqa: BLE001 - the message must still render
+        return ""
+    return f"{prefix}https://onlinelibrary.wiley.com/" if prefix else ""
+
+
 def format_block_message(
     rpt: AccessReport, *, allow_flag: str = "--allow-degraded-institutional"
 ) -> str:
-    """The operator-facing block message (also used, softened, for the override warning)."""
+    """The operator-facing block message for a configured proxy with no live session."""
     body = "\n".join(f"  - {ln}" for ln in rpt.lines)
+    env_var = rpt.ezproxy_env_var or "GVF_EZPROXY_HOST / GVF_EZPROXY_PREFIX"
+    sign_in = _proxy_sign_in_url() or "your library proxy's login page"
     return (
         "\n"
         "==================================================================\n"
-        "  GVF PREFLIGHT: INSTITUTIONAL ACCESS DEGRADED — RUN HALTED\n"
+        "  GVF PREFLIGHT: INSTITUTIONAL PROXY SESSION NOT LIVE — RUN HALTED\n"
         "==================================================================\n"
-        "A full-dataset harvest was requested, but institutional/paywall access\n"
-        "is NOT live. Continuing would SILENTLY produce an abstract-only run\n"
-        "(paywalled papers degrade to abstract stubs and the run still reports\n"
-        "success), losing most full-text coverage — Wiley, Karger, Sage,\n"
-        "ScienceDirect.\n"
+        f"An institutional proxy is configured ({env_var}), but a live request\n"
+        "through it did not return licensed full text. Continuing would quietly\n"
+        "harvest abstract stubs for the papers the proxy exists to unlock\n"
+        "(Wiley, AHA, Karger, Sage, NEJM).\n"
         f"\nWhy: {rpt.reason}\n"
         "\nDetected:\n"
         f"{body}\n"
-        "\nFast path (after a one-time bootstrap):\n"
-        "  .venv/bin/python scripts/ezproxy_relogin.py            # headless refresh\n"
-        "  .venv/bin/python scripts/ezproxy_relogin.py --bootstrap  # first time (MFA)\n"
-        "\nTo fix by hand (institutional path):\n"
-        "  1. In .env set GVF_EZPROXY_HOST=login.proxy.library.vanderbilt.edu\n"
-        "     (use the login. subdomain — the apex cert is not valid).\n"
-        "  2. Log into the library EZproxy ONCE in Chrome via Vanderbilt SSO\n"
-        "     using your @vumc.org identity. Non-@vumc.org logins are denied.\n"
-        "  3. Make the session cookie available to GVF — EITHER:\n"
-        "       (a) let GVF read Chrome directly (only if browser_cookie3 can get\n"
-        "           the key; newer Chrome locks it to Chrome, so this often fails), OR\n"
-        "       (b) export cookies from Chrome to a file (a 'Get cookies.txt'\n"
-        "           extension) and set GVF_COOKIE_FILE=/path/to/cookies.txt in .env\n"
-        "           — works headless / through an agent. See .env.example.\n"
-        "  4. Verify:  .venv/bin/python scripts/check_ezproxy.py   (must exit 0)\n"
-        "\nThen re-run. To proceed ANYWAY with reduced coverage (not recommended),\n"
-        f"re-run with {allow_flag}  (or set GVF_PREFLIGHT_SKIP=1).\n"
-        "For a deliberate fast/calibration run, use --no-source-recovery or\n"
-        "--pmid-file, which skip this check.\n"
+        "\nRefresh the session, verify it, then re-run:\n"
+        "  1. Sign in to the proxy once in Chrome:\n"
+        f"       {sign_in}\n"
+        "     or, after a one-time interactive bootstrap, refresh headlessly\n"
+        "     (both need GVF_COOKIE_FILE set in .env):\n"
+        "       .venv/bin/python scripts/ezproxy_relogin.py --bootstrap   # first time\n"
+        "       .venv/bin/python scripts/ezproxy_relogin.py               # every refresh\n"
+        "  2. If GVF cannot read Chrome's cookies (macOS Keychain, newer Chrome),\n"
+        "     export them to a cookies.txt and set GVF_COOKIE_FILE in .env.\n"
+        "  3. Verify:  .venv/bin/python scripts/check_ezproxy.py   (must exit 0)\n"
+        "\nTo run without institutional access instead, remove "
+        f"{env_var} from .env:\n"
+        "the run then uses open-access and publisher-API-key sources and lists\n"
+        "the papers it could not acquire in <run>/source_qc/not_acquired.csv.\n"
+        "To keep the proxy but proceed with reduced coverage, re-run with\n"
+        f"{allow_flag} (or set GVF_PREFLIGHT_SKIP=1).\n"
         "==================================================================\n"
     )
 
@@ -377,6 +387,7 @@ class IntegrityReport:
     threshold: float = _DEFAULT_MAX_ABSTRACT_ONLY_RATIO
     degraded: bool = False
     message: str = ""
+    abstract_only_pmids: list[str] = field(default_factory=list)
 
 
 def _is_abstract_only_stub(path: Path) -> bool:
@@ -425,9 +436,10 @@ def audit_source_integrity(
             stub if pmid not in stub_by_pmid else (stub_by_pmid[pmid] and stub)
         )
 
-    for is_stub in stub_by_pmid.values():
+    for pmid, is_stub in stub_by_pmid.items():
         if is_stub:
             rpt.abstract_only += 1
+            rpt.abstract_only_pmids.append(pmid)
         else:
             rpt.full_text += 1
     rpt.total = rpt.full_text + rpt.abstract_only

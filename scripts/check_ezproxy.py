@@ -60,10 +60,10 @@ def main() -> int:
 
     if not rpt.ezproxy_configured:
         print(
-            "\nEZproxy is NOT configured. Set GVF_EZPROXY_HOST (e.g. "
-            "login.proxy.library.vanderbilt.edu) or GVF_EZPROXY_PREFIX, and log\n"
-            "into the library proxy once in Chrome (cookie_loader reads "
-            "proxy.library.vanderbilt.edu). Then re-run."
+            "\nEZproxy is NOT configured. Set GVF_EZPROXY_HOST to your library's\n"
+            "EZproxy login host (e.g. login.proxy.library.vanderbilt.edu) or\n"
+            "GVF_EZPROXY_PREFIX, and sign in through the proxy once in Chrome.\n"
+            "Then re-run. Without a proxy, gvf-run runs in open-access mode."
         )
         return 2
 

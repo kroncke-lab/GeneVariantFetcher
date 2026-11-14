@@ -16,9 +16,20 @@ runs on another machine.
 - **LLM provider API key** (Anthropic, OpenAI, or Azure AI; required for extraction)
 - **Email address** (required for NCBI API compliance)
 
-Optional but recommended:
-- Publisher credentials for expanded paper access, especially
-  `ELSEVIER_API_KEY` plus `ELSEVIER_INSTTOKEN`
+That is the whole minimum for a first run: one LLM provider key with its
+matching `MODEL_PROVIDER`, plus the email you pass as `--email`. No library
+proxy, publisher key or Vanderbilt account is needed; each optional credential
+below only widens which papers arrive as full text.
+
+| Optional credential | What it adds |
+|---|---|
+| `NCBI_API_KEY` | Higher NCBI rate limits (faster discovery and metadata) |
+| `ELSEVIER_API_KEY` (+ `ELSEVIER_INSTTOKEN`) | Elsevier full text and supplements; the insttoken unlocks your institution's subscriptions |
+| `SPRINGER_API_KEY`, `WILEY_API_KEY` | Springer Nature and Wiley API routes, where your access plan allows |
+| `GVF_EZPROXY_HOST` / `GVF_EZPROXY_PREFIX` (+ a proxy session) | Subscription publishers behind Cloudflare (Wiley, AHA, Karger, Sage, NEJM) through your library proxy |
+| `VARIANTFEATURES_DB` | The wrong-gene false-positive quarantine (Step 3.6); required for `--publish-review` |
+
+Details and how to obtain each: [API_KEYS.md](API_KEYS.md).
 
 ## Installation
 
@@ -140,13 +151,20 @@ recovery on by default. The `--email` flag is used for NCBI compliance; it is
 applied automatically, so you do not need an `NCBI_EMAIL` line in `.env` just to
 run (you do still need one LLM provider key).
 
-Because source recovery is on, this default command first probes live
-institutional access through EZproxy. On a machine with no EZproxy configured,
-or with a missing or expired proxy session cookie, it stops with exit code 5
-before extraction. Add `--allow-degraded-institutional` to proceed anyway
-(paywalled papers stay abstract-only and the run is recorded as degraded), set
-`GVF_PREFLIGHT_SKIP=1` to skip the probe, or use `--no-source-recovery`
-([below](#run-without-live-source-recovery)).
+Institutional access is optional. With no library proxy configured
+(`GVF_EZPROXY_HOST` / `GVF_EZPROXY_PREFIX` unset) the run says so at the start,
+uses open-access copies and whatever publisher API keys you set, runs to the
+end, and lists every paper it could not acquire, with the reason, in
+`<run>/source_qc/not_acquired.csv`. If you do configure a proxy, the run first
+checks it live: when the proxy session is missing or expired it stops before
+extraction with exit code 5 and prints the commands that refresh the session
+(sign in through the proxy in Chrome, or `scripts/ezproxy_relogin.py`, then
+`scripts/check_ezproxy.py`). To proceed anyway, pass
+`--allow-degraded-institutional` (the run is recorded as degraded) or remove the
+proxy setting from `.env` to run in open-access mode.
+
+An unknown `--skip` token (a typo such as `--skip trustgate`) stops the run
+before any work starts and lists the valid tokens.
 
 To reproduce a known result first, KCNH2 (a well-studied cardiac gene) is a good
 validation target:
@@ -201,6 +219,19 @@ into GVF's local gold SQLite cache, see
 | Aggregation + DB | 1-2 min | Fast |
 | **Total** | **20-50 min** | Varies by gene |
 
+### Did the run succeed?
+
+`gvf-run` ends with a `GVF RUN SUMMARY` block in the log: papers discovered,
+passing the filters, landing full text, extracted and in the database, the
+institutional-access mode, every stage failure and warning, and the files to
+look at. `RUN_REPORT.md` opens with the same counts, and `RUN_STATUS.json`
+carries them as `summary`. Exit codes: `0` complete; `3` finished but a
+completeness-affecting stage failed (for example a recovery layer, or
+extraction files that failed to import into SQLite), so the database may be
+missing data; `2` refused to start (bad flags, an unknown `--skip` token, a
+failed doctor check); `4` no database was produced; `5` a configured proxy has
+no live session.
+
 ### Output Files
 
 After completion, you'll find:
@@ -208,12 +239,16 @@ After completion, you'll find:
 ```
 ./results/KCNH2/<RUN_TIMESTAMP>/
 ├── KCNH2.db                        # ← SQLite database (query this!)
+├── RUN_REPORT.md                   # What happened, per stage
+├── RUN_STATUS.json                 # Machine-readable status + summary
 ├── KCNH2_pmids.txt                 # Discovered PMIDs
 ├── KCNH2_penetrance_summary.json   # Aggregated penetrance data
 ├── KCNH2_workflow_summary.json     # Run statistics
 ├── extractions/                    # Per-paper extraction JSONs
 │   ├── KCNH2_PMID_12345678.json
 │   └── ...
+├── source_qc/
+│   └── not_acquired.csv            # Papers left abstract-only, with the reason
 └── pmc_fulltext/                   # Downloaded papers
     ├── 12345678_FULL_CONTEXT.md
     └── ...
@@ -291,8 +326,9 @@ remain unresolved. Publisher coverage and credentials are described in
 
 ### "Few papers downloaded"
 - Inspect whether the source is absent, abstract-only, or missing a required supplement
-- Add publisher API keys for better coverage
-- Check `pmc_fulltext/paywalled_missing.csv` for inaccessible papers
+- `source_qc/not_acquired.csv` lists every paper that ended abstract-only, with the reason
+- Add publisher API keys (or a library proxy) for better coverage
+- Check `pmc_fulltext/paywalled_missing.csv` for the harvest-time failures
 
 ### Extraction seems slow
 - LLM calls take time; this is normal

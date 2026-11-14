@@ -31,6 +31,28 @@ from utils.run_manifest import RunManifestManager
 
 logger = get_logger(__name__)
 
+# Exit status of the extract entry points when the workflow finished but its
+# database is missing papers whose extraction files failed to import.
+EXIT_INCOMPLETE_IMPORT = 3
+
+
+def migration_failure_message(summary: object) -> str | None:
+    """Describe extraction files the SQLite import rolled back, or None."""
+    migration = summary.get("database_migration") if isinstance(summary, dict) else None
+    if not isinstance(migration, dict):
+        return None
+    try:
+        failed = int(migration.get("failed") or 0)
+    except (TypeError, ValueError):
+        return "SQLite import reported an unreadable failure count"
+    if failed <= 0:
+        return None
+    return (
+        f"SQLite import: {failed} of {migration.get('total_files', '?')} "
+        "extraction file(s) failed and were rolled back; the database is missing "
+        "those papers (see database_migration.errors in the workflow summary)"
+    )
+
 
 def _apply_paper_scope_gate(
     *,
@@ -86,7 +108,7 @@ def automated_variant_extraction_workflow(
     gene_symbol: str,
     email: str,
     output_dir: str,
-    max_pmids: int = 1500,
+    max_pmids: int | None = None,
     max_papers_to_download: int | None = None,
     tier_threshold: int = 1,
     use_clinical_triage: bool = False,
@@ -111,7 +133,8 @@ def automated_variant_extraction_workflow(
         gene_symbol: Gene to search for (e.g., "BRCA1", "SCN5A")
         email: Your email for NCBI E-utilities (required)
         output_dir: Directory to save all outputs (required)
-        max_pmids: Maximum PMIDs to fetch from active sources (integer)
+        max_pmids: Cap on the merged discovery PMID set (default:
+            settings.max_papers_per_source)
         max_papers_to_download: Maximum papers to download full-text (integer)
         tier_threshold: If the first model finds fewer variants than this, the next model is tried (integer).
         use_clinical_triage: Use ClinicalDataTriageFilter for Tier 2 instead of InternFilter.
@@ -186,6 +209,7 @@ def automated_variant_extraction_workflow(
 
     from config.settings import get_settings
     from pipeline.steps import (
+        abstract_record_title,
         aggregate_data,
         discover_synonyms,
         download_fulltext,
@@ -945,8 +969,10 @@ def automated_variant_extraction_workflow(
 
             paper_obj = PaperModel(
                 pmid=zv_pmid,
+                title=abstract_record_title(abstract_records.get(zv_pmid)),
                 full_text=text,
                 gene_symbol=gene_symbol,
+                disease=effective_disease,
             )
 
             try:
@@ -1053,13 +1079,27 @@ def automated_variant_extraction_workflow(
     workflow_stats["migration_successful"] = migrate_result.stats.get("successful", 0)
     workflow_stats["migration_failed"] = migrate_result.stats.get("failed", 0)
 
-    if not migrate_result.success:
-        # A complete migration crash returns empty stats, so migration_failed is
-        # 0 and the partial-failure branch below would miss it entirely.
-        run_manifest.add_warning(
+    if not migrate_result.success or (
+        workflow_stats["migration_failed"]
+        and not workflow_stats["migration_successful"]
+    ):
+        # A crash (empty stats) or every file rolled back leaves a database
+        # with no extracted papers: the workflow's product does not exist.
+        error = (
             f"SQLite migration failed completely: "
             f"{migrate_result.error or 'unknown error'}"
+            if not migrate_result.success
+            else (
+                f"SQLite migration failed for all "
+                f"{workflow_stats['migration_failed']} extraction file(s)"
+            )
         )
+        logger.error(f"❌ {error}")
+        checkpoint.mark_failed(error, PipelineStep.MIGRATING_DATABASE)
+        checkpoint_manager.save(checkpoint)
+        run_manifest.add_error(error)
+        run_manifest.finalize(success=False)
+        return {"success": False, "error": error}
     elif workflow_stats["migration_failed"]:
         # Record on the run manifest so a partial migration is visible in the
         # durable run status, not just the transient log.
@@ -1172,6 +1212,7 @@ def automated_variant_extraction_workflow(
             "successful": migrate_result.stats.get("successful", 0),
             "failed": migrate_result.stats.get("failed", 0),
             "total_files": migrate_result.stats.get("total_files", 0),
+            "errors": migrate_result.stats.get("errors", []),
         },
         "penetrance_validation": {
             "errors": penetrance_summary.get("validation", {}).get("error_count", 0),
@@ -1287,6 +1328,9 @@ def automated_variant_extraction_workflow(
         f"💾 Database migrated: {migrate_result.stats.get('successful', 0)}/"
         f"{migrate_result.stats.get('total_files', 0)} extractions"
     )
+    import_failure = migration_failure_message(summary)
+    if import_failure:
+        logger.warning(f"⚠️  {import_failure}")
     logger.info(f"\nAll outputs saved to: {output_path}")
     logger.info(f"Summary report: {summary_file}")
     logger.info(f"Run manifest: {manifest_file}")
@@ -1339,8 +1383,8 @@ Examples:
     parser.add_argument(
         "--max-pmids",
         type=int,
-        default=1500,
-        help="Maximum PMIDs to fetch (default: 1500)",
+        default=None,
+        help="Cap on the merged discovery PMID set (default: MAX_PAPERS_PER_SOURCE)",
     )
     parser.add_argument(
         "--max-downloads",
@@ -1418,6 +1462,11 @@ Examples:
         )
         if isinstance(summary, dict) and summary.get("success") is False:
             raise RuntimeError(str(summary.get("error") or "workflow reported failure"))
+
+        import_failure = migration_failure_message(summary)
+        if import_failure:
+            logger.error(f"\n⚠️  {import_failure}")
+            sys.exit(EXIT_INCOMPLETE_IMPORT)
 
         # Exit with success code
         sys.exit(0)

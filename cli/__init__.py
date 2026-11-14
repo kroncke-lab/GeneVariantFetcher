@@ -16,10 +16,15 @@ from typing import Annotated, Optional
 
 import typer
 
-from cli.automated_workflow import automated_variant_extraction_workflow
+from cli.automated_workflow import (
+    EXIT_INCOMPLETE_IMPORT,
+    automated_variant_extraction_workflow,
+    migration_failure_message,
+)
 from cli.audit_paywalls import run_paywall_audit
 from cli.discover import discover_command, run_discover
 from cli.extract import run_extraction
+from cli.gvf_run import SKIP_TOKENS
 from cli.reharvest import reharvest_command
 from cli.scout import run_scout
 from utils.bootstrap import has_llm_provider_key, initialize_runtime
@@ -89,8 +94,12 @@ def extract_command(
         ),
     ],
     max_pmids: Annotated[
-        int, typer.Option("--max-pmids", help="Maximum PMIDs to fetch")
-    ] = 1500,
+        Optional[int],
+        typer.Option(
+            "--max-pmids",
+            help="Cap on the merged discovery PMID set (default: MAX_PAPERS_PER_SOURCE)",
+        ),
+    ] = None,
     max_downloads: Annotated[
         Optional[int],
         typer.Option(
@@ -398,6 +407,11 @@ def extract_command(
         typer.echo(f"\n❌ Workflow failed with error: {e}", err=True)
         raise typer.Exit(1)
 
+    import_failure = migration_failure_message(summary)
+    if import_failure:
+        typer.echo(f"\n⚠️  {import_failure}", err=True)
+        raise typer.Exit(EXIT_INCOMPLETE_IMPORT)
+
 
 app.command("discover")(discover_command)
 app.command("reharvest")(reharvest_command)
@@ -454,15 +468,15 @@ def gvf_run_command(
         ),
     ] = None,
     max_pmids: Annotated[
-        int,
+        Optional[int],
         typer.Option(
             "--max-pmids",
             help=(
-                "PMID cap during comprehensive discovery, applied per source and "
-                "again to the merged set (ignored when --pmid-file is set)"
+                "Cap on the merged discovery PMID set (default: "
+                "MAX_PAPERS_PER_SOURCE; ignored when --pmid-file is set)"
             ),
         ),
-    ] = 1500,
+    ] = None,
     resume_dir: Annotated[
         Optional[Path],
         typer.Option(
@@ -481,11 +495,8 @@ def gvf_run_command(
             "--skip",
             help=(
                 "Skip a pipeline step. Composable, e.g. --skip doctor --skip extract. "
-                "Tokens: doctor, extract, walk, source-qc, source-recovery, layers, "
-                "count-repair, carrier-guard, count-recovery, vf-enrich, trust-gate, "
-                "paper-final-check, paper-final-check-gate, corpus-sync, "
-                "metadata-backfill, report, publish-review. Unknown tokens are "
-                "ignored."
+                f"Tokens: {', '.join(SKIP_TOKENS)}. An unknown token stops the run "
+                "before any work starts."
             ),
         ),
     ] = None,
@@ -806,6 +817,18 @@ def dashboard_command(
             help="Compute gold-standard recall (runs run_recall_suite) for genes with a gold set. On by default; --no-score for a faster build.",
         ),
     ] = True,
+    review_gold_sync: Annotated[
+        bool,
+        typer.Option(
+            "--review-gold-sync/--no-review-gold-sync",
+            help=(
+                "Before scoring, sync lead-approved adjudications from the "
+                "Variant_Browser review DB (network; needs GVF_REVIEW_GOLD_TOKEN; "
+                "rewrites the local review-gold cache). Off by default; without "
+                "it the scores omit live adjudications."
+            ),
+        ),
+    ] = False,
 ):
     """Generate a static status / coverage / missingness / provenance dashboard.
 
@@ -844,6 +867,7 @@ def dashboard_command(
         max_papers=max_papers,
         generated=datetime.now().strftime("%Y-%m-%d %H:%M"),
         score=score,
+        review_gold_sync=review_gold_sync,
     )
     typer.echo(
         f"✅ dashboard: {stats['genes']} gene page(s), {stats['paper_pages']} paper page(s), "

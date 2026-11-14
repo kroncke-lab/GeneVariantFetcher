@@ -28,9 +28,11 @@ serve the whole `corpus/` to share it:
   and scoring/disagreement records with links to the full local artifacts.
 
 Nothing here mutates the scored DB; it is a read-only view. The default
-`--score` step shells out to `scripts/run_recall_suite.py`, which contacts the
-network only to sync review gold when `GVF_REVIEW_GOLD_TOKEN` is set
-(`--no-score` skips it).
+`--score` step shells out to `scripts/run_recall_suite.py` with the live
+review-gold sync off, so building the dashboard makes no network call and
+writes no gold cache. `--review-gold-sync` opts in to syncing lead-approved
+adjudications first (needs `GVF_REVIEW_GOLD_TOKEN`), matching the scorer's own
+default; `--no-score` skips scoring entirely.
 """
 
 from __future__ import annotations
@@ -1499,10 +1501,14 @@ def find_latest_db(gene: str) -> Optional[Path]:
     return max(cands, key=lambda p: p.stat().st_mtime) if cands else None
 
 
-def score_genes(genes: list[str], db_map: dict[str, Path]) -> dict[str, dict]:
+def score_genes(
+    genes: list[str], db_map: dict[str, Path], *, review_gold_sync: bool = False
+) -> dict[str, dict]:
     """Run the recall suite for genes that have a gold standard + a DB, and
     return {gene: {pmids|variant_rows|unique_variants: (matched, gold, recall)}}.
-    Reuses scripts/run_recall_suite.py so the numbers match the official scorer."""
+    Reuses scripts/run_recall_suite.py so the numbers match the official scorer.
+    The live review-gold sync (a network call that rewrites the local gold
+    cache) runs only when ``review_gold_sync`` asks for it."""
     gold_dir = REPO / "gene_variant_fetcher_gold_standard"
     scoreable: dict[str, Path] = {}
     for g in genes:
@@ -1523,6 +1529,8 @@ def score_genes(genes: list[str], db_map: dict[str, Path]) -> dict[str, dict]:
         str(gold_dir),
         "--outdir",
         str(out),
+        "--review-gold-sync",
+        "auto" if review_gold_sync else "off",
     ]
     for g, db in scoreable.items():
         cmd += ["--db", f"{g}={db}"]
@@ -2754,6 +2762,7 @@ def generate_dashboard(
     max_papers: int,
     generated: str,
     score: bool = True,
+    review_gold_sync: bool = False,
 ) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     corpus_idx = load_corpus_index(corpus_dir)
@@ -2761,7 +2770,11 @@ def generate_dashboard(
     # dedup while preserving order — a duplicated --gene would otherwise diff a
     # run against the snapshot it just appended and report a spurious "no change".
     target_genes = list(dict.fromkeys(target_genes))
-    score_map = score_genes(target_genes, db_map) if score else {}
+    score_map = (
+        score_genes(target_genes, db_map, review_gold_sync=review_gold_sync)
+        if score
+        else {}
+    )
     summaries: dict[str, dict] = {}
     stats = {"genes": 0, "paper_pages": 0, "scored": len(score_map)}
     for gene in target_genes:

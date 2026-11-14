@@ -10,8 +10,10 @@ by their --skip token; the "Step N" labels in the log do not follow this
 order (source-qc and layers are both logged as Step 3):
 
   - doctor — validate .env keys, the external-storage links, the browser
-    recovery tier and NCBI reachability. A full-recovery run then probes
-    live institutional access and stops if it is dead.
+    recovery tier and NCBI reachability. A full-recovery run with an EZproxy
+    configured then probes live institutional access and stops if the session
+    is dead; with no proxy configured it runs in open-access mode and lists
+    the papers it could not acquire in source_qc/not_acquired.csv.
   - extract — runs cli.automated_workflow.automated_variant_extraction_workflow
     (discovery → abstracts → tier 1/2 filter → download → extract →
     migrate). Resumes the run dir named by --resume-dir or GVF_RESUME_DIR.
@@ -33,10 +35,16 @@ order (source-qc and layers are both logged as Step 3):
     are default-on).
   - corpus-sync, metadata-backfill — fold new source into corpus/ and
     backfill paper citations.
-  - report — writes RUN_REPORT.md summarizing what happened, what
-    scored, and what's gated on credentials.
   - publish-review — opt-in: publish the DB to the Variant_Browser review
     database.
+  - report — written last: RUN_REPORT.md summarizing what happened, what
+    scored, and what's gated on credentials. RUN_STATUS.json and the closing
+    log block carry the same per-stage paper counts and failures.
+
+Exit codes: 0 complete; 2 refused to start (an unknown --skip token, invalid
+flags, a failed doctor check, no run dir for --skip extract); 3 extraction
+failed or a completeness-affecting stage failed; 4 extraction produced no
+database; 5 a configured institutional proxy has no live session.
 
 Cold-start invocation (one command, no flags beyond gene + email):
 
@@ -51,6 +59,7 @@ unless --no-source-recovery is added:
 
 from __future__ import annotations
 
+import csv
 import json
 import logging
 import os
@@ -60,7 +69,7 @@ import subprocess
 import sys
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -395,7 +404,7 @@ def step_extract(
     email: str,
     output_dir: Path,
     pmid_file: Optional[Path],
-    max_pmids: int,
+    max_pmids: Optional[int],
     resume_dir: Optional[Path],
     disease: Optional[str] = None,
     include_all_clinigen_phenotypes: bool = False,
@@ -498,6 +507,95 @@ def _find_db(run_dir: Path, gene: str) -> Optional[Path]:
     return candidates[-1] if candidates else None
 
 
+def _db_import_record(
+    run_dir: Path, gene: str, db: Path
+) -> Optional[tuple[int, object, Path]]:
+    """``(failed files, total files, record path)`` for the import behind ``db``.
+
+    The import behind ``db`` is the refresh rebuild that wrote it or, for the
+    run's ``<GENE>.db``, the newer of the extraction workflow's migration and a
+    full-coverage batch's re-migration. None when no import record exists.
+    """
+    try:
+        target = db.resolve()
+    except OSError:
+        return None
+    records: list[tuple[float, Path, int, object]] = []
+
+    def consider(path: Path, failed: object, total: object) -> None:
+        try:
+            records.append((path.stat().st_mtime, path, int(failed or 0), total))
+        except (OSError, TypeError, ValueError):
+            return
+
+    for summary_path in run_dir.glob("refresh_*/refresh_summary.json"):
+        data = _read_json_object(summary_path)
+        rebuild = data.get("db_rebuild")
+        if not isinstance(rebuild, dict):
+            continue
+        built = (rebuild.get("output_db"), (data.get("replace") or {}).get("active_db"))
+        if any(isinstance(p, str) and Path(p).resolve() == target for p in built):
+            consider(summary_path, rebuild.get("failed"), rebuild.get("total_files"))
+    if target == (run_dir / f"{gene}.db").resolve():
+        workflow = run_dir / f"{gene}_workflow_summary.json"
+        migration = _read_json_object(workflow).get("database_migration")
+        if isinstance(migration, dict):
+            consider(workflow, migration.get("failed"), migration.get("total_files"))
+        priority = run_dir / "extraction_priority" / "priority_extraction_summary.json"
+        stats = _read_json_object(priority).get("stats")
+        if isinstance(stats, dict) and "migration_failed" in stats:
+            try:
+                total: object = int(stats.get("migration_failed") or 0) + int(
+                    stats.get("migration_successful") or 0
+                )
+            except (TypeError, ValueError):
+                total = "?"
+            consider(priority, stats.get("migration_failed"), total)
+    if not records:
+        return None
+    _, source, failed, total = max(records, key=lambda record: record[0])
+    return failed, total, source
+
+
+def _db_import_failure(run_dir: Path, gene: str, db: Path) -> Optional[str]:
+    """Describe extraction files the import behind ``db`` rolled back, or None."""
+    record = _db_import_record(run_dir, gene, db)
+    if record is None or record[0] <= 0:
+        return None
+    failed, total, source = record
+    return (
+        f"SQLite import: {failed} of {total} extraction file(s) failed and were "
+        f"rolled back; {db.name} is missing those papers (errors: {source})"
+    )
+
+
+def _extraction_issues(run_dir: Path, gene: str) -> tuple[list[str], list[str]]:
+    """``(failures, warnings)`` for the per-paper extraction failures recorded
+    in the workflow summary: every attempted paper failing is a run failure,
+    some failing is a counted warning."""
+    stats = _read_json_object(run_dir / f"{gene}_workflow_summary.json").get(
+        "statistics"
+    )
+    if not isinstance(stats, dict):
+        return [], []
+    try:
+        failed = int(stats.get("papers_extraction_failed") or 0)
+        extracted = int(stats.get("papers_extracted") or 0)
+    except (TypeError, ValueError):
+        return [], ["workflow summary has unreadable extraction counts"]
+    if failed <= 0:
+        return [], []
+    if extracted <= 0:
+        return [
+            f"extraction failed for all {failed} paper(s) it attempted; the "
+            f"database holds no extracted evidence (see {gene}_workflow.log)"
+        ], []
+    return [], [
+        f"extraction failed for {failed} of {failed + extracted} paper(s) "
+        f"(see {gene}_workflow.log)"
+    ]
+
+
 def _find_gold(gene: str) -> Optional[Path]:
     gold = (
         REPO_ROOT
@@ -516,6 +614,21 @@ def _find_v12_db(gene: str) -> Optional[Path]:
     return baseline if baseline.is_file() else None
 
 
+# Exit status of run_all_layers.py and refresh_run_db.py when they finished and
+# wrote their summaries, but some child step failed or the rebuilt DB is
+# incomplete (EXIT_LAYER_FAILURES / EXIT_INCOMPLETE in those scripts).
+EXIT_CHILD_INCOMPLETE = 3
+
+
+def _read_json_object(path: Path) -> dict:
+    """Parse a JSON object from ``path``; {} when missing or unreadable."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def step_layers(
     gene: str,
     db: Path,
@@ -525,7 +638,11 @@ def step_layers(
     with_v12: Optional[Path],
     stage_failures: Optional[list[str]] = None,
 ) -> Optional[Path]:
-    """Run the recall-recovery driver. Returns the progression.csv path."""
+    """Run the recall-recovery driver. Returns the progression.csv path.
+
+    A driver that finished with failed layers keeps its partial progression
+    and records each failed layer as a stage failure.
+    """
     cmd = [
         sys.executable,
         str(REPO_ROOT / "scripts" / "recall_recovery" / "run_all_layers.py"),
@@ -552,6 +669,16 @@ def step_layers(
 
     logger.info("layers → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    progression = outdir / "progression.json"
+    if result.returncode == EXIT_CHILD_INCOMPLETE and progression.is_file():
+        failures = _read_json_object(progression).get("failures") or [
+            f"run_all_layers.py exited {result.returncode}"
+        ]
+        for failure in failures:
+            logger.error("recovery layer failed: %s", failure)
+            if stage_failures is not None:
+                stage_failures.append(f"recovery layers: {failure}")
+        return outdir / "progression.csv"
     if result.returncode != 0:
         logger.error("recovery layers failed: %s", result.stderr[-400:])
         if stage_failures is not None:
@@ -624,6 +751,8 @@ class SourceRecoveryResult:
     refresh_summary: Optional[Path] = None
     active_db: Optional[Path] = None
     layer_outdir: Optional[Path] = None
+    # Best-effort reporting problems that do not change the exit code.
+    warnings: list[str] = field(default_factory=list)
 
 
 def _csv_has_nonheader_rows(path: Path) -> bool:
@@ -635,6 +764,26 @@ def _csv_has_nonheader_rows(path: Path) -> bool:
         if line.strip()
     ]
     return len(rows) > 1
+
+
+def _partial_supplement_sets(linked_report: Path, since: float) -> int:
+    """Papers the linked-supplement report written after ``since`` lists as
+    partial sets left alone (route ``PARTIAL_SET_ROUTE`` in
+    scripts/fetch_linked_supplements.py)."""
+    try:
+        if linked_report.stat().st_mtime < since:
+            return 0
+    except OSError:
+        return 0
+    try:
+        with linked_report.open(newline="", encoding="utf-8") as fh:
+            return sum(
+                1
+                for row in csv.DictReader(fh)
+                if row.get("route") == "partial_set_not_topped_up"
+            )
+    except (OSError, csv.Error):
+        return 0
 
 
 def _latest_refresh_summary_after(run_dir: Path, started_at: float) -> Optional[Path]:
@@ -671,7 +820,10 @@ def step_source_recovery(
     fetched_source_override = source_qc_dir / "fetched_source_override.csv"
 
     if not worklist.exists():
-        logger.warning("source recovery skipped: missing %s", worklist)
+        message = f"source recovery skipped: source QC wrote no {worklist}"
+        logger.error("%s", message)
+        if stage_failures is not None:
+            stage_failures.append(message)
         return None
 
     # Linked-supplement recovery: papers whose markup advertised supplement
@@ -693,7 +845,16 @@ def step_source_recovery(
         str(linked_source_override),
     ]
     logger.info("source-recovery linked-supplement fetch → %s", " ".join(linked_cmd))
+    linked_started_at = time.time()
     linked_result = subprocess.run(linked_cmd, capture_output=True, text=True)
+    recovery_warnings: list[str] = []
+    partial_sets = _partial_supplement_sets(linked_report, linked_started_at)
+    if partial_sets:
+        recovery_warnings.append(
+            f"linked-supplement recovery left {partial_sets} paper(s) with a "
+            "partial supplement set (advertised files not fetched; partial sets "
+            f"are not topped up by default); see {linked_report}"
+        )
     if linked_result.returncode != 0:
         logger.warning(
             "source-recovery linked-supplement fetch returned %s: %s",
@@ -805,6 +966,7 @@ def step_source_recovery(
         fetch_dir=fetch_dir,
         outcome_summary=outcome_summary,
         fetched_source_override=fetched_source_override,
+        warnings=recovery_warnings,
     )
     override_csvs = [
         path
@@ -841,7 +1003,7 @@ def step_source_recovery(
     # GVF_LLM_TRACE_DIR / GVF_LLM_TRACE_RUN_ID that open_trace_session exported
     # into os.environ, or its model calls land outside this run's trace tree.
     refresh_result = subprocess.run(refresh_cmd, capture_output=True, text=True)
-    if refresh_result.returncode != 0:
+    if refresh_result.returncode not in (0, EXIT_CHILD_INCOMPLETE):
         logger.error("source-recovery refresh failed: %s", refresh_result.stderr[-800:])
         if stage_failures is not None:
             stage_failures.append(
@@ -852,14 +1014,34 @@ def step_source_recovery(
 
     refresh_summary = _latest_refresh_summary_after(run_dir, refresh_started_at)
     if refresh_summary is None:
-        logger.warning("source-recovery refresh summary not found under %s", run_dir)
+        message = (
+            f"source-recovery refresh (refresh_run_db.py) exited "
+            f"{refresh_result.returncode} without a refresh_summary.json under "
+            f"{run_dir}; the refreshed DB was not adopted"
+        )
+        logger.error("%s", message)
+        if stage_failures is not None:
+            stage_failures.append(message)
         return result
 
     result.refresh_summary = refresh_summary
-    try:
-        refresh_data = json.loads(refresh_summary.read_text(encoding="utf-8"))
-    except Exception:
-        refresh_data = {}
+    refresh_data = _read_json_object(refresh_summary)
+    # The refresh exits EXIT_CHILD_INCOMPLETE for rolled-back imports (the
+    # final DB import check reports those) or failed recovery layers.
+    layer_failures = (refresh_data.get("recovery") or {}).get("failures") or []
+    for failure in layer_failures:
+        logger.error("source-recovery refresh recovery layer failed: %s", failure)
+        if stage_failures is not None:
+            stage_failures.append(f"source-recovery refresh recovery layers: {failure}")
+    if (
+        refresh_result.returncode == EXIT_CHILD_INCOMPLETE
+        and not refresh_data.get("incomplete")
+        and stage_failures is not None
+    ):
+        stage_failures.append(
+            "source-recovery refresh (refresh_run_db.py) exited "
+            f"{refresh_result.returncode} without listing why"
+        )
     active_db = refresh_data.get("active_db")
     if active_db:
         result.active_db = Path(active_db)
@@ -893,12 +1075,130 @@ def step_source_recovery(
         logger.warning(
             "source-recovery final summary failed: %s", final_summary.stderr[-400:]
         )
+        result.warnings.append(
+            "source-recovery final summarize (summarize_acquisition_outcome.py) "
+            f"exited {final_summary.returncode}; the Source Recovery table "
+            "predates the refresh"
+        )
     return result
 
 
 # ---------------------------------------------------------------------------
-# Step 5 — report
+# Step 6 — report and end-of-run summary
 # ---------------------------------------------------------------------------
+
+
+def _count_papers(db: Path) -> Optional[int]:
+    """Rows in the DB's ``papers`` table, or None when it cannot be read."""
+    try:
+        connection = sqlite3.connect(f"file:{Path(db).resolve()}?mode=ro", uri=True)
+        try:
+            return int(connection.execute("SELECT COUNT(*) FROM papers").fetchone()[0])
+        finally:
+            connection.close()
+    except (OSError, sqlite3.Error):
+        return None
+
+
+def _run_summary(
+    *,
+    run_dir: Path,
+    gene: str,
+    db: Path,
+    integrity: Optional[dict],
+    institutional_access: dict,
+    stage_failures: list[str],
+    stage_warnings: list[str],
+    report_written: bool = True,
+) -> dict:
+    """Per-stage paper counts, failure counts and where to look, for one run."""
+    workflow = _read_json_object(run_dir / f"{gene}_workflow_summary.json")
+    stats = workflow.get("statistics")
+    stats = stats if isinstance(stats, dict) else {}
+    integrity = integrity or {}
+    import_record = _db_import_record(run_dir, gene, db)
+    look_at = [run_dir / "RUN_STATUS.json"]
+    if report_written:
+        look_at.insert(0, run_dir / "RUN_REPORT.md")
+    look_at.extend(
+        path
+        for path in (
+            run_dir / f"{gene}_workflow.log",
+            run_dir / "pmid_status" / "filtered_out.csv",
+            run_dir / NOT_ACQUIRED_CSV,
+        )
+        if path.exists()
+    )
+    return {
+        "papers": {
+            "discovered": stats.get("pmids_discovered"),
+            "passed_filters": stats.get("pmids_passed_filters"),
+            "download_failed": stats.get("papers_download_failed"),
+            "full_text": integrity.get("full_text"),
+            "abstract_only": integrity.get("abstract_only"),
+            "extracted": stats.get("papers_extracted"),
+            "extraction_failed": stats.get("papers_extraction_failed"),
+            "import_failed": import_record[0] if import_record else None,
+            "in_database": _count_papers(db),
+        },
+        "institutional_access": institutional_access,
+        "stage_failures": len(stage_failures),
+        "stage_warnings": len(stage_warnings),
+        "look_at": [str(path) for path in look_at],
+    }
+
+
+def _count_text(value: object) -> str:
+    return "—" if value is None else str(value)
+
+
+def _summary_block(
+    gene: str,
+    summary: dict,
+    exit_code: int,
+    stage_failures: list[str],
+    stage_warnings: list[str],
+) -> list[str]:
+    """The end-of-run block a person reads first after an unattended run."""
+    papers = summary.get("papers") or {}
+    access = summary.get("institutional_access") or {}
+    if stage_failures:
+        verdict = (
+            f"INCOMPLETE — {len(stage_failures)} stage failure(s), results may "
+            f"be missing data (exit {exit_code})"
+        )
+    else:
+        verdict = f"completed (exit {exit_code})"
+    lines = [
+        "=" * 72,
+        f"GVF RUN SUMMARY — {gene}: {verdict}",
+        "  Papers: {d} discovered -> {f} passed filters -> {t} full text "
+        "({a} abstract-only, {df} download failures) -> {e} extracted "
+        "({ef} failed) -> {db} in database ({imf} import failures)".format(
+            d=_count_text(papers.get("discovered")),
+            f=_count_text(papers.get("passed_filters")),
+            t=_count_text(papers.get("full_text")),
+            a=_count_text(papers.get("abstract_only")),
+            df=_count_text(papers.get("download_failed")),
+            e=_count_text(papers.get("extracted")),
+            ef=_count_text(papers.get("extraction_failed")),
+            db=_count_text(papers.get("in_database")),
+            imf=_count_text(papers.get("import_failed")),
+        ),
+        f"  Institutional access: {access.get('mode', 'unknown')} — "
+        f"{access.get('detail', '')}",
+    ]
+    if stage_failures:
+        lines.append(f"  Stage failures ({len(stage_failures)}):")
+        lines.extend(f"    - {failure}" for failure in stage_failures)
+    if stage_warnings:
+        lines.append(f"  Best-effort warnings ({len(stage_warnings)}):")
+        lines.extend(f"    - {warning}" for warning in stage_warnings)
+    if summary.get("look_at"):
+        lines.append("  Look at:")
+        lines.extend(f"    {path}" for path in summary["look_at"])
+    lines.append("=" * 72)
+    return lines
 
 
 def step_report(
@@ -915,6 +1215,7 @@ def step_report(
     stage_failures: Optional[list[str]] = None,
     stage_warnings: Optional[list[str]] = None,
     paper_final_check: Optional[dict] = None,
+    run_summary: Optional[dict] = None,
 ) -> None:
     """Write a RUN_REPORT.md summarizing the whole run."""
     stage_failures = stage_failures or []
@@ -927,7 +1228,10 @@ def step_report(
     lines.append(f"- Run dir: `{run_dir}`")
     lines.append(f"- DB: `{db}`")
     if stage_failures:
-        stage_status = "⚠️ completed with warnings (stage failures recorded)"
+        stage_status = (
+            f"⚠️ INCOMPLETE — {len(stage_failures)} stage failure(s); results may "
+            f"be missing data (exit {EXIT_STAGE_WARNINGS})"
+        )
     elif stage_warnings:
         stage_status = "✓ core stages ok; best-effort warnings recorded"
     else:
@@ -935,12 +1239,49 @@ def step_report(
     lines.append(f"- Stage status: {stage_status}")
     lines.append("")
 
-    if stage_failures:
-        lines.append("## Stage Warnings")
+    if run_summary:
+        papers = run_summary.get("papers") or {}
+        access = run_summary.get("institutional_access") or {}
+        lines.append("## Run Summary")
+        lines.append("")
+        lines.append("| Papers | Count |")
+        lines.append("|---|---:|")
+        for label, key in (
+            ("Discovered", "discovered"),
+            ("Passed Tier 1/2 filters", "passed_filters"),
+            ("Download failures", "download_failed"),
+            ("Full text at end of run", "full_text"),
+            ("Abstract-only at end of run (not acquired)", "abstract_only"),
+            ("Extracted", "extracted"),
+            ("Extraction failures", "extraction_failed"),
+            ("Extraction files that failed to import", "import_failed"),
+            ("In database", "in_database"),
+        ):
+            lines.append(f"| {label} | {_count_text(papers.get(key))} |")
         lines.append("")
         lines.append(
-            "Non-fatal stage failures (a subprocess exited nonzero but the run "
-            "continued). Results may be incomplete for these stages:"
+            f"- Institutional access: **{access.get('mode', 'unknown')}** — "
+            f"{access.get('detail', '')}"
+        )
+        if papers.get("abstract_only"):
+            lines.append(
+                f"- Papers not acquired, with the reason: `{run_dir / NOT_ACQUIRED_CSV}`"
+            )
+        lines.append(
+            f"- Stage failures: {len(stage_failures)}; best-effort warnings: "
+            f"{len(stage_warnings)} (listed below)"
+        )
+        for path in run_summary.get("look_at") or []:
+            if Path(path) != out_path:
+                lines.append(f"- See `{path}`")
+        lines.append("")
+
+    if stage_failures:
+        lines.append("## Stage Failures")
+        lines.append("")
+        lines.append(
+            "Completeness-affecting failures (the run continued, and exits "
+            f"{EXIT_STAGE_WARNINGS}). Results may be incomplete for these stages:"
         )
         lines.append("")
         for failure in stage_failures:
@@ -1267,6 +1608,9 @@ def step_corpus_sync(
     """
     builder = REPO_ROOT / "scripts" / "build_source_corpus.py"
     if not builder.exists():
+        logger.warning("corpus sync skipped: %s not found", builder)
+        if stage_warnings is not None:
+            stage_warnings.append(f"corpus sync skipped: {builder} not found")
         return
     logger.info("📦 Step 4.5: corpus sync (folding new source into corpus/)")
     cmd = [sys.executable, str(builder), "--apply", "--roots", str(run_dir)]
@@ -1300,7 +1644,7 @@ def step_corpus_sync(
 
 
 # ---------------------------------------------------------------------------
-# Step 6 — publish to the Variant_Browser review DB (opt-in)
+# Step 5 — publish to the Variant_Browser review DB (opt-in)
 # ---------------------------------------------------------------------------
 
 
@@ -1685,6 +2029,74 @@ EXIT_INSTITUTIONAL_BLOCK = (
     5  # refused to START a full run: institutional access degraded
 )
 
+# Every stage --skip can name. An unknown token stops the run before any work
+# starts: a typo such as "trustgate" would otherwise run the stage the
+# operator meant to skip.
+SKIP_TOKENS = (
+    "doctor",
+    "extract",
+    "walk",
+    "source-qc",
+    "source-recovery",
+    "layers",
+    "count-repair",
+    "carrier-guard",
+    "count-recovery",
+    "vf-enrich",
+    "trust-gate",
+    "paper-final-check",
+    "paper-final-check-gate",
+    "corpus-sync",
+    "metadata-backfill",
+    "report",
+    "publish-review",
+)
+
+
+def _institutional_proxy_configured() -> bool:
+    """True when an EZproxy prefix or host is configured for this run."""
+    try:
+        from harvesting.browser_html import ezproxy
+
+        return ezproxy.is_configured()
+    except Exception:  # noqa: BLE001 - without the router nothing is proxied
+        return False
+
+
+NOT_ACQUIRED_CSV = Path("source_qc") / "not_acquired.csv"
+
+
+def _write_not_acquired(run_dir: Path, pmids: list[str], access_mode: str) -> Path:
+    """List the papers that ended abstract-only, with the recorded reason.
+
+    The reason is the last one the harvester logged for the PMID in
+    ``abstract_only_fallback.csv``, else in ``paywalled_missing.csv``; the
+    run's institutional-access mode is recorded beside it.
+    """
+    reasons: dict[str, str] = {}
+    for log_name in ("paywalled_missing.csv", "abstract_only_fallback.csv"):
+        log = run_dir / "pmc_fulltext" / log_name
+        if not log.is_file():
+            continue
+        try:
+            with log.open(newline="", encoding="utf-8", errors="replace") as fh:
+                for row in csv.DictReader(fh):
+                    pmid = (row.get("PMID") or "").strip()
+                    if pmid and (row.get("Reason") or "").strip():
+                        reasons[pmid] = row["Reason"].strip()
+        except (OSError, csv.Error):
+            continue
+    out = run_dir / NOT_ACQUIRED_CSV
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["pmid", "reason", "institutional_access"])
+        for pmid in sorted(pmids, key=lambda p: (len(p), p)):
+            writer.writerow(
+                [pmid, reasons.get(pmid, "full text not retrieved"), access_mode]
+            )
+    return out
+
 
 def _attempt_ezproxy_self_heal(access) -> Optional[object]:
     """Try a headless EZproxy session refresh and re-probe; None when not healed.
@@ -1948,10 +2360,12 @@ def _write_run_status(
     count_recovery: Optional[dict] = None,
     llm_trace: Optional[dict] = None,
     gold_free_run: bool = False,
+    run_summary: Optional[dict] = None,
 ) -> None:
     """Write a machine-readable RUN_STATUS.json so a fleet orchestrator keys off
     structured stage status (and the process exit code) instead of scraping
-    RUN_REPORT.md.
+    RUN_REPORT.md. ``run_summary`` adds per-stage paper counts and the
+    institutional-access mode.
 
     ``active_db`` names the finalized database consumed by the post-extraction
     stages. Paths inside ``run_dir`` are stored relative to the directory that
@@ -1996,6 +2410,8 @@ def _write_run_status(
             payload["count_recovery"] = count_recovery
         if llm_trace is not None:
             payload["llm_trace"] = llm_trace
+        if run_summary is not None:
+            payload["summary"] = run_summary
         (run_dir / "RUN_STATUS.json").write_text(
             json.dumps(payload, indent=2),
             encoding="utf-8",
@@ -2009,7 +2425,7 @@ def run_gvf_pipeline(
     email: str,
     output: Path,
     pmid_file: Optional[Path] = None,
-    max_pmids: int = 1500,
+    max_pmids: Optional[int] = None,
     resume_dir: Optional[Path] = None,
     include_v12: bool = False,
     gold_free_run: bool = False,
@@ -2102,7 +2518,7 @@ def _run_gvf_pipeline(
     email: str,
     output: Path,
     pmid_file: Optional[Path] = None,
-    max_pmids: int = 1500,
+    max_pmids: Optional[int] = None,
     resume_dir: Optional[Path] = None,
     include_v12: bool = False,
     gold_free_run: bool = False,
@@ -2130,13 +2546,21 @@ def _run_gvf_pipeline(
     vf_enrich: bool = True,
     require_vf_enrich: bool = False,
 ) -> int:
-    initialize_runtime()
-
+    skip = {s.strip().lower() for s in (skip or [])}
+    unknown_skip = sorted(skip.difference(SKIP_TOKENS))
+    if unknown_skip:
+        logger.error(
+            "Unknown --skip token(s): %s. Valid tokens: %s",
+            ", ".join(unknown_skip),
+            ", ".join(SKIP_TOKENS),
+        )
+        return 2
     if gold_free_run and include_v12:
         logger.error("--gold-free-run is incompatible with --with-v12")
-        return EXIT_STAGE_WARNINGS
+        return 2
 
-    skip = {s.lower() for s in (skip or [])}
+    initialize_runtime()
+
     started = time.time()
     # Accumulates non-fatal stage failures (recovery subprocesses that exit
     # nonzero but let the run continue) so the final status and RUN_REPORT.md
@@ -2181,15 +2605,39 @@ def _run_gvf_pipeline(
 
     # A "full-dataset" run is one that actually attempts paywalled/supplementary
     # recovery: source recovery ON, not a --pmid-file calibration run, and the
-    # recovery steps not skipped. Only these are guarded/audited for institutional
-    # access; fast (--no-source-recovery) and calibration (--pmid-file) runs are
-    # expected to be abstract-limited and must pass through untouched.
-    institutional_run = (
+    # recovery steps not skipped. Fast (--no-source-recovery) and calibration
+    # (--pmid-file) runs are expected to be abstract-limited and pass through.
+    full_recovery_run = (
         source_recovery
         and pmid_file is None
         and "source-recovery" not in skip
         and "source-qc" not in skip
     )
+    # Only a full-dataset run that relies on an institutional proxy is guarded
+    # and audited for it. Without a configured proxy the run is an open-access
+    # and publisher-API-key run by design (a collaborator elsewhere has no
+    # Vanderbilt session): nothing to probe, and the papers that stay
+    # abstract-only are listed in source_qc/not_acquired.csv with the reason.
+    institutional_run = full_recovery_run and _institutional_proxy_configured()
+    if not full_recovery_run:
+        institutional_access = {
+            "mode": "not_checked",
+            "detail": "fast or calibration run; institutional access not checked",
+        }
+    elif not institutional_run:
+        institutional_access = {
+            "mode": "open_access",
+            "detail": (
+                "no institutional proxy configured (GVF_EZPROXY_HOST / "
+                "GVF_EZPROXY_PREFIX unset); open-access and publisher-API-key "
+                "sources only"
+            ),
+        }
+    else:
+        institutional_access = {
+            "mode": "unverified",
+            "detail": "institutional proxy configured; live access not verified",
+        }
 
     # Advisory (cheap, presence-only) — always shown.
     auth_status = status.get("institutional_auth") or {}
@@ -2199,13 +2647,21 @@ def _run_gvf_pipeline(
         elif not auth_status.get("ezproxy_configured"):
             logger.info("🔒 institutional auth: %s", auth_status.get("reason"))
 
-    # Live institutional-access preflight guard. A full-dataset run must not START
-    # if paywall access is dead, otherwise the orchestrator silently degrades every
-    # unreachable paywalled paper to an abstract-only stub and still reports
-    # success. Unlike the advisory above (presence-only), this routes a real Wiley
-    # DOI through EZproxy and verifies licensed full text comes back.
-    if not institutional_run:
+    # Live institutional-access preflight guard. A full-dataset run with a
+    # configured proxy must not START if that proxy's session is dead, otherwise
+    # the orchestrator silently degrades every paywalled paper the proxy should
+    # unlock to an abstract-only stub and still reports success. Unlike the
+    # advisory above (presence-only), this routes a real Wiley DOI through
+    # EZproxy and verifies licensed full text comes back.
+    if not full_recovery_run:
         logger.info("🔓 institutional preflight skipped (not a full-recovery run)")
+    elif not institutional_run:
+        logger.info(
+            "🔓 open-access mode: %s. Paywalled papers without an open copy stay "
+            "abstract-only and are listed in <run>/%s.",
+            institutional_access["detail"],
+            NOT_ACQUIRED_CSV,
+        )
     elif os.environ.get("GVF_PREFLIGHT_SKIP"):
         logger.warning(
             "🔓 institutional preflight skipped (GVF_PREFLIGHT_SKIP set) — live "
@@ -2251,10 +2707,15 @@ def _run_gvf_pipeline(
                 stage_failures.append(
                     f"institutional access degraded (overridden): {access.reason}"
                 )
+                institutional_access = {"mode": "degraded", "detail": access.reason}
             else:
                 logger.info(
                     "✅ institutional preflight: live full-text access confirmed."
                 )
+                institutional_access = {
+                    "mode": "institutional",
+                    "detail": "live full-text access through the proxy confirmed",
+                }
 
     # Step 2: extract (unless skipped)
     gene = gene.upper()
@@ -2342,6 +2803,12 @@ def _run_gvf_pipeline(
             gold_free_run=gold_free_run,
         )
         return 4
+    if "extract" not in skip:
+        extraction_failures, extraction_warnings = _extraction_issues(run_dir, gene)
+        for issue in extraction_failures + extraction_warnings:
+            logger.warning("%s", issue)
+        stage_failures.extend(extraction_failures)
+        stage_warnings.extend(extraction_warnings)
 
     # Trace the WHOLE remaining lifecycle, not just extraction. On the
     # skip-extract path this points at a run-scoped directory so the previous
@@ -2366,6 +2833,20 @@ def _run_gvf_pipeline(
                 min_new_variants=taper_min_variants,
             )
             logger.info("full-coverage walk: %s", stats)
+            walk_issue = None
+            if isinstance(stats, dict) and stats.get("stopped") == "error":
+                walk_issue = (
+                    "full-coverage walk stopped on a failed priority-extraction "
+                    "batch; see extraction_priority/full_coverage_walk_summary.json"
+                )
+            elif isinstance(stats, dict) and stats.get("walked") is False:
+                walk_issue = (
+                    "full-coverage walk did not run "
+                    f"({stats.get('reason') or 'unknown reason'})"
+                )
+            if walk_issue:
+                logger.warning("%s", walk_issue)
+                stage_warnings.append(walk_issue)
             db = _find_db(run_dir, gene) or db
         except Exception as e:  # noqa: BLE001 - best-effort; keep the bounded extraction
             logger.exception("full-coverage walk failed (%s); continuing", e)
@@ -2410,6 +2891,8 @@ def _run_gvf_pipeline(
                 timeout_s=source_recovery_timeout_s,
                 stage_failures=stage_failures,
             )
+            if source_recovery_result:
+                stage_warnings.extend(source_recovery_result.warnings)
             if source_recovery_result and source_recovery_result.active_db:
                 db = source_recovery_result.active_db
             if source_recovery_result and source_recovery_result.layer_outdir:
@@ -2772,6 +3255,13 @@ def _run_gvf_pipeline(
     else:
         logger.info("⏭️  Step 4: source acquisition QC — already ran")
 
+    # A database missing papers because their extraction files failed to import
+    # is not a complete result, whichever step built it.
+    import_failure = _db_import_failure(run_dir, gene, db)
+    if import_failure:
+        logger.error("%s", import_failure)
+        stage_failures.append(import_failure)
+
     # Step 4.4: source-integrity audit (ground truth). The preflight guard is
     # point-in-time; this catches a session that expired mid-run or a per-publisher
     # gap by measuring how many resolved papers actually landed as full text vs.
@@ -2791,6 +3281,11 @@ def _run_gvf_pipeline(
             "threshold": integ.threshold,
             "degraded": bool(integ.degraded and institutional_run),
         }
+        if integ.abstract_only_pmids:
+            not_acquired = _write_not_acquired(
+                run_dir, integ.abstract_only_pmids, institutional_access["mode"]
+            )
+            integrity_status["not_acquired_csv"] = str(not_acquired)
         # Cross-check the on-disk scan against the authoritative finalized
         # ledger (the papers extraction actually produced records for). These
         # measure different things — files present versus bytes parsed — and a
@@ -2840,19 +3335,32 @@ def _run_gvf_pipeline(
             # Full-recovery run that came back near-empty of full text: escalate.
             logger.warning("🧪 %s", integ.message)
             stage_failures.append(integ.message)
+        elif integ.total and not integ.full_text:
+            # Not one paper landed full text, in any mode: name it rather than
+            # let an all-abstract run read as a normal open-access run.
+            warning = (
+                f"no paper landed full text ({integ.abstract_only} abstract-only); "
+                "check network access to PMC and the publisher credentials"
+            )
+            logger.warning("🧪 %s", warning)
+            stage_warnings.append(warning)
         elif integ.total and integ.degraded:
             # High stub ratio, but this run deliberately skipped recovery
-            # (fast/calibration) — that's expected, so don't cry "fix access".
+            # (fast/calibration) or has no institutional proxy (open access)
+            # — that's expected, so don't cry "fix access".
             logger.info(
-                "🧪 source integrity: %d/%d papers abstract-only "
-                "(expected for a fast/calibration run)",
+                "🧪 source integrity: %d/%d papers abstract-only (expected for %s run)",
                 integ.abstract_only,
                 integ.total,
+                "an open-access"
+                if institutional_access["mode"] == "open_access"
+                else "a fast/calibration",
             )
         elif integ.total:
             logger.info("🧪 %s", integ.message)
     except Exception as e:  # noqa: BLE001 - audit is best-effort, never fatal
         logger.warning("source-integrity audit failed (%s); continuing", e)
+        stage_warnings.append(f"source-integrity audit failed: {e}")
 
     # Step 4.5: fold newly-fetched source into the consolidated corpus cache
     # (idempotent incremental merge — adds new papers / upgrades compromised
@@ -2872,9 +3380,55 @@ def _run_gvf_pipeline(
     else:
         logger.info("⏭️  Step 4.6: paper metadata backfill — SKIPPED")
 
-    # Step 5: report
+    # Step 5: publish to the Variant_Browser review DB (opt-in). A publish that
+    # does not happen leaves a warning: the operator asked for it.
+    if publish_review and "publish-review" not in skip and stage_failures:
+        logger.error(
+            "🛑 Step 5: publish REFUSED — %d required stage failure(s)",
+            len(stage_failures),
+        )
+        stage_warnings.append(
+            f"publish-review refused: {len(stage_failures)} required stage failure(s)"
+        )
+    elif publish_review and "publish-review" not in skip:
+        logger.info("📤 Step 5: publish to review DB")
+        published = step_publish_review(
+            gene=gene,
+            db=db,
+            disease=disease,
+            review_repo=review_repo,
+            pmid_file=pmid_file,
+            timeout_s=publish_timeout_s,
+        )
+        if not published:
+            stage_warnings.append(
+                "publish-review did not publish to the review DB; the log says why"
+            )
+    elif publish_review and "publish-review" in skip:
+        logger.info("⏭️  Step 5: publish to review DB — SKIPPED")
+
+    # Rebuild after all gvf-run stages, because count recovery, claim checks, and
+    # other post-extraction reviewers may add calls after the inner workflow
+    # wrote its first manifest.
+    trace_summary = finalize_trace_artifacts(trace_session, gene, stage_warnings)
+
+    exit_code = EXIT_STAGE_WARNINGS if stage_failures else 0
+    run_status = "completed_with_warnings" if stage_failures else "completed"
+    run_summary = _run_summary(
+        run_dir=run_dir,
+        gene=gene,
+        db=db,
+        integrity=integrity_status,
+        institutional_access=institutional_access,
+        stage_failures=stage_failures,
+        stage_warnings=stage_warnings,
+        report_written="report" not in skip,
+    )
+
+    # Step 6: report. Written last so it records every stage, the publish and
+    # the trace outcome included.
     if "report" not in skip:
-        logger.info("📝 Step 5: report")
+        logger.info("📝 Step 6: report")
         report_path = run_dir / "RUN_REPORT.md"
         step_report(
             gene=gene,
@@ -2890,6 +3444,7 @@ def _run_gvf_pipeline(
             stage_failures=stage_failures,
             stage_warnings=stage_warnings,
             paper_final_check=paper_final_check_result,
+            run_summary=run_summary,
         )
         # Copy to root output dir so users find it without spelunking
         try:
@@ -2897,36 +3452,10 @@ def _run_gvf_pipeline(
         except OSError:
             pass
 
-    # Step 6: publish to the Variant_Browser review DB (opt-in)
-    if publish_review and "publish-review" not in skip and stage_failures:
-        logger.error(
-            "🛑 Step 6: publish REFUSED — %d required stage failure(s)",
-            len(stage_failures),
-        )
-    elif publish_review and "publish-review" not in skip:
-        logger.info("📤 Step 6: publish to review DB")
-        step_publish_review(
-            gene=gene,
-            db=db,
-            disease=disease,
-            review_repo=review_repo,
-            pmid_file=pmid_file,
-            timeout_s=publish_timeout_s,
-        )
-    elif publish_review and "publish-review" in skip:
-        logger.info("⏭️  Step 6: publish to review DB — SKIPPED")
-
-    # Rebuild after all gvf-run stages, because count recovery, claim checks, and
-    # other post-extraction reviewers may add calls after the inner workflow
-    # wrote its first manifest.
-    trace_summary = finalize_trace_artifacts(trace_session, gene, stage_warnings)
-
-    exit_code = EXIT_STAGE_WARNINGS if stage_failures else 0
-    status = "completed_with_warnings" if stage_failures else "completed"
     _write_run_status(
         run_dir,
         gene,
-        status,
+        run_status,
         exit_code,
         stage_failures,
         stage_warnings,
@@ -2936,23 +3465,13 @@ def _run_gvf_pipeline(
         count_recovery=count_recovery_status,
         llm_trace=trace_summary,
         gold_free_run=gold_free_run,
+        run_summary=run_summary,
     )
 
-    if stage_failures:
-        logger.warning(
-            "⚠️  Done in %.1f min with %d stage failure(s) (exit %d) — see "
-            "RUN_STATUS.json / RUN_REPORT.md:",
-            (time.time() - started) / 60,
-            len(stage_failures),
-            exit_code,
-        )
-        for failure in stage_failures:
-            logger.warning("   - %s", failure)
-    else:
-        logger.info("✅ Done in %.1f min", (time.time() - started) / 60)
-    if stage_warnings:
-        logger.info(
-            "   (%d non-fatal stage warning(s) recorded in RUN_STATUS.json)",
-            len(stage_warnings),
-        )
+    logger.info("Done in %.1f min", (time.time() - started) / 60)
+    log = logger.warning if stage_failures else logger.info
+    for line in _summary_block(
+        gene, run_summary, exit_code, stage_failures, stage_warnings
+    ):
+        log("%s", line)
     return exit_code

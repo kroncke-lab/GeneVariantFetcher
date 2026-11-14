@@ -202,12 +202,14 @@ def discover_targets(
     genes: Optional[set[str]] = None,
     wanted_pmids: Optional[set[str]] = None,
     include_partial: bool = False,
+    skipped_partial: Optional[list[PaperTarget]] = None,
 ) -> list[PaperTarget]:
     """Find papers with recorded links whose files are not on disk.
 
     By default only papers whose supplement directories hold *none* of the
     linked files are considered. ``include_partial`` widens that to any paper
-    missing at least one linked file.
+    missing at least one linked file. Partial papers left alone are appended to
+    ``skipped_partial`` when a list is given, so the gap can be reported.
     """
     targets: list[PaperTarget] = []
     for gene, pmid, paper_dir in _paper_dirs(corpus, harvest_dir, genes, wanted_pmids):
@@ -224,24 +226,53 @@ def discover_targets(
         missing = [link for link in links if _href_filename(link.href) not in on_disk]
         if not missing:
             continue
-        if on_disk and not include_partial:
-            # Something was fetched for this paper already; leave it alone
-            # unless the caller explicitly wants partial sets topped up.
-            continue
 
         doi = artifacts.get("doi")
-        targets.append(
-            PaperTarget(
-                gene=gene,
-                pmid=pmid,
-                paper_dir=paper_dir,
-                pmcid=pmcid_from_artifacts(artifacts),
-                doi=doi.strip() if isinstance(doi, str) else None,
-                links=missing,
-                on_disk=on_disk,
-            )
+        target = PaperTarget(
+            gene=gene,
+            pmid=pmid,
+            paper_dir=paper_dir,
+            pmcid=pmcid_from_artifacts(artifacts),
+            doi=doi.strip() if isinstance(doi, str) else None,
+            links=missing,
+            on_disk=on_disk,
         )
+        if on_disk and not include_partial:
+            # Something was fetched for this paper already; leave it alone
+            # unless the caller explicitly wants partial sets topped up. A
+            # top-up can re-fetch a file already on disk under another name
+            # (an author-manuscript copy, or every member of a PMC archive),
+            # and the fold would then carry that table twice.
+            if skipped_partial is not None:
+                skipped_partial.append(target)
+            continue
+        targets.append(target)
     return targets
+
+
+# Report route for a paper left with a partial supplement set.
+PARTIAL_SET_ROUTE = "partial_set_not_topped_up"
+
+
+def _partial_row(target: PaperTarget) -> dict:
+    """A report row for a partial paper left alone without --include-partial."""
+    return {
+        "gene": target.gene,
+        "pmid": target.pmid,
+        "pmcid": target.pmcid or "",
+        "planned": 0,
+        "downloaded": 0,
+        "unresolved": 0,
+        "route": PARTIAL_SET_ROUTE,
+        "folded": False,
+        "new_files": [],
+        "files_on_disk": len(target.on_disk),
+        "full_context": str(target.paper_dir / f"{target.pmid}_FULL_CONTEXT.md"),
+        "error": (
+            f"{len(target.links)} advertised file(s) not fetched: partial sets "
+            "are topped up only with --include-partial"
+        ),
+    }
 
 
 def plan(target: PaperTarget) -> ResolutionReport:
@@ -487,7 +518,13 @@ def main() -> int:
     ap.add_argument(
         "--include-partial",
         action="store_true",
-        help="Also top up papers that already have some supplements on disk.",
+        help=(
+            "Also top up papers that already have some supplements on disk. Off "
+            "by default: a top-up can fetch a file already present under another "
+            "name (an author-manuscript copy, or every member of a PMC archive), "
+            "which the fold would then carry twice. Without it, such papers are "
+            "listed in --report-out as " + PARTIAL_SET_ROUTE + "."
+        ),
     )
     ap.add_argument("--limit", type=int, default=0, help="Max papers to process.")
     ap.add_argument(
@@ -536,18 +573,29 @@ def main() -> int:
         print(f"No harvest dir at {args.harvest_dir}; nothing to recover.")
         return 0
 
+    skipped_partial: list[PaperTarget] = []
     targets = discover_targets(
         args.corpus,
         harvest_dir=args.harvest_dir,
         genes=genes,
         wanted_pmids=wanted,
         include_partial=args.include_partial,
+        skipped_partial=skipped_partial,
     )
     if args.limit:
         targets = targets[: args.limit]
+    partial_rows = [_partial_row(target) for target in skipped_partial]
+    if partial_rows:
+        print(
+            f"{len(partial_rows)} paper(s) hold some supplements but miss "
+            f"{sum(len(t.links) for t in skipped_partial)} other advertised "
+            "file(s); left alone without --include-partial."
+        )
 
     if not targets:
         print("No papers with unfetched supplement links found.")
+        if args.report_out and partial_rows and not args.dry_run:
+            _write_report(args.report_out, partial_rows)
         return 0
 
     print(
@@ -562,6 +610,8 @@ def main() -> int:
     archive_eligible = sum(1 for t in targets if t.pmcid)
     if not fetchable and not archive_eligible:
         print("\nNothing resolvable; not fetching.")
+        if args.report_out and partial_rows:
+            _write_report(args.report_out, partial_rows)
         return 0
 
     # Constructed once. Publisher API keys are optional here - the Europe PMC
@@ -619,7 +669,7 @@ def main() -> int:
     )
 
     if args.report_out:
-        _write_report(args.report_out, rows)
+        _write_report(args.report_out, rows + partial_rows)
         print(f"Wrote {args.report_out}")
     if args.source_override_out:
         _write_source_overrides(args.source_override_out, rows)

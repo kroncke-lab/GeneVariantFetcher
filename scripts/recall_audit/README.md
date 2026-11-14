@@ -1,11 +1,12 @@
 # Recall Audit Scripts
 
 Small tools for inspecting scored recall failures without re-running the full
-pipeline. By default, DB-backed scripts use the canonical database paths listed
-in `docs/RECALL_STATUS.md`, while score-backed scripts use its `Current local
-scored artifact` directory. Override an individual input with `--db` or
-`--recall-score`; use `--run-dir` or `GVF_RECALL_RUN_DIR` when auditing a
-different self-contained run.
+pipeline. Score-backed scripts default to the `Current local scored artifact`
+directory named in `docs/RECALL_STATUS.md`. DB-backed scripts default to a
+database only when that doc lists one under a `## Current Canonical Baseline`
+heading; otherwise they stop and ask for the path. Override an individual input
+with `--db` or `--recall-score`; use `--run-dir` or `GVF_RECALL_RUN_DIR` when
+auditing a different self-contained run.
 
 An explicit run directory must contain `dbs/{GENE}.db` and `recall_score/`.
 

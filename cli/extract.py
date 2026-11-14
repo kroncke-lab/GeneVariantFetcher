@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Optional
 
 from pipeline.extraction import ExpertExtractor
+from pipeline.steps import abstract_record_title
 from utils.manifest import Manifest, ManifestEntry, Stage, Status
 from utils.models import Paper
 
@@ -308,7 +309,9 @@ def process_file(
             pmid=pmid,
             gene_symbol=gene_symbol,
             disease=disease,
-            title=f"Paper {pmid}",  # We don't have title metadata here
+            title=abstract_record_title(
+                file_path.parent.parent / "abstract_json" / f"{pmid}.json"
+            ),
             full_text=text,
         )
 
