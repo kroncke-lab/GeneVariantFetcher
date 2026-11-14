@@ -16,11 +16,12 @@ with a dead EZproxy session churns through and looks like it worked.)
    wall. ``gvf-run`` BLOCKS a full run when this fails, unless the operator opts
    out with ``--allow-degraded-institutional`` (or ``GVF_PREFLIGHT_SKIP=1``).
 
-   Why a live probe: the standalone ``scripts/check_ezproxy.py`` probe (and the
-   presence checks) FALSE-PASS on an expired session, because an expired cookie
+   Why a live probe: the presence checks (and any naive "200 + >4KB + not-CF"
+   test) FALSE-PASS on an expired session, because an expired cookie
    302-redirects to a login page that is a large HTTP 200 with no Cloudflare
-   marker — which their "200 + >4KB + not-CF" test accepts. This probe adds the
-   final-URL check (a login/IdP host ⇒ FAIL) that closes that hole.
+   marker. This probe adds the final-URL check (a login/IdP host ⇒ FAIL) that
+   closes that hole. The standalone ``scripts/check_ezproxy.py`` is a thin CLI
+   over this same probe.
 
 2. :func:`audit_source_integrity` — a post-run GROUND-TRUTH check. Counts the
    fraction of a run's resolved papers that landed as ABSTRACT-ONLY stubs vs.
@@ -74,7 +75,8 @@ _DEFAULT_TIMEOUT_S = _int_env("GVF_PREFLIGHT_TIMEOUT_S", 45)
 
 # A response whose FINAL (post-redirect) URL host/path matches one of these is a
 # login/SSO landing page, not article full text — the signature of an expired or
-# missing institutional session. This is the check scripts/check_ezproxy.py lacks.
+# missing institutional session. This is the check a naive "200 + large body +
+# not-Cloudflare" test lacks.
 _LOGIN_URL_MARKERS = (
     "login",
     "signin",

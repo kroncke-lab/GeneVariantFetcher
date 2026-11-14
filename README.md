@@ -34,8 +34,9 @@ final-check composer (`pipeline/paper_final_check_gate.py`) adds exact
 model-found contradictions on top, and is currently parked — see
 [`docs/EXTRACTION_CONTRACT.md`](docs/EXTRACTION_CONTRACT.md). The comparison scorer
 now defaults to the trusted field projection while preserving raw counts and
-variant identity; moving the remaining report/publish consumers and calibrating
-the gate per gene class are still in progress.
+variant identity, and the Variant_Browser publish path reads the same
+projection; moving the remaining report consumers and calibrating the gate per
+gene class are still in progress.
 
 The current production entry point is:
 
@@ -44,8 +45,12 @@ gvf gvf-run <GENE> --email brett.kroncke@gmail.com --output ./results [--disease
 ```
 
 Source recovery, including paywall and supplement acquisition, runs by default.
-Pass `--no-source-recovery` only for a fast PMC/free-text-only pass or a
-controlled measurement run.
+A run with source recovery on and no `--pmid-file` first verifies live
+institutional (EZproxy) access and stops with exit code 5 when it is
+unavailable; `--allow-degraded-institutional` overrides that check.
+Pass `--no-source-recovery` only to skip the later recovery stage for a fast
+pass or a controlled measurement run; ordinary harvesting still uses its
+configured full-text routes.
 
 ## Scope and Intended Use
 
@@ -71,8 +76,9 @@ Default source recovery loads cookies from your local Chrome profile
 carries into the fetch. This reads your browser session — only run it on a
 machine and account you control, and only where your institution's access terms
 permit programmatic full-text/supplement retrieval. To disable cookie loading,
-pass `--no-cookies` to `scripts/fetch_paywalled.py`; for a fast run with no
-paywall/cookie access at all, use `gvf gvf-run --no-source-recovery`.
+pass `--no-cookies` to `scripts/fetch_paywalled.py`; for a fast run that skips
+this cookie-loading recovery stage, use `gvf gvf-run --no-source-recovery`
+(the ordinary harvest still uses its configured publisher routes).
 
 ## Local Corpus Storage
 
@@ -243,14 +249,14 @@ source .venv/bin/activate
 Live network and institutional-access checks are opt-in:
 
 ```bash
-GVF_TEST_OUTPUT_DIR=/tmp/gvf_tests .venv/bin/python -m pytest -m requires_network tests/integration -q
+.venv/bin/python -m pytest -m requires_network tests/integration -q
 ```
 
 Project dependencies are defined in [`pyproject.toml`](pyproject.toml). Install
 with `pip install -e ".[browser,dev]"`. A pinned snapshot of a known-good
 environment is committed as [`requirements.lock`](requirements.lock)
-(`uv pip install -r requirements.lock`); each run records that lock's hash, the
-git SHA, versioned extractor code/config hashes, the legacy raw digest, and the
+(`uv pip install -r requirements.lock`); each run records a combined hash of
+that lock and `pyproject.toml`, the git SHA, versioned extractor code/config hashes, the legacy raw digest, and the
 resolved model routing in its `run_manifest.json` under `provenance`.
 
 ## Repository Hygiene

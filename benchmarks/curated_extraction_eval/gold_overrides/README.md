@@ -26,8 +26,9 @@ c.5678G>A,40123456,1,1,0,,,,,,
   whatever the paper reports; the recall matcher normalizes both.
 - `pmid` — must match the `registry.tsv` row you added.
 - `carriers` / `affected` / `unaffected` — patient counts for that variant in that
-  paper. Use `0` when the paper reports the variant but not that count (recall
-  still credits the variant; MAE just won't have signal for it).
+  paper. Leave a field blank when the paper reports the variant but not that
+  count (recall still credits the variant; MAE skips a blank). A `0` is scored
+  as a reported zero and enters the count error.
 
 After editing, run `python build_fixture.py`; it will fold these rows into the
 frozen `gold/` subset and stop warning about missing gold for those PMIDs.

@@ -21,10 +21,12 @@ Tables that signal a different population refuse: family / relative /
 segregation tables, mutation-carrier characteristic tables, phenotype-split
 columns, population or biobank screening, allele and frequency columns,
 functional catalogues, per-person clinical rows, and captions that mix cases
-with controls. Paper-level ascertainment (title / abstract) is a separate
-tier that is OFF by default: reviewers judged that projecting the abstract's
-cohort onto a table that names no cohort is the manufactured partition the
-extraction contract forbids.
+with controls. Paper-level ascertainment from a sentence in the head of the
+text is a separate tier that is OFF by default: reviewers judged that
+projecting the abstract's cohort onto a table that names no cohort is the
+manufactured partition the extraction contract forbids. Ascertainment from
+the paper's own title is its own tier and is ON by default
+(``GVF_TABLE_COHORT_TITLE_ASCERTAINMENT``).
 
 Every derived value is distinguishable from a literal phenotype column. It
 carries ``count_type`` ``case`` / ``control`` / ``unaffected_control``, the
@@ -52,8 +54,9 @@ PROTOCOL_VERSION = TABLE_COHORT_PHENOTYPE_SOURCE
 METHOD = "derived_from_table_cohort"
 IMPLICIT_ROW_CARRIER_LABEL = "implicit one carrier per clinical row"
 
-# Tiers, strongest evidence first. Only ``paper_ascertainment`` reads outside
-# the table itself, and it is disabled unless the setting turns it on.
+# Tiers, strongest evidence first. ``paper_ascertainment`` and
+# ``title_ascertainment`` read outside the table itself; the former is disabled
+# unless the setting turns it on, the latter is on by default.
 TIER_COLUMN = "count_column_names_cases"
 TIER_CAPTION = "caption_names_disease_cases"
 TIER_CAPTION_DISEASE = "caption_names_disease_column_counts_people"
@@ -63,7 +66,6 @@ TIER_PAPER = "paper_ascertainment"
 # text, and the only paper-level evidence that may certify one-row-per-person
 # mutation catalogues.
 TIER_TITLE = "title_ascertainment"
-TABLE_LOCAL_TIERS = frozenset({TIER_COLUMN, TIER_CAPTION, TIER_CAPTION_DISEASE})
 
 _ROUTER_LOCATION_SUFFIX_RE = re.compile(
     r",\s*row\s+\d+\s*\(router\+deterministic\)\s*$", re.IGNORECASE

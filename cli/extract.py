@@ -508,16 +508,16 @@ def main():
         epilog="""
 Examples:
     # Process scout outputs
-    gvf extract --input scout_results/ --output extractions/ --gene KCNQ1
+    python -m cli.extract --input scout_results/ --output extractions/ --gene KCNQ1
 
     # Use a scout manifest
-    gvf extract --input scout_results/scout_manifest.json --output extractions/ --gene BRCA1
+    python -m cli.extract --input scout_results/scout_manifest.json --output extractions/ --gene BRCA1
 
     # Force full-text mode (bypass DATA_ZONES)
-    gvf extract --input downloads/ --output extractions/ --gene SCN5A --full-text
+    python -m cli.extract --input downloads/ --output extractions/ --gene SCN5A --full-text
 
     # Customize model selection
-    gvf extract --input scout_results/ --output extractions/ --gene KCNH2 \\
+    python -m cli.extract --input scout_results/ --output extractions/ --gene KCNH2 \\
         --model openai/gpt-4o --tier-threshold 5
 """,
     )

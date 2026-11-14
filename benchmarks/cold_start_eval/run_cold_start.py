@@ -229,13 +229,13 @@ def main() -> int:
         "--output",
         type=Path,
         default=None,
-        help="Run output root (default: benchmarks/cold_start_eval/runs/<GENE>).",
+        help="Run output root (default: benchmarks/cold_start_eval/runs).",
     )
     parser.add_argument(
         "--corpus-dir",
         type=Path,
         default=None,
-        help="Isolated corpus dir (default: <output>/.coldstart_corpus).",
+        help="Isolated corpus dir (default: <output>/.coldstart_corpus_<GENE>).",
     )
     parser.add_argument(
         "--disease",

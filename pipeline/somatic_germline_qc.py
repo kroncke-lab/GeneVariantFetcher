@@ -93,9 +93,6 @@ SOMATIC = "somatic"
 AMBIGUOUS = "ambiguous"
 UNKNOWN = "unknown"
 
-# Labels a downstream gate should treat as "possibly not a heritable carrier".
-CONTAMINATION_LABELS = (SOMATIC, AMBIGUOUS)
-
 
 @dataclass
 class ClassifierHit:

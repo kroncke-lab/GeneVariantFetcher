@@ -128,7 +128,8 @@ combine it with `--max-pmids` for bounded passes.
 
 ## Scoring and Comparison
 
-The re-extract driver runs scoring automatically. Manual scoring is:
+The re-extract driver that ran scoring automatically was removed with the other
+historical drivers. Manual scoring is:
 
 ```bash
 .venv/bin/python scripts/run_recall_suite.py --score \

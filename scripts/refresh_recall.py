@@ -7,9 +7,9 @@ is genuinely new source to fold in; an unchanged corpus is a no-op.
 
 Steps (per gene):
   1. Fetch publisher supplements that the full-text-API route drops. Elsevier
-     ``mmc`` today (``scripts/fetch_elsevier_supplements.py``); Springer/Wiley
-     activate automatically once their keys/access are restored (the script
-     no-ops cleanly when a key is absent). Skips supplements already on disk.
+     ``mmc`` only (``scripts/fetch_elsevier_supplements.py``); this step has no
+     Springer or Wiley supplement fetch, and it is skipped when
+     ``ELSEVIER_API_KEY`` is absent. Skips supplements already on disk.
   2. Bridge the nested corpus to the flat harvest layout
      (``scripts/corpus_to_harvest.py``) the refresh path expects.
   3. ``scripts/refresh_run_db.py`` folds on-disk supplements into FULL_CONTEXT and
@@ -382,7 +382,7 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     gold_dir = Path(args.gold_dir)
 
-    # 1. supplement fetch (idempotent; Elsevier today, Springer/Wiley when keyed)
+    # 1. supplement fetch (idempotent; Elsevier only, gated on ELSEVIER_API_KEY)
     if not args.skip_fetch and os.getenv("ELSEVIER_API_KEY"):
         _run(
             _supplement_fetch_cmd(gene, Path(args.corpus)),

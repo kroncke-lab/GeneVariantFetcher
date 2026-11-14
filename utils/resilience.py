@@ -113,20 +113,6 @@ class CircuitBreaker:
                 f"Circuit breaker '{self.name}' OPENED after {self.failure_count} failures"
             )
 
-    def get_state(self) -> dict:
-        """Get current state for monitoring."""
-        return {
-            "name": self.name,
-            "state": self.state,
-            "failure_count": self.failure_count,
-            "max_failures": self.max_failures,
-            "last_failure_time": self.last_failure_time.isoformat()
-            if self.last_failure_time
-            else None,
-            "reset_timeout": self.reset_timeout,
-            "is_open": self.is_open(),
-        }
-
 
 class CircuitBreakerOpenError(Exception):
     """Raised when attempting to call a function with an open circuit breaker."""

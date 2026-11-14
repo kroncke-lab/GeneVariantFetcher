@@ -8,11 +8,13 @@ Runs the upstream half of the pipeline:
   4. Tier-1 keyword filter + Tier-2 LLM filter
 
 Outputs a single CSV per gene with one row per PMID:
-  pmid, title, abstract_snippet, relevance_score, data_type, reason, year, journal
+  pmid, passed_filters, title, abstract_snippet, relevance_score, data_type,
+  reason, year, journal
 
 Does NOT download full text or extract variants. Reuses the existing
-pipeline/steps.py building blocks so behavior matches the extract command's
-upstream stages exactly.
+pipeline/steps.py building blocks, but it is not identical to the extract
+command's upstream stages: it does not build the ClinGen disease context or
+apply the paper-scope gate, and --max-pmids defaults to 200.
 """
 
 from __future__ import annotations

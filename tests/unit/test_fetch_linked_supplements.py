@@ -12,7 +12,6 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -161,13 +160,6 @@ def test_plan_stays_per_link_so_the_archive_can_genuinely_fall_back(tmp_path):
 def test_href_filename_ignores_a_query_string():
     assert fls._href_filename("https://x.org/bin/a.pdf?dl=1") == "a.pdf"
     assert fls._href_filename("/articles/instance/9/bin/B.XLS") == "b.xls"
-
-
-@pytest.mark.parametrize("body", [b"PK\x03\x04rest", b"<?xml ...errorBean"])
-def test_is_zip_accepts_only_a_real_archive(tmp_path, body):
-    path = tmp_path / "x.zip"
-    path.write_bytes(body)
-    assert fls._is_zip(path) == body.startswith(b"PK\x03\x04")
 
 
 def test_source_override_rows_use_the_recorded_path_not_a_rebuilt_one(tmp_path):

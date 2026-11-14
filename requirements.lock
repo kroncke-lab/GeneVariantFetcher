@@ -1,8 +1,9 @@
 # GVF pinned dependency lock -- reproducible install snapshot.
 # Generated from the project .venv via: uv pip freeze (self-package dropped).
 # Install a matching env with:  uv pip install -r requirements.lock
-# Regenerate after changing pyproject deps; its sha256 is recorded in each
-# run's run_manifest.json (provenance.dependency_lock_sha256).
+# Regenerate after changing pyproject deps; a combined sha256 over this file
+# and pyproject.toml (path + content) is recorded in each run's
+# run_manifest.json (provenance.dependency_lock_sha256).
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.1
 aiosignal==1.4.0

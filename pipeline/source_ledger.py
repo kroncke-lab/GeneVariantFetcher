@@ -37,7 +37,6 @@ Nothing here mutates a run. It reads finalized records and reports.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 from dataclasses import dataclass, field
@@ -364,15 +363,3 @@ def ledger_from_extraction_dir(
     return build_source_ledger(
         records, requested_pmids=requested_pmids, search_dirs=search_dirs
     )
-
-
-def file_digest(path: Path) -> Optional[str]:
-    """SHA-256 of a file, or None when unreadable. Never raises."""
-    try:
-        hasher = hashlib.sha256()
-        with Path(path).open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1 << 20), b""):
-                hasher.update(chunk)
-        return hasher.hexdigest()
-    except OSError:
-        return None

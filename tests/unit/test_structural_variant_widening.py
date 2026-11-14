@@ -12,10 +12,7 @@ from harvesting.migrate_to_sqlite import (
     sanitize_variant_notation,
 )
 from pipeline.extraction import ExpertExtractor
-from utils.variant_normalizer import (
-    VariantNormalizer,
-    structural_variant_identity,
-)
+from utils.variant_normalizer import structural_variant_identity
 from utils.variant_scanner import VariantScanner, merge_scanner_results
 
 
@@ -319,11 +316,7 @@ def test_migration_replaces_invalid_cdna_with_exact_structural_source_breakpoint
 
 
 def test_structural_identity_is_stable_in_normalizer_and_sqlite(tmp_path):
-    normalizer = VariantNormalizer("BRCA1")
-    canonical = normalizer.get_canonical_form(
-        {"structural_description": "Deletion of exons 3 – 5"}
-    )
-    assert canonical["canonical_key"] == "BRCA1:del:exon3-5"
+    assert structural_variant_identity("Deletion of exons 3 – 5") == "del:exon3-5"
 
     conn = create_database_schema(str(tmp_path / "structural.db"))
     cursor = conn.cursor()

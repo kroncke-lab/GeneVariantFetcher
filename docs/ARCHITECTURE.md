@@ -37,7 +37,7 @@ INPUT: Gene Symbol (e.g., "KCNH2")
   ▼
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STEP 1: PMID Discovery                                                           │
-│   • PubMind API → {gene}_pmids_pubmind.txt                                       │
+│   • PubMind search → {gene}_pmids_pubmind.txt                                    │
 │   • PubMed E-Utilities → {gene}_pmids_pubmed.txt                                 │
 │   OUTPUT: {gene}_pmids.txt (merged, deduplicated)                                │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -53,7 +53,7 @@ INPUT: Gene Symbol (e.g., "KCNH2")
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STEP 1.6: Filter Papers (Two-Tier)                                               │
 │   Scope gate: deterministic non-human target-ortholog rejection (always on)      │
-│   Tier 1: KeywordFilter (regex, fast) — ~65 clinical/variant keywords            │
+│   Tier 1: KeywordFilter (regex, fast) — ~50 clinical/variant keywords            │
 │   Tier 2: InternFilter (LLM, provider-aware model) — relevance classification     │
 │   OUTPUT: pmid_status/filtered_out.csv                                           │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -62,10 +62,10 @@ INPUT: Gene Symbol (e.g., "KCNH2")
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STEP 2: Download Full-Text (PMCHarvester)                                        │
 │   Sources (priority order):                                                      │
-│     1. PMC OA (Open Access) → BioC XML                                           │
+│     1. PMC OA (Open Access) → JATS XML                                           │
 │     2. Publisher APIs (Elsevier, Springer, Wiley) → XML/PDF                      │
-│     3. Indexed copies (Unpaywall / OpenAlex / HAL) → verified article PDF        │
-│     4. Browser HTML fallback (when enabled)                                     │
+│     3. Browser HTML fallback (when enabled)                                     │
+│     4. Indexed copies (Unpaywall / OpenAlex / HAL) → verified article PDF        │
 │   OUTPUT: pmc_fulltext/{PMID}_FULL_CONTEXT.md                                    │
 └──────────────────────────────────────────────────────────────────────────────────┘
   │
@@ -82,7 +82,7 @@ INPUT: Gene Symbol (e.g., "KCNH2")
   ▼
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STEP 3: Variant Extraction (ExpertExtractor; Azure staging route shown)           │
-│   • Input: DATA_ZONES.md > FULL_CONTEXT.md > abstract                            │
+│   • Input: DATA_ZONES.md > CLEANED.md > FULL_CONTEXT.md > abstract               │
 │   • Cheap paper census estimates variant/count ranges for escalation only         │
 │   • Kimi routes candidate tables; deterministic parser extracts table rows         │
 │     - Split parent count headers preserve phenotype children and sum the total      │
@@ -120,10 +120,13 @@ FINAL OUTPUTS:
   • run_manifest.json               (execution metadata)
 ```
 
-`gvf-run` is the current turnkey orchestrator. After migration it runs additive
-recovery layers, Step 3.45 figure-count adoption, VariantFeatures enrichment and
-false-positive quarantine, the default-on per-fact trust gate, source
-QC/recovery and corpus sync, then reporting and optional review publication.
+`gvf-run` is the current turnkey orchestrator. After migration it runs source
+QC and source recovery (on by default), the additive recovery layers (inside
+source recovery when that refreshes the DB, otherwise right after it), Step
+3.45 figure-count adoption, VariantFeatures enrichment and false-positive
+quarantine, the default-on per-fact trust gate and corpus sync, then reporting
+and optional review publication. With `--no-source-recovery` the recovery
+layers follow migration directly and source QC runs after the trust gate.
 VariantFeatures remains warning-only for ordinary exploratory runs; collaborator
 runs can make it mandatory with `--require-vf-enrich`, and publication always
 requires both enrichment and quarantine. Publication also requires the exact
@@ -260,7 +263,7 @@ auditability. Runtime alias and reference assets are loaded from the owned
 | Module | Location | Responsibility |
 |--------|----------|----------------|
 | **Discovery** | `gene_literature/discovery.py` | PMID collection from multiple sources |
-| **PubMind Fetcher** | `gene_literature/pubmind_fetcher.py` | PubMind variant-specific search |
+| **PubMind Fetcher** | `gene_literature/pubmind_fetcher.py` | PubMind gene search (parses the HTML results page) |
 | **PubMed Client** | `gene_literature/pubmed_client.py` | NCBI E-Utilities interface |
 | **Synonym Finder** | `gene_literature/synonym_finder.py` | NCBI Gene synonym lookup |
 | **Filters** | `pipeline/filters.py` | Keyword + LLM paper filtering |
@@ -270,7 +273,7 @@ auditability. Runtime alias and reference assets are loaded from the owned
 | Module | Location | Responsibility |
 |--------|----------|----------------|
 | **Orchestrator** | `harvesting/orchestrator.py` | Multi-source download coordination |
-| **PMC API** | `harvesting/pmc_api.py` | PubMed Central BioC access |
+| **PMC API** | `harvesting/pmc_api.py` | PMID→PMCID conversion, PMC full-text XML, DOI and free-text status lookups |
 | **Elsevier API** | `harvesting/elsevier_api.py` | ScienceDirect downloads |
 | **Springer API** | `harvesting/springer_api.py` | SpringerLink + Nature downloads |
 | **Wiley API** | `harvesting/wiley_api.py` | Wiley Online Library access |
@@ -301,7 +304,7 @@ auditability. Runtime alias and reference assets are loaded from the owned
 ```
 Gene Symbol
     │
-    ├─→ PubMind API ──────────→ PMIDs (gene-variant focused)
+    ├─→ PubMind search ───────→ PMIDs (gene-variant focused)
     │
     ├─→ PubMed E-Utils ───────→ PMIDs (broader search)
     │
@@ -326,7 +329,7 @@ Gene Symbol
 ```
 Filtered PMIDs
     │
-    ├─→ PMC OA Check ─────────→ BioC XML (if available)
+    ├─→ PMC OA Check ─────────→ JATS XML (if available)
     │
     ├─→ DOI Resolution ───────→ Publisher identification
     │       │
@@ -638,8 +641,11 @@ identity in a paper, and origin-quality debt stays visible rather than silently
 lowering or raising recall.
 
 The mixed-gold regression registry covers every named-variant gold attempt in
-an explicit inventory and assigns each of the 1,422 source-available attempts
-once across 29 deterministic, article-atomic tranches. Protocol comparisons are
+an explicit inventory and assigns each source-available attempt once across
+deterministic, article-atomic tranches. The original 29-tranche `mixed_gold/`
+suite was superseded after its tranche 02 by the 11-tranche
+`mixed_gold_continuation_120/` registry, which owns the current counts.
+Protocol comparisons are
 paired on the same PMID clusters; gold provenance is reported separately, and a
 tranche becomes calibration as soon as its score informs a change. The registry
 preregisters candidate-minus-baseline recall and precision thresholds plus a
@@ -649,10 +655,12 @@ in setup, and the lock binds each production run's observed gold-free status.
 
 ### Additive count recovery (Step 3.55, default OFF)
 
-Every other count stage is *subtractive*: `carrier_guard` NULLs implausible
+Most other count stages are *subtractive*: `carrier_guard` NULLs implausible
 counts, `count_outlier_guard` clears statistical outliers, `count_classifier`
-refuses counts whose provenance is not per-variant. `pipeline/count_recovery.py`
-is the only stage that **fills** a count the extractor never emitted — measured
+refuses counts whose provenance is not per-variant. Step 3.45
+(`pipeline/count_repair.py`) does fill NULL fields, but only with counts the
+figure reader had already read. `pipeline/count_recovery.py`
+is the only stage that **fills** a count no reader ever emitted — measured
 on the locked 48-paper set, production left `total_carriers_observed` NULL on
 58.4% of the gold variants it had correctly identified.
 
@@ -707,14 +715,18 @@ transfer from cardiac missense to BRCA case-control:
 | `arith_inconsistent` | affected+unaffected+uncertain exceed the total, a fully-specified partition ≠ total, or any count is negative |
 | `negative_count` | any carrier/affected/unaffected/uncertain < 0 |
 | `count_is_total` | the "carrier" count is really a cohort denominator / screened-N |
+| `family_count_not_carrier` | the carrier count's declared type is `family_count` (families, not individuals) — masks **only** `total_carriers` |
 | `population_count` | population allele magnitude (gnomAD/MAF label, or above the population ceiling) |
 | `paper_outlier` | carrier count is a wild within-paper outlier (median × k, >50 absolute), unless the exact fact is an explicitly labelled per-variant cell from the code-owned deterministic table parser; prose-derived, model-authored, and unlabelled counts remain eligible for quarantine |
 | `study_type_mismatch` | clinical carrier counts from a review/functional/GWAS paper |
 | `implied_unaffected_zero` | a *derived* unaffected=0 (affected=total, zero not sourced) in an affirmatively cohort/biobank/case-control/family-cascade study — masks **only** the unaffected field; dormant on proband/unknown-design papers |
 | `recovered_count_unverified` | a count written by Step 3.55 whose provenance does not name the per-variant role for the field it filled — recovery lands rows as `quarantine` on purpose, so this gate is what *promotes* them |
+| `figure_count_unverified:<field>` | Step 3.45 filled that field from the figure reader's own reading and no non-figure source corroborates it — masks **only** the named field |
 
 Each reason maps to the count fields it masks (`REASON_FIELDS`); most mask the
-whole fact, `implied_unaffected_zero` masks only `unaffected`. The scorer reads
+whole fact, `implied_unaffected_zero` masks only `unaffected`,
+`family_count_not_carrier` only `total_carriers`, and
+`figure_count_unverified:<field>` only the field it names. The scorer reads
 `penetrance_data.field_trust` per field (`cli/compare_variants.py`), falling back
 to the row-level `trust_tier` when field masks are absent.
 
@@ -735,16 +747,18 @@ out-prioritized by high-volume patient-first case series.
 
 ### Retry & Circuit Breaker
 
-GVF implements exponential backoff with jitter:
+GVF retries with tenacity decorators defined in `utils/retry_utils.py`:
 
 ```python
-@dataclass
-class RetryConfig:
-    max_retries: int = 3
-    base_delay: float = 1.0
-    max_delay: float = 60.0
-    exponential_base: float = 2.0
-    jitter: bool = True
+# API calls: 3 attempts, exponential backoff between 1 s and 10 s
+api_retry = get_standard_retry_decorator(max_attempts=3, ...)
+
+# LLM calls: 8 attempts (LLM_RETRY_ATTEMPTS), jittered exponential backoff
+llm_retry = retry(
+    stop=stop_after_attempt(8),
+    wait=wait_exponential_jitter(initial=4.0, max=60.0, exp_base=2.0, jitter=10.0),
+    ...
+)
 ```
 
 Circuit breakers prevent cascading failures:
@@ -754,7 +768,9 @@ Circuit breakers prevent cascading failures:
 
 ## Checkpoint/Resume System
 
-GVF supports resumable jobs via the checkpoint system:
+The automated workflow records its progress in a checkpoint file. Nothing reads
+it back: resuming a run reuses on-disk outputs through `--resume-dir` /
+`GVF_RESUME_DIR`. The recorded steps (`SCOUTING_DATA` is never set):
 
 ```python
 # Pipeline steps (in order)
@@ -773,22 +789,30 @@ class PipelineStep(Enum):
     FAILED = "failed"
 ```
 
-Checkpoints are stored in `~/.gvf_jobs/{job_id}/checkpoint.json` with atomic writes and file locking.
+Checkpoints are stored in the repository's `.gvf_jobs/{job_id}/checkpoint.json` with atomic writes and file locking, and are deleted when the workflow succeeds.
 
 ## Extension Points
 
 ### Adding a New Publisher API
 
-1. Create `harvesting/{publisher}_api.py`:
+1. Create `harvesting/{publisher}_api.py`. There is no shared base class; follow
+   the surface the existing clients expose (`ElsevierAPIClient`,
+   `WileyAPIClient`, `SpringerAPIClient`):
    ```python
-   class PublisherAPI:
-       def can_handle(self, doi: str) -> bool:
-           """Return True if this publisher can handle the DOI."""
-           pass
+   class YourNewPublisherClient:
+       def is_available(self) -> bool:
+           """Return True when the client has the credentials it needs."""
 
-       def download(self, doi: str, output_dir: Path) -> Optional[Path]:
-           """Download and return path to content, or None on failure."""
-           pass
+       @staticmethod
+       def is_yourpublisher_doi(doi: str) -> bool:
+           """Return True if this publisher owns the DOI."""
+
+       def get_fulltext_by_doi(self, doi: str) -> Tuple[Optional[str], Optional[str]]:
+           """Return (content, error_message)."""
+
+       def fetch_fulltext(self, doi: str) -> Tuple[Optional[str], Optional[str]]:
+           """Return (markdown, error_message). Springer's equivalent is
+           `fetch_article`, which also returns metadata."""
    ```
 
 2. Register in `harvesting/orchestrator.py`. Publisher clients are named
@@ -854,7 +878,7 @@ def export_to_csv(db_path: Path, output_dir: Path):
 
 ### Optimization Tips
 
-1. **Parallel downloads**: Orchestrator fetches 3 papers concurrently by default
+1. **Parallelism**: the orchestrator downloads one paper at a time with a 2 s delay; extraction runs in parallel with a provider-aware worker default (`MAX_WORKERS` overrides)
 2. **SSD storage**: Significantly improves SQLite migration speed
 3. **API keys**: Publisher keys unlock 2-3x more papers
 4. **Data Scout**: `--scout-first` reduces LLM token usage for long papers

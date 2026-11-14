@@ -85,6 +85,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   schema/`*.db`-in-git advice in `SQLITE_MIGRATION_GUIDE.md`. Also dropped a
   `ruff.toml` exclude for a directory that does not exist and catalogued
   `scripts/audit_split_firewall.py`.
+- The workflow summary now records the LLM trace report path and its
+  `llm_trace` integrity block. Trace finalization wrote to a `files` key the
+  summary never had, so every traced run logged a warning and dropped both.
+
+### Removed
+- Dead code found by a three-model audit and re-proved unreferenced: unused
+  constants in `config/constants.py`; the read side of `pipeline/checkpoint.py`
+  (the workflow only ever wrote checkpoints); `PubMedClient.fetch_metadata` and
+  its XML helpers; the PubMind variant search and module-level convenience
+  functions; unused supplement-fetcher methods (`list_supplements`,
+  `download_file`, `fetch_tier2`, `download_all`); the embedded CLI in
+  `utils/run_manifest.py`; `BaseLLMCaller.call_llm_text`; `standard_retry` and
+  `scraping_retry`; and single-use wrappers across `harvesting/`, `utils/` and
+  `scripts/`.
+- The fuzzy and baseline matchers in `utils/variant_normalizer.py`
+  (`match_variants_fuzzy`, `match_variants_to_baseline`, `normalize_frameshift`,
+  `normalize_nonsense`, `normalize_deletion`, `get_canonical_form`). Only tests
+  called them; scoring uses `cli/compare_variants.py` and extraction uses
+  `normalize_variant`.
+- `utils/deprecations.py`, left empty when the deprecated helpers were removed.
 
 ## Historical development snapshot — 2026-07-10
 

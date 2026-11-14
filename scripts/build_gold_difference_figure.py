@@ -821,15 +821,6 @@ def choose_labels(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return chosen
 
 
-def _boxes_overlap(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
-    return not (
-        a[0] + a[2] < b[0]
-        or b[0] + b[2] < a[0]
-        or a[1] + a[3] < b[1]
-        or b[1] + b[3] < a[1]
-    )
-
-
 def _overlap_area(a: tuple[float, ...], b: tuple[float, ...]) -> float:
     width = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
     height = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])

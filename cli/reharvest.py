@@ -11,7 +11,8 @@ downstream re-extraction knows what to re-run.
 
 Outputs (in --report-dir):
     reharvest_log.csv      — every PMID attempted with per-source outcomes
-    recovered_pmids.txt    — PMIDs that gained real full text (feed into extract-folder)
+    recovered_pmids.txt    — PMIDs that gained real full text (feed into
+                             scripts/refresh_run_db.py --pmids-file)
     still_failed_pmids.txt — PMIDs that remain abstract-only
 """
 

@@ -40,7 +40,6 @@ LARGE_VALUE_THRESHOLD_DEFAULT = 50
 SOURCE_EXCERPT_LINES_BEFORE = 3
 SOURCE_EXCERPT_LINES_AFTER = 3
 
-VERDICT_CONFIRM = "confirm"
 VERDICT_REJECT = "reject"
 VERDICT_WITHHOLD = "withhold"
 
@@ -103,10 +102,9 @@ class EvidenceCard:
         Rules (in order):
           1. If ``declared_count_type`` ∈ {cohort_total, screened_N} → REJECT.
           2. If the source excerpt contains any REJECT_TEXT_PATTERNS → REJECT.
-          3. If the extracted value matches an explicit "N=NUMBER" in the
-             surrounding text AND that number is also the extracted value
-             → REJECT (LLM grabbed the study-wide N).
-          4. Otherwise → WITHHOLD (let a downstream verifier decide; do NOT
+             That set includes an explicit "N=NUMBER", so an extracted value
+             that restates the study-wide N is rejected here.
+          3. Otherwise → WITHHOLD (let a downstream verifier decide; do NOT
              auto-confirm).
 
         Never returns CONFIRM — that requires positive per-variant evidence
@@ -125,19 +123,6 @@ class EvidenceCard:
                     f"source excerpt matches study-wide pattern {pat.pattern!r}"
                 )
                 return
-        # Rule 3: explicit N=<value> match
-        if self.extracted_value is not None:
-            for m in re.finditer(r"\bN\s*=\s*(\d+)", self.source_excerpt or ""):
-                try:
-                    if int(m.group(1)) == self.extracted_value:
-                        self.verdict = VERDICT_REJECT
-                        self.verdict_reason = (
-                            f"extracted value {self.extracted_value} matches an "
-                            f"explicit N=N in the surrounding source text"
-                        )
-                        return
-                except ValueError:
-                    continue
         self.verdict = VERDICT_WITHHOLD
         self.verdict_reason = "no positive per-variant evidence; defer to verifier"
 

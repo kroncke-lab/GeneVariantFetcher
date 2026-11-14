@@ -9,12 +9,32 @@ different self-contained run.
 
 An explicit run directory must contain `dbs/{GENE}.db` and `recall_score/`.
 
+Not every tool here inspects scored failures:
+
+- `source_acquisition_audit.py` and `summarize_acquisition_outcome.py` are the
+  gold-free source-QC and acquisition-outcome steps that `gvf-run` runs as
+  subprocesses (see `docs/NEW_GENE_RUNBOOK.md`).
+- `rank_manual_acquisition.py` ranks papers for manual source acquisition,
+  `supplement_fold_gap.py` counts papers whose on-disk supplements are missing
+  from FULL_CONTEXT, and `evaluate_repository_fallback.py` is a live
+  source-only evaluation on an explicit PMID panel.
+- `tier_source_reachability.py` scores a rollout tier on all gold and on gold
+  the source could support; `fn_root_cause.py` and
+  `gold_source_presence_sweep.py` import it.
+- `discovery_gold_coverage.py` measures how much of the mixed-gold inventory
+  PubMed discovery finds, `phenotype_failure_panel.py` builds the read-only
+  phenotype failure panel from opened locks, and `trace_output_caps.py` and
+  `trace_vision_redundancy.py` read locked LLM traces.
+
 ## Examples
 
 ```bash
-.venv/bin/python scripts/recall_audit/paper_disagreement_report.py --run-dir /path/to/scored_run
-.venv/bin/python scripts/recall_audit/source_stratified_metrics.py --genes RYR2
-.venv/bin/python scripts/recall_audit/build_acquisition_worklist.py --gene SCN5A
+.venv/bin/python scripts/recall_audit/paper_disagreement_report.py --run-dir /path/to/scored_run \
+  --out /path/to/paper_disagreement_report.csv
+.venv/bin/python scripts/recall_audit/source_stratified_metrics.py \
+  --metrics-dir /path/to/recall_score --genes RYR2
+.venv/bin/python scripts/recall_audit/build_acquisition_worklist.py --gene SCN5A \
+  --report /path/to/paper_disagreement_report.csv --out /path/to/acquisition_worklist.csv
 ```
 
 Claim-verification pilots compare against adjudicated `gold_v2_*` columns when
@@ -50,7 +70,8 @@ high-risk trusted-consensus cases are queued even when debate agrees:
 
 The shipped provider default is Anthropic. The measured Azure audit route below
 is selected with `MODEL_PROVIDER=azure`; explicit per-tier model variables still
-win. GPT-5.6 is used only when the parked final sniff-test experiment is enabled,
+win. GPT-5.6 is used only when the parked final sniff-test experiment or the
+default-off count recovery (Step 3.55) is enabled,
 and Anthropic exception queues are separately configurable:
 
 - Routine triage: `azure_ai/gpt-5.4` (`azure_ai/gpt-5.4-nano` only if deployed on the same endpoint)
@@ -71,7 +92,10 @@ production path rather than a bespoke script — it is the one that stays in
 sync with the pipeline, and it re-uses already-acquired source:
 
 ```bash
-.venv/bin/python scripts/refresh_run_db.py --gene KCNH2 --pmids 24973560 --dry-run
+echo 24973560 > /path/to/pmids.txt
+.venv/bin/python scripts/refresh_run_db.py --gene KCNH2 \
+  --run-dir /path/to/results/KCNH2/<timestamp> \
+  --pmids-file /path/to/pmids.txt --only-forced-pmids --dry-run
 ```
 
 ## `gold_source_presence_sweep.py` — acquisition ceiling, blind to predictions

@@ -3,7 +3,8 @@
 Automated Workflow Entrypoint: From Gene to Variant Data
 
 This script provides the production-ready, end-to-end automated workflow:
-1. Fetch relevant PMIDs from PubMind, PubMed, and Europe PMC for a gene
+1. Fetch relevant PMIDs from PubMind and PubMed (plus Europe PMC when
+   USE_EUROPEPMC is set) for a gene
 2. Download full-text articles from PubMed Central
 3. Extract individual-level variant and patient data
 4. Save structured results to JSON and aggregate penetrance metrics
@@ -120,7 +121,7 @@ def automated_variant_extraction_workflow(
         disease: Optional disease term (e.g. "atrial fibrillation"). When set,
             disease clause is appended to PubMed queries and Tier-2 filter prompts
             prioritize original patient/functional data. When None (default),
-            behavior is unchanged.
+            every ClinGen disease label for the gene scopes the run instead.
         include_all_clinigen_phenotypes: Include every ClinGen disease label
             for the gene in the run's disease context, even when disease is set.
         pmids: Optional explicit PMID list. When provided, skips synonym discovery,
@@ -391,7 +392,7 @@ def automated_variant_extraction_workflow(
         checkpoint_manager.save(checkpoint)
 
     # =========================================================================
-    # STEP 1: Fetch PMIDs from PubMind, PubMed, and Europe PMC
+    # STEP 1: Fetch PMIDs from PubMind and PubMed (Europe PMC is opt-in)
     # =========================================================================
     checkpoint.update_step(PipelineStep.FETCHING_PMIDS)
     checkpoint_manager.save(checkpoint)
@@ -620,7 +621,8 @@ def automated_variant_extraction_workflow(
             )
 
     # =========================================================================
-    # STEP 2.5 (Optional): Run Data Scout for Better Context
+    # STEP 2.5 (Optional): Run Data Scout (writes scout_output/, which
+    # extraction does not read)
     # =========================================================================
     scout_manifest_path = None
     if scout_first:
@@ -684,9 +686,10 @@ def automated_variant_extraction_workflow(
     priority_report_dir = output_path / "extraction_priority"
     triage_report_dir = output_path / "extraction_triage"
 
-    # If scout_first was used, pass the scout manifest for better context.
+    # The scout manifest is not passed on: extract_variants looks for
+    # DATA_ZONES only under harvest_dir, not the sibling scout_output/.
     # max_workers is intentionally omitted so extract_variants picks the
-    # provider-aware default (Anthropic 10, Azure 3) from Settings.
+    # provider-aware default (Anthropic 20, Azure 3) from Settings.
     extract_result = extract_variants(
         harvest_dir=harvest_dir,
         extraction_dir=extraction_dir,
@@ -1221,7 +1224,7 @@ def automated_variant_extraction_workflow(
                 run_id=trace_run_id,
             )
             trace_report_path = candidate_report_path
-            summary["files"]["llm_trace_report"] = str(trace_report_path)
+            summary["output_locations"]["llm_trace_report"] = str(trace_report_path)
             summary["llm_trace"] = {
                 "integrity_level": report_data["integrity"]["level"],
                 "omissions": len(report_data.get("omissions") or []),
@@ -1313,13 +1316,13 @@ def main():
         epilog="""
 Examples:
   # Extract all variant data for BRCA1
-  python automated_workflow.py BRCA1 --email your@email.com --output /path/to/output
+  python -m cli.automated_workflow BRCA1 --email your@email.com --output /path/to/output
 
   # Extract data for SCN5A with custom limits
-  python automated_workflow.py SCN5A --email your@email.com --output ./results --max-pmids 200 --max-downloads 100
+  python -m cli.automated_workflow SCN5A --email your@email.com --output ./results --max-pmids 200 --max-downloads 100
 
   # Quick test with small dataset
-  python automated_workflow.py TP53 --email your@email.com --output ./test_output --max-pmids 10 --max-downloads 5
+  python -m cli.automated_workflow TP53 --email your@email.com --output ./test_output --max-pmids 10 --max-downloads 5
         """,
     )
 
@@ -1349,7 +1352,7 @@ Examples:
         "--tier-threshold",
         type=int,
         default=None,
-        help="If the first model finds fewer variants than this, the next model is tried (default: from .env TIER3_THRESHOLD or 1). Set to 0 to only use first model.",
+        help="If the first model finds fewer variants than this, the next model is tried (default: from .env TIER3_THRESHOLD or 1). At 0 the next model is still tried when the first call fails or a large table raises the bar.",
     )
     parser.add_argument(
         "--clinical-triage",
@@ -1371,7 +1374,7 @@ Examples:
     parser.add_argument(
         "--scout-first",
         action="store_true",
-        help="Run Data Scout before extraction to identify high-value data zones for better context",
+        help="Run Data Scout before extraction and write high-value data zones to <run>/scout_output (extraction does not read that directory)",
     )
     parser.add_argument(
         "--verbose", "-v", action="store_true", help="Enable verbose logging"

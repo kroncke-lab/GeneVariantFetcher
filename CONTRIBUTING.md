@@ -36,7 +36,7 @@ verification outside the checkout.
    ```
    gvf_data/{gene_lower}_variant_aliases.json
    ```
-   Format: JSON mapping alias → canonical variant (see `gvf_data/kcnh2_variant_aliases.json` for example)
+   Format: JSON object whose `aliases` key maps UPPERCASE alias → canonical variant; the loader reads only that key (see `gvf_data/kcnh2_variant_aliases.json` for the shape, and [`gvf_data/README.md`](gvf_data/README.md) for why its gold-derived contents must not be copied)
 
 3. **Run the gene** with the turnkey entry point. `gvf-run` is the production
    path; it runs doctor checks, extraction, source QC and recovery, scoring
@@ -52,7 +52,9 @@ verification outside the checkout.
 
    The lower-level `gvf extract` command still exists for debugging individual
    stages, but it is not the way to bring up a new gene. Cold-start flow for a
-   gene with no gold standard: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
+   gene with no gold standard, including the institutional-access preflight
+   that stops a default run with exit code 5 when EZproxy access is
+   unavailable: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
 
 ## Extending Extractors
 

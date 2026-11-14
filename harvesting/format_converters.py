@@ -1322,32 +1322,6 @@ class FormatConverter:
         text_only = self.pdf_to_markdown(file_path)
         return text_only, []
 
-    def get_image_as_base64_url(self, image_path: Path) -> str:
-        """
-        Convert an image file to a base64 data URL for vision API calls.
-
-        Args:
-            image_path: Path to image file
-
-        Returns:
-            Data URL string (e.g., "data:image/png;base64,...")
-        """
-        image_bytes = image_path.read_bytes()
-        b64 = base64.b64encode(image_bytes).decode()
-
-        ext = image_path.suffix.lower()
-        mime_type = {
-            ".png": "image/png",
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".gif": "image/gif",
-            ".webp": "image/webp",
-            ".tiff": "image/tiff",
-            ".bmp": "image/bmp",
-        }.get(ext, "image/png")
-
-        return f"data:{mime_type};base64,{b64}"
-
     # ------------------------------------------------------------------
     # Additional supplement formats
     # ------------------------------------------------------------------
@@ -1355,8 +1329,9 @@ class FormatConverter:
     def tsv_to_markdown(self, file_path: Path) -> str:
         """Convert a TSV file to markdown tables.
 
-        Treats the file as tab-separated CSV. Falls back to raw text if pandas
-        cannot parse it (e.g. ragged rows).
+        Treats the file as tab-separated CSV. Rows with more fields than the
+        header are dropped without a warning (``on_bad_lines="skip"``). Falls
+        back to raw text only when pandas raises or the parsed frame is empty.
         """
         try:
             df = pd.read_csv(file_path, sep="\t", dtype=str, on_bad_lines="skip")

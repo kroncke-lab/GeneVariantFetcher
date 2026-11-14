@@ -151,16 +151,6 @@ class TestManifest:
         assert len(failed) == 2
         assert {e.pmid for e in failed} == {"2", "3"}
 
-    def test_get_pmids_by_status(self):
-        """Test getting PMIDs by status."""
-        manifest = Manifest(stage=Stage.DOWNLOAD)
-        manifest.add_entry(ManifestEntry(pmid="111", status=Status.SUCCESS))
-        manifest.add_entry(ManifestEntry(pmid="222", status=Status.SUCCESS))
-        manifest.add_entry(ManifestEntry(pmid="333", status=Status.TIMEOUT))
-
-        pmids = manifest.get_pmids_by_status(Status.SUCCESS)
-        assert pmids == ["111", "222"]
-
     def test_summary(self):
         """Test summary counts."""
         manifest = Manifest(stage=Stage.DOWNLOAD)

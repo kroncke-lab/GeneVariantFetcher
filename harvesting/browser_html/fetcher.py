@@ -12,12 +12,12 @@ import logging
 import time
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from .base import FetchContext, FetchResult, PublisherStrategy
 from .browser_pool import BrowserPool
 from .embargo import EmbargoChecker
-from .strategies import find_strategy, registered_names
+from .strategies import find_strategy
 
 logger = logging.getLogger(__name__)
 
@@ -245,10 +245,6 @@ class BrowserHTMLFetcher:
     @property
     def attempts_made(self) -> int:
         return self._attempts_made
-
-    @property
-    def registered_strategies(self) -> List[str]:
-        return registered_names()
 
     # ------------------------------------------------------------------
     # Internals

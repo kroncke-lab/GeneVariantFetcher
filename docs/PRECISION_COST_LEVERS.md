@@ -167,11 +167,12 @@ measured reasons.
 
 ### Needs extraction or acquisition — recall / MAE, not Gate 2 precision
 
-6. Paid gold-120 re-extract (~$10 / ~40 min, live 119-attempt
+6. Paid gold-120 re-extract (~$10 / ~40 min, live
    `tier2_gold_120.tsv`) realizes extraction-code already landed (KCNQ1
    21956039 11/11 on the 4-paper check). It is **not** required to rank or
-   improve counted-extra precision. Next paid arm must use the 119-attempt
-   manifest (KCNH2 10086972 removed).
+   improve counted-extra precision. Next paid arm must use the live registry
+   manifest (KCNH2 10086972 and 14642689 removed; attempt count in
+   `benchmarks/evaluation_tiers/registry.json`).
 7. Source: 29650123 TIFF tables in on-disk `mmc1.docx`; caption-stub bodies
    (19926015, 14678125, 31520628, 24667783).
 8. `regex_table` **column binder** (one table IR, counts only from a bound

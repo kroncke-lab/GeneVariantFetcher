@@ -33,8 +33,10 @@ are NOT yet persisted to the DB (they live only in the extraction JSON); wiring
 them in is a follow-up that would sharpen the completeness lane. Until then a
 missing/unknown signal is treated as *risky*, never clean.
 
-Pure and unit-tested; mirrors :mod:`pipeline.trust_gate`. The thin SQLite/LLM
-orchestration lives in :func:`pipeline.paper_final_check.apply_paper_final_check`.
+Pure and unit-tested; mirrors :mod:`pipeline.trust_gate`. The triage decision
+is not enforced: :func:`pipeline.paper_final_check.apply_paper_final_check`
+does not call it, and its only caller is the offline shadow report
+``scripts/final_check_triage_report.py``.
 """
 
 from __future__ import annotations

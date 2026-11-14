@@ -153,10 +153,10 @@ DEFAULT_TOKEN_LIMIT = (4096, 4000)
 # additionally requires temperature=1 — so we do NOT route Claude through this
 # helper yet. Grok 4.6 accepts effort; older Grok deployments retain their
 # existing provider-default reasoning configuration.
-# litellm.drop_params=True would silently drop an unsupported value, so this
-# allow-list exists to make the no-op explicit (and logged) rather than leaving
-# callers believing effort was applied.
-REASONING_EFFORT_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh")
+# litellm.drop_params=True would silently drop an unsupported value, so the
+# model allow-list below exists to make the no-op explicit (and logged) rather
+# than leaving callers believing effort was applied. The accepted effort values
+# themselves are validated in config/settings.py.
 REASONING_EFFORT_ALIASES = {"max": "xhigh"}
 _REASONING_EFFORT_MODEL_HINTS = (
     "gpt-5",
@@ -594,9 +594,11 @@ class BaseLLMCaller:
             temperature: Sampling temperature (default: 0.3)
             max_tokens: Maximum response length (default: 4000)
             reasoning_effort: Optional OpenAI-style reasoning effort
-                ("minimal"|"low"|"medium"|"high"). None leaves the provider
-                default. Silently ignored for models without an effort knob
-                (see build_reasoning_effort_kwargs).
+                ("none"|"minimal"|"low"|"medium"|"high"|"xhigh"; "max" is
+                an alias of "xhigh"). None leaves the provider default.
+                "none"/"minimal" become "low" on models that cannot disable
+                reasoning. Ignored, with a debug log, for models without an
+                effort knob (see build_reasoning_effort_kwargs).
         """
         self.model = model
         self.temperature = temperature
@@ -927,54 +929,6 @@ class BaseLLMCaller:
                 logger.info("JSON repair succeeded after initial parse failure.")
                 return repaired
             raise
-        except Exception as e:
-            logger.error(f"LLM API call failed: {e}")
-            raise
-
-    def call_llm_text(self, prompt: str, system_message: Optional[str] = None) -> str:
-        """
-        Call the LLM and return the raw text response.
-
-        Use this method when you need free-form text rather than structured JSON.
-
-        Args:
-            prompt: The user prompt to send to the LLM
-            system_message: Optional system message to set context
-
-        Returns:
-            Raw text response from the LLM
-
-        Example:
-            >>> caller = BaseLLMCaller()
-            >>> text = caller.call_llm_text("Write a haiku about code")
-            >>> print(text)
-        """
-        # Build messages array
-        messages = []
-        if system_message:
-            messages.append({"role": "system", "content": system_message})
-        messages.append({"role": "user", "content": prompt})
-
-        logger.debug(f"Calling LLM for text response, prompt length={len(prompt)}")
-
-        try:
-            wait_for_llm_rate_limit(self.model)
-            response, trace_id = self._traced_call(
-                "text",
-                lambda: litellm_completion(
-                    model=self.model,
-                    messages=messages,
-                    temperature=self.temperature,
-                    max_tokens=self.max_tokens,
-                    **build_reasoning_effort_kwargs(self.model, self.reasoning_effort),
-                ),
-            )
-
-            result_text = response.choices[0].message.content
-            note_llm_outcome(trace_id, OUTCOME_PARSED)
-            logger.debug(f"LLM text response received, length={len(result_text)}")
-            return result_text
-
         except Exception as e:
             logger.error(f"LLM API call failed: {e}")
             raise

@@ -38,7 +38,9 @@ report, not an average to take, and a null count is never filled from a
 neighbouring row.
 
 Everything that is not a provably safe fold is reported by
-:func:`find_identity_conflicts` as a worklist, not resolved.
+:func:`find_identity_conflicts` as a worklist, not resolved. No gvf-run step
+or script calls that function yet, so the worklist exists only when it is
+called directly.
 """
 
 from __future__ import annotations
@@ -62,7 +64,6 @@ __all__ = [
     "FoldDecision",
     "VariantIdentity",
     "fold_decision",
-    "canonical_identity_key",
     "candidate_rows_by_position",
     "find_identity_conflicts",
 ]
@@ -164,23 +165,6 @@ def notation_positions(*values: Optional[str]) -> list[str]:
             if token not in positions:
                 positions.append(token)
     return positions
-
-
-def canonical_identity_key(
-    identity: VariantIdentity,
-) -> tuple[Optional[str], Optional[str], Optional[str], Optional[str]]:
-    """Gene plus canonical cDNA/protein/genomic. Used for grouping only.
-
-    Grouping is not folding: rows sharing a key still go through
-    :func:`fold_decision` pairwise before anything is treated as one allele.
-    """
-    gene = (identity.gene_symbol or "").strip().upper() or None
-    return (
-        gene,
-        _canon(identity.cdna_notation, gene),
-        _canon(identity.protein_notation, gene),
-        (identity.genomic_position or "").strip() or None,
-    )
 
 
 def _protein_equivalent(

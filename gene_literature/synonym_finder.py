@@ -3,8 +3,10 @@ Automatic synonym discovery for genes using NCBI Gene database.
 
 This module provides functionality to:
 1. Query NCBI Gene database for official gene synonyms and aliases
-2. Use LLM to assess relevance of synonyms
-3. Present synonyms to users for interactive selection
+2. Use LLM to assess relevance of synonyms (only when an Anthropic key is
+   passed to SynonymFinder)
+3. Select synonyms automatically by source and relevance
+   (automatic_synonym_selection); there is no interactive selection
 4. Return selected synonyms for use in PubMed searches
 """
 

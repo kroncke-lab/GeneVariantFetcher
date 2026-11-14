@@ -387,7 +387,7 @@ class HtmlBodyFetcher:
         numeric_pmcid = id_match.group(1)
         pmcid = f"PMC{numeric_pmcid}"
 
-        # Try the existing PMC client first (handles BioC + JATS retries)
+        # Use the existing PMC client (NCBI efetch XML, then Europe PMC fullTextXML)
         try:
             xml_content = self.pmc.get_fulltext_xml(pmcid)
             if xml_content:

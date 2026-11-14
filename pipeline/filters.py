@@ -226,7 +226,8 @@ class KeywordFilter:
 
 class InternFilter(BaseLLMCaller):
     """
-    Tier 2 Filter: LLM-based classification using gpt-4o-mini.
+    Tier 2 Filter: LLM-based classification using the provider-aware Tier-2
+    model (``Settings.get_tier2_model``).
     Classifies papers as "Original Clinical Data" vs "Review/Irrelevant".
     """
 
@@ -573,9 +574,11 @@ class ClinicalDataTriageFilter(BaseLLMCaller):
     new clinical case data vs. reviews, animal studies, or other non-clinical research.
 
     Rules:
-    - REJECT: Review articles, Meta-analyses (unless individual patient data attached),
-              Animal studies, Cell studies only, Variant interpretation guidelines without new cases
-    - ACCEPT: Case reports, Case series, Clinical cohorts, Functional studies that also describe phenotype
+    - REJECT: Pure reviews / meta-analyses with no new variant findings, Animal-only
+              studies with no specific human variant, Guideline or computational papers
+              with no new cases or specific variants, Off-topic papers
+    - ACCEPT: Case reports, Case series, Clinical cohorts, Family studies, Functional /
+              in-vitro studies that name specific variants (no phenotype required)
 
     Output: JSON with "KEEP" or "DROP" decision, reason, and confidence score.
     """
@@ -637,7 +640,8 @@ Respond ONLY with valid JSON. Be recall-biased: when in doubt, KEEP with low con
         Args:
             model: LiteLLM model identifier (default: uses TIER2_MODEL from config). If None, uses config.
             temperature: Model temperature (lower = more deterministic). If None, uses config.
-            max_tokens: Maximum tokens for response. If None, uses config default (200).
+            max_tokens: Maximum tokens for response. If None, uses a fixed 200
+                (not the TIER2_MAX_TOKENS setting).
             disease: Optional disease term. When set, an addendum is added to
                 the triage prompt prioritizing original patient/functional data
                 for that disease. When None (default), the prompt is unchanged.
@@ -650,7 +654,7 @@ Respond ONLY with valid JSON. Be recall-biased: when in doubt, KEEP with low con
         )
         max_tokens = (
             max_tokens if max_tokens is not None else 200
-        )  # Slightly higher than default for triage
+        )  # Fixed triage budget; below the TIER2_MAX_TOKENS default
         reasoning_effort = (
             reasoning_effort
             if reasoning_effort is not None

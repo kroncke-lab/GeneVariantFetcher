@@ -57,9 +57,10 @@ DEFAULT_REASONING_EFFORT = "xhigh"
 # xhigh spends hidden reasoning tokens before the visible JSON, so give the
 # completion generous headroom (clamp_max_tokens caps it per model).
 DEFAULT_MAX_TOKENS = 16000
-# The source-grounded summary reasons over full text at xhigh, so it needs far
-# more output budget (reasoning tokens count against it) than the DB-only sniff
-# test — otherwise the JSON truncates to empty on long papers.
+# The source-grounded summary reasons over the abstract + scouted DATA_ZONES at
+# xhigh, so it needs far more output budget (reasoning tokens count against
+# it) than the DB-only sniff test — otherwise the JSON truncates to empty on
+# long papers.
 SUMMARY_MAX_TOKENS = 64000
 # Cap provenance-rich facts per paper so a 70-row paper stays a "quick" pass.
 # Every captured row still appears in ``captured_fact_index``; this cap only

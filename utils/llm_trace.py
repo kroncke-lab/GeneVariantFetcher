@@ -450,10 +450,6 @@ def llm_attempt_ledger() -> Iterator[dict[str, Any]]:
         _attempt_ledger.reset(token)
 
 
-def current_attempt_ledger() -> dict[str, Any] | None:
-    return _attempt_ledger.get()
-
-
 def next_attempt_number() -> int:
     """Monotonic provider-attempt number within the active logical ledger.
 

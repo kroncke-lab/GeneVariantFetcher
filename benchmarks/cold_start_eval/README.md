@@ -83,7 +83,7 @@ without leaking gold into acquisition:
 
    ```bash
    python scripts/run_recall_suite.py --score \
-     --gold-dir gene_variant_fetcher_gold_standard/normalized \
+     --gold-dir gene_variant_fetcher_gold_standard \
      --results-dir benchmarks/cold_start_eval/runs
    ```
 

@@ -86,7 +86,7 @@ Locked parent `report.json` was not rewritten. This is not a new Gate 2 lock.
 [`pipeline/phenotype_count_guard.py`](../pipeline/phenotype_count_guard.py),
 always-on, gold-free, no PMID/variant/gene special cases. Wired in
 `pipeline/steps.py` (both persist sites) and
-`harvesting/figure_variant_reader._parse_response`. Not behind
+`harvesting/figure_variant_reader._parse_response_status`. Not behind
 `COUNT_CLASSIFIER_POLICY`.
 
 1. **Family copy.** `affected == carriers >= 2`, `unaffected in {0, None}`, no
@@ -94,12 +94,13 @@ always-on, gold-free, no PMID/variant/gene special cases. Wired in
 2. **Figure copy.** Same pattern on `source_layer=figure` for any N, plus a
    figure `affected` with no carrier total. Vision copies pedigree symbols onto
    affected (16/16/0, 7/7/0, 4/4/0).
-3. **Partition does not close.** All three integers emitted and
-   `affected + unaffected != carriers` → clear **affected only**. Kills 3,
+3. **Partition does not close.** All three integers emitted,
+   `affected + unaffected + uncertain != carriers` (an absent `uncertain`
+   counts as 0) and an unsourced `affected` → clear **affected only**. Kills 3,
    destroys 0. The contract already asks the model to run this self-check;
    this enforces it on the emitted integers. Overflow *and* underfill both
-   fire: there is no `unassessed` slot in the schema, so a short partition is
-   indistinguishable from a miscount.
+   fire unless the extractor populated the `uncertain` slot: without it a short
+   partition is indistinguishable from a miscount.
 4. **Unsourced zero affected.** `affected == 0` with no sourced affected column
    → clear affected. A counted zero is a positive clinical claim ("this family
    is entirely non-penetrant"), not an abstention. Kills 1, destroys 0.
@@ -148,14 +149,13 @@ Note the shape of the trap: every simple predicate you would reach for
 
 1. **Do not** add per-paper or per-variant phenotype patches.
 2. Keep the guard. The next paid extract inherits all four rules for free.
-3. Before any verify-after-merge work (`TASKS.md` §3), settle
-   `pipeline/claim_verifier.py`. `_apply_count_identity_guard` implements the
-   forbidden `unaffected = carriers - affected` and is correctly skipped for
-   card-aware calls (`card is not None` returns early), but
-   `_apply_consistency_guards` still runs on every card and can write
-   `affected = total` with `unaffected = 0`. Moving verification after merge
-   without settling that can *manufacture* the pattern the copy guard then
-   wipes — and on 25819988 it would land `13/13/0`, which is also wrong.
+3. The `pipeline/claim_verifier.py` prerequisite for verify-after-merge work
+   (`TASKS.md` §3) is met in code. `_apply_count_identity_guard`, which
+   implemented the forbidden `unaffected = carriers - affected`, no longer
+   exists, and `_apply_consistency_guards` now clears both `affected` and
+   `unaffected` instead of writing `affected = total` with `unaffected = 0`,
+   so it can no longer *manufacture* the pattern the copy guard then wipes;
+   the carrier total is left in place.
 4. Pedigree / figure: count filled vs empty symbols separately; if you cannot,
    emit carriers only (already the prompt; the extractor still sometimes emits
    a fake split). Free check first: open the four error figures and the four
@@ -211,6 +211,8 @@ value lands on a gold real-split row. These are curator questions, not reasons
 for paper-specific code. The original 366 / 367 row audit counted two unscored
 notations; the aggregate recovery table above was already correct. See the
 evidence README's pre-push review addendum. The paper-ascertainment tier
-(title/abstract) adds 18 rows on the
-same locks and stays off. Confirmation on the unopened tranche 04 and the
+(title/abstract sentences) adds 18 rows on the
+same locks and stays off; the separate title tier
+(`GVF_TABLE_COHORT_TITLE_ASCERTAINMENT`) is on by default since 2026-09-08.
+Confirmation on the unopened tranche 04 and the
 reviewer dispositions are in the evidence README.

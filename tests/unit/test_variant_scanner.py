@@ -1477,7 +1477,6 @@ class TestDocumentGeneAttribution:
         assert scanner._document_gene_attribution(self.TWO_GENE_TEXT, "L187P") == {
             "KCNQ1"
         }
-        assert scanner._document_assigns_variant_elsewhere(self.TWO_GENE_TEXT, "L187P")
 
     def test_ambiguous_window_abstains_instead_of_voting(self):
         """ "P297S KCNH2 and P1177L SCN5A" must not assign P1177L to KCNH2.
@@ -1493,13 +1492,11 @@ class TestDocumentGeneAttribution:
         )
         scanner = VariantScanner("SCN5A")
         assert scanner._document_gene_attribution(text, "P1177L") == set()
-        assert not scanner._document_assigns_variant_elsewhere(text, "P1177L")
 
     def test_document_with_no_gene_label_keeps_everything(self):
         text = "The proband carried L187P and a second sequence change."
         scanner = VariantScanner("KCNH2")
         assert scanner._document_gene_attribution(text, "L187P") == set()
-        assert not scanner._document_assigns_variant_elsewhere(text, "L187P")
 
     def test_target_gene_mention_keeps_its_own_variant(self):
         text = (
@@ -1508,7 +1505,6 @@ class TestDocumentGeneAttribution:
         )
         scanner = VariantScanner("KCNH2")
         assert "KCNH2" in scanner._document_gene_attribution(text, "A561V")
-        assert not scanner._document_assigns_variant_elsewhere(text, "A561V")
 
     def test_scan_caches_document_attribution_for_repeated_literal(self, monkeypatch):
         scanner = VariantScanner("KCNH2")

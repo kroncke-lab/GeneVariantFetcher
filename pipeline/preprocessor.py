@@ -6,12 +6,12 @@ Runs BEFORE any LLM extraction. Cheap, fast, no API calls.
 Purpose:
 1. Strip excessive XML/HTML tags
 2. Remove reference lists (bibliographies)
-3. Remove figure/image markup that adds no variant data
-4. Remove boilerplate (copyright, author bios, funding, COI)
-5. Inject PubMed abstract as guaranteed baseline
-6. Flag file quality (empty, abstract-only, full-text, garbled)
+3. Remove boilerplate lines (copyright and publisher notices, API URLs, DOI lines)
+4. Inject PubMed abstract as guaranteed baseline
+5. Flag file quality (empty, abstract-only, full-text, garbled)
 
-Output: CLEANED_CONTEXT.md — ready for LLM extraction
+Output: {pmid}_CLEANED.md, written by pipeline.steps.preprocess_papers — ready
+for LLM extraction
 """
 
 import os
@@ -21,16 +21,6 @@ from pathlib import Path
 
 class PaperPreprocessor:
     """Clean and categorize downloaded paper content."""
-
-    # Sections to strip entirely
-    STRIP_SECTIONS = [
-        r"(?i)##?\s*(?:references|bibliography|works cited|literature cited)\s*\n.*",
-        r"(?i)##?\s*(?:acknowledgments?|acknowledgements?)\s*\n.*?(?=\n##?\s|\Z)",
-        r"(?i)##?\s*(?:conflict[s]? of interest|competing interests?|declaration[s]?)\s*\n.*?(?=\n##?\s|\Z)",
-        r"(?i)##?\s*(?:author contributions?|author information|affiliations?)\s*\n.*?(?=\n##?\s|\Z)",
-        r"(?i)##?\s*(?:funding|financial support|grant support)\s*\n.*?(?=\n##?\s|\Z)",
-        r"(?i)##?\s*(?:supplementary|supporting) (?:information|material|data)\s*\n.*?(?=\n##?\s|\Z)",
-    ]
 
     # XML/HTML patterns to clean
     XML_PATTERNS = [
@@ -75,11 +65,6 @@ class PaperPreprocessor:
         r"^\s*\[Wiley PDF content for.*\]$",
         r"^\s*Received \d+.*Accepted \d+.*$",
         r"^\s*Available online.*$",
-    ]
-
-    # Figure/table captions - keep the text but mark it
-    FIGURE_PATTERNS = [
-        r"(?i)(?:figure|fig\.?)\s*\d+\.\s*(?:\.eps|\.tif|\.jpg|\.gif|\.png|image)",
     ]
 
     def __init__(self, abstracts_dir=None):
@@ -187,40 +172,3 @@ class PaperPreprocessor:
 
         header = "## PUBMED ABSTRACT (Authoritative Source)\n\n"
         return header + abstract + "\n\n---\n\n## FULL TEXT CONTENT\n\n" + text
-
-    def process_file(self, filepath, pmid=None, output_dir=None):
-        """Process a single FULL_CONTEXT.md file."""
-        with open(filepath, "r", errors="replace") as f:
-            text = f.read()
-
-        # Auto-detect PMID from filename if not provided
-        if not pmid:
-            basename = os.path.basename(filepath)
-            pmid = basename.replace("_FULL_CONTEXT.md", "").replace("KCNH2_PMID_", "")
-
-        # Classify
-        classification = self.classify(text)
-
-        # Clean
-        cleaned = self.clean(text)
-
-        # Inject abstract
-        cleaned = self.inject_abstract(cleaned, pmid)
-
-        # Stats
-        stats = {
-            "pmid": pmid,
-            "original_size": len(text),
-            "cleaned_size": len(cleaned),
-            "classification": classification,
-            "reduction_pct": round((1 - len(cleaned) / max(1, len(text))) * 100, 1),
-        }
-
-        # Write output
-        if output_dir:
-            os.makedirs(output_dir, exist_ok=True)
-            out_path = os.path.join(output_dir, f"{pmid}_CLEANED.md")
-            with open(out_path, "w") as f:
-                f.write(cleaned)
-
-        return cleaned, stats

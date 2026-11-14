@@ -1,19 +1,21 @@
-"""Unified supplement fetcher - orchestrates all tiers.
+"""Unified supplement fetcher - lists supplements from the API-backed sources.
 
 Tries sources in priority order and deduplicates results:
-    Tier 1: PMC (free, via Europe PMC + NCBI eUtils)
-    Tier 2: Publisher APIs (Elsevier, Wiley, Springer)
-    Tier 3: Web scraping (existing harvesting/supplement_scraper.py)
+    PMC (free, via Europe PMC + NCBI eUtils)
+    Elsevier (needs ELSEVIER_API_KEY)
+    CrossRef
+
+It only lists files. Downloading, and the DOI-page scraping fallback for
+publishers with no API here (``harvesting/supplement_scraper.py``), are driven
+by ``harvesting/orchestrator.py``.
 
 Usage:
     fetcher = UnifiedSupplementFetcher()
     supplements = fetcher.fetch_all("24667783", "10.1093/hmg/ddu...")
-    for supp in supplements:
-        fetcher.download_file(supp.url, output_dir)
+    legacy_dicts = fetcher.to_legacy_format(supplements)
 """
 
 import logging
-from pathlib import Path
 from typing import Dict, List, Optional
 
 from .base import SupplementFetcher, SupplementFile
@@ -97,25 +99,6 @@ class UnifiedSupplementFetcher:
         """Fetch from PMC only (free tier)."""
         return self.pmc_fetcher.fetch(pmid, doi, pmcid=pmcid)
 
-    def fetch_tier2(self, pmid: str, doi: str = "") -> List[SupplementFile]:
-        """Fetch from publisher APIs only."""
-        results: List[SupplementFile] = []
-        seen_urls: set = set()
-
-        for fetcher in self._fetchers:
-            if isinstance(fetcher, PMCSupplementFetcher):
-                continue  # Skip tier 1
-            try:
-                for supp in fetcher.fetch(pmid, doi):
-                    if supp.normalized_url not in seen_urls:
-                        seen_urls.add(supp.normalized_url)
-                        supp.pmid = pmid
-                        results.append(supp)
-            except Exception as e:
-                logger.warning(f"{fetcher.__class__.__name__} failed: {e}")
-
-        return results
-
     def to_legacy_format(
         self, supplements: List[SupplementFile]
     ) -> List[Dict[str, str]]:
@@ -125,28 +108,3 @@ class UnifiedSupplementFetcher:
         consumers that expect List[Dict] with 'url' and 'name' keys.
         """
         return [s.to_dict() for s in supplements]
-
-    def download_all(
-        self,
-        supplements: List[SupplementFile],
-        output_dir: Path,
-    ) -> List[Path]:
-        """Download all supplement files to a directory.
-
-        Args:
-            supplements: List of SupplementFile objects to download
-            output_dir: Target directory
-
-        Returns:
-            List of successfully downloaded file paths
-        """
-        output_dir = Path(output_dir)
-        downloaded = []
-
-        for supp in supplements:
-            path = self.pmc_fetcher.download_file(supp.url, output_dir)
-            if path:
-                downloaded.append(path)
-
-        logger.info(f"Downloaded {len(downloaded)}/{len(supplements)} supplements")
-        return downloaded

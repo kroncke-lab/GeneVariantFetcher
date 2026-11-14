@@ -2,8 +2,10 @@
 
 Operational aid for the source re-parse path: supplements are converted at
 harvest time but re-extraction/replay never re-reads ``{pmid}_supplements/``.
-Run this before ``scripts/refresh_run_db.py`` to surface already-downloaded
-supplement tables (no network). Non-destructive (backs up each FULL_CONTEXT once
+``scripts/refresh_run_db.py`` runs this same fold by default
+(``--no-supplement-fold`` skips it), so run this script only to fold a corpus
+or harvest directory by hand and surface already-downloaded supplement tables
+(no network). Non-destructive (backs up each FULL_CONTEXT once
 to ``*.pre_fold_bak``) and idempotent. Gene scoping happens at parse time and the
 refresh explosion gate guards the DB rebuild, so this only assembles text.
 

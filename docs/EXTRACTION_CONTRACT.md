@@ -57,9 +57,12 @@ Two derived clinical claims are explicitly out of scope for extraction:
 Recorded here because the contract is only as strong as its weakest consumer.
 Tracked in [`TASKS.md`](../TASKS.md).
 
-- **Publish and reports still read raw counts.** The scorer defaults to the
-  trusted projection; the publish path — the clinic-facing one — does not. A
-  quarantined count can still reach a display surface.
+- **Reports still read raw counts.** The scorer defaults to the trusted
+  projection, and the publish path — the clinic-facing one — always uses it
+  (`gvf_publish.sh`, see
+  [`VARIANT_BROWSER_INTEGRATION.md`](VARIANT_BROWSER_INTEGRATION.md)); the
+  report and dashboard consumers do not. A quarantined count can still reach a
+  display surface.
 - **`validate_position` fails open** for genes with unknown length
   ([`utils/variant_normalizer.py`](../utils/variant_normalizer.py) returns `True`),
   so position validation silently does nothing on unregistered genes.
@@ -183,9 +186,12 @@ count is always distinguishable from a literal phenotype column. The audit
 also stores the phenotype counts the ordinary guard would retain without the
 projection, so ablation restores prior values instead of erasing them.
 Paper-level
-ascertainment (title or abstract sentences) is implemented as a separately
-flagged tier that is off by default: projecting the abstract's cohort onto a
-table that names no cohort is the manufactured partition this contract forbids.
+ascertainment is implemented as two separately flagged tiers. The
+sentence-level tier (title or abstract sentences) is off by default: projecting
+the abstract's cohort onto a table that names no cohort is the manufactured
+partition this contract forbids. The title tier, where the paper's own title
+defines a disease proband/patient cohort, is on by default since 2026-09-08
+(`GVF_TABLE_COHORT_TITLE_ASCERTAINMENT`).
 Calibration and the prospective test plan live in
 `docs/evidence/table_cohort_phenotype_20260907/`.
 
@@ -286,14 +292,14 @@ says which is which. **Prompt-only** rows have no automated backup.
 | No clinical counts from reviews / pure functional / GWAS | `study_type_mismatch` | `trust_gate.py` |
 | A literal phenotype zero needs a closed source | `implied_unaffected_zero` plus the always-on phenotype guard mask an unsourced `unaffected=0` for open carrier sets. Claim verification cannot introduce a zero complement without an explicit phenotype column, closed partition, or complete audited patient rows. Null-to-zero conversion exists only in the diagnostic figure and is marked by `evaluation_zero_filled`. | `trust_gate.py`, `phenotype_count_guard.py`, `claim_verifier.py` |
 | Use the phenotype-specific denominator | `penetrance_data.total_carriers_observed` outranks the ambiguous legacy `patients.count` mirror when validating a phenotype partition. This prevents a source-supported split from being rejected against an affected/patient subset stored in the legacy field. | `phenotype_count_guard.py` |
-| A case-series count column is the affected count; a control table's count is the unaffected count | `pipeline/table_cohort_phenotype.py` classifies the source table from its printed caption and count-column header only, stamps `count_type` `case` / `control` / `unaffected_control` with the code-owned source `table_cohort_phenotype_v1`, and refuses family, carrier, phenotype-split, population, allele, functional, autopsy, literature and case-versus-control tables. The guard, trust gate and refresh treat the stamp as sourced; model output is scrubbed of it. Paper-level ascertainment is a separate tier, off by default. | `table_cohort_phenotype.py`, `phenotype_count_guard.py`, `refresh_run_db.py` |
+| A case-series count column is the affected count; a control table's count is the unaffected count | `pipeline/table_cohort_phenotype.py` classifies the source table from its printed caption and count-column header only, stamps `count_type` `case` / `control` / `unaffected_control` with the code-owned source `table_cohort_phenotype_v1`, and refuses family, carrier, phenotype-split, population, allele, functional, autopsy, literature and case-versus-control tables. The guard, trust gate and refresh treat the stamp as sourced; model output is scrubbed of it. Paper-level ascertainment is two separate tiers: the sentence-level tier is off by default, the title tier is on by default. | `table_cohort_phenotype.py`, `phenotype_count_guard.py`, `refresh_run_db.py` |
 | Do not copy `carriers` onto `affected` | Always-on `pipeline/phenotype_count_guard.py`: clears `affected == carriers` with `unaffected in {0, None}` when N≥2 or `source_layer=figure`, unless a distinct phenotype column sourced the split. One-proband 1/1/0 text/table rows are left alone. Wired from `steps._apply_phenotype_count_guard` and figure-reader parse. Eval still scores raw, so this changes the emitted integers, not only trust. | enforced |
 | Do not calculate penetrance from extracted counts | Extraction keeps only an explicitly quoted, variant-specific percentage; `DataAggregator` never derives a percentage from raw pre-trust integers. | enforced |
 | Do not complete phenotype partitions arithmetically or from cohort labels | Claim verification clears ambiguous symptom-vs-diagnosis splits. The source-prose exceptions are exact-quote rules: (1) the same closed population is explicitly both N carriers of this variant and N target-disease patients, which may set `affected=N` and can replace a conflicting symptom-only split; or (2) the paper states `X out of Y [this variant] carriers were affected by [target disease]`, which supplies the closed partition. A zero remainder still requires independently closed source support. Off-target negative tests cannot negate the paper-title phenotype and never manufacture an unaffected zero. Assessed subsets, hedged counts, family/screen/assay totals, mixed variants, and unassessed residue fail closed. | enforced |
 | Right column, right gene, right phenotype | `wrong_column`, `wrong_gene`, `phenotype_misclassified` — high-severity, source-quoted, fact+field-bound findings only. **Dormant: Steps 3.8/3.9 are parked** (see below). | **parked** |
 | Animal / model-organism subjects are not human carriers | **three layers.** Tier 2/Tier 3 relevance filters in [`pipeline/filters.py`](../pipeline/filters.py) drop animal-only papers; the prompt rule reinforces that decision; then `_apply_nonhuman_clinical_count_guard` in [`pipeline/steps.py`](../pipeline/steps.py) clears human clinical count fields when the source shows a strong species signal, preserving raw under `nonhuman_source_flags`. Conservative by design — background animal-model mentions do not trip it, and an explicit human section (`# HUMAN`, "cats and humans") is an escape hatch. | enforced |
 | A non-human ortholog of the target gene is not a human clinical paper | The always-on title/full-text scope gate rejects the whole paper when a species adjective directly modifies the target gene (for example, "canine BRCA2"). Explicit PMID manifests cannot bypass it. The reason persists in extraction JSON and SQLite; source replay and ClinVar/PubTator/figure recovery honor it and purge legacy evidence links. This is narrower than the general animal-subject count guard and does not reject a human-variant study merely because it uses an animal model. | enforced |
-| Families ≠ individuals; probands ≠ all carriers | **classified but not acted on.** `family_count` / `proband_count` are inferred deterministically by [`pipeline/table_router.py`](../pipeline/table_router.py) and [`pipeline/extraction.py`](../pipeline/extraction.py), then written into `count_provenance`. No default consumer enforces them: `pipeline/count_classifier.py` would flag any non-`per_variant_carrier` type, but `COUNT_CLASSIFIER_POLICY` in [`config/settings.py`](../config/settings.py) defaults to `off`. The signal is on disk and unused. | **prompt-only in effect** |
+| Families ≠ individuals; probands ≠ all carriers | **families enforced, probands not.** `family_count` / `proband_count` are inferred deterministically by [`pipeline/table_router.py`](../pipeline/table_router.py) and [`pipeline/extraction.py`](../pipeline/extraction.py), then written into `count_provenance`. The default-on trust gate raises `family_count_not_carrier` for a `family_count` and masks `total_carriers` only. No default consumer enforces `proband_count`: `pipeline/count_classifier.py` would flag any non-`per_variant_carrier` type, but `COUNT_CLASSIFIER_POLICY` in [`config/settings.py`](../config/settings.py) defaults to `off`. | `trust_gate.py` for families; **prompt-only in effect** for probands |
 | **Attribution: exclude counts credited to another publication** | `attributed_to_other_study` is in `ENFORCEABLE_REASON_CODES`, so when the reviewer runs, a high-severity source-quoted finding masks the field. But **Steps 3.8/3.9 are parked**, so today this rests on the prompt alone. [`tests/unit/test_codex_paper_eval.py`](../tests/unit/test_codex_paper_eval.py) pins the prompt guidance. | **prompt-only while parked** |
 | **Row identifiers are not counts** | partial — only if a final-check finding lands as `wrong_column`. | **prompt-only in practice** |
 | Identity required; reject cell artifacts | schema/notation validation at load; `validate_position` **fails open** on unregistered genes | [`variant_normalizer.py`](../utils/variant_normalizer.py) |
@@ -363,7 +369,8 @@ evidence recovery for that PMID.
 
 1. Edit this doc first — it is the spec.
 2. Update `_CORE_RULES` in [`pipeline/prompts.py`](../pipeline/prompts.py) — one
-   edit reaches both `EXTRACTION_PROMPT` and `COMPACT_EXTRACTION_PROMPT`. Keep it
+   edit reaches `EXTRACTION_SYSTEM_PROMPT`, `COMPACT_EXTRACTION_SYSTEM_PROMPT`
+   and `CONTINUATION_SYSTEM_PROMPT`. Keep it
    brace-free (it is concatenated into `str.format` templates) and keep it terse:
    instruction overhead is paid on every paper and competes with the paper for the
    window. Only the JSON output schemas are per-prompt. Compact mode triggers above

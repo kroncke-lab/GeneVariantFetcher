@@ -9,9 +9,10 @@ not generated pipeline output.
 - `kcnh2_variant_aliases.json` - gene-specific variant alias mappings loaded by
   `utils/variant_normalizer.py`. **Benchmark contamination — being removed.**
   Its own metadata declares `"source": "Gold standard Excel + generated forms"`
-  (856 variants / 4,766 aliases), and `_lookup_alias` consults it at runtime for
-  every gene, so KCNH2 — one of the four gold-120 genes — normalizes with access
-  to the evaluation answer key. Re-matching all 554 pairs in the
+  (856 variants / 4,766 aliases), and `_lookup_alias` consults it at runtime
+  whenever the gene is KCNH2 (each gene loads only its own
+  `<gene>_variant_aliases.json`), so KCNH2 — one of the four gold-120 genes —
+  normalizes with access to the evaluation answer key. Re-matching all 554 pairs in the
   `20260824_aha_table_sourcebound_gold118` lock with the lookup stubbed out
   gives 554/554, so no *score-time* result depends on it; extraction-time
   influence cannot be recovered from already-normalized predictions. An alias
@@ -22,9 +23,10 @@ not generated pipeline output.
   `docs/evidence/generalization_consult_20260825.md` §1.
 - `reference_sequences/exon_maps.json` - NCBI coding-exon protein spans for
   structural matching (`utils/structural_alleles.py`).
-- `reference_sequences/` - canonical RefSeq protein FASTA files,
-  `manifest.json`, and `exon_maps.json`, used by
-  `pipeline/reference_validation.py` and `utils/structural_alleles.py`.
+- `reference_sequences/` - canonical RefSeq protein FASTA files (read by
+  `pipeline/reference_validation.py`), `exon_maps.json` (read by
+  `utils/structural_alleles.py`), and `manifest.json` (read only by
+  `scripts/fetch_reference_sequences.py`).
 
 ## Maintenance
 

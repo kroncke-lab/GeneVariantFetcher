@@ -140,6 +140,14 @@ recovery on by default. The `--email` flag is used for NCBI compliance; it is
 applied automatically, so you do not need an `NCBI_EMAIL` line in `.env` just to
 run (you do still need one LLM provider key).
 
+Because source recovery is on, this default command first probes live
+institutional access through EZproxy. On a machine with no EZproxy configured,
+or with a missing or expired proxy session cookie, it stops with exit code 5
+before extraction. Add `--allow-degraded-institutional` to proceed anyway
+(paywalled papers stay abstract-only and the run is recorded as degraded), set
+`GVF_PREFLIGHT_SKIP=1` to skip the probe, or use `--no-source-recovery`
+([below](#run-without-live-source-recovery)).
+
 To reproduce a known result first, KCNH2 (a well-studied cardiac gene) is a good
 validation target:
 
@@ -171,8 +179,9 @@ gvf extract KCNH2 --email brett.kroncke@gmail.com --output ./results --verbose
 gvf extract KCNH2 --email brett.kroncke@gmail.com --output /path/to/results
 
 # Publish the scored run into the Variant_Browser review DB for collaborator
-# adjudication (opt-in, best-effort; needs a sibling Variant_Browser checkout)
-gvf gvf-run KCNH2 --email brett.kroncke@gmail.com --output ./results --publish-review
+# adjudication (opt-in; needs a sibling Variant_Browser checkout and a pinned
+# --pmid-file manifest, or GVF_FULL_DB_REPLACE=1 for a full replacement)
+gvf gvf-run KCNH2 --email brett.kroncke@gmail.com --output ./results --pmid-file <pmids.txt> --publish-review
 ```
 
 To pull collaborator adjudications directly from the live Azure review database

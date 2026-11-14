@@ -2,13 +2,17 @@
 
 Tiered fetcher architecture:
     Tier 1 (free): PMC via NCBI eUtils / Europe PMC
-    Tier 2 (API key): Elsevier, Wiley, Springer
-    Tier 3 (scraping): Existing harvesting/supplement_scraper.py handlers
+    Tier 2 (API key): Elsevier
+    Tier 2.5 (free): CrossRef
+
+Scraping (harvesting/supplement_scraper.py) is not a tier of this package;
+harvesting/orchestrator.py drives it as the fallback.
 
 Public API:
     UnifiedSupplementFetcher - Tries all tiers, deduplicates results
     PMCSupplementFetcher    - Free PMC supplement access
     ElsevierSupplementFetcher - Elsevier API-based access
+    CrossRefSupplementFetcher - CrossRef DOI-metadata supplement links
     SupplementFetcher       - Abstract base class
     SupplementFile          - Dataclass for supplement metadata
 """

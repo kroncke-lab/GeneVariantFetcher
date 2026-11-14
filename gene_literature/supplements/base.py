@@ -1,7 +1,7 @@
 """Abstract base class for supplement fetchers.
 
 Defines the interface that all tier-specific fetchers must implement,
-plus shared utilities for downloading and normalizing supplement files.
+plus shared utilities for normalizing supplement file names and URLs.
 """
 
 import logging
@@ -9,12 +9,10 @@ import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 from urllib.parse import urlparse
 
 import requests
-
-from utils.retry_utils import api_retry
 
 logger = logging.getLogger(__name__)
 
@@ -63,10 +61,8 @@ class SupplementFetcher(ABC):
 
     Subclasses must implement:
         fetch(pmid, doi) -> List[SupplementFile]
-        list_supplements(pmid, doi) -> List[SupplementFile]
 
     Provides shared utilities:
-        download_file(url, dest) -> Path
         _clean_filename(name) -> str
     """
 
@@ -123,49 +119,6 @@ class SupplementFetcher(ABC):
             List of SupplementFile objects found for this paper
         """
 
-    @abstractmethod
-    def list_supplements(self, pmid: str, doi: str = "") -> List[SupplementFile]:
-        """List available supplements without downloading.
-
-        Alias for fetch() in most implementations; some fetchers may
-        return lighter metadata here (no size checks, etc.).
-        """
-
-    @api_retry
-    def download_file(self, url: str, dest: Path) -> Optional[Path]:
-        """Download a supplement file to disk.
-
-        Args:
-            url: URL of the supplement file
-            dest: Destination directory (file will be named from URL)
-
-        Returns:
-            Path to downloaded file, or None on failure
-        """
-        dest = Path(dest)
-        dest.mkdir(parents=True, exist_ok=True)
-
-        try:
-            response = self.session.get(url, timeout=self.timeout, stream=True)
-            response.raise_for_status()
-
-            # Determine filename
-            filename = self._filename_from_response(response, url)
-            filepath = dest / filename
-
-            with open(filepath, "wb") as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    f.write(chunk)
-
-            logger.info(
-                f"Downloaded {filepath.name} ({filepath.stat().st_size:,} bytes)"
-            )
-            return filepath
-
-        except Exception as e:
-            logger.error(f"Failed to download {url}: {e}")
-            return None
-
     # ------------------------------------------------------------------
     # Utilities
     # ------------------------------------------------------------------
@@ -176,20 +129,6 @@ class SupplementFetcher(ABC):
         cleaned = re.sub(r"[^\w\-_.\s]", "", name)
         cleaned = re.sub(r"\s+", "_", cleaned.strip())
         return cleaned or "supplement"
-
-    @staticmethod
-    def _filename_from_response(response: requests.Response, url: str) -> str:
-        """Extract filename from Content-Disposition header or URL."""
-        cd = response.headers.get("Content-Disposition", "")
-        if cd:
-            match = re.search(r'filename="?([^";\n]+)"?', cd)
-            if match:
-                return SupplementFetcher._clean_filename(match.group(1))
-
-        # Fall back to URL path
-        path = urlparse(url).path
-        name = Path(path).name
-        return SupplementFetcher._clean_filename(name) if name else "supplement"
 
     @staticmethod
     def _has_valid_extension(url: str) -> bool:

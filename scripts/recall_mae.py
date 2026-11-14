@@ -63,11 +63,6 @@ SQLITE_KEY = {
     "affected": "sqlite_affected",
     "unaffected": "sqlite_unaffected",
 }
-DIFF_KEY = {
-    "carriers": "carriers_diff",
-    "affected": "affected_diff",
-    "unaffected": "unaffected_diff",
-}
 
 
 @dataclass

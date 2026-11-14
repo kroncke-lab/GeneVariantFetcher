@@ -2,8 +2,8 @@
 
 Retrieves supplementary files from PubMed Central using:
 1. Europe PMC supplementary files API (primary)
-2. NCBI eUtils OA service for PMC XML with embedded supplement links
-3. FTP fallback: ftp://ftp.ncbi.nlm.nih.gov/pub/pmc/
+2. Europe PMC fullTextXML, parsed for embedded supplement links
+3. NCBI OA service (oa.fcgi) package links as the fallback
 
 PMID 24667783 is a known good test case (multiple supplements).
 """
@@ -36,15 +36,15 @@ class PMCSupplementFetcher(SupplementFetcher):
     """Fetch supplements from PMC (free tier).
 
     Strategy:
-        1. Resolve PMID -> PMCID via NCBI eLink
+        1. Resolve PMID -> PMCID via the NCBI ID converter (idconv) API,
+           unless the caller already supplied the PMCID
         2. Query Europe PMC supplementary files endpoint
         3. If no results, parse PMC full-text XML for supplement links
-        4. FTP fallback for OA subset articles
+        4. NCBI OA service package links for OA subset articles
     """
 
     EUROPEPMC_BASE = "https://www.ebi.ac.uk/europepmc/webservices/rest"
     PMC_OA_BASE = "https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi"
-    PMC_FTP_BASE = "https://ftp.ncbi.nlm.nih.gov/pub/pmc"
 
     def __init__(self, timeout: int = 30):
         super().__init__(timeout=timeout)
@@ -93,12 +93,6 @@ class PMCSupplementFetcher(SupplementFetcher):
 
         logger.info(f"No PMC supplements found for PMID {pmid} ({pmcid})")
         return []
-
-    def list_supplements(
-        self, pmid: str, doi: str = "", pmcid: Optional[str] = None
-    ) -> List[SupplementFile]:
-        """Alias for fetch()."""
-        return self.fetch(pmid, doi, pmcid=pmcid)
 
     # ------------------------------------------------------------------
     # PMID -> PMCID resolution

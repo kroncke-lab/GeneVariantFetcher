@@ -1,7 +1,8 @@
 """Elsevier supplement fetcher (Tier 2 - requires API key).
 
-Uses the Elsevier Article Retrieval API to discover and download
-supplementary materials. Requires ELSEVIER_API_KEY in .env.
+Uses the Elsevier Article Retrieval API to discover supplementary
+materials (it lists them; it does not download). Requires ELSEVIER_API_KEY
+in .env.
 
 Elsevier supplements typically follow the "mmc" naming pattern:
     mmc1.pdf, mmc2.xlsx, mmc3.docx, etc.
@@ -86,10 +87,6 @@ class ElsevierSupplementFetcher(SupplementFetcher):
                 return supplements
 
         return []
-
-    def list_supplements(self, pmid: str, doi: str = "") -> List[SupplementFile]:
-        """Alias for fetch()."""
-        return self.fetch(pmid, doi)
 
     # ------------------------------------------------------------------
     # Article Retrieval API

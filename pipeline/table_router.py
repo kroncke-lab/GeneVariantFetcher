@@ -4,7 +4,8 @@ Two-phase replacement for the "load whole paper into the LLM" extraction path:
 
   1. Enumerate every markdown table in the paper, capture its caption + header +
      a small data-row preview.
-  2. Send only that compact inventory to the Tier-2 LLM (Kimi). The router
+  2. Send only that compact inventory to the provider-aware table-router
+     model (``Settings.get_table_router_model``). The router
      returns which tables hold variant data and a column→field mapping for
      each one (e.g. "col 2 = cdna, col 3 = protein, col 4 = patient_count").
   3. Run a deterministic parser over the routed tables — no LLM cell reads.
@@ -3092,9 +3093,9 @@ def parse_routed_table(
     produces, so downstream aggregation/SQLite paths don't need to change.
 
     When the router supplied a `gene` column, rows whose gene cell does not
-    match `gene_symbol` (case-insensitive substring match against canonical
-    gene symbol) are skipped — multi-gene panel tables therefore contribute
-    only the relevant variants.
+    match `gene_symbol` (case-insensitive, boundary-aware match against the
+    gene symbol and its aliases) are skipped — multi-gene panel tables
+    therefore contribute only the relevant variants.
     """
     gene_idx = mapping.get("gene")
     cdna_idx = mapping.get("cdna")

@@ -85,10 +85,6 @@ class CrossRefSupplementFetcher(SupplementFetcher):
 
         return self._fetch_from_crossref(doi, pmid)
 
-    def list_supplements(self, pmid: str, doi: str = "") -> List[SupplementFile]:
-        """Alias for fetch()."""
-        return self.fetch(pmid, doi)
-
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------

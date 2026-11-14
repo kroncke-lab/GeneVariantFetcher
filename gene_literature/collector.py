@@ -1,4 +1,4 @@
-"""High-level orchestration for gene-focused literature collection."""
+"""PubMed query construction for gene-focused literature discovery."""
 
 from __future__ import annotations
 

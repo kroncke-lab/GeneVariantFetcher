@@ -12,7 +12,7 @@ import os
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional
 
 from config.settings import ANTHROPIC_HAIKU_MODEL_ID
 from utils.llm_trace import (
@@ -333,25 +333,6 @@ Lean toward relevance unless the abstract unmistakably indicates it is not about
             )
             return decision
 
-    def check_batch(
-        self,
-        gene_name: str,
-        papers: List[Tuple[str, Optional[str], str]],
-    ) -> List[RelevanceScore]:
-        """Check relevance for multiple papers.
-
-        Args:
-            gene_name: The gene being searched for
-            papers: List of (title, abstract, pmid) tuples
-
-        Returns:
-            List of RelevanceScore objects
-        """
-        return [
-            self.check_relevance(gene_name, title, abstract, pmid)
-            for title, abstract, pmid in papers
-        ]
-
 
 # =============================================================================
 # Synonym Relevance Checker
@@ -484,22 +465,3 @@ Be reasonably selective - the goal is to expand searches with useful terms while
                 },
             )
             return decision
-
-    def check_synonyms_batch(
-        self,
-        gene_name: str,
-        synonyms: List[Tuple[str, str]],
-    ) -> List[SynonymRelevance]:
-        """Check relevance for multiple synonyms.
-
-        Args:
-            gene_name: The primary gene name
-            synonyms: List of (synonym, source) tuples
-
-        Returns:
-            List of SynonymRelevance objects
-        """
-        return [
-            self.check_synonym_relevance(gene_name, synonym, source)
-            for synonym, source in synonyms
-        ]

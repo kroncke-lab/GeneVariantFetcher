@@ -24,13 +24,14 @@ free and it scored 59/61 on cardiac gold, but every one of those 61 derivations
 wrote ``0`` — they were all rows where ``carriers == affected``, 45 of them with
 a single carrier, and not one had a cohort of 10 or more. So the arithmetic was
 never actually exercised; the rule was a "default unaffected to 0" in disguise,
-which is the fabrication ``pipeline/prompts.py:68`` forbids in as many words. On
+which is the fabrication ``_CORE_RULES`` in ``pipeline/prompts.py`` forbids in
+as many words ("Never default it to 0"). On
 a population or biobank cohort — BMPR2, BRCA1/2, APOE, TTN, the genes with no
 gold standard and therefore the real target — ``carriers - affected`` silently
 reclassifies people who were never phenotyped as confirmed unaffected, inflating
 apparent non-penetrance in the one direction that would mislead a curator.
-``pipeline/claim_verifier.py:600`` already refuses this inference by name ("124
-genotyped carriers but phenotype follow-up for only 88"). Closing that gap needs
+``normalize_verification`` in ``pipeline/claim_verifier.py`` already refuses this
+inference ("Never complete a partition arithmetically"). Closing that gap needs
 an explicit unassessed/unphenotyped partition so that
 ``carriers = affected + unaffected + unassessed`` can be represented honestly,
 not an arithmetic shortcut.

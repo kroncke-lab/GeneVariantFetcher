@@ -1,7 +1,5 @@
 """Tests for initial free-text fallback flow helper."""
 
-from pathlib import Path
-
 from harvesting.free_text_flow import initialize_free_text_access
 
 
@@ -12,19 +10,6 @@ class _DummyPMCAPI:
 
     def is_free_full_text(self, pmid):
         return self._is_free, self._free_url
-
-
-class _DummyUnpaywall:
-    def __init__(self, oa=None, download_ok=False):
-        self._oa = oa
-        self._download_ok = download_ok
-
-    def find_open_access(self, doi):
-        return self._oa, None
-
-    def download_pdf(self, pdf_url, out_path):
-        Path(out_path).write_text("pdf", encoding="utf-8")
-        return self._download_ok, None
 
 
 class _DummyConverter:

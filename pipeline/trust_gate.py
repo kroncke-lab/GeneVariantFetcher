@@ -33,9 +33,11 @@ missense to BRCA truncating/case-control without per-gene tuning:
   soft-quarantined — affected/total stay trusted. Proband case reports/series
   and unknown-design papers never trip it (the cardiac default is preserved).
 
-The pure core (``evaluate_fact`` / ``decide_tier``) has no DB dependency and is
-unit-tested directly; ``apply_trust_gate`` is the thin SQLite adapter. The
-adapter preserves any already-composed ``paper_final_check:`` field findings;
+The pure core (``evaluate_fact``) has no DB dependency and is unit-tested
+directly; ``apply_trust_gate`` is the SQLite adapter and composes each row's
+tier from its per-field masks (``decide_tier`` is no longer called by it and
+survives only for its unit tests). The adapter preserves any
+already-composed ``paper_final_check:`` field findings;
 the paper gate still follows this step in ``gvf-run`` to validate freshness and
 perform a full deterministic recomposition.
 """

@@ -396,8 +396,11 @@ def _print_next_steps() -> None:
     print(
         "\nSession refreshed. Typical next steps:\n"
         "  - resume paywall recovery on the latest run:\n"
-        "      .venv/bin/python scripts/fetch_paywalled.py --run-dir results/<GENE>/<ts>\n"
-        "      .venv/bin/python scripts/refresh_run_db.py --run-dir results/<GENE>/<ts>\n"
+        "      .venv/bin/python scripts/fetch_paywalled.py"
+        " --input results/<GENE>/<ts>/source_qc/fetch_input.csv"
+        " --output results/<GENE>/<ts>/source_qc/fetch\n"
+        "      .venv/bin/python scripts/refresh_run_db.py --gene <GENE>"
+        " --run-dir results/<GENE>/<ts>\n"
         "  - or just re-run gvf-run; the preflight now self-heals from this profile."
     )
 

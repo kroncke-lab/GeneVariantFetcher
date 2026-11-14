@@ -250,7 +250,6 @@ def cdna_out_of_range(cdna: str, max_pos: int) -> bool:
 # to Q1077del position N-1.  This is one named biological coordinate system,
 # not permission to trust the generic +/-3 residue heuristic.
 SCN5A_Q1077_POSITION = 1077
-SCN5A_Q1077DEL_LENGTH = 2015
 SCN5A_Q1077_LONG_LENGTH = 2016
 SCN5A_Q1077DEL_RESIDUE_AT_1077 = frozenset({"E"})
 _CANONICAL_AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY")

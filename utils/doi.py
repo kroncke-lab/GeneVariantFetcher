@@ -1,10 +1,14 @@
-"""The one canonical DOI extraction and cleaning path.
+"""The one canonical DOI cleaning path, with extraction helpers built on it.
 
 Four modules carried their own copy of this logic (`harvesting/orchestrator`,
 `harvesting/supplement_processing_service`, and two under
 `scripts/recall_audit/`), each with the same greedy pattern::
 
     10\\.\\d{4,9}/[^\\s"'<>]+
+
+All four now delegate cleaning to `clean_doi`. Extraction is not consolidated:
+those modules still search with their own copy of the pattern, and
+`extract_doi` / `doi_from_text` here have no caller outside the tests.
 
 That pattern has no word boundary, which is fine for a DOI sitting in a URL or
 a metadata field and wrong for one harvested from *rendered page text*. A real

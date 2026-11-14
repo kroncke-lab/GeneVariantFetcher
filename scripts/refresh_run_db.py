@@ -1071,15 +1071,6 @@ def source_count_observations(
     return observations
 
 
-def lost_source_count_observations(
-    prior_payload: dict[str, Any], new_payload: dict[str, Any], gene: str
-) -> list[dict[str, Any]]:
-    """Source-anchored observations present before replay but absent after it."""
-
-    trial = copy.deepcopy(new_payload)
-    return reconcile_source_count_observations(prior_payload, trial, gene)["unmatched"]
-
-
 def _write_source_count_observation(
     target: dict[str, Any], prior_variant: dict[str, Any], observation: dict[str, Any]
 ) -> None:
@@ -1321,13 +1312,6 @@ def replay_candidates(
             if not result.success or not result.extracted_data:
                 raise RuntimeError(result.error or "empty extraction result")
             prior_payload = _json_load(backup_file)
-            source_evidence_reconciliation = {
-                "protected_prior": 0,
-                "merged_fields": [],
-                "conflicts": [],
-                "unmatched": [],
-                "droppable_off_target": 0,
-            }
             source_evidence_reconciliation = reconcile_source_count_observations(
                 prior_payload, result.extracted_data, gene
             )

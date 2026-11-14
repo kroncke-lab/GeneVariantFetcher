@@ -39,11 +39,13 @@ subsets of their former 99-paper temporal snapshots.
 
 ## 1. Publish a run (GVF → review DB)
 
-Opt-in final step of a run. OFF by default.
+Opt-in final step of a run. OFF by default. It requires a pinned PMID manifest
+(`--pmid-file`); without one the step refuses to publish unless
+`GVF_FULL_DB_REPLACE=1` explicitly requests a full replacement.
 
 ```bash
 gvf gvf-run KCNH2 --email you@example.com --output results/ \
-  --disease "Long QT type 2" --publish-review
+  --pmid-file <pmids.txt> --disease "Long QT type 2" --publish-review
 ```
 
 What it does:
@@ -75,7 +77,10 @@ refused by this publication path.
 
 **Best-effort:** a missing repo, a non-zero exit, or a timeout is logged and
 warned — it never fails the GVF run. So a run that scored fine still produces its
-report even if the review DB is unreachable.
+report even if the review DB is unreachable. The publish is not attempted at
+all when the run recorded a required stage failure, and `--publish-review`
+makes the Step 3.6 VariantFeatures enrichment required: without a readable
+`VARIANTFEATURES_DB` the run exits nonzero and does not publish.
 
 ### Resolving the Variant_Browser checkout
 

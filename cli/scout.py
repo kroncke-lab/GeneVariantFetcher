@@ -374,13 +374,13 @@ def main():
         epilog="""
 Examples:
     # Process a directory of papers
-    gvf scout --input downloads/ --output scout_results/ --gene KCNQ1
+    python -m cli.scout --input downloads/ --output scout_results/ --gene KCNQ1
 
     # Use a download manifest
-    gvf scout --input downloads/manifest.json --output results/ --gene BRCA1
+    python -m cli.scout --input downloads/manifest.json --output results/ --gene BRCA1
 
     # Customize thresholds
-    gvf scout --input papers/ --output results/ --gene SCN5A \\
+    python -m cli.scout --input papers/ --output results/ --gene SCN5A \\
         --min-relevance 0.2 --max-zones 20
 """,
     )

@@ -27,7 +27,10 @@ serve the whole `corpus/` to share it:
   extraction versions, the complete selected-DB snapshot, trust/final-check state,
   and scoring/disagreement records with links to the full local artifacts.
 
-Nothing here mutates the DB or hits the network; it is a read-only view.
+Nothing here mutates the scored DB; it is a read-only view. The default
+`--score` step shells out to `scripts/run_recall_suite.py`, which contacts the
+network only to sync review gold when `GVF_REVIEW_GOLD_TOKEN` is set
+(`--no-score` skips it).
 """
 
 from __future__ import annotations

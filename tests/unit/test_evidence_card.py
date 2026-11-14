@@ -200,8 +200,8 @@ def test_heuristic_rejects_when_source_text_matches_cohort_pattern():
 
 
 def test_heuristic_rejects_when_extracted_value_matches_explicit_N():
-    """The source 'N=137 patients' matches the N=<digits> reject pattern;
-    rule 2 fires before rule 3, but the outcome (REJECT) is what matters."""
+    """The source 'N=137 patients' matches the N=<digits> reject pattern
+    (rule 2), so a value that restates the study-wide N is rejected."""
     source = "Discussion: We studied N=137 patients overall."
     cards = build_evidence_cards(
         pmid="16453024",
@@ -210,7 +210,6 @@ def test_heuristic_rejects_when_extracted_value_matches_explicit_N():
     )
     cards[0].run_heuristic_verdict()
     assert cards[0].verdict == VERDICT_REJECT
-    # Either rule 2 (N=N regex) or rule 3 (explicit N=value match) is fine
     assert cards[0].verdict_reason  # non-empty
 
 

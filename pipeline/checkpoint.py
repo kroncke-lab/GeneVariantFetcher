@@ -1,8 +1,9 @@
 """
-Checkpoint system for resumable pipeline jobs.
+Write-only checkpoint record for pipeline jobs.
 
-Saves job state to disk after each major pipeline step, allowing resume
-after interruption (computer shutdown, crash, etc.).
+Saves job state to disk after each major pipeline step. Nothing reads a
+checkpoint back: an interrupted run is resumed from the outputs already on
+disk via ``--resume-dir`` / ``GVF_RESUME_DIR``, not from this file.
 """
 
 import fcntl
@@ -89,7 +90,7 @@ class JobCheckpoint:
     started_at: Optional[str] = None
     completed_at: Optional[str] = None
 
-    # Results from completed steps (for resume)
+    # Results from completed steps
     discovered_pmids: List[str] = field(default_factory=list)
     filtered_pmids: List[str] = field(default_factory=list)
     downloaded_pmids: List[str] = field(default_factory=list)
@@ -113,14 +114,6 @@ class JobCheckpoint:
         data["current_step"] = self.current_step.value
         return data
 
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "JobCheckpoint":
-        """Create from dictionary."""
-        data = data.copy()
-        if "current_step" in data:
-            data["current_step"] = PipelineStep(data["current_step"])
-        return cls(**data)
-
     def update_step(
         self, step: PipelineStep, progress: Optional[Dict[str, Any]] = None
     ):
@@ -142,22 +135,6 @@ class JobCheckpoint:
         self.current_step = PipelineStep.COMPLETED
         self.completed_at = datetime.now().isoformat()
         self.updated_at = datetime.now().isoformat()
-
-    @property
-    def is_resumable(self) -> bool:
-        """Check if job can be resumed."""
-        return self.current_step not in (
-            PipelineStep.PENDING,
-            PipelineStep.COMPLETED,
-            PipelineStep.FAILED,
-        )
-
-    @property
-    def output_path(self) -> Path:
-        """Get the output path for this job."""
-        # Use timestamp from created_at for consistent directory naming
-        timestamp = datetime.fromisoformat(self.created_at).strftime("%Y%m%d_%H%M%S")
-        return Path(self.output_dir) / self.gene_symbol / timestamp
 
 
 class CheckpointManager:
@@ -223,27 +200,6 @@ class CheckpointManager:
                 temp_path.unlink()
             raise
 
-    def load(self, job_id: str) -> Optional[JobCheckpoint]:
-        """Load checkpoint from disk."""
-        checkpoint_path = self._checkpoint_path(job_id)
-
-        if not checkpoint_path.exists():
-            return None
-
-        try:
-            with open(checkpoint_path, "r", encoding="utf-8") as f:
-                fcntl.flock(f.fileno(), fcntl.LOCK_SH)
-                try:
-                    data = json.load(f)
-                finally:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
-
-            return JobCheckpoint.from_dict(data)
-
-        except Exception as e:
-            logger.error(f"Failed to load checkpoint for {job_id}: {e}")
-            return None
-
     def delete(self, job_id: str) -> bool:
         """Delete a job checkpoint."""
         job_dir = self._job_dir(job_id)
@@ -253,19 +209,3 @@ class CheckpointManager:
             shutil.rmtree(job_dir)
             return True
         return False
-
-    def list_jobs(self) -> List[JobCheckpoint]:
-        """List all saved job checkpoints."""
-        jobs = []
-        if not self.base_dir.exists():
-            return jobs
-
-        for job_dir in self.base_dir.iterdir():
-            if job_dir.is_dir():
-                checkpoint = self.load(job_dir.name)
-                if checkpoint:
-                    jobs.append(checkpoint)
-
-        # Sort by creation time, newest first
-        jobs.sort(key=lambda j: j.created_at, reverse=True)
-        return jobs

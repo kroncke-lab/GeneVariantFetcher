@@ -72,26 +72,6 @@ FILTER_CLINICAL_KEYWORDS: List[str] = [
 ]
 
 # =============================================================================
-# Atrial Fibrillation Disease Keywords
-# =============================================================================
-# Optional, additive keyword set used by the disease-aware discover command
-# and (when --disease is set on extract) Tier-2 filtering. NOT used by default;
-# FILTER_CLINICAL_KEYWORDS is unchanged.
-
-FILTER_AF_KEYWORDS: List[str] = [
-    "atrial fibrillation",
-    "AF",
-    "arrhythmia",
-    "cardiac arrhythmia",
-    "atrioventricular",
-    "AV block",
-    "lone AF",
-    "paroxysmal AF",
-    "persistent AF",
-    "familial atrial fibrillation",
-]
-
-# =============================================================================
 # Clinical Keywords for Data Scout Relevance Scoring
 # =============================================================================
 # Used by pipeline/data_scout.py for identifying high-value text zones
@@ -202,9 +182,10 @@ SCANNER_MERGE_MIN_CONFIDENCE: float = 0.6
 SCANNER_MAX_HINTS: int = 50
 
 # Table row hint threshold for raising the adaptive model-cascade bar.
-# When the scanner detects this many table-like rows, the variant-count
-# threshold for "good enough" is raised dynamically (table_row_hint // 3),
-# which forces gpt-4o-mini → gpt-4o cascade on cohort/screening papers.
+# When the deterministic table parser yields this many variant rows, the
+# variant-count threshold for "good enough" is raised dynamically
+# (rows // 3, clamped to 5-50), which forces a cascade to the next configured
+# Tier-3 model on cohort/screening papers.
 # Lowered from 50 → 20 (2026-05-04) so moderate cohort tables also cascade.
 ADAPTIVE_TABLE_THRESHOLD: int = 20
 
@@ -213,8 +194,6 @@ ADAPTIVE_TABLE_THRESHOLD: int = 20
 # =============================================================================
 
 HTTP_TIMEOUT_DEFAULT: int = 30
-HTTP_TIMEOUT_CONVERSION: int = 120
-HTTP_TIMEOUT_SHORT: int = 10
 
 # =============================================================================
 # Concurrency
@@ -233,12 +212,6 @@ DEFAULT_USER_AGENT: str = (
     "Chrome/120.0.0.0 Safari/537.36"
 )
 
-# macOS Chrome User-Agent (alternative)
-MACOS_USER_AGENT: str = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/131.0.0.0 Safari/537.36"
-)
 
 # Browser-like headers for HTTP requests
 BROWSER_HEADERS: dict[str, str] = {
@@ -249,11 +222,3 @@ BROWSER_HEADERS: dict[str, str] = {
     "Connection": "keep-alive",
     "Upgrade-Insecure-Requests": "1",
 }
-
-# =============================================================================
-# Retry Configuration
-# =============================================================================
-
-# Default retry settings for HTTP requests
-DEFAULT_MAX_RETRIES: int = 3
-DEFAULT_BACKOFF_SECONDS: float = 1.0

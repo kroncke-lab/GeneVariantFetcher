@@ -9,9 +9,11 @@ APIs missed, links we already had went unused.
 
 Measured on the corpus 2026-07-24: **470 papers carry file-shaped supplement
 links and have an empty supplements directory**, 430 of them with a PMCID on
-record. PMC serves every supplement out of the article's ``bin/`` directory, so
-a bare filename plus a PMCID is fully resolvable - 1,467 of 1,550 links, free
-and with no authentication.
+record. A bare filename plus a PMCID resolves to a URL in the article's PMC
+``bin/`` directory - 1,467 of 1,550 links - but NCBI refuses those per-file
+URLs to an unattended client, so a paper with a PMCID is fetched from the
+Europe PMC supplementary-files archive first and the per-file URLs are the
+fallback (see ``fetch_paper``). Neither route needs credentials.
 
 This script closes the loop using existing machinery only:
 ``supplement_link_resolver`` turns recorded links into download jobs,
@@ -251,14 +253,6 @@ def plan(target: PaperTarget) -> ResolutionReport:
     will not serve the article.
     """
     return resolve_links(target.links, pmid=target.pmid, pmcid=target.pmcid)
-
-
-def _is_zip(path: Path) -> bool:
-    try:
-        with path.open("rb") as fh:
-            return fh.read(4) == ZIP_MAGIC
-    except OSError:
-        return False
 
 
 def _download_callback(harvester, archive_names: set[str], *, failure_budget=None):
@@ -570,8 +564,9 @@ def main() -> int:
         print("\nNothing resolvable; not fetching.")
         return 0
 
-    # Constructed once. Publisher API keys are optional here - every resolvable
-    # link in the backlog is a PMC bin/ URL, which needs no credentials.
+    # Constructed once. Publisher API keys are optional here - the Europe PMC
+    # archive and the PMC bin/ URLs behind it take no credentials (NCBI can
+    # still refuse the per-file route; see fetch_paper).
     from harvesting.orchestrator import PMCHarvester
 
     harvester = PMCHarvester(output_dir=str(scratch_dir))

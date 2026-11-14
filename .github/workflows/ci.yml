@@ -119,7 +119,9 @@ jobs:
     # Gates the precision/negative benchmark cases (self-contained: no network,
     # no LLM, no DB) and smoke-checks the curated benchmark runner. The curated
     # SCORE gate (run_benchmark.py --fail-on-regression) needs the gitignored
-    # canonical DBs, so it runs in the nightly, not here.
+    # canonical DBs, so it does not run here. No scheduled workflow runs it
+    # either; it is the manual `make regression-gate` target until the nightly
+    # gate tracked in TASKS.md exists.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

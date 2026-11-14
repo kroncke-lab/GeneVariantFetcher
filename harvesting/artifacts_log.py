@@ -185,9 +185,6 @@ class ArtifactsLog:
     def record_figure_dict(self, **kwargs: Any) -> None:
         self.manifest.figures.append(FigureArtifact(**kwargs))
 
-    def record_supplement(self, artifact: SupplementArtifact) -> None:
-        self.manifest.supplements.append(artifact)
-
     def record_supplement_dict(self, **kwargs: Any) -> None:
         self.manifest.supplements.append(SupplementArtifact(**kwargs))
 
@@ -300,34 +297,4 @@ class ArtifactsLog:
             caption_title=caption_title,
             caption_text=caption_text,
             figure_id=figure_id,
-        )
-
-    @classmethod
-    def supplement_artifact_from_path(
-        cls,
-        filepath: Path,
-        url: str,
-        source: str,
-        description: Optional[str] = None,
-        converted_chars: int = 0,
-        figures_extracted: int = 0,
-        nested_files: Optional[List[str]] = None,
-        error: Optional[str] = None,
-    ) -> SupplementArtifact:
-        try:
-            size = filepath.stat().st_size if filepath.exists() else 0
-        except OSError:
-            size = 0
-        return SupplementArtifact(
-            filename=filepath.name,
-            path=str(filepath),
-            url=url,
-            size_bytes=size,
-            source=source,
-            description=description,
-            converted=converted_chars > 0,
-            converted_chars=converted_chars,
-            figures_extracted=figures_extracted,
-            nested_files=list(nested_files or []),
-            error=error,
         )

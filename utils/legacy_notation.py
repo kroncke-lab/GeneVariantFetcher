@@ -138,6 +138,8 @@ def preserve_source_only_legacy_identity(
     """Move a strict source-only legacy identity out of ``cdna_notation``.
 
     The helper mutates an extraction-shaped mapping.  A legacy identity is
+    kept in ``legacy_notation`` only when the row has no other identity class
+    or when ``source_notation`` shows the paper printed that bare label itself.
     If an upstream layer fabricated ``c.`` while preserving the verbatim bare
     string in ``source_notation``, the fabricated cDNA value is cleared even
     when the row also has a real protein/genomic identity. Bare strict indels

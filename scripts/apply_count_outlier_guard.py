@@ -3,8 +3,9 @@
 
 Walks an extractions directory, runs `pipeline.count_outlier_guard` on each
 PMID, and (in "flag" mode) annotates per-variant `count_outlier_flags`, or
-(in "clear" mode) zeros the flagged count fields while preserving the raw
-value in `count_outlier_flags`. Writes a per-run summary report.
+(in "clear" mode) sets the flagged count fields to null (unknown, not zero)
+while preserving the raw value in `count_outlier_flags`. Writes a per-run
+summary report.
 
 This is the retroactive entry point used to lift rows-mode MAE on existing
 runs without re-extracting. The detector is gold-free; this script does not
@@ -15,6 +16,7 @@ Typical usage:
     .venv/bin/python scripts/apply_count_outlier_guard.py \\
         --extractions results/KCNH2/<run>/extractions \\
         --policy flag \\
+        --backup-dir results/KCNH2/<run>/outlier_guard_backup \\
         --report-out /tmp/kcnh2_outlier_report.json
 
 When you are ready to actually drop suspected study-wide-N values:
@@ -65,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "off: detect and report only; do not modify JSONs. "
             "flag (default): annotate variants with count_outlier_flags metadata. "
-            "clear: also zero the flagged count fields (preserves raw under flags)."
+            "clear: also null the flagged count fields (preserves raw under flags)."
         ),
     )
     p.add_argument(

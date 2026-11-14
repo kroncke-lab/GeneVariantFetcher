@@ -16,19 +16,19 @@ Workflow:
 7. (Optional) Runs Data Scout to create DATA_ZONES.md files
 
 Usage:
-    python fetch_manager.py <csv_file> [options]
+    python -m cli.fetch_manager <csv_file> [options]
 
     # Use a paywalled_missing.csv from a workflow run
-    python fetch_manager.py output/GENE/20250101_120000/pmc_fulltext/paywalled_missing.csv
+    python -m cli.fetch_manager output/GENE/20250101_120000/pmc_fulltext/paywalled_missing.csv
 
     # Use a custom CSV with PMID and DOI columns
-    python fetch_manager.py my_papers.csv --doi-column DOI
+    python -m cli.fetch_manager my_papers.csv --doi-column DOI
 
     # Specify a custom target directory
-    python fetch_manager.py papers.csv --target-dir ~/MyData/Papers
+    python -m cli.fetch_manager papers.csv --target-dir ~/MyData/Papers
 
     # Convert downloaded files to markdown and run scout (for re-extraction)
-    python fetch_manager.py paywalled_missing.csv --convert --run-scout --gene SCN5A
+    python -m cli.fetch_manager paywalled_missing.csv --convert --run-scout --gene SCN5A
 """
 
 import logging
@@ -812,22 +812,22 @@ def main():
         epilog="""
 Examples:
   # Process a paywalled_missing.csv from workflow output
-  python fetch_manager.py output/GENE/run/pmc_fulltext/paywalled_missing.csv
+  python -m cli.fetch_manager output/GENE/run/pmc_fulltext/paywalled_missing.csv
 
   # Use a custom CSV with DOI column
-  python fetch_manager.py my_papers.csv --doi-column DOI
+  python -m cli.fetch_manager my_papers.csv --doi-column DOI
 
   # Specify custom Downloads and target directories
-  python fetch_manager.py papers.csv --downloads ~/Downloads --target ~/Papers
+  python -m cli.fetch_manager papers.csv --downloads ~/Downloads --target ~/Papers
 
   # Resume from a specific row (0-indexed)
-  python fetch_manager.py papers.csv --start 10
+  python -m cli.fetch_manager papers.csv --start 10
 
   # Convert downloaded files to markdown and run scout (for re-extraction)
-  python fetch_manager.py paywalled_missing.csv --convert --run-scout --gene SCN5A
+  python -m cli.fetch_manager paywalled_missing.csv --convert --run-scout --gene SCN5A
 
   # Only process already-completed downloads (no download loop)
-  python fetch_manager.py paywalled_missing.csv --process-only --convert --run-scout --gene TTR
+  python -m cli.fetch_manager paywalled_missing.csv --process-only --convert --run-scout --gene TTR
         """,
     )
 

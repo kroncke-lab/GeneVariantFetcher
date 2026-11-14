@@ -130,7 +130,11 @@ def extract_command(
         bool,
         typer.Option(
             "--scout-first",
-            help="Run Data Scout before extraction to identify high-value data zones for better context",
+            help=(
+                "Run Data Scout before extraction and write high-value data "
+                "zones to <run>/scout_output. Extraction does not read that "
+                "directory."
+            ),
         ),
     ] = False,
     disease: Annotated[
@@ -142,7 +146,7 @@ def extract_command(
                 "Optional disease term (e.g. 'atrial fibrillation'). When set, "
                 "disease clause is appended to PubMed queries and Tier-2 filter "
                 "prompt prioritizes original patient/functional data. When omitted, "
-                "behavior is unchanged."
+                "every ClinGen disease label for the gene scopes the run instead."
             ),
         ),
     ] = None,
@@ -164,7 +168,8 @@ def extract_command(
             "--pmids",
             help=(
                 "Skip PubMed/PubMind/EuropePMC discovery AND Tier 1/2 filtering, "
-                "running the pipeline on an explicit PMID list. Accepts a "
+                "running the pipeline on an explicit PMID list (the paper-scope "
+                "gate still drops non-human-ortholog papers). Accepts a "
                 "comma-separated list (e.g. 12345,67890) or a file path "
                 "prefixed with '@' (e.g. @tests/fixtures/pmids/example_pmids.txt). "
                 "Lines starting with '#' and blank lines are ignored in files."
@@ -420,7 +425,8 @@ def gvf_run_command(
                 "set, the disease clause is appended to PubMed discovery queries "
                 "and the Tier-2 relevance filter prioritizes original "
                 "patient/functional data for that condition — i.e. the "
-                "'gene-disease pair' mode. When omitted, behavior is unchanged."
+                "'gene-disease pair' mode. When omitted, every ClinGen disease "
+                "label for the gene scopes the run instead."
             ),
         ),
     ] = None,
@@ -441,8 +447,9 @@ def gvf_run_command(
             help=(
                 "Optional explicit PMID list (calibrated mode). When set, skips "
                 "discovery + Tier 1/2 filtering and runs the pipeline against "
-                "exactly these PMIDs. Useful when measuring against a known "
-                "gold standard."
+                "these PMIDs, minus any the paper-scope gate drops as "
+                "non-human-ortholog papers. Useful when measuring against a "
+                "known gold standard."
             ),
         ),
     ] = None,
@@ -450,7 +457,10 @@ def gvf_run_command(
         int,
         typer.Option(
             "--max-pmids",
-            help="Per-source PMID cap during comprehensive discovery (ignored when --pmid-file is set)",
+            help=(
+                "PMID cap during comprehensive discovery, applied per source and "
+                "again to the merged set (ignored when --pmid-file is set)"
+            ),
         ),
     ] = 1500,
     resume_dir: Annotated[
@@ -458,7 +468,8 @@ def gvf_run_command(
         typer.Option(
             "--resume-dir",
             help=(
-                "Resume an existing timestamped run dir (sets GVF_RESUME_DIR). "
+                "Resume an existing timestamped run dir (takes precedence over "
+                "GVF_RESUME_DIR, which is left unchanged). "
                 "Reuses pmc_fulltext + extractions already on disk; only "
                 "missing PMIDs get re-fetched."
             ),
@@ -469,9 +480,12 @@ def gvf_run_command(
         typer.Option(
             "--skip",
             help=(
-                "Skip a pipeline step. Composable: --skip doctor, --skip extract, "
-                "--skip layers, --skip source-qc, --skip source-recovery, "
-                "--skip count-repair, --skip report."
+                "Skip a pipeline step. Composable, e.g. --skip doctor --skip extract. "
+                "Tokens: doctor, extract, walk, source-qc, source-recovery, layers, "
+                "count-repair, carrier-guard, count-recovery, vf-enrich, trust-gate, "
+                "paper-final-check, paper-final-check-gate, corpus-sync, "
+                "metadata-backfill, report, publish-review. Unknown tokens are "
+                "ignored."
             ),
         ),
     ] = None,
@@ -485,9 +499,11 @@ def gvf_run_command(
                 "selected-vs-successful full text, and staged-refresh accepted "
                 "sources. ON by default so the turnkey run acquires "
                 "paywalled/supplementary full text (~70% of the corpus). Pass "
-                "--no-source-recovery for a fast PMC/free-text-only pass or for "
-                "calibrated --pmid-file measurement runs where you don't want "
-                "the DB mutated by staged refresh."
+                "--no-source-recovery to omit this later recovery stage for a "
+                "faster pass (the extract step still uses its cache, publisher "
+                "APIs and browser fallback, so this is not a PMC-only switch) or "
+                "for calibrated --pmid-file measurement runs where you don't "
+                "want the DB mutated by staged refresh."
             ),
         ),
     ] = True,
@@ -606,6 +622,9 @@ def gvf_run_command(
                 "After the run, publish the scored DB into the Variant_Browser "
                 "review database (Azure 'vb-curation') via gvf_publish.sh so "
                 "collaborators can adjudicate it. OFF by default (opt-in). "
+                "Refused without a pinned --pmid-file manifest (or "
+                "GVF_FULL_DB_REPLACE=1 for a full replacement) and after any "
+                "required stage failure. "
                 "Best-effort: a publish failure warns but does not fail the run. "
                 "Requires a sibling Variant_Browser checkout (or --review-repo)."
             ),
@@ -679,7 +698,8 @@ def gvf_run_command(
             "--vf-enrich/--no-vf-enrich",
             help=(
                 "Run variantFeatures enrichment and wrong-gene FP quarantine "
-                "during --full-coverage. On by default for full coverage."
+                "with --full-coverage or whenever a variantFeatures DB is "
+                "readable. On by default."
             ),
         ),
     ] = True,
@@ -697,8 +717,8 @@ def gvf_run_command(
 ):
     """One-shot end-to-end driver: cold start → scored variant DB.
 
-    Wraps extract → migrate → recovery layers → source acquisition
-    (paywall/supplement recovery, on by default) → scoring + report into one
+    Wraps extract → migrate → source acquisition (paywall/supplement
+    recovery, on by default) → recovery layers → scoring + report into one
     command. Pass `--disease` to scope discovery and Tier-2 filtering to a
     gene-disease pair. Auto-detects gold standard CSVs; KCNH2 canonical baseline
     merging is available only when explicitly requested with `--with-v12`.

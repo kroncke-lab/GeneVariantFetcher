@@ -131,8 +131,9 @@ def detect_count_outliers(
 
     A value is flagged when, within a paper with at least ``min_variants``
     variants, the value is both (a) greater than ``absolute_threshold`` and
-    (b) greater than ``multiplier_threshold`` * the median non-null,
-    non-zero value across the other variants for the same field.
+    (b) at least ``multiplier_threshold`` * the median non-null, non-zero
+    value for the same field across the paper's variants (the candidate's own
+    value is part of that median).
 
     Returns a list of OutlierAnnotation; empty when the paper is too small or
     when no value exceeds both thresholds. Pure read-only — does not mutate

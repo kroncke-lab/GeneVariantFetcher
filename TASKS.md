@@ -954,7 +954,9 @@ estimate is not an additional budget charge unless it represents API spend.
       `gvf_data/kcnh2_variant_aliases.json` declares
       `"source": "Gold standard Excel + generated forms"` (856 variants / 4,766
       aliases) and is loaded at runtime by `_lookup_alias`
-      (`utils/variant_normalizer.py:1588`) for every gene. KCNH2 is a gold-120
+      (`utils/variant_normalizer.py`) whenever the gene is KCNH2; the lookup
+      runs for every gene, each loading only its own
+      `<gene>_variant_aliases.json`. KCNH2 is a gold-120
       gene, so KCNH2 normalization has access to the answer key. Re-matching all
       554 locked pairs with the lookup stubbed out gives 554/554, so the current
       score is **not** manufactured by score-time lookup — but extraction-time
@@ -1308,15 +1310,13 @@ change.
          leftover MAE is SCN5A 15671429 (figure 23/2 vs gold 7/15).
       2. Move compact count-semantics verification after merge (already
          §3 below). Target: symptoms ⊂ phenotype (KCNH2 25819988 6
-         “cardiac symptoms” vs gold 9/4) and off-by-one splits. **Prerequisite:**
-         settle `pipeline/claim_verifier.py` first. `_apply_count_identity_guard`
-         implements the forbidden `unaffected = carriers - affected` and is
-         correctly skipped when a card is supplied, but
-         `_apply_consistency_guards` still runs on every card and can write
-         `affected = total` with `unaffected = 0`. Verifying after the merge
-         without settling that can manufacture the exact pattern the phenotype
-         guard then wipes — on 25819988 it would land `13/13/0`, also wrong.
-         The correct action there is to keep `carriers=13` and null the split.
+         “cardiac symptoms” vs gold 9/4) and off-by-one splits. **Prerequisite
+         (met in code):** `pipeline/claim_verifier.py` no longer contains
+         `_apply_count_identity_guard`, and `_apply_consistency_guards` now
+         clears both `affected` and `unaffected` instead of writing
+         `affected = total` with `unaffected = 0`, leaving the carrier total
+         in place — the keep-carriers, null-the-split action this item asked
+         for on 25819988.
          Free first step: count how many locked cards that rewrite touched.
       3. Do **not** refuse every n=1 `affected=1` from a short evidence
          quote — that dropped 49 exact case reports and lowered
@@ -1408,7 +1408,9 @@ missing paper or table with speculative count arithmetic.
 ## 4. Finish the trust and fleet boundary
 
 - [ ] Move report, publish, and other downstream count consumers to the trusted
-      projection while keeping raw observations visible for audit. Report
+      projection while keeping raw observations visible for audit. Publish
+      already reads it (`gvf_publish.sh` always passes `--trusted-projection`);
+      report consumers remain. Report
       trusted-tier precision and quarantine rates.
 - [ ] Promote count role/evidence type to a first-class persisted axis and have
       the trust gate distinguish patient, cohort-total, control, and population
@@ -1496,8 +1498,10 @@ roster fell 87 → 5. Numbers and caveats: `docs/RECALL_STATUS.md`.
 Remaining, in order:
 
 - [ ] **Move the remaining count consumers onto the role columns.** The trust
-      gate now reads them, but report, publish, and the scorer still read the
-      raw integers, so a family count and an individual count remain
+      gate now reads them; the scorer (default `--trust-tier trusted`) and
+      `gvf_publish.sh` read its trusted projection rather than the role
+      columns, and report consumers still read the raw integers, so outside
+      that projection a family count and an individual count remain
       indistinguishable to a downstream reader.
 - [ ] **Re-run the 50-paper BMPR2 cohort under the current fingerprint** if a
       zero-residual artifact is wanted. The coordinate and DOI fixes postdate
@@ -1567,15 +1571,18 @@ lever ranking is derived from them.
       caption names **no** gene still runs the row-level guard, and that guard
       still reads `CNBD`, `DII`, `PAC`, `FRAME`, `SHIFT`, `SITE` and raw
       nucleotide runs as off-target gene symbols. Note `_caption_gene_scope`
-      resolves against the 13-gene built-in roster only, so an off-roster
-      symbol (LMNA, TTN, BRCA2, ENG) produces an **empty** scope and its table
+      resolves against the 14-gene built-in roster only (BRCA2 is now on
+      it), so an off-roster
+      symbol (LMNA, TTN, ENG) produces an **empty** scope and its table
       reads as unscoped. The durable fix is column-level: treat a token as
       gene evidence only when its whole column looks like gene names. Do not
       extend the ignore-list further — it demonstrably does not converge.
-- [ ] **Remove the three agent worktrees.** `git worktree list` shows
-      `.claude/worktrees/code-review-max-e46bda`,
+- [ ] **Remove the agent worktrees.** The three first listed here
+      (`.claude/worktrees/code-review-max-e46bda`,
       `gold-standard-precision-ad637f`, and
-      `review-works-improvements-inefficiencies-1cad7f` on `claude/*` branches.
+      `review-works-improvements-inefficiencies-1cad7f`) are gone, but
+      `git worktree list` still shows other `.claude/worktrees/*` checkouts on
+      `claude/*` branches.
       The handoff policy is one checkout on `main` with no worktrees; branch
       sprawl was previously flagged as a major failure. Confirm nothing is
       unmerged before pruning.
@@ -1619,10 +1626,10 @@ source is unaffected.
       generated by `lock_and_score.sh`; its CSV preserves raw null separately
       from evaluation-zero filling. The only stored-zero/positive-gold mismatch,
       V141M PMID 28491547, is a documented legacy-gold definition conflict.
-- [ ] `harvesting/migrate_to_sqlite.py` repair gaps: the fabricated-c repair
-      proof strips only spaces (`REPLACE(TRIM(...),' ','')`, missing
-      tabs/newlines) and repairs only the first matching row (`LIMIT 1`),
-      leaving later duplicates as distinct fabricated identities.
+- [ ] `harvesting/migrate_to_sqlite.py` repair gap: the fabricated-c repair
+      proof now strips spaces, tabs and newlines, but it still repairs only the
+      first matching row (`LIMIT 1`), leaving later duplicates as distinct
+      fabricated identities.
 - [ ] Enable run-scoped LLM tracing for standalone extraction, discovery,
       targeted landing, figure extraction, and recall-audit entry points.
 - [ ] Give `scripts/smoke_azure_models.py` a normalized, scoped connectivity

@@ -8,7 +8,6 @@ from pathlib import Path
 from harvesting.artifacts_log import (
     ArtifactsLog,
     FigureArtifact,
-    SupplementArtifact,
 )
 
 
@@ -69,18 +68,6 @@ def test_artifacts_log_writes_summary(tmp_path: Path):
     assert data["summary"]["supplements_converted"] == 1
     assert data["summary"]["supplements_total_chars"] == 8000
     assert data["notes"] == ["first run"]
-
-
-def test_supplement_artifact_from_missing_path_records_zero_size(tmp_path: Path):
-    missing = tmp_path / "does-not-exist.zip"
-    artifact = ArtifactsLog.supplement_artifact_from_path(
-        filepath=missing,
-        url="https://example.com/x.zip",
-        source="scraper",
-    )
-    assert isinstance(artifact, SupplementArtifact)
-    assert artifact.size_bytes == 0
-    assert not artifact.converted
 
 
 def test_figure_artifact_records_size(tmp_path: Path):

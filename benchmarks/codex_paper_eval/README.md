@@ -69,9 +69,11 @@ locked under `unattributed_variants` and excluded from both scored lanes. A
 ClinVar citation can no longer raise the primary claim that the protocol found
 a variant in a paper.
 
-The complete cross-gene regression plan is the seeded 29-tranche
+The complete cross-gene regression plan is the seeded 11-tranche
+[`../evaluation_tiers/mixed_gold_continuation_120/`](../evaluation_tiers/mixed_gold_continuation_120/README.md)
+suite, which superseded the 29-tranche
 [`../evaluation_tiers/mixed_gold/`](../evaluation_tiers/mixed_gold/README.md)
-suite. Its manifests use named-variant rather than complete-count eligibility,
+suite after its tranche 02. Its manifests use named-variant rather than complete-count eligibility,
 so papers with valid identity gold are not lost merely because phenotype counts
 are absent. Gold provenance remains stratified in every report. Protocol
 changes should be compared as a paired baseline/candidate run on one tranche;
@@ -86,7 +88,7 @@ Use the registry-aware setup command for a fresh test of the production pipeline
 
 ```bash
 .venv/bin/python benchmarks/codex_paper_eval/setup_production_eval.py create \
-  --run-id 20260821_current_changes_gold119 \
+  --run-id <YYYYMMDD>_<label>_gold118 \
   --email brett.kroncke@gmail.com
 ```
 

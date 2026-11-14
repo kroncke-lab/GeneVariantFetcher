@@ -64,7 +64,7 @@ regression). If nothing new is found, it reports a no-op and exits.
 | Corpus build | `scripts/build_source_corpus.py --apply` | Never-downgrade: adds new papers, upgrades only compromised categories; a clean re-run is a no-op. |
 | Supplement fetch | `scripts/fetch_elsevier_supplements.py` | Reconciles each publisher `mmc` reference independently, reuses matching sibling-gene files, downloads only missing files, and caches a verified-complete reference manifest so later runs skip the article XML request; converges to 0-new. |
 | Supplement fold | `harvesting/supplement_fold.py` (wired into fetch, corpus reuse, and refresh) | Sentinel-delimited, migrates legacy inline blocks, writes a backup only on change, and returns a byte-stable no-op on rerun. |
-| Re-extraction | `scripts/refresh_run_db.py` | Selects candidates by deterministic-variant lift; a paper already extracted at its current variant count is not re-selected. Regression + explosion acceptance gates. |
+| Re-extraction | `scripts/refresh_run_db.py` | Selects a paper only for a recorded reason: a missing or abstract-only extraction, a changed or unbound source fingerprint, a forced PMID, or a deterministic variant-count or paired-notation lift. A paper with none of these is not re-selected. Regression + explosion acceptance gates. |
 | Land into canonical | `scripts/refresh_recall.py --land` | Backs up the canonical DB first; deletes only extraction-origin rows (preserves layer rows); reverts if the landed DB scores below canonical. |
 
 ## Manual building blocks (if you want the steps individually)

@@ -1,10 +1,13 @@
 """Targeted carrier-count recovery for variants already found in a paper.
 
-The count stack in this repo is entirely *subtractive*: :mod:`carrier_guard`
+The count guards in this repo are *subtractive*: :mod:`carrier_guard`
 NULLs implausible counts, :mod:`count_outlier_guard` clears statistical
 outliers, and :mod:`count_classifier` refuses counts whose provenance is not
-per-variant. Nothing fills a count that was never emitted — and omission, not
-error, is the dominant count deficit.
+per-variant (the last two only when their policies are switched on). The only
+other fills are :mod:`count_repair` adopting counts the figure reader already
+read and the extraction-time phenotype derivations; nothing else fills a
+count that was never emitted — and omission, not error, is the dominant count
+deficit.
 
 Measured on the locked 48-paper cardiac eval set (2026-07-26,
 ``benchmarks/codex_paper_eval/runs/20260726_fixed48_production``): of the 789

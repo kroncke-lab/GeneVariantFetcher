@@ -1,8 +1,9 @@
 """
 PubMed/NCBI utilities for querying and fetching paper metadata.
 
-This module provides unified access to PubMed and NCBI Entrez APIs,
-consolidating different query approaches into a single consistent interface.
+This module provides Entrez-based PubMed search, metadata, abstract, DOI and
+affiliation lookups plus a Europe PMC search. It is not the only PubMed
+client: gene discovery searches through ``gene_literature/pubmed_client.py``.
 """
 
 import logging
@@ -61,8 +62,8 @@ def query_pubmed_with_entrez(
     """
     Query PubMed using Bio.Entrez and return PMIDs.
 
-    This is the recommended method for querying PubMed as it uses the
-    official Biopython Entrez interface.
+    Uses the official Biopython Entrez interface. Pipeline discovery does not
+    call this; it searches through ``gene_literature.pubmed_client.PubMedClient``.
 
     Args:
         query: PubMed search query (e.g., "BRCA1[Gene Symbol]")

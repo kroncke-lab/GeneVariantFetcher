@@ -19,10 +19,11 @@ the newest-looking filename.
 | What are the current measured metrics and caveats? | [`RECALL_STATUS.md`](RECALL_STATUS.md) |
 | How should phenotype-count progress and protocol deltas be plotted? | [`PHENOTYPE_COUNT_FIGURE_POLICY.md`](PHENOTYPE_COUNT_FIGURE_POLICY.md): the stratified automated-versus-reference figure is canonical; the all-row paired difference figure is its companion. Outputs: [`figures/evaluated_phenotype_counts/`](figures/evaluated_phenotype_counts/) and [`figures/gold_difference/`](figures/gold_difference/README.md). |
 | How does the current pipeline work? | [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`EXTRACTION_CONTRACT.md`](EXTRACTION_CONTRACT.md) |
+| What is the target operating model and its design boundaries? | [`AUTONOMY_ROADMAP.md`](AUTONOMY_ROADMAP.md) — not a task list; executable follow-ups stay in `TASKS.md` |
 | How do I install and run it? | [`QUICKSTART.md`](QUICKSTART.md) |
 | How do I refresh an existing run? | [`RECALL_REFRESH_RUNBOOK.md`](RECALL_REFRESH_RUNBOOK.md) |
 | How do I run a new gene or move to another machine? | [`NEW_GENE_RUNBOOK.md`](NEW_GENE_RUNBOOK.md) and [`END_TO_END_RECALL_RUN.md`](END_TO_END_RECALL_RUN.md) |
-| What files and schema are produced? | [`OUTPUT_FORMAT.md`](OUTPUT_FORMAT.md); executable schema in `harvesting/migrate_to_sqlite.py` |
+| What files and schema are produced? | [`OUTPUT_FORMAT.md`](OUTPUT_FORMAT.md); executable schema in `harvesting/migrate_to_sqlite.py`. [`SQLITE_MIGRATION_GUIDE.md`](SQLITE_MIGRATION_GUIDE.md) is the rebuild/replay CLI reference and query cookbook, not a schema authority |
 | How does review-gold exchange work? | [`VARIANT_BROWSER_INTEGRATION.md`](VARIANT_BROWSER_INTEGRATION.md) |
 | Which evaluation cohorts are active? | [`../benchmarks/evaluation_tiers/README.md`](../benchmarks/evaluation_tiers/README.md) — its `registry.json` is the count authority |
 | Which credentials do I need, and what works without them? | [`API_KEYS.md`](API_KEYS.md) |
@@ -52,12 +53,15 @@ roster, and a proposed human evaluation cycle. It includes editable SVG and PNG
 artwork; it does not replace the current authorities or report new measurements.
 
 `PROTOCOL_COST_EVAL.md`, `RECALL_SOURCE_STRATIFIED.md`,
-`SUPPLEMENT_ACQUISITION_PLAN.md`, `REPO_AUDIT_2026-08-12.md`, files under
+`SUPPLEMENT_ACQUISITION_PLAN.md`, `REPO_AUDIT_2026-08-12.md`,
+`GOLD_CURATION_QUEUE_2026-08-14.md`, files under
 `docs/reviews/`, dated files under `docs/evidence/`, and dated benchmark run
 directories describe the protocol and data available when they were produced.
 Their measurements remain useful, but their commands, model routes, checklists,
 and status statements are not the current operating plan unless a current
-authority links to them for a specific step.
+authority links to them for a specific step. `TASKS.md` and
+`PRECISION_COST_LEVERS.md` link the gold curation queue that way, for the
+gold-label decisions it lists as still unapplied.
 
 The published dashboard is also historical until `RECALL_STATUS.md` says it was
 regenerated from an accepted rescore.

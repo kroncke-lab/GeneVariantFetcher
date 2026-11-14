@@ -1,4 +1,4 @@
-"""Runtime bootstrap utilities for environment and logging initialization."""
+"""Runtime bootstrap utilities: env-file loading and opt-in network hardening."""
 
 from __future__ import annotations
 
@@ -28,8 +28,9 @@ def initialize_runtime(
 ) -> None:
     """Initialize process runtime exactly once.
 
-    Loads `.env` from project root and optionally one extra env file from an
-    environment variable. This avoids module-import side effects and hardcoded
+    Loads `.env` from project root and optionally one extra env file named by
+    an environment variable (``GVF_EXTRA_ENV_FILE`` unless ``extra_env_var``
+    says otherwise). This avoids module-import side effects and hardcoded
     machine-specific paths.
     """
     global _BOOTSTRAPPED

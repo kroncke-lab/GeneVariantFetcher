@@ -5,28 +5,46 @@ new gene goes from "I have a symbol and an NCBI email" to "I have a
 scored SQLite DB and a one-page report" without remembering which
 script to run when.
 
-Order of operations:
+Order of operations with the default source recovery on. Stages are named
+by their --skip token; the "Step N" labels in the log do not follow this
+order (source-qc and layers are both logged as Step 3):
 
-  1. doctor — validate .env keys + .venv tooling are reachable.
-  2. extract — runs cli.automated_workflow.automated_variant_extraction_workflow
-     (discovery → harvest → tier 1/2 filter → download → extract →
-     migrate). Auto-resumes via GVF_RESUME_DIR when --resume-dir given.
-  3. layers — runs scripts/recall_recovery/run_all_layers.py against
-     the resulting DB. Auto-detects gold standard CSV under
-     gene_variant_fetcher_gold_standard/normalized/. The canonical KCNH2
-     baseline is opt-in only because merging it is not cold-start behavior.
-  4. source-qc — writes a gold-free source acquisition/replay worklist.
-  5. source-recovery — optional: fetch source-QC queue, summarize actual
-     usable full text, and staged-refresh accepted sources.
-  6. report — writes RUN_REPORT.md summarizing what happened, what
-     scored, and what's gated on credentials.
+  - doctor — validate .env keys, the external-storage links, the browser
+    recovery tier and NCBI reachability. A full-recovery run then probes
+    live institutional access and stops if it is dead.
+  - extract — runs cli.automated_workflow.automated_variant_extraction_workflow
+    (discovery → abstracts → tier 1/2 filter → download → extract →
+    migrate). Resumes the run dir named by --resume-dir or GVF_RESUME_DIR.
+    With --full-coverage, walk then continues priority extraction to taper.
+  - source-qc — writes a gold-free source acquisition/replay worklist.
+  - source-recovery — on by default (--no-source-recovery omits it): fetch
+    the source-QC queue, summarize actual usable full text, and
+    staged-refresh accepted sources. The refresh runs the recovery layers
+    itself. Without source recovery, source-qc runs after the count and
+    trust passes instead.
+  - layers — runs scripts/recall_recovery/run_all_layers.py against
+    the resulting DB unless the refresh already ran them. Auto-detects gold
+    standard CSV under gene_variant_fetcher_gold_standard/normalized/. The
+    canonical KCNH2 baseline is opt-in only because merging it is not
+    cold-start behavior.
+  - count-repair, carrier-guard, count-recovery, vf-enrich, trust-gate,
+    paper-final-check, paper-final-check-gate — post-extraction count and
+    trust passes on the DB (Steps 3.45-3.9; see _run_gvf_pipeline for which
+    are default-on).
+  - corpus-sync, metadata-backfill — fold new source into corpus/ and
+    backfill paper citations.
+  - report — writes RUN_REPORT.md summarizing what happened, what
+    scored, and what's gated on credentials.
+  - publish-review — opt-in: publish the DB to the Variant_Browser review
+    database.
 
 Cold-start invocation (one command, no flags beyond gene + email):
 
     gvf gvf-run KCNQ1 --email me@uni.edu --output results/
 
-Skip the LLM-bound extract step and just score an existing DB through
-the recovery layers:
+Skip the LLM-bound extract step and re-run the later stages on the newest
+existing run dir. Source recovery still fetches and re-extracts papers
+unless --no-source-recovery is added:
 
     gvf gvf-run KCNQ1 --email me@uni.edu --output results/ --skip extract
 """
@@ -187,8 +205,11 @@ def institutional_auth_status() -> dict:
     The Tier 3.5 browser pool and EZproxy routing only get through Cloudflare /
     subscription walls when the run carries *some* institutional credential:
     either an EZproxy prefix/host env var, or logged-in publisher/SSO cookies in
-    the local Chrome profile. Neither is required to run GVF, but when both are
-    absent the source-recovery pass silently degrades to abstract-only for
+    the local Chrome profile. This presence check is advisory and never blocks on
+    its own; the live probe in ``cli/institutional_preflight.py`` is what stops a
+    full-recovery run without working EZproxy access (unless
+    ``--allow-degraded-institutional`` is passed). When both are absent and the
+    run proceeds, the source-recovery pass degrades to abstract-only for
     paywalled papers — which is the dominant remaining recall gap. Surface it here
     so it is a visible, fixable precondition rather than a silent ceiling.
 
@@ -543,7 +564,8 @@ def step_layers(
 
 
 # ---------------------------------------------------------------------------
-# Step 4 — gold-free source acquisition QC
+# Step 3/4 — gold-free source acquisition QC (logged as Step 3 when it runs
+# ahead of source recovery, Step 4 when it runs after the trust passes)
 # ---------------------------------------------------------------------------
 
 
@@ -588,7 +610,7 @@ def step_source_qc(
 
 
 # ---------------------------------------------------------------------------
-# Step 5 — optional no-gold source recovery loop
+# Step 4 — no-gold source recovery loop (on by default)
 # ---------------------------------------------------------------------------
 
 
@@ -2437,9 +2459,10 @@ def _run_gvf_pipeline(
     else:
         logger.info("⏭️  Step 3.45: adopt deterministic figure counts — SKIPPED")
 
-    # Step 3.5: full-coverage data-quality passes on the finalized DB (opt-in).
-    # carrier-guard neutralizes cohort/allele-number-as-carrier misreads; vf-enrich
-    # attaches canonical names + in silico scores and quarantines wrong-gene FPs.
+    # Step 3.5: full-coverage carrier-count guard on the finalized DB (opt-in).
+    # carrier-guard neutralizes cohort/allele-number-as-carrier misreads. vf-enrich
+    # (Step 3.6 below) attaches canonical names + in silico scores and quarantines
+    # wrong-gene FPs; it is not gated on full coverage.
     if full_coverage and carrier_guard and "carrier-guard" not in skip:
         logger.info("🛡️  Step 3.5: carrier-count guard")
         try:

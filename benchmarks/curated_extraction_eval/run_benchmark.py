@@ -59,8 +59,8 @@ LOCAL_SOURCE_CORPUS = HERE / "sources"
 BASELINE_SCHEMA_VERSION = 2
 EXIT_STAGE_WARNINGS = 3
 
-# Canonical DBs — kept in sync with docs/RECALL_STATUS.md "Current Canonical
-# Baseline" and build_fixture.py.
+# Canonical DBs — kept in sync with the canonical-baseline DB list in
+# docs/RECALL_STATUS.md and with build_fixture.py.
 CANONICAL_DBS = {
     "KCNH2": REPO / "validation_runs/canonical_baseline/KCNH2.db",
     "KCNQ1": REPO / "validation_runs/canonical_baseline/KCNQ1.db",

@@ -41,7 +41,7 @@ _NON_RETRYABLE_EXTRACTION_FAILURES = (
 
 
 def _resolve_default_workers() -> int:
-    """Pick the provider-aware worker default (Anthropic 10, Azure 3).
+    """Pick the provider-aware worker default (Anthropic 20, Azure 3).
 
     Falls back to DEFAULT_MAX_WORKERS if Settings can't load (e.g. tests that
     construct minimal env). Wrapped in a function so each call reflects the
@@ -408,7 +408,7 @@ def _apply_count_hygiene(extracted_data: Optional[Dict[str, Any]]) -> None:
     importing the guard/classifier modules so the default extraction path is
     byte-identical to before. In "flag" mode it only annotates variants with
     count_outlier_flags / count_classifier_flags metadata and preserves raw
-    counts; "clear" additionally zeros the flagged counts (raw preserved under
+    counts; "clear" additionally nulls the flagged counts (raw preserved under
     the flag).
     """
     guard_policy, classifier_policy, classifier_fields = _resolve_count_policies()
@@ -1252,7 +1252,7 @@ def _consolidate_prior_downloads(
 
     # Copy recovered files and their associated directories (supplements, figures).
     # Uses config.constants.REUSE_FULL_CONTEXT_BYTES (5 KB) — same threshold the
-    # orchestrator's is_thin_full_context() check applies, so consolidation
+    # orchestrator's full_context_needs_retry() check applies, so consolidation
     # and the thin-context gate stay in lockstep. Pre-2026-05-18 this was 500
     # bytes; that mismatch caused abstract stubs to be copied across runs and
     # then immediately re-fetched, defeating the cache.
@@ -1451,7 +1451,7 @@ def download_fulltext(
 
 
 # =============================================================================
-# Step 5: Run Data Scout
+# Step 5: Preprocess Papers and Run Data Scout
 # =============================================================================
 
 
@@ -2195,7 +2195,7 @@ def extract_variants(
             return (None, (pmid, str(e)))
 
     # Process in parallel. None / non-positive max_workers → fall back to the
-    # provider-aware default (Anthropic 10, Azure 3) so callers that don't
+    # provider-aware default (Anthropic 20, Azure 3) so callers that don't
     # care about tuning still benefit from the right default for their
     # configured LLM provider.
     effective_max = (

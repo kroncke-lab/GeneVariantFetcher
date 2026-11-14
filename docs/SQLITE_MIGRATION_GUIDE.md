@@ -5,7 +5,7 @@
 > the **rebuild/replay CLI reference and query cookbook** for
 > `python -m harvesting.migrate_to_sqlite`, which is still the live path used by
 > `pipeline/steps.py` and `scripts/refresh_run_db.py`.
-> It is **not** the schema authority: `create_schema()` in
+> It is **not** the schema authority: `create_database_schema()` in
 > `harvesting/migrate_to_sqlite.py` is executable truth and
 > [`OUTPUT_FORMAT.md`](OUTPUT_FORMAT.md) is the documented reference. The
 > abridged DDL below omits later columns (`legacy_notation`, `variant_class`,

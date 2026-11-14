@@ -6,10 +6,10 @@ Compares a manually curated Excel sheet of variant carriers against
 an automated literature-curation SQLite database produced by GeneVariantFetcher.
 
 Usage:
-    python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db
+    python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db
 
 For fuzzy variant matching:
-    python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db \
+    python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db \
         --variant_match_mode fuzzy --fuzzy_threshold 0.85
 
 Author: GeneVariantFetcher Team
@@ -3382,22 +3382,22 @@ def main():
         epilog="""
 Examples:
   # Basic comparison
-  python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db
+  python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db
 
   # Normalized recall CSVs are also supported
-  python compare_variants.py --excel gene_variant_fetcher_gold_standard/normalized/KCNQ1_recall_input.csv \\
+  python -m cli.compare_variants --excel gene_variant_fetcher_gold_standard/normalized/KCNQ1_recall_input.csv \\
       --sqlite KCNQ1.db
 
   # Fuzzy matching with lower threshold
-  python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db \\
+  python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db \\
       --variant_match_mode fuzzy --fuzzy_threshold 0.80
 
   # Specify sheet and output directory
-  python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db \\
+  python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db \\
       --sheet "Variants" --outdir ./results
 
   # Use explicit column mapping
-  python compare_variants.py --excel curated.xlsx --sqlite KCNH2.db \\
+  python -m cli.compare_variants --excel curated.xlsx --sqlite KCNH2.db \\
       --mapping column_map.yaml
 """,
     )

@@ -250,8 +250,8 @@ class PedigreeExtractor:
         Initialize the PedigreeExtractor.
 
         Args:
-            model: Vision-capable model to use. If None, uses settings.vision_model.
-                   Must support image input (e.g., gpt-4o, gemini-1.5-pro, claude-3-5-sonnet).
+            model: Vision-capable model to use. If None, uses the provider-aware
+                   settings.get_vision_model(). Must support image input.
             detection_confidence_threshold: Minimum confidence to consider an image
                                            a pedigree (0.0-1.0).
             gene: Target gene symbol, used only to scope the vision trace.

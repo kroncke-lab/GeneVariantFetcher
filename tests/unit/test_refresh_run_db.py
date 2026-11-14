@@ -853,7 +853,12 @@ def test_source_count_observation_matches_sparse_and_rich_identity():
         "variants": [_counted_variant("c.121del", 1, protein="p.His41GlnfsTer17")]
     }
 
-    assert refresh_run_db.lost_source_count_observations(prior, richer, "BRCA1") == []
+    assert (
+        refresh_run_db.reconcile_source_count_observations(prior, richer, "BRCA1")[
+            "unmatched"
+        ]
+        == []
+    )
 
 
 def test_source_count_observation_does_not_alias_brca_legacy_to_cdna():
@@ -866,9 +871,9 @@ def test_source_count_observation_does_not_alias_brca_legacy_to_cdna():
         }
     )
 
-    lost = refresh_run_db.lost_source_count_observations(
+    lost = refresh_run_db.reconcile_source_count_observations(
         prior, {"variants": [repaired]}, "BRCA2"
-    )
+    )["unmatched"]
     assert len(lost) == 1
 
 
@@ -876,7 +881,9 @@ def test_unknown_count_is_not_protected_as_source_evidence():
     prior = {"variants": [_counted_variant("c.121del", 1, role="unknown")]}
 
     assert (
-        refresh_run_db.lost_source_count_observations(prior, {"variants": []}, "BRCA1")
+        refresh_run_db.reconcile_source_count_observations(
+            prior, {"variants": []}, "BRCA1"
+        )["unmatched"]
         == []
     )
 

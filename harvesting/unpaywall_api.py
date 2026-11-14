@@ -9,7 +9,7 @@ No API key required - just provide an email address.
 
 Usage:
     client = UnpaywallClient(email="your@email.com")
-    result = client.find_open_access("10.1016/j.example.2024.12345")
+    result, error = client.find_open_access("10.1016/j.example.2024.12345")
     if result:
         pdf_url = result.get('pdf_url')
 """
@@ -179,67 +179,3 @@ class UnpaywallClient:
             return None, f"Request failed: {str(e)}"
         except Exception as e:
             return None, f"Unexpected error: {str(e)}"
-
-    def download_pdf(
-        self, pdf_url: str, output_path: str
-    ) -> Tuple[bool, Optional[str]]:
-        """
-        Download PDF from Unpaywall URL.
-
-        Args:
-            pdf_url: URL to PDF
-            output_path: Where to save the PDF
-
-        Returns:
-            Tuple of (success, error_message)
-        """
-        if not pdf_url:
-            return False, "No PDF URL provided"
-
-        try:
-            logger.info(f"Downloading PDF from: {pdf_url}")
-            response = self.session.get(
-                pdf_url,
-                timeout=60,
-                headers={
-                    "User-Agent": "GeneVariantFetcher/1.0 (mailto:{})".format(
-                        self.email
-                    )
-                },
-            )
-
-            if response.status_code == 200:
-                content_type = response.headers.get("content-type", "")
-                if "pdf" in content_type.lower() or pdf_url.endswith(".pdf"):
-                    with open(output_path, "wb") as f:
-                        f.write(response.content)
-                    logger.info(f"PDF saved to: {output_path}")
-                    return True, None
-                else:
-                    return (
-                        False,
-                        f"Response was not a PDF (content-type: {content_type})",
-                    )
-            else:
-                return False, f"HTTP {response.status_code}"
-
-        except Exception as e:
-            return False, f"Download failed: {str(e)}"
-
-
-def get_unpaywall_client(email: Optional[str] = None) -> UnpaywallClient:
-    """
-    Factory function to create Unpaywall client.
-
-    Args:
-        email: Email address (if not provided, reads from NCBI_EMAIL env var)
-
-    Returns:
-        Configured UnpaywallClient
-    """
-    import os
-
-    if email is None:
-        email = os.environ.get("NCBI_EMAIL", "gvf@example.com")
-
-    return UnpaywallClient(email=email)

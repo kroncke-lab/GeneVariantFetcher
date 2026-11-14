@@ -1623,7 +1623,7 @@ class PMCHarvester:
 
     def download_pmid(self, pmid: str) -> Tuple[bool, str, Optional[str]]:
         """
-        Download content for a single PMID and run cheap analysis.
+        Download content for a single PMID.
 
         This method handles the download phase:
         - PMID to PMCID conversion
@@ -1631,10 +1631,11 @@ class PMCHarvester:
         - Figure extraction from PMC
         - Supplement download and conversion
         - Create unified markdown file
-        - Run data scout (cheap text analysis)
 
-        NO pedigree extraction - that's expensive (GPT-4o vision) and happens
-        in run_post_processing() after all downloads complete.
+        NO data scout and NO pedigree extraction here. Both run only from
+        batch_post_process() (batch_data_scout(), then run_post_processing()
+        for pedigrees), which harvest() calls after all downloads complete
+        when run_scout=True.
 
         Args:
             pmid: PubMed ID to process
@@ -1844,7 +1845,7 @@ class PMCHarvester:
         gap_result = check_supplement_gap(
             text=main_markdown,
             downloaded_count=downloaded_count,
-            extracted_variant_count=0,  # Will be filled in after extraction
+            extracted_variant_count=0,  # Runs pre-extraction; no count exists yet
         )
         if gap_result["has_gap"]:
             for warning in gap_result["warnings"]:
@@ -2067,8 +2068,8 @@ class PMCHarvester:
         """
         Download content for a PMID that has no PMCID but may have free full text via publisher.
 
-        This handles download + data scout (cheap text analysis).
-        NO pedigree extraction - that happens in run_post_processing().
+        This handles the download only. NO data scout or pedigree extraction -
+        those happen in batch_post_process().
 
         Args:
             pmid: PubMed ID to process
@@ -2286,10 +2287,12 @@ class PMCHarvester:
 
         This method should be called AFTER download_pmid() completes for all papers.
         It handles:
-        - Pedigree extraction from figures (expensive GPT-4o vision calls)
+        - Pedigree extraction from figures (expensive vision-model calls,
+          ``settings.vision_model``)
         - Appending pedigree summary to the unified markdown file
 
-        Note: Data scout runs during the download phase (it's cheap text analysis).
+        Note: Data scout is a separate phase (batch_data_scout()), which
+        batch_post_process() runs before this one.
 
         Args:
             pmid: PubMed ID to post-process
@@ -2310,7 +2313,7 @@ class PMCHarvester:
             unified_content = output_file.read_text(encoding="utf-8")
 
         # Run pedigree extraction on figures (if any were extracted)
-        # This is the expensive GPT-4o vision step - batched after all downloads complete
+        # This is the expensive vision-model step - batched after all downloads complete
         pedigree_summary = self._run_pedigree_extraction(pmid)
         if pedigree_summary:
             # Append pedigree summary to unified content and re-save
@@ -2450,7 +2453,7 @@ class PMCHarvester:
         1. Must have figures extracted
         2. Figure legends must suggest pedigree content (keyword scan)
 
-        This dramatically reduces expensive GPT-4o vision API calls.
+        This dramatically reduces expensive vision-model API calls.
         Should be called after data scout completes.
 
         Args:
@@ -2540,7 +2543,7 @@ class PMCHarvester:
         # Phase 1: Data scout (cheap text analysis)
         self.batch_data_scout(pmids)
 
-        # Phase 2: Pedigree extraction (expensive GPT-4o)
+        # Phase 2: Pedigree extraction (expensive vision model)
         return self.batch_pedigree_extraction(pmids)
 
     def _try_elsevier_api(
@@ -2864,10 +2867,6 @@ class PMCHarvester:
     def get_doi_from_pmid(self, pmid: str):
         """Backward-compatible wrapper for PMC API."""
         return self.pmc_api.get_doi_from_pmid(pmid)
-
-    def get_fulltext_xml(self, pmcid: str):
-        """Backward-compatible wrapper for PMC API."""
-        return self.pmc_api.get_fulltext_xml(pmcid)
 
     def _get_supplemental_files_from_doi(self, doi: str, pmid: str):
         """Backward-compatible wrapper for DOI resolver."""

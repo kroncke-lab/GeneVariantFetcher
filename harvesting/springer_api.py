@@ -14,7 +14,7 @@ Note: Free API keys only provide access to OpenAccess content.
 import logging
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 from xml.etree import ElementTree as ET
 
 import requests
@@ -34,16 +34,6 @@ SPRINGER_DOI_PREFIXES = (
     "10.1134/",  # Pleiades (Springer)
     "10.1365/",  # Springer Science
     "10.26508/",  # Some Springer journals
-)
-
-# Domains that indicate Springer Nature publisher
-SPRINGER_DOMAINS = (
-    "springer.com",
-    "link.springer.com",
-    "nature.com",
-    "biomedcentral.com",
-    "bmcgenomics.biomedcentral.com",
-    "springeropen.com",
 )
 
 
@@ -92,74 +82,12 @@ class SpringerAPIClient:
             return False
         return doi.lower().startswith(SPRINGER_DOI_PREFIXES)
 
-    @staticmethod
-    def is_springer_url(url: str) -> bool:
-        """
-        Check if a URL is from a Springer Nature domain.
-
-        Args:
-            url: URL to check
-
-        Returns:
-            True if the URL is from Springer Nature, False otherwise
-        """
-        if not url:
-            return False
-        from urllib.parse import urlparse
-
-        domain = urlparse(url).netloc.lower()
-        return any(springer_domain in domain for springer_domain in SPRINGER_DOMAINS)
-
     def _rate_limit(self):
         """Enforce rate limiting between API requests."""
         elapsed = time.time() - self._last_request_time
         if elapsed < self._min_request_interval:
             time.sleep(self._min_request_interval - elapsed)
         self._last_request_time = time.time()
-
-    def search_openaccess(
-        self, query: str, max_results: int = 10
-    ) -> Tuple[Optional[List[Dict[str, Any]]], Optional[str]]:
-        """
-        Search for articles in the Springer Nature OpenAccess collection.
-
-        Args:
-            query: Search query (e.g., "KCNH2 mutation")
-            max_results: Maximum number of results to return
-
-        Returns:
-            Tuple of (records_list, error_message)
-        """
-        if not self.is_available:
-            return None, "Springer API key not configured"
-
-        self._rate_limit()
-
-        params = {
-            "q": query,
-            "api_key": self.api_key,
-            "p": max_results,
-        }
-
-        try:
-            logger.info(f"Searching Springer OpenAccess for: {query}")
-            response = self.session.get(self.OPENACCESS_URL, params=params, timeout=30)
-
-            if response.status_code == 200:
-                data = response.json()
-                records = data.get("records", [])
-                return records, None
-            elif response.status_code == 401:
-                return None, "Invalid or unauthorized API key"
-            elif response.status_code == 429:
-                return None, "Rate limit exceeded"
-            else:
-                return None, f"HTTP {response.status_code}: {response.reason}"
-
-        except requests.exceptions.Timeout:
-            return None, "Request timed out"
-        except requests.exceptions.RequestException as e:
-            return None, f"Request failed: {str(e)}"
 
     def get_fulltext_by_doi(self, doi: str) -> Tuple[Optional[str], Optional[str]]:
         """

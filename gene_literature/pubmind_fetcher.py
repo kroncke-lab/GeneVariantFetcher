@@ -8,7 +8,7 @@ PubMind uses LLM-assisted extraction to identify papers containing genetic varia
 data, making it ideal for discovering papers with patient-level variant information.
 
 Features:
-- Query PubMind by gene symbol or variant
+- Query PubMind by gene symbol
 - Extract PMIDs from search results
 - De-duplicate and validate PMID lists
 """
@@ -35,7 +35,7 @@ RETRYABLE_STATUS_CODES = {500, 502, 503, 504}  # Server errors that may be trans
 
 class PubMindFetcher:
     """
-    Fetches PMIDs from PubMind database for genes and variants.
+    Fetches PMIDs from PubMind database for a gene.
 
     PubMind (https://pubmind.wglab.org/) is a literature-derived knowledgebase
     that uses LLM-assisted extraction to identify variant-disease-pathogenicity
@@ -159,36 +159,6 @@ class PubMindFetcher:
         logger.info(f"Found {len(pmids)} total PMIDs for {gene_symbol}")
         return pmids[:max_results]
 
-    def fetch_pmids_for_variant(
-        self,
-        variant: str,
-        gene_symbol: Optional[str] = None,
-        max_results: int = 500,
-        delay: float = 1.0,
-    ) -> List[str]:
-        """
-        Fetch PMIDs for papers discussing a specific variant.
-
-        Args:
-            variant: Variant notation (e.g., "c.1234G>A", "p.Arg412His", "rs123456")
-            gene_symbol: Optional gene symbol to narrow search
-            max_results: Maximum number of PMIDs to return
-            delay: Delay between requests (seconds)
-
-        Returns:
-            List of PMIDs (as strings)
-        """
-        logger.info(
-            f"Fetching PMIDs for variant: {variant} (gene: {gene_symbol or 'any'})"
-        )
-
-        pmids = self._fetch_from_pubmind_variant(
-            variant, gene_symbol, max_results, delay
-        )
-
-        logger.info(f"Found {len(pmids)} total PMIDs for variant {variant}")
-        return pmids[:max_results]
-
     def _fetch_from_pubmind_gene(
         self, gene_symbol: str, max_results: int, delay: float
     ) -> List[str]:
@@ -224,43 +194,6 @@ class PubMindFetcher:
             else:
                 logger.warning(
                     f"PubMind page loaded but no PMIDs found for {gene_symbol}"
-                )
-
-            return pmids
-
-        except Exception as e:
-            logger.error(f"Error parsing PubMind response: {e}")
-            return []
-
-    def _fetch_from_pubmind_variant(
-        self, variant: str, gene_symbol: Optional[str], max_results: int, delay: float
-    ) -> List[str]:
-        """
-        Fetch PMIDs from PubMind for a specific variant.
-
-        Includes retry logic with exponential backoff for transient server errors.
-        """
-        search_params = {"query": variant, "field": "variant", "operator": "OR"}
-        if gene_symbol:
-            search_params["query"] = f"{gene_symbol} {variant}"
-
-        response, error = self._request_with_retry(
-            self.PUBMIND_SEARCH_URL, search_params
-        )
-
-        if error:
-            logger.warning(f"Failed to access PubMind for variant {variant}: {error}")
-            return []
-
-        try:
-            time.sleep(delay)
-
-            soup = BeautifulSoup(response.text, "html.parser")
-            pmids = self._extract_pmids_from_html(soup)
-
-            if pmids:
-                logger.info(
-                    f"Successfully scraped {len(pmids)} PMIDs from PubMind for {variant}"
                 )
 
             return pmids
@@ -331,67 +264,3 @@ class PubMindFetcher:
                 f.write(f"{pmid}\n")
 
         logger.info(f"Saved {len(pmids)} PMIDs to {output_file}")
-
-
-def fetch_pmids_for_gene(
-    gene_symbol: str,
-    email: str = "your.email@example.com",
-    max_results: int = 20000,
-    output_file: Optional[Path] = None,
-) -> List[str]:
-    """
-    Convenience function to fetch PMIDs for a gene from PubMind.
-
-    Args:
-        gene_symbol: Gene symbol (e.g., "BRCA1")
-        email: Email for NCBI E-utilities
-        max_results: Maximum number of PMIDs to return
-        output_file: Optional file to save PMIDs
-
-    Returns:
-        List of PMIDs
-
-    Example:
-        >>> pmids = fetch_pmids_for_gene("SCN5A", email="me@example.com")
-        >>> print(f"Found {len(pmids)} papers for SCN5A")
-    """
-    fetcher = PubMindFetcher(email=email)
-    pmids = fetcher.fetch_pmids_for_gene(gene_symbol, max_results)
-
-    if output_file:
-        fetcher.save_pmids_to_file(pmids, output_file)
-
-    return pmids
-
-
-def fetch_pmids_for_variant(
-    variant: str,
-    gene_symbol: Optional[str] = None,
-    email: str = "your.email@example.com",
-    max_results: int = 500,
-    output_file: Optional[Path] = None,
-) -> List[str]:
-    """
-    Convenience function to fetch PMIDs for a variant from PubMind.
-
-    Args:
-        variant: Variant notation (e.g., "c.1234G>A", "p.Arg412His")
-        gene_symbol: Optional gene symbol
-        email: Email for NCBI E-utilities
-        max_results: Maximum number of PMIDs
-        output_file: Optional file to save PMIDs
-
-    Returns:
-        List of PMIDs
-
-    Example:
-        >>> pmids = fetch_pmids_for_variant("c.5946delT", gene_symbol="BRCA2")
-        >>> print(f"Found {len(pmids)} papers for this variant")
-    """
-    fetcher = PubMindFetcher(email=email)
-    pmids = fetcher.fetch_pmids_for_variant(variant, gene_symbol, max_results)
-
-    if output_file:
-        fetcher.save_pmids_to_file(pmids, output_file)
-
-    return pmids

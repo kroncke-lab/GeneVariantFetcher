@@ -5,15 +5,17 @@ Runnable evaluation sets for the GeneVariantFetcher (GVF) extraction pipeline.
 ## Start here: the three active tiers
 
 [`evaluation_tiers/`](evaluation_tiers/README.md) is the only active cohort
-index. Protocol rollout proceeds in order:
+index; that README and its `registry.json` own the exact attempt and PMID
+counts. Protocol rollout proceeds in order:
 
 1. `gold_50`: 50 scored gene–paper attempts (48 cardiac + Nate's two BRCA2).
-2. `gold_120`: 119 manually curated cardiac-gold attempts (115 unique PMIDs;
-   KCNH2 29 after removing PMID 10086972).
+2. `gold_120`: the manually curated cardiac-gold expansion (fewer than 120
+   attempts after two invalid KCNH2 PMIDs were removed).
 3. `reviewer_545`: 545 attempts / 506 unique PMIDs in all 11 populated
    private reviewer workspaces.
 
-No other directory is an active rollout cohort.
+The registry also holds a fourth entry, `gold_120b`, a replication tier rather
+than a rollout step. No other directory is an active rollout cohort.
 
 ## Specialized harnesses and historical evidence
 

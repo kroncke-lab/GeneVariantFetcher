@@ -10,7 +10,6 @@ import logging
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -176,83 +175,3 @@ class RunManifestManager:
             manifest.data["provenance"] = {}
 
         return manifest
-
-    @staticmethod
-    def load_from_directory(output_dir: Path) -> Optional[Dict[str, Any]]:
-        """Load an existing manifest from a directory."""
-        manifest_file = output_dir / "run_manifest.json"
-        if manifest_file.exists():
-            with open(manifest_file, "r") as f:
-                return json.load(f)
-        return None
-
-    @staticmethod
-    def list_runs_in_directory(base_dir: Path) -> list[Dict[str, Any]]:
-        """
-        List all runs in a base directory (recursive).
-
-        Args:
-            base_dir: Base directory to search in
-
-        Returns:
-            List of run manifest data dicts
-        """
-        runs = []
-        for gene_dir in base_dir.iterdir():
-            if gene_dir.is_dir():
-                for run_dir in gene_dir.iterdir():
-                    if run_dir.is_dir():
-                        manifest = RunManifestManager.load_from_directory(run_dir)
-                        if manifest:
-                            runs.append(manifest)
-
-        # Sort by start time, most recent first
-        runs.sort(key=lambda x: x.get("start_timestamp", ""), reverse=True)
-        return runs
-
-
-def generate_run_manifest_cli():
-    """CLI entry point for manifest inspection."""
-    import argparse
-    import sys
-
-    parser = argparse.ArgumentParser(
-        description="Inspect GeneVariantFetcher run manifests"
-    )
-    parser.add_argument("action", choices=["list", "show"], help="Action to perform")
-    parser.add_argument(
-        "--directory",
-        "-d",
-        type=Path,
-        default=Path("."),
-        help="Directory to inspect (default: current)",
-    )
-    parser.add_argument("--run-id", "-r", help="Specific run ID to show details for")
-    args = parser.parse_args()
-
-    if args.action == "list":
-        runs = RunManifestManager.list_runs_in_directory(args.directory)
-        print(f"Found {len(runs)} runs:")
-        for run in runs:
-            print(f"  {run['gene_symbol']}: {run['run_id']}")
-            print(f"    Status: {run['status']}")
-            print(f"    Started: {run['start_timestamp']}")
-            print(f"    Duration: {run.get('duration_seconds', 'running')}s")
-            print()
-
-    elif args.action == "show":
-        if args.run_id:
-            runs = RunManifestManager.list_runs_in_directory(args.directory)
-            run = next((r for r in runs if r["run_id"] == args.run_id), None)
-            if run:
-                print(json.dumps(run, indent=2))
-            else:
-                print(f"Run {args.run_id} not found")
-                sys.exit(1)
-        else:
-            print("--run-id required for show action")
-            sys.exit(1)
-
-
-if __name__ == "__main__":
-    generate_run_manifest_cli()

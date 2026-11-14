@@ -7,11 +7,12 @@ catches them via the LLM's own self-reported attribution: each variant's
 :mod:`pipeline.prompts`) records which raw column the count came from and
 classifies it as one of a closed vocabulary of count types.
 
-Only ``per_variant_carrier`` or the audited ``derived_from_patient_rows`` path
+Only the types in ``ACCEPTED_COUNT_TYPES`` (``per_variant_carrier`` and the
+audited ``derived_from_patient_rows`` / ``closed_variant_partition`` paths)
 should populate ``patients.count`` / ``penetrance_data.*``. Any other count type (cohort total, screened N,
 proband-only, family count, case/control arm, etc.) is study-level, not
 per-variant, and assigning it to a single row is the dominant source of the
-MAE outliers documented in ``docs/RECALL_STATUS.md`` (KCNQ1 29622001 G589D
+MAE outliers listed in :mod:`pipeline.count_outlier_guard` (KCNQ1 29622001 G589D
 7 vs 453 is the canonical example — the 453 is the cohort total).
 
 Pure internal-consistency check, gold-free. Works on new gene-diseases.
@@ -226,7 +227,7 @@ def detect_misclassified_counts(
     ascertainment: Optional[str] = None,
 ) -> list[ClassifierAnnotation]:
     """Flag (variant_index, field) where the LLM-declared count_type is not
-    ``per_variant_carrier`` AND the variant currently has a non-null count.
+    in ``ACCEPTED_COUNT_TYPES`` AND the variant currently has a non-null count.
 
     Variants without a ``count_provenance`` block are still checked against
     paper-level study context (when provided) so population/GWAS/review papers

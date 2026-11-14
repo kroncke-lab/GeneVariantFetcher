@@ -57,11 +57,6 @@ class DataZone(BaseModel):
     )
 
     @property
-    def char_range(self) -> tuple:
-        """Return character range as tuple for convenience."""
-        return (self.char_start, self.char_end)
-
-    @property
     def length(self) -> int:
         """Return length of the zone in characters."""
         return self.char_end - self.char_start
@@ -106,8 +101,3 @@ class DataZoneReport(BaseModel):
     def kept_zones(self) -> list[DataZone]:
         """Return only zones marked for keeping."""
         return [z for z in self.zones if z.keep]
-
-    @property
-    def discarded_zones(self) -> list[DataZone]:
-        """Return only zones marked for discarding."""
-        return [z for z in self.zones if not z.keep]

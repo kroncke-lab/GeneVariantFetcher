@@ -127,10 +127,6 @@ class Manifest:
         """Get all non-successful entries."""
         return [e for e in self.entries if e.status != Status.SUCCESS]
 
-    def get_pmids_by_status(self, status: Status) -> list[str]:
-        """Get PMIDs with a specific status."""
-        return [e.pmid for e in self.get_by_status(status)]
-
     def to_dict(self) -> dict:
         """Convert to dictionary for JSON serialization."""
         d = {

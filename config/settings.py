@@ -246,7 +246,10 @@ class Settings(BaseSettings):
     enable_tier3: bool = Field(
         default=True,
         validation_alias="ENABLE_TIER3",
-        description="Enable Tier 3 expert extraction",
+        description=(
+            "Deprecated no-op: does not gate Tier 3 extraction; setting it "
+            "only logs a warning"
+        ),
     )
 
     # Tier 1 Configuration
@@ -315,7 +318,11 @@ class Settings(BaseSettings):
     tier3_threshold: int = Field(
         default=1,
         validation_alias="TIER3_THRESHOLD",
-        description="Try next model if first finds fewer variants than this (0 = only use first model)",
+        description=(
+            "Try next model if first finds fewer variants than this (at 0 the "
+            "next model is still tried when the first call fails or a large "
+            "table raises the bar via ADAPTIVE_TABLE_THRESHOLD)"
+        ),
     )
     enable_tier3_ensemble_qa: bool = Field(
         default=True,
@@ -549,7 +556,8 @@ class Settings(BaseSettings):
         validation_alias="EARLY_DEBATE_MODELS",
         description=(
             "Comma-separated early debate critic models. If unset, defaults to "
-            "GPT54_DEPLOYMENT and DEEPSEEK_DEPLOYMENT via Azure."
+            "the GPT54_DEPLOYMENT, DEEPSEEK_DEPLOYMENT and AZURE_DEPLOYMENT_KIMI "
+            "deployments via Azure."
         ),
     )
     final_adjudicator_models: Union[str, List[str]] = Field(
@@ -1239,7 +1247,7 @@ class Settings(BaseSettings):
 
         if not active_sources:
             raise ValueError(
-                "No literature sources are enabled. By default PUBMIND_ONLY=false enables PubMind, PubMed, and EuropePMC. "
+                "No literature sources are enabled. By default PubMind and PubMed are enabled; EuropePMC is opt-in via USE_EUROPEPMC=true. "
                 "Set PUBMIND_ONLY=true to restrict to PubMind only or toggle USE_PUBMED/USE_EUROPEPMC to disable specific sources."
             )
 

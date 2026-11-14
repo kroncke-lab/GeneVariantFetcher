@@ -2,7 +2,7 @@
 Retry utilities for handling transient failures in network operations.
 
 This module provides standardized retry configurations used across the project
-for API calls, LLM requests, and web scraping operations.
+for API calls and LLM requests.
 """
 
 import os
@@ -37,14 +37,6 @@ try:
     )
 except ImportError:
     LITELLM_TRANSIENT_ERRORS = ()
-
-# Standard retry configuration used throughout the project
-# Retries up to 3 times with exponential backoff (1s, 2s, 4s)
-standard_retry = retry(
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(multiplier=1, min=1, max=10),
-    reraise=True,
-)
 
 
 def get_standard_retry_decorator(
@@ -141,17 +133,4 @@ llm_retry = retry(
     wait=wait_exponential_jitter(initial=4.0, max=60.0, exp_base=2.0, jitter=10.0),
     retry=retry_if_exception_type(_LLM_RETRY_EXCEPTIONS),
     reraise=True,
-)
-
-# For web scraping operations
-scraping_retry = get_standard_retry_decorator(
-    max_attempts=2,  # Fewer retries for scraping
-    multiplier=1.0,
-    min_wait=1.0,
-    max_wait=5.0,
-    retry_exceptions=(
-        requests.exceptions.RequestException,
-        ConnectionError,
-        TimeoutError,
-    ),
 )

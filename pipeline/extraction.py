@@ -561,7 +561,8 @@ def _anchored_table_caption(candidates: list) -> str:
 
 class ExpertExtractor(BaseLLMCaller):
     """
-    Tier 3: Expert-level extraction using advanced LLM (GPT-4, etc.).
+    Tier 3: Expert-level extraction using the configured Tier-3 model cascade
+    (``Settings.get_tier3_models``).
     Handles full-text papers and markdown tables to extract structured variant data.
 
     Prompts are defined in pipeline/prompts.py for easier maintenance.
@@ -2705,7 +2706,7 @@ class ExpertExtractor(BaseLLMCaller):
         emitted `N288del`. That key carries no gene, no allele and no coordinate
         system, so a KCNQ1 `c.1032delG` and an RYR2 `c.1032_1034delAAG` collapse
         onto one key and the legitimate variant is deleted. The gene-aware
-        primitive for this is `utils.variant_normalizer.structural_keys_match`.
+        primitive for this is `utils.structural_alleles.structural_keys_match`.
         Known residual: a structural allele written in a different order than it
         is emitted stays unattributed, so it is kept rather than rejected —
         fail-open, which is the correct direction for a recall-critical filter.
@@ -9069,10 +9070,10 @@ Return strict JSON with this schema:
                 prompt, system_message=system_prompt
             )
             extracted_data = _normalize_llm_extraction_shape(extracted_data)
-            # Record the mode the pipeline actually used. A continuation has to
-            # reuse the same system prompt, and trusting the model to echo
-            # ``compact_mode`` back is exactly the field a truncated response
-            # drops — which is when continuation runs.
+            # Record the mode the pipeline actually used. A continuation runs
+            # under its own CONTINUATION_SYSTEM_PROMPT, and trusting the model to
+            # echo ``compact_mode`` back is exactly the field a truncated
+            # response drops — which is when continuation runs.
             extracted_data.setdefault("extraction_metadata", {})["compact_mode"] = (
                 use_compact
             )

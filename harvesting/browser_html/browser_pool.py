@@ -55,10 +55,6 @@ class BrowserPool:
         self._context = None
         self._started = False
 
-    @property
-    def started(self) -> bool:
-        return self._started
-
     def start(self) -> None:
         """Start Playwright and open a browser context."""
         if self._started:

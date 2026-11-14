@@ -79,14 +79,6 @@ class AuthenticatedBrowserPool:
         self._context = None
         self._started = False
 
-    @property
-    def started(self) -> bool:
-        return self._started
-
-    @property
-    def cookie_count(self) -> int:
-        return len(self._cookies)
-
     def start(self) -> None:
         if self._started:
             return

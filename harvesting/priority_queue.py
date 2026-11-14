@@ -1,8 +1,10 @@
 """
 Priority Paper Queue - Manual acquisition system for high-value papers.
 
-Papers that fail automated download are queued for manual acquisition,
-prioritized by importance (citation count, relevance score, etc.)
+Papers that fail automated download are recorded in a JSON queue for manual
+acquisition. Each entry carries a priority and optional importance fields
+(citation count, relevance score, etc.), but nothing orders the queue by
+them: the only writer, PMCHarvester, records every paper as MEDIUM.
 """
 
 import json
@@ -92,9 +94,6 @@ class PriorityQueue:
     Usage:
         queue = PriorityQueue(Path("manual_acquisition_queue.json"))
         queue.add_paper(pmid="12345", failure_reason="Paywall", priority=Priority.HIGH)
-
-        for paper in queue.get_pending(priority=Priority.HIGH):
-            print(f"Need to acquire: {paper.pmid}")
     """
 
     def __init__(self, queue_file: Path):
@@ -185,53 +184,3 @@ class PriorityQueue:
 
         self._save()
         return paper
-
-    def update_status(
-        self,
-        pmid: str,
-        status: Status,
-        acquired_via: Optional[str] = None,
-        acquired_by: Optional[str] = None,
-        notes: Optional[str] = None,
-    ):
-        """Update paper status."""
-        if pmid not in self.papers:
-            raise ValueError(f"Paper {pmid} not in queue")
-
-        paper = self.papers[pmid]
-        paper.status = status
-        paper.updated_date = datetime.now().isoformat()
-
-        if status == Status.ACQUIRED:
-            paper.acquired_date = datetime.now().isoformat()
-            paper.acquired_via = acquired_via
-            paper.acquired_by = acquired_by
-
-        if notes:
-            paper.acquisition_notes = notes
-
-        self._save()
-        logger.info(f"Updated {pmid} status to {status.value}")
-
-    def get_pending(
-        self, priority: Optional[Priority] = None, limit: Optional[int] = None
-    ) -> List[QueuedPaper]:
-        """
-        Get pending papers, optionally filtered by priority.
-
-        Returns papers sorted by priority (CRITICAL first), then by date added.
-        """
-        papers = [
-            p
-            for p in self.papers.values()
-            if p.status == Status.PENDING
-            and (priority is None or p.priority == priority)
-        ]
-
-        # Sort by priority value (lower = higher priority), then by date
-        papers.sort(key=lambda p: (p.priority.value, p.added_date))
-
-        if limit:
-            papers = papers[:limit]
-
-        return papers

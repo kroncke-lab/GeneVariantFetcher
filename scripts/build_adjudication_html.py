@@ -8,8 +8,10 @@ location, verbatim quote, model notes, germline/somatic flag), a link to the
 paper on PubMed AND to its full text, and per-variant inputs to record a verdict
 (correct / wrong_count / not_in_paper / unsure) + corrected counts, plus an
 "add a variant the AI missed" control. Progress autosaves to the browser; an
-Export button downloads the reviewer's answers as a CSV that
-``score_curation_packet.py`` consumes.
+Export button downloads the reviewer's answers as a CSV (pmid, variant,
+germline_or_somatic, carriers, affected, unaffected, verdict, reviewer_notes).
+``score_curation_packet.py`` does not accept that file as exported: it also
+requires ``curation_status``, ``carrier_count_role`` and ``evidence_note``.
 
 Pairs with ``build_adjudication_sheet.py`` (same data) but is the reviewer-
 facing UI instead of a CSV.

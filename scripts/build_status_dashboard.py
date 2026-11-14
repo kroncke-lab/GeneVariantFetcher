@@ -13,9 +13,10 @@ recall suite already produces. It has two clearly separated halves:
 2. PIPELINE ARCHITECTURE (optional sidecar ``docs/dashboard/pipeline.json``):
    the current repo architecture, cold-start flow, refresh loop, and guardrails.
 
-3. STRATEGY NARRATIVE (optional sidecar ``docs/dashboard/strategy.json``): the
-   overnight reasoning pass writes barriers-to-success, things-to-try, and
-   candidate-solutions here, optionally with Grok / Claude second opinions.
+3. STRATEGY NARRATIVE (optional sidecar ``docs/dashboard/strategy.json``):
+   barriers-to-success, things-to-try, and candidate-solutions, optionally
+   with Grok / Claude second opinions. No script or workflow in this
+   repository writes either sidecar; they are authored outside this script.
    If the sidecar is missing, the section shows a placeholder.
 
 Usage:
@@ -25,8 +26,8 @@ Usage:
         [--out docs/dashboard/index.html]
 
 With no --metrics-dir it auto-selects the newest valid summary.json (one that
-carries both aggregate_recall and gene_results), so a fresh overnight recompute
-is picked up automatically.
+carries both aggregate_recall and gene_results), so a fresh recompute is picked
+up automatically.
 
 No network. No third-party deps. Charts are inline SVG.
 """

@@ -1,7 +1,7 @@
 # GeneVariantFetcher — Output Format Reference
 
 Operational overview of the files and formats GVF produces. SQL excerpts below
-are intentionally abridged for readability; `create_schema()` in
+are intentionally abridged for readability; `create_database_schema()` in
 `harvesting/migrate_to_sqlite.py` is the executable authority for current
 columns, indexes, and migrations.
 
@@ -175,12 +175,12 @@ CREATE TABLE individual_records (
     record_id INTEGER PRIMARY KEY,
     variant_id INTEGER,
     pmid TEXT,
+    individual_id TEXT,
     age_at_onset INTEGER,
     sex TEXT,
     affected_status TEXT,     -- 'affected', 'unaffected', 'uncertain'
     phenotype_details TEXT,
-    family_id TEXT,
-    proband_status TEXT,
+    evidence_sentence TEXT,
     FOREIGN KEY (variant_id) REFERENCES variants(variant_id),
     FOREIGN KEY (pmid) REFERENCES papers(pmid)
 );
@@ -348,8 +348,11 @@ Individual extraction files in `extractions/{GENE}_PMID_{PMID}.json`:
     }
   ],
   "tables_processed": [
-    "Table 1: Patient characteristics",
-    "Supplementary Table S2: Variant details"
+    {
+      "table_name": "Table 1",
+      "table_caption": "Patient characteristics",
+      "variants_extracted": 1
+    }
   ],
   "extraction_metadata": {
     "total_variants_found": 1,
@@ -445,20 +448,44 @@ Discussion text...
 ```json
 {
   "gene_symbol": "KCNH2",
-  "run_timestamp": "2026-02-10T14:30:00",
-  "duration_seconds": 2400,
-  "pmids_discovered": 245,
-  "pmids_filtered_out": 89,
-  "pmids_passed_filters": 156,
-  "papers_downloaded": 78,
-  "papers_extracted": 72,
-  "extraction_failures": 6,
-  "total_variants_found": 234,
-  "variants_with_penetrance": 156,
-  "total_carriers": 1245,
-  "total_affected": 678,
-  "success_rate_percent": 32.0,
-  "output_directory": "/path/to/results/KCNH2/20260210_143000"
+  "workflow_timestamp": "2026-02-10T14:30:00",
+  "statistics": {
+    "pmids_discovered": 245,
+    "pmids_filtered_out": 89,
+    "pmids_passed_filters": 156,
+    "papers_downloaded": 78,
+    "papers_download_failed": 78,
+    "papers_extracted": 72,
+    "papers_from_fulltext": 60,
+    "papers_from_abstract_only": 12,
+    "papers_extraction_failed": 6,
+    "total_variants_found": 234,
+    "variants_with_penetrance_data": 156,
+    "total_carriers_observed": 1245,
+    "total_affected_carriers": 678,
+    "unique_pmids_with_variants": 65,
+    "variant_paper_links": 310,
+    "success_rate": "29.4%"
+  },
+  "output_locations": {
+    "pmid_list": "/path/to/results/KCNH2/20260210_143000/KCNH2_pmids.txt",
+    "pmid_status": "/path/to/results/KCNH2/20260210_143000/pmid_status",
+    "full_text_papers": "/path/to/results/KCNH2/20260210_143000/pmc_fulltext",
+    "extractions": "/path/to/results/KCNH2/20260210_143000/extractions",
+    "penetrance_summary": "/path/to/results/KCNH2/20260210_143000/KCNH2_penetrance_summary.json",
+    "sqlite_database": "/path/to/results/KCNH2/20260210_143000/KCNH2.db",
+    "workflow_log": "/path/to/results/KCNH2/20260210_143000/KCNH2_workflow.log",
+    "llm_traces": "/path/to/results/KCNH2/20260210_143000/llm_traces"
+  },
+  "database_migration": {
+    "successful": 72,
+    "failed": 0,
+    "total_files": 72
+  },
+  "penetrance_validation": {
+    "errors": 0,
+    "warnings": 3
+  }
 }
 ```
 
@@ -471,26 +498,37 @@ Discussion text...
 ```json
 {
   "gene_symbol": "KCNH2",
-  "generated_at": "2026-02-10T14:45:00",
-  "total_unique_variants": 234,
-  "variants_with_penetrance_data": 156,
-  "aggregated_variants": [
+  "aggregation_timestamp": "2026-02-10T14:45:00",
+  "total_variants": 234,
+  "variants": [
     {
-      "protein_notation": "p.Gly628Ser",
+      "variant_key": "...",
+      "gene_symbol": "KCNH2",
       "cdna_notation": "c.1883G>A",
-      "total_carriers_across_papers": 45,
-      "total_affected_across_papers": 32,
-      "total_unaffected_across_papers": 13,
-      "aggregated_penetrance_percent": 71.1,
-      "source_paper_count": 8,
-      "source_pmids": ["12345678", "23456789", "..."]
+      "protein_notation": "p.Gly628Ser",
+      "legacy_notation": null,
+      "genomic_position": null,
+      "clinical_significance": "pathogenic",
+      "aggregated_penetrance": {
+        "total_carriers": 45,
+        "affected": 32,
+        "unaffected": 13,
+        "uncertain": 0,
+        "penetrance_percentage": null,
+        "age_dependent_penetrance": [],
+        "individual_records_count": 5,
+        "cohort_studies_count": 8,
+        "sources": ["12345678", "23456789", "..."]
+      },
+      "source_pmids": ["12345678", "23456789", "..."],
+      "number_of_papers": 8
     }
   ],
-  "summary_statistics": {
-    "mean_penetrance": 65.4,
-    "median_penetrance": 68.2,
-    "min_penetrance": 15.0,
-    "max_penetrance": 100.0
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "error_count": 0,
+    "warning_count": 0
   }
 }
 ```
@@ -542,25 +580,26 @@ Discussion text...
 ### successful_downloads.csv
 
 ```csv
-pmid,source,download_time,file_size,has_supplements
-12345678,pmc,2026-02-10T14:15:00,45678,true
-23456789,elsevier,2026-02-10T14:16:30,38291,false
+PMID,PMCID,Supplements_Downloaded
+12345678,PMC1234567,2
+23456789,PMC2345678,0
 ```
 
 ### paywalled_missing.csv
 
+The last eight columns are written empty by the harvester.
+
 ```csv
-pmid,doi,publisher,reason
-34567890,10.1234/example,wiley,no_api_key
-45678901,10.5678/another,unknown,no_oa_version
+PMID,Reason,URL,Classification,Abstract_Carriers,Affected_Count,Unaffected_Count,Variants_Mentioned,Extraction_Confidence,More_In_Fulltext_Probability,Priority_Score,Notes
+34567890,Supplemental file download failed: mmc1.xlsx,https://example.org/mmc1.xlsx,SUPPLEMENT_ONLY,,,,,,,,
 ```
 
 ### filtered_out.csv
 
 ```csv
-pmid,filter_stage,reason,confidence
-11111111,keyword,insufficient_clinical_terms,0.95
-22222222,llm,review_article_not_primary_data,0.87
+PMID,Reason
+11111111,Missing abstract JSON
+22222222,Low confidence (0.35): review article without primary data
 ```
 
 ---

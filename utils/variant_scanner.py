@@ -33,38 +33,21 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
-# Import from variant_normalizer for AA codes and normalization
-try:
-    from utils.gene_metadata import (
-        gene_alias_regex,
-        get_gene_aliases,
-        known_gene_aliases,
-    )
-    from utils.variant_normalizer import (
-        AA_MAP,
-        AA_MAP_REVERSE,
-        NON_TARGET_HOTSPOT_GENES,
-        PROTEIN_LENGTHS,
-        VariantNormalizer,
-        get_variant_type,
-        normalize_variant,
-        structural_variant_identity,
-    )
-except ImportError:
-    # Fallback for standalone testing
-    gene_alias_regex = None
-    get_gene_aliases = None
-    known_gene_aliases = None
-    from variant_normalizer import (
-        AA_MAP,
-        AA_MAP_REVERSE,
-        NON_TARGET_HOTSPOT_GENES,
-        PROTEIN_LENGTHS,
-        VariantNormalizer,
-        get_variant_type,
-        normalize_variant,
-        structural_variant_identity,
-    )
+from utils.gene_metadata import (
+    gene_alias_regex,
+    get_gene_aliases,
+    known_gene_aliases,
+)
+from utils.variant_normalizer import (
+    AA_MAP,
+    AA_MAP_REVERSE,
+    NON_TARGET_HOTSPOT_GENES,
+    PROTEIN_LENGTHS,
+    VariantNormalizer,
+    get_variant_type,
+    normalize_variant,
+    structural_variant_identity,
+)
 
 
 @dataclass
@@ -929,21 +912,6 @@ class VariantScanner:
                 continue
             assigned.add(gene)
         return assigned
-
-    def _document_assigns_variant_elsewhere(self, text: str, raw_text: str) -> bool:
-        """True when the whole document only ever attaches this token to
-        another gene.
-
-        Fail-open by construction: a single mention that names the target gene,
-        or a document that names no gene at all, keeps the candidate. It fires
-        only on the unambiguous case -- every attributed mention belongs to a
-        different gene -- which is how ``L187P in KCNQ1`` stops being scanned
-        as a KCNH2 variant on a paper that sequenced both.
-        """
-        assigned = self._document_gene_attribution(text, raw_text)
-        if not assigned:
-            return False
-        return self.gene_symbol.upper() not in assigned
 
     def _has_conflicting_gene_context(self, context: str, raw_text: str = "") -> bool:
         """Return true when local context names another gene but not target."""

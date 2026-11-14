@@ -14,13 +14,13 @@ heuristics:
    paywall stubs (e.g. "Available to Purchase", "You do not currently have
    access to this content", "Log in, subscribe or purchase for full
    access"). One hit ⇒ reject.
-2. **Body content under section headers** — fulltext markers like
+2. **Body content, not section header names** — fulltext markers like
    "Methods"/"Results"/"Discussion" appear as nav menu items and structured-
    abstract subsection headers on stubs too. We require the *combined*
-   character count of paragraph text under top-level Methods/Results/
-   Discussion/Conclusion headers to clear a threshold; abstract-only stubs
-   max out around 1.5–2 KB in those sections, real bodies clear 3 KB
-   trivially.
+   character count of substantive body content — paragraph lines of at
+   least 80 chars plus markdown table cells, in whatever section they sit —
+   to clear a threshold; abstract-only stubs max out around 1.5–2 KB, real
+   bodies clear 3 KB trivially.
 3. **Repeated-line padding** — Wiley/Elsevier stubs that pad to ~20 KB
    by repeating the same author affiliation line 5–10 times.
 4. **Variant-token count** — surfaced as a soft signal in the reason
@@ -85,21 +85,6 @@ FULLTEXT_MARKERS = (
     "conflicts of interest",
 )
 
-# Section names treated as "real body" indicators. We look for these as
-# top-level (## or ###) markdown headers and require accumulated paragraph
-# text under them to clear a threshold.
-BODY_SECTION_NAMES = (
-    "methods",
-    "materials and methods",
-    "patients and methods",
-    "study population",
-    "subjects",
-    "results",
-    "findings",
-    "discussion",
-    "conclusion",
-    "conclusions",
-)
 
 # Pattern for variant-like tokens. Covers single-letter notation (A123V,
 # R273X, K897T) and HGVS p./c. notation. 3-letter notation (Ala123Val) is
@@ -227,9 +212,10 @@ def validate_article_content(
         text: Extracted markdown body.
         min_chars: Hard char-count floor for total body.
         min_words: Soft word-count floor (waived when many fulltext markers).
-        min_body_content_chars: Floor for chars in body paragraphs
-            (lines ≥80 chars that aren't headers/tables/lists). Abstract-
-            only stubs cap at ~1500 chars here; real papers clear 10 000+.
+        min_body_content_chars: Floor for chars in body content
+            (lines ≥80 chars that aren't headers/lists, plus table-row
+            cells). Abstract-only stubs cap at ~1500 chars here; real papers
+            clear 10 000+.
     """
     if not text:
         return False, "empty body"
@@ -252,8 +238,8 @@ def validate_article_content(
 
     # FIX #2 — require substantive body paragraph content, not just section
     # header names in nav or affiliation boilerplate. ``_body_content_chars``
-    # sums chars in lines ≥80 chars that aren't headers/tables/lists. Real
-    # bodies clear this trivially; stubs cap below 2 KB.
+    # sums chars in lines ≥80 chars that aren't headers/lists, plus the cells
+    # of table rows. Real bodies clear this trivially; stubs cap below 2 KB.
     body_para_chars = _body_content_chars(body)
     paywall_hits = _count_distinct_markers(text_lower, PAYWALL_MARKERS)
     fulltext_hits = _count_distinct_markers(text_lower, FULLTEXT_MARKERS)

@@ -3,13 +3,14 @@
 To add a new publisher:
 
 1. Create ``my_publisher.py`` in this directory
-2. Define a class inheriting from ``PublisherStrategy``
+2. Define a class inheriting from ``PublisherStrategy`` and decorate it with
+   ``@register`` (``from . import register``)
 3. Set ``NAME``, ``DOI_PREFIXES``, ``DOMAINS``, ``EMBARGO_MONTHS``
 4. Implement ``fetch(page, ctx) -> FetchResult``
 
-The registry below auto-imports every module in this package and registers
-any concrete subclass of ``PublisherStrategy``. No manual registration is
-needed — drop the file in and it's available.
+The registry below auto-imports every module in this package; importing a
+module runs its ``@register`` decorator, which is what adds the class. An
+undecorated subclass is imported but never registered.
 """
 
 from __future__ import annotations

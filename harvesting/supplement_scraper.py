@@ -14,7 +14,7 @@ files (Excel tables, PDFs), NOT the main article text.
 PUBLISHER COVERAGE SUMMARY
 ==========================
 
-SPECIFIC HANDLERS IMPLEMENTED (4 publishers):
+SPECIFIC HANDLERS IMPLEMENTED (6 publishers):
 ---------------------------------------------
 1. Nature (scrape_nature_supplements)
    - Looks for: #supplementary-information section, h2 with "Supplementary Information/Data"
@@ -48,10 +48,6 @@ SPECIFIC HANDLERS IMPLEMENTED (4 publishers):
    - Filters out: citation links, anchor-only URLs, main article PDFs
    - Tested with: 10.1186/s12864-019-6413-7 (5 supplements found)
 
-NO SPECIFIC HANDLERS (Remaining Gaps):
---------------------------------------
-These publishers fall through to the generic scraper, which often fails:
-
 5. OXFORD ACADEMIC (scrape_oxford_supplements) - IMPLEMENTED 2026-02-01
    - Looks for:
      * "Supplementary data" section/tab
@@ -61,14 +57,19 @@ These publishers fall through to the generic scraper, which often fails:
    - Coverage: Good for academic.oup.com journals
    - URL pattern: /downloadSupplement?file=XXXXX_supplementary_data.xlsx
 
-6. WILEY (onlinelibrary.wiley.com)
-   - NO supplement handler (only full-text extractor exists)
-   - Supplement location: "Supporting Information" section
-   - Actual URLs: /action/downloadSupplement?doi=...&file=...
-   - Similar issues to Oxford
+6. WILEY (scrape_wiley_supplements) - onlinelibrary.wiley.com
+   - Looks for:
+     * "Supporting Information" / "Data Availability" sections
+     * /action/downloadSupplement?doi=...&file=... URLs
+     * Direct file links ending in .pdf, .xlsx, .docx, .zip
+
+NO SPECIFIC HANDLERS (Remaining Gaps):
+--------------------------------------
+These publishers fall through to the generic scraper, which often fails:
 
 7. AHA JOURNALS (ahajournals.org) - Circulation, etc.
-   - NO dedicated handler
+   - NO dedicated handler in this module (the Tier 3.5 browser strategy
+     harvesting/browser_html/strategies/aha.py scrapes its own)
    - Supplements at: /doi/suppl/10.1161/XXXXX
 
 8. PLOS, Frontiers, MDPI
@@ -99,7 +100,8 @@ WHY KARGER FAILS
    - 403 Forbidden (anti-bot)
    - Redirect to login
    - Different HTML structure than expected
-3. No browser fallback integration in main pipeline
+3. This handler is plain HTTP only; the browser route is the Tier 3.5
+   fallback in harvesting/browser_html/ (Karger branch of the generic strategy)
 4. HTTP requests from scraper blocked by Cloudflare
 
 OXFORD ACADEMIC - HANDLER IMPLEMENTED (2026-02-01)
@@ -117,19 +119,19 @@ RECOMMENDED FIXES (Priority Order)
    - Extracts /MediaObjects/ URLs with MOESM naming
    - Routing added to doi_resolver.py
 
-2. Add scrape_oxford_supplements handler:
-   - Look for "Supplementary data" section
-   - Handle /downloadSupplement endpoint URLs
-   - May need to follow "Supplementary data" tab links
+2. ✅ DONE: scrape_oxford_supplements and scrape_wiley_supplements handlers
+   - Routing added to doi_resolver.py
+   - Not done: following "Supplementary data" tab links
 
-3. Improve generic scraper:
-   - Add more keywords: "ESM", "MOESM", "electronic supplementary", "supporting information"
-   - Match /downloadSupplement, /MediaObjects/, /figures/ paths
-   - Try following links that say "Supplementary" even without file extension
+3. ✅ DONE: generic scraper keywords and URL patterns
+   - Keywords: "esm", "moesm", "electronic supplementary", "supporting information"
+   - Matches /downloadSupplement, /MediaObjects/, /figures/ paths
+   - Not done: following "Supplementary" links to a separate page
 
-4. Browser fallback integration:
-   - Karger browser fetcher exists but not integrated into main pipeline
-   - Need similar for Oxford, Springer (Cloudflare protection common)
+4. ✅ DONE: Browser fallback integration (Tier 3.5, on by default)
+   - PMCHarvester falls back to harvesting/browser_html/ strategies:
+     AHA, Elsevier open, Oxford, Wiley, and a generic strategy that also
+     routes Springer and Karger pages to the handlers above
 
 5. Consider Playwright for all publishers:
    - JavaScript rendering would solve most issues
@@ -1506,18 +1508,6 @@ class SupplementScraper:
         """True when the link's own visible text names supplementary material."""
         return bool(self._SUPPLEMENT_LINK_TEXT_RE.search((link_text or "").lower()))
 
-    def _in_reference_section(self, link) -> bool:
-        """True when a link sits inside the article's bibliography markup.
-
-        Cited references routinely point at file-shaped URLs — KCNQ1
-        31520628's AJOG page cites two CDC vital-statistics PDFs — and the
-        extension prong of the generic matcher would otherwise capture them
-        as supplements. Only containers the publisher already labels as a
-        reference list count, so an undistinguished page keeps the current
-        (permissive) behavior.
-        """
-        return self._link_container_kind(link) == "references"
-
     def _is_supplement_url(self, href: str) -> bool:
         """Check if a URL contains patterns indicating a supplement file."""
         href_lower = href.lower()
@@ -2124,9 +2114,10 @@ class SupplementScraper:
 # =============================================================================
 # ✅ DONE - scrape_springer_supplements() (2026-02-01)
 # ✅ DONE - scrape_generic_supplements() expanded with URL patterns + keywords
-# - Oxford dedicated handler (academic.oup.com) — generic now catches
-#   /downloadSupplement URLs but a dedicated handler could find JS-rendered tabs
-# - Wiley dedicated supplement handler
-# - Browser fallback integration (harvesting/browser_html/ Playwright pool)
-# - DOI resolver routing for Springer/Oxford once dedicated handlers exist
+# ✅ DONE - scrape_oxford_supplements() (academic.oup.com); JS-rendered tabs
+#   are still out of reach of this plain-HTML handler
+# ✅ DONE - scrape_wiley_supplements()
+# ✅ DONE - Browser fallback integration (harvesting/browser_html/ Playwright
+#   pool, PMCHarvester Tier 3.5)
+# ✅ DONE - DOI resolver routing for Springer/Oxford/Wiley (doi_resolver.py)
 # =============================================================================

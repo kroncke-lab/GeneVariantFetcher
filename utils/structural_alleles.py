@@ -173,14 +173,6 @@ def exon_map_for(gene: str) -> Optional[dict[str, Any]]:
     return load_exon_maps().get(gene.upper())
 
 
-def _aa1(token: Optional[str]) -> Optional[str]:
-    if not token:
-        return None
-    if len(token) == 1:
-        return token.upper()
-    return _AA3_TO_1.get(token.upper())
-
-
 def parse_exon_event(text: str) -> Optional[tuple[str, int, int]]:
     """Return ``(del|dup, first_exon, last_exon)`` or None."""
     if not text:

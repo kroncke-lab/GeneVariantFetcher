@@ -8,9 +8,10 @@ gvf gvf-run <GENE> --email brett.kroncke@gmail.com --output ./results [--disease
 ```
 
 Source recovery (paywall + supplement acquisition) runs by default in
-`gvf-run`. Add `--no-source-recovery` for a fast PMC/free-text-only pass. The
-optional `--disease` flag scopes discovery and Tier 2 filtering to a
-gene-disease pair. The steps below detail what `gvf-run` runs.
+`gvf-run`. Add `--no-source-recovery` for a fast pass that skips that later
+recovery stage; ordinary harvesting still uses its configured free-text and
+publisher routes. The optional `--disease` flag scopes discovery and Tier 2
+filtering to a gene-disease pair. The steps below detail what `gvf-run` runs.
 
 Scope: use this for a new gene-disease pair where recall cannot be scored yet.
 Use `RECALL_REFRESH_RUNBOOK.md` for an existing scored run and
@@ -49,6 +50,14 @@ production path is `gvf-run`.
 gvf gvf-run GENE --email "$NCBI_EMAIL" --output results/
 ```
 
+With source recovery on and no `--pmid-file`, `gvf-run` first probes live
+institutional access through EZproxy and stops with exit code 5 before
+extraction when EZproxy is not configured or its session cookie is missing or
+expired. When the run policy excludes institutional access, add
+`--allow-degraded-institutional` (paywalled papers stay abstract-only and the
+run is recorded as degraded) or `--no-source-recovery`; `GVF_PREFLIGHT_SKIP=1`
+skips the probe.
+
 The workflow should discover PMIDs through PubMind and PubMed (Europe PMC is added only when `USE_EUROPEPMC=1`), then write `results/GENE/<timestamp>/GENE_pmids.txt`.
 
 ## 3. Inspect Automatic Triage
@@ -57,7 +66,7 @@ Use Tier 1 keyword filtering and Tier 2 clinical LLM triage with the default thr
 
 Key outputs to inspect:
 
-- `dropped_pmids.csv`: top reasons papers were removed.
+- `pmid_status/filtered_out.csv`: top reasons papers were removed.
 - Tier 2 logs: malformed or low-confidence decisions should fail open or be reviewed.
 - `GENE_pmids.txt` versus filtered PMID count: a very small retained fraction is a warning sign.
 
@@ -99,12 +108,17 @@ figure recovery layers still run.
 `results/GENE/<timestamp>/source_qc/`:
 
 - `source_acquisition_worklist.csv`: every run PMID classified as `fetch`,
-  `refresh_replay`, `manual_or_blocked`, `inspect`, or `none`.
+  `fetch_supplement_only`, `refresh_replay`, `manual_or_blocked`, `inspect`, or
+  `none`.
 - `fetch_input.csv`: PMIDs without usable run-local full text; pass this to
   `scripts/fetch_paywalled.py`. Known blocked publisher cases are kept out of
   this file and remain in the worklist as `manual_or_blocked`. This also
   includes papers whose main text explicitly points target-gene variants to a
-  missing supplemental table/body (`missing_variant_supplement` in the worklist).
+  missing supplemental table/body (`missing_variant_supplement` in the worklist),
+  except Elsevier ones.
+- `supplement_input.csv`: the `fetch_supplement_only` PMIDs — Elsevier papers
+  with usable main text and a missing variant supplement; pass this to
+  `scripts/fetch_elsevier_supplements.py --input`.
 - `source_override.csv`: PMIDs with usable source text that should be replayed
   with `refresh_run_db.py --source-override-csv`.
 - `source_acquisition_summary.json`: coverage for usable full text, selected
@@ -132,7 +146,8 @@ This runs `source-qc`, fetches `source_qc/fetch_input.csv` with
 existing-source and fetched-source override CSVs. Recovery layers run against the
 refreshed DB unless `--skip layers` is also supplied.
 
-For a fast PMC/free-text-only pass, skip source recovery:
+For a fast pass without that later recovery stage, skip source recovery
+(ordinary harvesting still uses its configured free-text and publisher routes):
 
 ```bash
 gvf gvf-run GENE --email brett.kroncke@gmail.com --output results/ --no-source-recovery
@@ -253,11 +268,15 @@ Once a run is scored, you can push it into the Variant_Browser review database s
 collaborators can adjudicate it, then pull their verdicts back into the gold
 standard. Both directions are opt-in.
 
-Publish on the run (best-effort; a publish failure warns but never fails the run):
+Publish on the run. The publish step needs a pinned PMID manifest
+(`--pmid-file`); without one it refuses unless `GVF_FULL_DB_REPLACE=1`
+explicitly requests a full replacement. A failed publish warns but does not
+fail the run, but `--publish-review` makes Step 3.6 VariantFeatures enrichment
+required, and any required stage failure exits nonzero and refuses the publish:
 
 ```bash
 gvf gvf-run GENE --email brett.kroncke@gmail.com --output results/ \
-  --disease "<phenotype>" --publish-review
+  --pmid-file <pmids.txt> --disease "<phenotype>" --publish-review
 ```
 
 Have a lead approve submitted calls in the Variant_Browser adjudication inbox,

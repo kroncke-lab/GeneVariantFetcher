@@ -90,7 +90,7 @@ same offline unit suite via `pytest.ini`):
 Live network/institutional checks are opt-in:
 
 ```bash
-GVF_TEST_OUTPUT_DIR="$PWD/tmp/tests" .venv/bin/python -m pytest -m requires_network tests/integration -q
+.venv/bin/python -m pytest -m requires_network tests/integration -q
 ```
 
 ## Operating Shape
@@ -182,8 +182,8 @@ GVF_TEST_OUTPUT_DIR="$PWD/tmp/tests" .venv/bin/python -m pytest -m requires_netw
   `docs/VARIANT_BROWSER_INTEGRATION.md`.
 - Additive count recovery: `pipeline/count_recovery.py` (gvf-run Step 3.55,
   default OFF via `COUNT_RECOVERY_ENABLED`) with `scripts/recover_counts.py` as
-  the standalone CLI. Always `--dry-run` first; it refuses to run under
-  `--skip trust-gate`.
+  the standalone CLI. Always `--dry-run` first; the `gvf-run` step refuses to
+  run under `--skip trust-gate`.
 - LLM traces: written for the whole `gvf-run` lifetime by `utils/llm_trace.py`;
   the browser report is built by `utils/llm_trace_html.py`
   (`scripts/build_llm_trace_html.py` is a thin CLI). Contract, run isolation,
@@ -198,7 +198,8 @@ GVF_TEST_OUTPUT_DIR="$PWD/tmp/tests" .venv/bin/python -m pytest -m requires_netw
 ## Files To Know
 
 - `cli/gvf_run.py` - turnkey orchestration.
-- `cli/extract.py` - lower-level extraction command.
+- `cli/extract.py` - lower-level folder extraction (`gvf extract-folder`);
+  `gvf extract` itself runs `cli/automated_workflow.py`.
 - `cli/compare_variants.py` - gold-standard matcher and recall summary.
 - `cli/dashboard.py` - static HTML coverage, provenance, and adjudication views.
 - `pipeline/steps.py` - reusable pipeline step implementations.

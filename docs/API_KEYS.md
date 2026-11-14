@@ -282,7 +282,6 @@ SPRINGER_API_KEY=your-springer-key
 
 # === OPTIONAL ===
 WILEY_API_KEY=your-wiley-key
-CORE_API_KEY=your-core-key
 
 # Private review-gold pipeline (project-owner provisioned)
 GVF_REVIEW_GOLD_TOKEN=your-machine-token
