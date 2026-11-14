@@ -568,7 +568,7 @@ def fetch_pmids(
     gene_symbol: str,
     email: str,
     output_path: Path,
-    max_results: int = 1500,
+    max_results: Optional[int] = None,
     synonyms: Optional[List[str]] = None,
     use_pubmind: bool = True,
     use_pubmed: bool = True,
@@ -584,7 +584,8 @@ def fetch_pmids(
         gene_symbol: Gene to search for
         email: Email for NCBI API
         output_path: Directory to save PMID files
-        max_results: Maximum PMIDs to fetch
+        max_results: Cap on the merged discovery PMID set (default:
+            settings.max_papers_per_source)
         synonyms: Gene synonyms to include in search
         use_pubmind: Enable PubMind source
         use_pubmed: Enable PubMed source
@@ -632,6 +633,7 @@ def fetch_pmids(
                 "pubmed_count": len(pmid_discovery.pubmed_pmids),
                 "europepmc_count": len(pmid_discovery.europepmc_pmids),
                 "total_unique": len(pmid_discovery.combined_pmids),
+                "pmids_removed_by_cap": len(pmid_discovery.removed_by_cap),
             },
             data={"pmids": list(pmid_discovery.combined_pmids)},
         )
@@ -1695,6 +1697,38 @@ def run_data_scout(
 # =============================================================================
 
 
+def abstract_record_title(record_path: Optional[str | Path]) -> Optional[str]:
+    """Return the PubMed title stored in an ``abstract_json/<pmid>.json`` record.
+
+    ``fetch_abstracts`` writes one record per PMID before extraction, so this is
+    the title the run already holds. Returns None when the record or its title
+    is missing; extraction then runs without a title rather than a stand-in.
+    """
+    if not record_path:
+        return None
+    try:
+        record = json.loads(Path(record_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    metadata = record.get("metadata") if isinstance(record, dict) else None
+    title = metadata.get("title") if isinstance(metadata, dict) else None
+    if not isinstance(title, str):
+        return None
+    return title.strip() or None
+
+
+def _stamp_paper_title(
+    extracted_data: Optional[Dict[str, Any]], title: Optional[str]
+) -> None:
+    """Save the PubMed title as the paper title; it outranks a model's echo."""
+    if not title or not isinstance(extracted_data, dict):
+        return
+    paper_metadata = extracted_data.get("paper_metadata")
+    if not isinstance(paper_metadata, dict):
+        paper_metadata = extracted_data["paper_metadata"] = {}
+    paper_metadata["title"] = title
+
+
 def extract_variants(
     harvest_dir: Path,
     extraction_dir: Path,
@@ -1947,6 +1981,16 @@ def extract_variants(
             )
 
     extractor_local = threading.local()
+    untitled_pmids: set[str] = set()
+    untitled_lock = threading.Lock()
+
+    def paper_title(pmid: str, record_path: Optional[str | Path]) -> Optional[str]:
+        """The PubMed title this run fetched for ``pmid``; None when it has none."""
+        title = abstract_record_title(record_path)
+        if title is None:
+            with untitled_lock:
+                untitled_pmids.add(pmid)
+        return title
 
     def get_extractor() -> ExpertExtractor:
         """Get a thread-local extractor to avoid shared mutable model state."""
@@ -2079,9 +2123,10 @@ def extract_variants(
                     return (existing, None)
 
             content = md_file.read_text(encoding="utf-8")
+            title = paper_title(pmid, (abstract_records or {}).get(pmid))
             paper = Paper(
                 pmid=pmid,
-                title=f"Paper {pmid}",
+                title=title,
                 full_text=content,
                 gene_symbol=gene_symbol,
                 disease=disease,
@@ -2098,6 +2143,7 @@ def extract_variants(
                     md["source_type"] = "fulltext"
                     md["abstract_only"] = False
                     md["model_used"] = result.model_used
+                    _stamp_paper_title(result.extracted_data, title)
                 from pipeline.target_gene_specificity import (
                     apply_target_gene_specificity,
                 )
@@ -2149,10 +2195,10 @@ def extract_variants(
             if not abstract_text:
                 return (None, (pmid, "No abstract available"))
 
-            metadata = record.get("metadata", {})
+            title = paper_title(pmid, record_path)
             paper = Paper(
                 pmid=pmid,
-                title=metadata.get("title", f"Paper {pmid}"),
+                title=title,
                 abstract=abstract_text,
                 gene_symbol=gene_symbol,
                 disease=disease,
@@ -2167,6 +2213,7 @@ def extract_variants(
                     md["source_type"] = "abstract_only"
                     md["abstract_only"] = True
                     md["model_used"] = result.model_used
+                    _stamp_paper_title(result.extracted_data, title)
                 from pipeline.target_gene_specificity import (
                     apply_target_gene_specificity,
                 )
@@ -2372,6 +2419,17 @@ def extract_variants(
             if record["pmid"] not in retry_recovered_pmids
         ]
         failures = pending_failures + skipped_failures
+
+    if untitled_pmids:
+        untitled = sorted(untitled_pmids, key=lambda pmid: (len(pmid), pmid))
+        logger.warning(
+            "%d paper(s) went to extraction without a PubMed title (none in "
+            "their abstract record): the extraction prompt carries no title and "
+            "title-based count rules cannot apply. PMIDs: %s%s",
+            len(untitled),
+            ", ".join(untitled[:25]),
+            ", ..." if len(untitled) > 25 else "",
+        )
 
     if initial_failures:
         retry_report_path = (

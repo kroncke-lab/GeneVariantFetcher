@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import List, Mapping, Optional, Sequence
 
 from config.settings import Settings, get_settings
 from utils.pubmed_utils import query_europepmc
@@ -27,6 +28,27 @@ class PMIDDiscoveryResult:
     europepmc_pmids: List[str]
     combined_pmids: List[str]
     synonyms_used: List[str] = field(default_factory=list)
+    removed_by_cap: List[str] = field(default_factory=list)
+
+
+def _pmid_number(pmid: str) -> int:
+    return int(pmid) if pmid.isdigit() else -1
+
+
+def rank_discovered_pmids(query_hits: Mapping[str, int]) -> List[str]:
+    """Order discovered PMIDs for the discovery cap.
+
+    ``query_hits`` maps each PMID to the number of discovery queries that
+    returned it (each PubMed keyword query, PubMind and Europe PMC count once).
+    PMIDs returned by more queries come first: in a large, noisy result set
+    (an ambiguous gene alias) the keyword queries are what separate variant
+    papers from the rest. Ties go to the older paper (lower PMID), where the
+    original case and family reports sit. A cap keeps a prefix of this order.
+    """
+    return sorted(
+        query_hits,
+        key=lambda pmid: (-query_hits[pmid], _pmid_number(pmid), pmid),
+    )
 
 
 def build_gene_keyword_queries(
@@ -103,10 +125,17 @@ def discover_pmids_for_gene(
 ) -> PMIDDiscoveryResult:
     """Fetch PMIDs from configured sources, merge, and persist them.
 
+    Every PubMed query is read to its last hit and PubMind is read in full.
+    The merged set is then held to a PMID cap in the order of
+    ``rank_discovered_pmids``. When the cap removes PMIDs, a warning gives the
+    counts and the removed PMIDs are saved beside ``combined_output`` as
+    ``<name>_over_cap.txt``.
+
     Args:
         gene_symbol: Primary gene symbol to search for
         email: NCBI email for API access
-        max_results: Maximum number of PMIDs to return per source
+        max_results: Cap on the merged PMID set (``settings.max_papers_per_source``
+            when None); Europe PMC returns at most this many
         pubmind_output: Path to save PubMind PMIDs
         pubmed_output: Path to save PubMed PMIDs
         combined_output: Path to save combined PMIDs
@@ -145,16 +174,15 @@ def discover_pmids_for_gene(
             "No literature sources are enabled. Set PUBMIND_ONLY=true to limit to PubMind or toggle USE_PUBMED/USE_EUROPEPMC to disable specific sources."
         )
 
-    pmid_sets: list[set[str]] = []
+    # Number of discovery queries that returned each PMID; orders the cap.
+    query_hits: Counter[str] = Counter()
 
     # PubMind discovery
     pubmind_pmids: list[str] = []
     if use_pubmind:
         pubmind_fetcher = PubMindFetcher(email=effective_email)
-        pubmind_pmids = pubmind_fetcher.fetch_pmids_for_gene(
-            gene_symbol, max_results=effective_max_results
-        )
-        pmid_sets.append(set(pubmind_pmids))
+        pubmind_pmids = pubmind_fetcher.fetch_pmids_for_gene(gene_symbol)
+        query_hits.update(set(pubmind_pmids))
         if pubmind_output:
             pubmind_fetcher.save_pmids_to_file(pubmind_pmids, pubmind_output)
 
@@ -163,18 +191,18 @@ def discover_pmids_for_gene(
     if use_pubmed:
         pubmed_client = PubMedClient(api_key=api_key, email=effective_email)
         pubmed_pmids: set[str] = set()
-        for query in build_gene_keyword_queries(
+        queries = build_gene_keyword_queries(
             gene_symbol,
             synonyms=synonyms_list or None,
             disease=disease,
             disease_terms=disease_terms,
-        ):
+        )
+        for query in queries:
             try:
-                pubmed_pmids.update(
-                    pubmed_client.search(query, retmax=effective_max_results)
-                )
+                query_pmids = set(pubmed_client.search(query))
             except PubMedError as exc:
                 logger.warning("PubMed query failed for '%s': %s", query, exc)
+                continue
             except json.JSONDecodeError as exc:
                 # NCBI occasionally returns malformed JSON (e.g. an unescaped
                 # newline inside an ERROR string). Skip the offending query
@@ -184,9 +212,16 @@ def discover_pmids_for_gene(
                     query,
                     exc,
                 )
+                continue
+            query_hits.update(query_pmids)
+            pubmed_pmids.update(query_pmids)
 
-        pubmed_pmids_list = sorted(pubmed_pmids)[:effective_max_results]
-        pmid_sets.append(set(pubmed_pmids_list))
+        pubmed_pmids_list = sorted(pubmed_pmids, key=_pmid_number)
+        logger.info(
+            "PubMed returned %d unique PMIDs across %d queries",
+            len(pubmed_pmids_list),
+            len(queries),
+        )
         if pubmed_output:
             _save_pmids(pubmed_pmids_list, pubmed_output)
 
@@ -196,15 +231,44 @@ def discover_pmids_for_gene(
         europepmc_pmids = sorted(
             query_europepmc(gene_symbol, max_results=effective_max_results)
         )
-        pmid_sets.append(set(europepmc_pmids))
+        query_hits.update(europepmc_pmids)
 
-    # Merge and de-duplicate
-    combined_pmids = sorted(set().union(*pmid_sets)) if pmid_sets else []
-    if len(combined_pmids) > effective_max_results:
-        combined_pmids = combined_pmids[:effective_max_results]
+    # Merge, de-duplicate and apply the cap in a fixed, documented order.
+    ranked_pmids = rank_discovered_pmids(query_hits)
+    combined_pmids = ranked_pmids[:effective_max_results]
+    removed_by_cap = ranked_pmids[effective_max_results:]
+    over_cap_output = (
+        Path(combined_output).with_name(f"{Path(combined_output).stem}_over_cap.txt")
+        if combined_output
+        else None
+    )
+    if removed_by_cap:
+        logger.warning(
+            "Discovery found %d unique PMIDs for %s; the PMID cap of %d "
+            "(--max-pmids / MAX_PAPERS_PER_SOURCE) removed %d of them, keeping "
+            "the PMIDs returned by the most queries, oldest first. Raise the cap "
+            "to keep them all. Removed PMIDs: %s",
+            len(ranked_pmids),
+            gene_symbol,
+            effective_max_results,
+            len(removed_by_cap),
+            over_cap_output or "not saved",
+        )
+    else:
+        logger.info(
+            "Discovery found %d unique PMIDs for %s; all kept (PMID cap %d)",
+            len(ranked_pmids),
+            gene_symbol,
+            effective_max_results,
+        )
 
     if combined_output:
         _save_pmids(combined_pmids, combined_output)
+    if over_cap_output:
+        if removed_by_cap:
+            _save_pmids(removed_by_cap, over_cap_output)
+        else:
+            over_cap_output.unlink(missing_ok=True)
 
     return PMIDDiscoveryResult(
         pubmind_pmids=pubmind_pmids,
@@ -212,6 +276,7 @@ def discover_pmids_for_gene(
         europepmc_pmids=europepmc_pmids,
         combined_pmids=combined_pmids,
         synonyms_used=synonyms_list,
+        removed_by_cap=removed_by_cap,
     )
 
 

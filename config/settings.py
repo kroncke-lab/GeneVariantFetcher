@@ -736,9 +736,14 @@ class Settings(BaseSettings):
         description="Use ONLY PubMind (ignore PubMed/EuropePMC)",
     )
     max_papers_per_source: int = Field(
-        default=1500,
+        default=10_000,
         validation_alias="MAX_PAPERS_PER_SOURCE",
-        description="Max papers to fetch per source",
+        description=(
+            "Ceiling on unique PMIDs kept after merging discovery sources. Every "
+            "query is read in full; above the ceiling the PMIDs returned by the "
+            "most queries are kept, oldest first, and the rest are listed in "
+            "<gene>_pmids_over_cap.txt"
+        ),
     )
 
     # Genetic Data Scout Configuration

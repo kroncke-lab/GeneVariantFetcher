@@ -47,7 +47,7 @@ class JobCheckpoint:
     output_dir: str
 
     # Configuration
-    max_pmids: int = 100
+    max_pmids: Optional[int] = None
     max_papers_to_download: int = 50
     tier_threshold: int = 1
     use_clinical_triage: bool = False

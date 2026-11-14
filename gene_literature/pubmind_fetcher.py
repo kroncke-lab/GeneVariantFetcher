@@ -139,14 +139,14 @@ class PubMindFetcher:
         return None, f"{last_error} after {MAX_RETRIES + 1} attempts"
 
     def fetch_pmids_for_gene(
-        self, gene_symbol: str, max_results: int = 20000, delay: float = 1.0
+        self, gene_symbol: str, max_results: Optional[int] = None, delay: float = 1.0
     ) -> List[str]:
         """
         Fetch PMIDs for papers discussing variants in a specific gene.
 
         Args:
             gene_symbol: Gene symbol (e.g., "BRCA1", "SCN5A")
-            max_results: Maximum number of PMIDs to return
+            max_results: Optional cap on the PMIDs returned (default: all)
             delay: Delay between requests (seconds)
 
         Returns:
@@ -154,14 +154,20 @@ class PubMindFetcher:
         """
         logger.info(f"Fetching PMIDs from PubMind for gene: {gene_symbol}")
 
-        pmids = self._fetch_from_pubmind_gene(gene_symbol, max_results, delay)
+        pmids = self._fetch_from_pubmind_gene(gene_symbol, delay)
 
         logger.info(f"Found {len(pmids)} total PMIDs for {gene_symbol}")
-        return pmids[:max_results]
+        if max_results is not None and len(pmids) > max_results:
+            logger.warning(
+                "Keeping %d of %d PubMind PMIDs for %s (max_results)",
+                max_results,
+                len(pmids),
+                gene_symbol,
+            )
+            return pmids[:max_results]
+        return pmids
 
-    def _fetch_from_pubmind_gene(
-        self, gene_symbol: str, max_results: int, delay: float
-    ) -> List[str]:
+    def _fetch_from_pubmind_gene(self, gene_symbol: str, delay: float) -> List[str]:
         """
         Fetch PMIDs from PubMind for a gene symbol.
 
