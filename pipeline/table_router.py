@@ -35,7 +35,12 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from utils.gene_metadata import gene_alias_regex, get_gene_aliases, known_gene_aliases
+from utils.gene_metadata import (
+    gene_alias_regex,
+    get_gene_aliases,
+    known_gene_aliases,
+    max_cdna_position,
+)
 from utils.legacy_notation import (
     gene_supports_legacy_notation,
     normalize_legacy_notation,
@@ -1956,6 +1961,19 @@ def _split_variant_cell(value: Optional[str]) -> List[str]:
     ]
 
 
+_WRITTEN_CDNA_PREFIX_RE = re.compile(r"(?<![A-Za-z])c\.", re.IGNORECASE)
+_CDNA_BASE_POSITION_RE = re.compile(r"(?:^c\.|_)(\d+)", re.IGNORECASE)
+_CDNA_CODING_SUBSTITUTION_RE = re.compile(r"^c\.(\d+)[ACGT]>[ACGT]$", re.IGNORECASE)
+# Real residue codes only: `_normalize_protein` also accepts gene-symbol-shaped
+# tokens such as ``SCN5A`` (three letters, digit, letter), and a gene column
+# mapped as the protein column must not veto that row's coding change.
+_PROTEIN_FIRST_POSITION_RE = re.compile(
+    r"^(?:p\.)?(?:Ala|Arg|Asn|Asp|Cys|Gln|Glu|Gly|His|Ile|Leu|Lys|Met|Phe|Pro|"
+    r"Ser|Thr|Trp|Tyr|Val|Ter|[ACDEFGHIKLMNPQRSTVWY*])(\d+)",
+    re.IGNORECASE,
+)
+
+
 def _normalize_cdna_identities(
     value: Optional[str], gene_symbol: Optional[str] = None
 ) -> List[Dict[str, Optional[str]]]:
@@ -1984,9 +2002,52 @@ def _normalize_cdna_identities(
                     "cdna": cdna,
                     "legacy": None,
                     "source_notation": part if ":" in part else None,
+                    # A bare ``1032G>A`` only becomes ``c.1032G>A`` because
+                    # this parser assumed coding-DNA coordinates.
+                    "coding_prefix_assumed": not _WRITTEN_CDNA_PREFIX_RE.search(part),
                 }
             )
     return identities
+
+
+def _implausible_cdna_reason(
+    cdna: str,
+    protein: Optional[str],
+    *,
+    coding_prefix_assumed: bool,
+    max_position: Optional[int],
+) -> Optional[str]:
+    """Say why a parsed ``c.`` identity cannot be the row's coding-DNA change.
+
+    Two independent checks, each catching rows the other cannot:
+
+    * ``beyond_coding_sequence`` -- an exonic position (intronic offsets aside)
+      past the gene's coding sequence (`max_cdna_position`). It catches genomic
+      coordinates, exon numbers fused onto positions by PDF table extraction
+      (KCNQ1 ``7`` + ``1003 T>C`` read as ``71003 T>C``), garbled cells and
+      other genes' rows, written with or without ``c.``. Skipped when the
+      gene's length is unknown, so a gene without metadata loses nothing.
+    * ``codon_disagrees_with_protein`` -- the parser assumed coding coordinates
+      for a bare substitution, yet the row's own protein change sits at a
+      different codon. That catches what the length bound cannot: BRCA BIC
+      nucleotide numbering (``300T>G`` beside ``Cys61Gly``) and fused positions
+      that still fall inside the coding sequence (``1328 G>A`` beside
+      ``V110I``). A ``c.`` the paper wrote itself is left to the bound: its
+      coordinate system is the source's claim, not this parser's guess.
+    """
+    bases = [int(value) for value in _CDNA_BASE_POSITION_RE.findall(cdna)]
+    if max_position and bases and max(bases) > max_position:
+        return "beyond_coding_sequence"
+    if coding_prefix_assumed and protein:
+        substitution = _CDNA_CODING_SUBSTITUTION_RE.match(cdna)
+        residue = _PROTEIN_FIRST_POSITION_RE.match(protein)
+        if (
+            substitution
+            and residue
+            and (int(substitution.group(1)) + 2) // 3 != int(residue.group(1))
+        ):
+            return "codon_disagrees_with_protein"
+    return None
 
 
 def _normalize_protein_values(value: Optional[str]) -> List[str]:
@@ -3155,6 +3216,7 @@ def parse_routed_table(
     variants: List[Dict[str, Any]] = []
     by_key: Dict[tuple[str, str], Dict[str, Any]] = {}
     target_gene_lower = gene_symbol.strip().lower() if gene_symbol else ""
+    max_coding_position = max_cdna_position(gene_symbol) if gene_symbol else None
     caption_scope = _caption_gene_scope(table.caption)
     # Reject a table whose caption names a DIFFERENT gene — but only when that
     # absence is actually informative.
@@ -3362,6 +3424,18 @@ def parse_routed_table(
                 if len(protein_values) == 1
                 else None
             )
+
+            # A coding-DNA label the row cannot support is dropped the way an
+            # unparseable cell is; the row keeps any protein identity it has.
+            # Never convert the number into another coordinate system.
+            if cdna and _implausible_cdna_reason(
+                cdna,
+                protein,
+                coding_prefix_assumed=bool(cdna_identity.get("coding_prefix_assumed")),
+                max_position=max_coding_position,
+            ):
+                cdna = None
+                source_notation = None
 
             if not cdna and not legacy and not protein:
                 continue

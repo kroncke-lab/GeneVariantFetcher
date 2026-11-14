@@ -21,9 +21,9 @@ def build() -> None:
     c = Canvas(WIDTH, HEIGHT)
     c.svg[3] = (
         '<desc id="desc">Compact workflow: find sources, extract variants and counts, '
-        'verify evidence with human review as needed, and evaluate accuracy, coverage, '
-        'cost and review effort. A prompt line, failure response, and proposed '
-        'improvement cycle summarize the method.</desc>'
+        "verify evidence with human review as needed, and evaluate accuracy, coverage, "
+        "cost and review effort. A prompt line, failure response, and proposed "
+        "improvement cycle summarize the method.</desc>"
     )
     visible = []
     for i, stage in enumerate(data["stages"]):
@@ -51,7 +51,9 @@ def build() -> None:
     c.line(35, 504, 1405, 504)
     c.text(51, 551, "REFINE", 20, "purple", True)
     c.text(181, 552, data["loop"], 26, "ink")
-    visible.extend(["PROMPT", data["prompt"], "FALLBACK", data["fallback"], "REFINE", data["loop"]])
+    visible.extend(
+        ["PROMPT", data["prompt"], "FALLBACK", data["fallback"], "REFINE", data["loop"]]
+    )
     words = len(re.findall(r"[\w]+(?:[./–-][\w]+)*", " ".join(visible)))
     assert words <= 110, words
     c.save(OUT, "extraction_protocol_compact")

@@ -4,12 +4,67 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
+import subprocess
+from functools import lru_cache
+from pathlib import Path, PurePosixPath
+from typing import Optional
 from urllib.parse import unquote
 
 
 REPO = Path(__file__).resolve().parents[2]
 MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+
+
+@lru_cache(maxsize=1)
+def _tracked_paths() -> Optional[frozenset[str]]:
+    """Repository-relative paths git tracks: every file and its parent folders.
+
+    Returns ``None`` outside a git checkout of this repository (an sdist or an
+    exported tree) or when git is unavailable; link checks then fall back to
+    existence on disk.
+    """
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(REPO), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout.strip()
+        if not top or Path(top).resolve() != REPO.resolve():
+            return None
+        listing = subprocess.run(
+            ["git", "-C", str(REPO), "ls-files", "-z"],
+            capture_output=True,
+            check=True,
+            timeout=60,
+        ).stdout.decode("utf-8", "surrogateescape")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    paths = {"."}
+    for name in filter(None, listing.split("\0")):
+        path = PurePosixPath(name)
+        paths.add(path.as_posix())
+        paths.update(parent.as_posix() for parent in path.parents)
+    return frozenset(paths)
+
+
+def _link_target_is_published(
+    resolved: Path, tracked: Optional[frozenset[str]], repo: Path = REPO
+) -> bool:
+    """True when a fresh clone would contain the linked path.
+
+    Ignored or untracked trees (``results/``, ``reports/``, ``corpus/``,
+    ``tmp/``) and absolute paths outside the repository exist only on the
+    machine that wrote the link, so they fail here even when present locally.
+    """
+    if tracked is None:
+        return resolved.exists()
+    try:
+        relative = resolved.relative_to(repo.resolve())
+    except ValueError:
+        return False
+    return relative.as_posix() in tracked
 
 
 def _documentation_files() -> list[Path]:
@@ -32,6 +87,7 @@ def _documentation_files() -> list[Path]:
 
 
 def test_local_markdown_links_resolve_without_editor_line_suffixes():
+    tracked = _tracked_paths()
     broken: list[str] = []
     for document in _documentation_files():
         for raw_target in MARKDOWN_LINK_RE.findall(
@@ -44,9 +100,37 @@ def test_local_markdown_links_resolve_without_editor_line_suffixes():
                 broken.append(f"{document.relative_to(REPO)} -> {raw_target}")
                 continue
             resolved = (document.parent / unquote(target)).resolve()
-            if not resolved.exists():
+            if not _link_target_is_published(resolved, tracked):
                 broken.append(f"{document.relative_to(REPO)} -> {raw_target}")
-    assert broken == [], "broken local Markdown links:\n" + "\n".join(broken)
+    assert broken == [], (
+        "local Markdown links must point at git-tracked paths; write paths into "
+        "ignored or workstation-only trees as inline code instead:\n"
+        + "\n".join(broken)
+    )
+
+
+def test_link_targets_must_be_tracked_not_merely_present(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("tracked")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "run.md").write_text("ignored, present locally")
+    tracked = frozenset({".", "docs", "docs/guide.md"})
+
+    def published(relative: str, paths=tracked) -> bool:
+        return _link_target_is_published(
+            (tmp_path / relative).resolve(), paths, repo=tmp_path
+        )
+
+    assert published("docs/guide.md")
+    assert published("docs")
+    assert not published("results/run.md")
+    assert not published("docs/missing.md")
+    assert not _link_target_is_published(
+        (tmp_path.parent / "elsewhere.md").resolve(), tracked, repo=tmp_path
+    )
+    # Outside a git checkout (sdist, exported tree) only existence can be checked.
+    assert published("results/run.md", paths=None)
+    assert not published("docs/missing.md", paths=None)
 
 
 def test_public_dashboard_is_explicitly_labeled_historical_until_rescore():

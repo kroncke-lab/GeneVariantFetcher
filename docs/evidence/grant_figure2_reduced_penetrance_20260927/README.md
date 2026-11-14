@@ -4,19 +4,19 @@ Brett approved this figure and its inclusion in the grant on September 27,
 2026, asking that the LLM building the application be able to find it.
 
 The canonical application-builder entry point is
-[FIGURE2_APPLICATION_HANDOFF.md](</Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/FIGURE2_APPLICATION_HANDOFF.md>).
+`/Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/FIGURE2_APPLICATION_HANDOFF.md`.
 It identifies the figure, caption, sources, approval, recipe and document-integration
 steps. The grant's root README, start-here guide, figure plans, build notes and
 Claude restart handoff point to it.
 
 Use the canonical
-[Figure 2 PNG](</Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/Figures/figure_set_20260923_thesis/fig2_vs_classification.png>)
+Figure 2 PNG (`/Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/Figures/figure_set_20260923_thesis/fig2_vs_classification.png`)
 or
-[PDF](</Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/Figures/figure_set_20260923_thesis/fig2_vs_classification.pdf>).
+PDF (`/Users/kronckbm/Library/CloudStorage/OneDrive-VUMC/Kroncke Lab Grant-Other Applications/10_Active_Due/Penetrance-Scale-Up/03_Preliminary_Data/Figures/figure_set_20260923_thesis/fig2_vs_classification.pdf`).
 Local approved artwork and audit evidence are in
-[results/clinvar_dotplot_refined_20260927](../../../results/clinvar_dotplot_refined_20260927/README.md).
+`results/clinvar_dotplot_refined_20260927/README.md`.
 Delivery staging, backups and readbacks are under that directory's `shipment/`
-folder. [Verification receipt](../../../results/clinvar_dotplot_refined_20260927/shipment/delivery_verification.json):
+folder. Verification receipt (`results/clinvar_dotplot_refined_20260927/shipment/delivery_verification.json`):
 54 of 54 shipped files match SHA256 readbacks, and all 11 relative links in the
 new application handoff resolve. Normal Finder access works when direct shell
 access to OneDrive returns macOS EPERM.

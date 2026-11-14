@@ -125,7 +125,8 @@ def judge_clears(details: list[dict], baseline_scores: list[dict]) -> dict[str, 
         else:
             verdict = "unmatched"
         row = table.setdefault(
-            f"{item['field']}:{item['reason']}", {"exact": 0, "wrong": 0, "unmatched": 0}
+            f"{item['field']}:{item['reason']}",
+            {"exact": 0, "wrong": 0, "unmatched": 0},
         )
         row[verdict] += 1
     return table

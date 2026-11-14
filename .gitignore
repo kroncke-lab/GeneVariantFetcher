@@ -153,6 +153,9 @@ benchmarks/curated_extraction_eval/gold150_preregistered_*/**/*.zip
 # would leave a recreated symlink showing as untracked in a fresh checkout.
 /corpus
 /results
+# Local figure-build and analysis report tree (multi-GB, workstation-only).
+# Documentation names files inside it as inline-code paths, never as links.
+/reports
 
 # Ad-hoc local recall debugging helpers
 scripts/_analyze_missing.py

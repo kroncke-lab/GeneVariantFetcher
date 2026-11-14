@@ -19,17 +19,31 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs/figures/extraction_protocol"
 W, H, SCALE = 2400, 1660, 2
 C = {
-    "ink": "#153449", "muted": "#496170", "line": "#CBD9E0",
-    "teal": "#087F83", "teal_bg": "#EBF6F4", "blue": "#246799",
-    "blue_bg": "#EEF5FB", "amber": "#975816", "amber_bg": "#FFF6E9",
-    "purple": "#69538E", "purple_bg": "#F3EFF8", "white": "#FFFFFF",
+    "ink": "#153449",
+    "muted": "#496170",
+    "line": "#CBD9E0",
+    "teal": "#087F83",
+    "teal_bg": "#EBF6F4",
+    "blue": "#246799",
+    "blue_bg": "#EEF5FB",
+    "amber": "#975816",
+    "amber_bg": "#FFF6E9",
+    "purple": "#69538E",
+    "purple_bg": "#F3EFF8",
+    "white": "#FFFFFF",
 }
 
 
 def font_paths() -> tuple[Path, Path]:
     candidates = [
-        ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
-        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        (
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        ),
+        (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ),
     ]
     for regular, bold in candidates:
         if Path(regular).is_file() and Path(bold).is_file():
@@ -57,18 +71,49 @@ class Canvas:
     def width(self, value: str, size: int, bold: bool = False) -> float:
         return self.draw.textlength(value, font=self.font(size, bold)) / SCALE
 
-    def text(self, x: float, y: float, value: str, size: int = 28,
-             color: str = "ink", bold: bool = False) -> None:
-        assert x >= 0 and y >= size and x + self.width(value, size, bold) <= self.width_px - 25, value
+    def text(
+        self,
+        x: float,
+        y: float,
+        value: str,
+        size: int = 28,
+        color: str = "ink",
+        bold: bool = False,
+    ) -> None:
+        assert (
+            x >= 0
+            and y >= size
+            and x + self.width(value, size, bold) <= self.width_px - 25
+        ), value
         assert y < self.height_px - 15, value
         fill = C.get(color, color)
-        self.draw.text((x * SCALE, y * SCALE), value, font=self.font(size, bold), fill=fill, anchor="ls")
-        family = "Arial, Helvetica, sans-serif" if "Arial" in self.font_files[0].name else "DejaVu Sans, sans-serif"
-        self.svg.append(f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{700 if bold else 400}" fill="{fill}">{html.escape(value)}</text>')
+        self.draw.text(
+            (x * SCALE, y * SCALE),
+            value,
+            font=self.font(size, bold),
+            fill=fill,
+            anchor="ls",
+        )
+        family = (
+            "Arial, Helvetica, sans-serif"
+            if "Arial" in self.font_files[0].name
+            else "DejaVu Sans, sans-serif"
+        )
+        self.svg.append(
+            f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{700 if bold else 400}" fill="{fill}">{html.escape(value)}</text>'
+        )
 
-    def paragraph(self, x: float, y: float, value: str, width: float,
-                  size: int = 28, leading: int = 38, color: str = "muted",
-                  bold: bool = False) -> float:
+    def paragraph(
+        self,
+        x: float,
+        y: float,
+        value: str,
+        width: float,
+        size: int = 28,
+        leading: int = 38,
+        color: str = "muted",
+        bold: bool = False,
+    ) -> float:
         for segment in value.split("\n"):
             line = ""
             for word in segment.split():
@@ -85,17 +130,51 @@ class Canvas:
                 y += leading
         return y
 
-    def rect(self, x: float, y: float, w: float, h: float, fill: str,
-             stroke: str | None = None, radius: int = 22) -> None:
-        box = (round(x * SCALE), round(y * SCALE), round((x + w) * SCALE), round((y + h) * SCALE))
-        self.draw.rounded_rectangle(box, radius=radius * SCALE, fill=C.get(fill, fill),
-                                    outline=C.get(stroke, stroke) if stroke else None, width=2 * SCALE)
-        self.svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{C.get(fill, fill)}" stroke="{C.get(stroke, stroke) if stroke else "none"}" stroke-width="2"/>')
+    def rect(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        fill: str,
+        stroke: str | None = None,
+        radius: int = 22,
+    ) -> None:
+        box = (
+            round(x * SCALE),
+            round(y * SCALE),
+            round((x + w) * SCALE),
+            round((y + h) * SCALE),
+        )
+        self.draw.rounded_rectangle(
+            box,
+            radius=radius * SCALE,
+            fill=C.get(fill, fill),
+            outline=C.get(stroke, stroke) if stroke else None,
+            width=2 * SCALE,
+        )
+        self.svg.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{C.get(fill, fill)}" stroke="{C.get(stroke, stroke) if stroke else "none"}" stroke-width="2"/>'
+        )
 
-    def line(self, x1: float, y1: float, x2: float, y2: float, color: str = "line", width: int = 2) -> None:
+    def line(
+        self,
+        x1: float,
+        y1: float,
+        x2: float,
+        y2: float,
+        color: str = "line",
+        width: int = 2,
+    ) -> None:
         fill = C.get(color, color)
-        self.draw.line((x1 * SCALE, y1 * SCALE, x2 * SCALE, y2 * SCALE), fill=fill, width=width * SCALE)
-        self.svg.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{fill}" stroke-width="{width}"/>')
+        self.draw.line(
+            (x1 * SCALE, y1 * SCALE, x2 * SCALE, y2 * SCALE),
+            fill=fill,
+            width=width * SCALE,
+        )
+        self.svg.append(
+            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{fill}" stroke-width="{width}"/>'
+        )
 
     def arrow(self, x: float, y: float) -> None:
         self.line(x, y, x + 22, y, "teal", 3)
@@ -142,7 +221,11 @@ def build(content: dict, out: Path) -> None:
         assert bottom <= 810, (item["title"], bottom)
 
     xs, panel_w = (55, 829, 1603), 742
-    for x, label, color in zip(xs, ("PROMPT CONTRACT", "STARTING MODELS", "MEASURE PERFORMANCE"), ("teal", "blue", "teal")):
+    for x, label, color in zip(
+        xs,
+        ("PROMPT CONTRACT", "STARTING MODELS", "MEASURE PERFORMANCE"),
+        ("teal", "blue", "teal"),
+    ):
         c.rect(x, 835, panel_w, 536, "white", "line")
         c.text(x + 28, 884, label, 25, color, True)
         c.line(x + 28, 905, x + panel_w - 28, 905)
@@ -153,7 +236,13 @@ def build(content: dict, out: Path) -> None:
         y = c.paragraph(xs[0] + 28, y + 35, item["body"], panel_w - 56, 27, 34) + 4
     assert y <= 1380, y
 
-    c.text(xs[1] + 28, 945, f'Local configuration · {content["snapshot_date"]}', 24, "muted")
+    c.text(
+        xs[1] + 28,
+        945,
+        f"Local configuration · {content['snapshot_date']}",
+        24,
+        "muted",
+    )
     y = 995
     for item in content["models"]:
         c.text(xs[1] + 28, y, item["role"], 26, "muted")

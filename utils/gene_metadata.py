@@ -329,6 +329,29 @@ def get_gene_aliases(
     return metadata.aliases or (metadata.symbol,)
 
 
+def max_cdna_position(
+    gene_symbol: str, variantfeatures_db: str | None = None
+) -> Optional[int]:
+    """Largest exonic ``c.`` position a coding-DNA notation can carry for a gene.
+
+    The recorded protein's coding sequence spans ``3 * (length + 1)``
+    nucleotides, stop codon included. That length is one transcript's, and
+    papers cite longer ones (BRCA1 NM_007300 adds 21 residues to NM_007294);
+    ``get_gene_metadata`` also keeps a VariantFeatures length down to 80% of a
+    curated one. The bound therefore allows a coding sequence longer by the
+    inverse of that ratio. Intronic offsets are not positions in this sense:
+    ``c.477+5G>C`` is bounded by 477.
+
+    Returns ``None`` when no protein length is known; callers then skip the
+    bound rather than guess one.
+    """
+
+    length = get_gene_metadata(gene_symbol, variantfeatures_db).protein_length
+    if not length:
+        return None
+    return 3 * (length + 1) * 5 // 4
+
+
 def known_gene_aliases(
     *, include_query_aliases: bool = False
 ) -> dict[str, tuple[str, ...]]:

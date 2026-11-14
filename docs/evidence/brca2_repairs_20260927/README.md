@@ -19,7 +19,7 @@ This iteration repairs the software and creates new, source-adjudicated research
 | GEMO S2 GEMO view | 482 | 1,520 probands; sex and endpoint not inferred |
 | GEMO S2 GGC view | 482; 461 count-bearing | 3,916 probands; overlapping alternative view |
 
-Twelve GEMO structural/Alu rows, representing 22 probands, remain explicitly unresolved. The Yamazawa supplement is assay data and produces no clinical counts. GCK and LDLR cached assay/annotation controls also produce no clinical counts. Reproduction commands and physical-cell receipts are in [the table-recovery report](../../../results/brca2_repairs_20260927/table_recovery/README.md).
+Twelve GEMO structural/Alu rows, representing 22 probands, remain explicitly unresolved. The Yamazawa supplement is assay data and produces no clinical counts. GCK and LDLR cached assay/annotation controls also produce no clinical counts. Reproduction commands and physical-cell receipts are in the table-recovery report (`results/brca2_repairs_20260927/table_recovery/README.md`).
 
 The historical cross-gene audit covers 7,298 extraction artifacts from the explicit grant shard tree. It finds recorded truncation in BRCA2 (15 artifacts), GCK (1) and LDLR (2), with none recorded in HNF1A. These are historical artifact counts, including repeated runs; omitted candidate counts are not unique variant misses or recall measurements. Complete output and input hashes are in `results/brca2_repairs_20260927/cross_gene_audit/`.
 
@@ -55,6 +55,6 @@ The final run summary and verification results are recorded in [VALIDATION.md](V
 
 ## External consultations
 
-Grok 4.7, Gemini 3.1 Pro and Claude Haiku 4.5 completed bounded consultations on synthetic statistics, spreadsheet parsing and validation examples. The economical Haiku call handled generic validation rules. Responses were checked locally; unsafe header filling, contradictory decision-state advice and Python's boolean-as-integer trap were rejected. These consultations did not review real patient data, source counts or project code. Prompts, completion receipts, reported costs and advice dispositions are in [the consultation record](../../../results/brca2_repairs_20260927/consultations/REVIEW_DISPOSITION.md).
+Grok 4.7, Gemini 3.1 Pro and Claude Haiku 4.5 completed bounded consultations on synthetic statistics, spreadsheet parsing and validation examples. The economical Haiku call handled generic validation rules. Responses were checked locally; unsafe header filling, contradictory decision-state advice and Python's boolean-as-integer trap were rejected. These consultations did not review real patient data, source counts or project code. Prompts, completion receipts, reported costs and advice dispositions are in the consultation record (`results/brca2_repairs_20260927/consultations/REVIEW_DISPOSITION.md`).
 
 An earlier attempt containing project-specific findings was blocked by automatic approval review. The successful calls used a narrower synthetic/public scope; those original prompts were not sent through the approved route.

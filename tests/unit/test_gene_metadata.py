@@ -9,6 +9,7 @@ from utils.gene_metadata import (
     get_gene_aliases,
     get_gene_metadata,
     lookup_variantfeatures_residue,
+    max_cdna_position,
     resolve_variantfeatures_gene_symbols,
 )
 
@@ -969,3 +970,15 @@ def test_brca2_has_a_registered_protein_length():
     assert normalizer.validate_position(3419) is False
     # RYR2's 4,967 residues are the shape a multi-gene panel table leaks in.
     assert normalizer.validate_position(4967) is False
+
+
+def test_max_cdna_position_bounds_the_coding_sequence_or_abstains():
+    # KCNQ1: 676 residues plus the stop codon is 2,031 coding nucleotides. The
+    # longer-transcript allowance still sits below the exon-fused "3478 G>A"
+    # (exon 3 + c.478) that PDF table extraction produces.
+    assert max_cdna_position("KCNQ1") == 2538
+    # BRCA1 papers cite NM_007300 (1,884 residues) as well as NM_007294.
+    assert max_cdna_position("BRCA1") >= 3 * (1884 + 1)
+    # No registered length and no VariantFeatures database: no bound at all.
+    assert get_gene_metadata("GVFNOLENGTH1").protein_length is None
+    assert max_cdna_position("GVFNOLENGTH1") is None

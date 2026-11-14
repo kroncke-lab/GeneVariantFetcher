@@ -32,7 +32,12 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 RUN_EVAL_PATH = REPO / "benchmarks" / "codex_paper_eval" / "run_eval.py"
-TEXT_ID_KEYS = ("protein_notation", "cdna_notation", "legacy_notation", "source_notation")
+TEXT_ID_KEYS = (
+    "protein_notation",
+    "cdna_notation",
+    "legacy_notation",
+    "source_notation",
+)
 FIGURE_ID_KEYS = ("protein", "cdna", "variant", "notation")
 
 
@@ -45,7 +50,9 @@ def load_run_eval():
 
 
 def _calls(run_dir: Path, stage: str):
-    for index in sorted(run_dir.glob("production_runs/*/*/llm_traces/trace_index.jsonl")):
+    for index in sorted(
+        run_dir.glob("production_runs/*/*/llm_traces/trace_index.jsonl")
+    ):
         trace_dir = index.parent
         for line in index.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -92,13 +99,17 @@ def analyse(
         key = (gene, pmid)
         if key not in gold_cache:
             rows = run_eval.load_gold(gold_root, gene, pmid) if gold_root else []
-            gold_cache[key] = [str(r.get("variant") or "") for r in rows if r.get("variant")]
+            gold_cache[key] = [
+                str(r.get("variant") or "") for r in rows if r.get("variant")
+            ]
         return gold_cache[key]
 
     text_ids: dict[tuple[str, str], set[str]] = defaultdict(set)
     for context, record in _calls(run_dir, "paper_variant_extraction"):
         for variant in _parsed_variants(record) or []:
-            text_ids[(context["gene"], context["pmid"])].update(_ids(variant, TEXT_ID_KEYS))
+            text_ids[(context["gene"], context["pmid"])].update(
+                _ids(variant, TEXT_ID_KEYS)
+            )
 
     rows: list[dict[str, Any]] = []
     seen_hashes: dict[str, str] = {}
@@ -126,7 +137,8 @@ def analyse(
                 n_ids = len(ids)
                 known = text_ids.get((gene, pmid), set())
                 novel = [
-                    i for i in ids
+                    i
+                    for i in ids
                     if not any(run_eval.matches(i, k, gene) for k in known)
                 ]
                 if not ids:
@@ -150,8 +162,12 @@ def analyse(
                 "novel_ids_in_gold": len(novel_in_gold),
                 "novel_examples": "; ".join(novel[:5]),
                 "duplicate_image": "yes" if duplicate_of else "",
-                "input_tokens": usage.get("input_tokens") or usage.get("prompt_tokens") or 0,
-                "output_tokens": usage.get("output_tokens") or usage.get("completion_tokens") or 0,
+                "input_tokens": usage.get("input_tokens")
+                or usage.get("prompt_tokens")
+                or 0,
+                "output_tokens": usage.get("output_tokens")
+                or usage.get("completion_tokens")
+                or 0,
             }
         )
     outcomes = Counter(r["outcome"] for r in rows)
@@ -165,7 +181,9 @@ def analyse(
         "duplicate_image_calls": sum(1 for r in rows if r["duplicate_image"]),
         "novel_ids_total": sum(r["novel_ids"] for r in rows),
         "novel_ids_matching_gold": sum(r["novel_ids_in_gold"] for r in rows),
-        "papers_with_novel_ids": len({(r["gene"], r["pmid"]) for r in rows if r["outcome"] == "novel"}),
+        "papers_with_novel_ids": len(
+            {(r["gene"], r["pmid"]) for r in rows if r["outcome"] == "novel"}
+        ),
         "papers_with_gold_matching_novel_ids": len(
             {(r["gene"], r["pmid"]) for r in rows if r["novel_ids_in_gold"]}
         ),
@@ -174,7 +192,9 @@ def analyse(
         "input_tokens_on_no_identity_calls": sum(
             r["input_tokens"] for r in rows if r["outcome"] in ("empty", "all_known")
         ),
-        "input_tokens_on_duplicates": sum(r["input_tokens"] for r in rows if r["duplicate_image"]),
+        "input_tokens_on_duplicates": sum(
+            r["input_tokens"] for r in rows if r["duplicate_image"]
+        ),
     }
     return rows, summary
 

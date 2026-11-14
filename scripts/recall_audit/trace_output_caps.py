@@ -40,8 +40,10 @@ def _finish(record: dict[str, Any]) -> tuple[str, int | None]:
     """Return (finish label, requested output cap) for one call record."""
     request = (record.get("request") or {}).get("payload") or {}
     body = request.get("body") if isinstance(request.get("body"), dict) else request
-    cap = body.get("max_tokens") or body.get("max_output_tokens") or body.get(
-        "max_completion_tokens"
+    cap = (
+        body.get("max_tokens")
+        or body.get("max_output_tokens")
+        or body.get("max_completion_tokens")
     )
     response = record.get("response") or {}
     envelope = response.get("envelope") or {}
@@ -67,10 +69,18 @@ def _finish(record: dict[str, Any]) -> tuple[str, int | None]:
 
 def tally(run_dir: Path) -> list[dict[str, Any]]:
     counts: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(
-        lambda: {"calls": 0, "cap_cutoff": 0, "empty_output": 0, "transport_error": 0,
-                 "caps": set(), "labels": defaultdict(int)}
+        lambda: {
+            "calls": 0,
+            "cap_cutoff": 0,
+            "empty_output": 0,
+            "transport_error": 0,
+            "caps": set(),
+            "labels": defaultdict(int),
+        }
     )
-    for index in sorted(run_dir.glob("production_runs/*/*/llm_traces/trace_index.jsonl")):
+    for index in sorted(
+        run_dir.glob("production_runs/*/*/llm_traces/trace_index.jsonl")
+    ):
         trace_dir = index.parent
         for line in index.read_text(encoding="utf-8").splitlines():
             if not line.strip():

@@ -11,6 +11,7 @@ from pipeline.table_router import (
     _count_from_frequency,
     _field_header_match,
     _gene_symbol_tokens,
+    _implausible_cdna_reason,
     _infer_column_mapping_from_headers,
     _normalize_header,
     _normalize_protein,
@@ -2117,3 +2118,220 @@ def test_promoted_sheet_title_naming_a_gene_is_not_adopted_as_caption():
     table = enumerate_markdown_tables(text)[0]
     assert table.header_cells[0] == "Gene"  # promotion still happened
     assert table.caption is None  # but the gene-naming title is not adopted
+
+
+def _parse_single_table(text: str, gene: str) -> list[dict]:
+    (table,) = enumerate_markdown_tables(text)
+    mapping = _infer_column_mapping_from_headers(table, target_gene=gene)
+    assert mapping is not None
+    return parse_routed_table(table, mapping, gene)
+
+
+def _identities(variants: list[dict]) -> set[tuple]:
+    return {(v["cdna_notation"], v["protein_notation"]) for v in variants}
+
+
+# KCNQ1 PMID 19841300, Supplemental Table 2, as the PDF converter left it: the
+# column labels became prose above the block, a data row took the header slot,
+# and the Exon column fused onto each nucleotide change (exon 3 + "478 G>A" ->
+# "3478 G>A"). Intron rows kept their label in the gene cell instead.
+FUSED_EXON_COMPENDIUM = """\
+| KCNQ1          | 1217 C>A   | P73T   | Missense    | N-Terminal       | 1W    | Case         |
+| -------------- | ---------- | ------ | ----------- | ---------------- | ----- | ------------ |
+| KCNQ1          | 1328 G>A   | V110I  | Missense    | N-Terminal       | 1W    | Rare control |
+| KCNQ1 intron 2 | 477+5G>C   | M159sp | Splice site | S2 Domain        | 2W    | Case         |
+| KCNQ1          | 3478 G>A   | E160K  | Missense    | S2 Domain        | 1H    | Case         |
+| KCNQ1          | 71003 T>C  | F335L  | Missense    | S6               | 1B    | Rare control |
+| KCNQ1          | 151781 G>A | R594Q  | Missense    | C-terminus (SAD) | 3W>Un | Case         |
+"""
+
+
+def test_exon_fused_positions_are_not_emitted_as_cdna():
+    variants = _parse_single_table(FUSED_EXON_COMPENDIUM, "KCNQ1")
+
+    assert _identities(variants) == {
+        # 1328 is exon 1 + c.328: inside KCNQ1's coding sequence, so only the
+        # protein's codon (110, not 443) exposes it.
+        (None, "V110I"),
+        # A coding-anchored intronic change passes both checks.
+        ("c.477+5G>C", None),
+        # Past the 2,031-nt coding sequence as well as at the wrong codon.
+        (None, "E160K"),
+        (None, "F335L"),
+        (None, "R594Q"),
+    }
+    assert all(v["source_notation"] is None for v in variants)
+
+
+# KCNQ1 PMID 29925740: a per-patient roster continued across a page break, so
+# its first data row also sits in the header slot, but here the bare positions
+# are ordinary coding coordinates and every protein is at the implied codon.
+HEADERLESS_CODING_ROSTER = """\
+|   13 | M 7  | Syncope | Ex LQTS | − KCNQ1 | 674c>t   | S225L | S3/S4 | 4   |
+| ---- | ---- | ------- | ------- | ------- | -------- | ----- | ----- | --- |
+|   14 | M 5  | Syncope | Ex LQTS | − KCNQ1 | 719a>c   | H240P | S4    | 2.5 |
+|   15 | F 13 | Syncope | Ex LQTS | − KCNQ1 | 724 g>a  | D242N | S4/S5 | 5   |
+|   17 | F 13 | Syncope | Ex LQTS | − KCNQ1 | 749t>a   | L250H | S4/S5 | 6   |
+|   11 | F 10 | Syncope | Ex LQTS | − KCNQ1 | 605–2a>g | –     | S3    | 6   |
+"""
+
+
+def test_headerless_table_of_coding_positions_still_parses_as_cdna():
+    variants = _parse_single_table(HEADERLESS_CODING_ROSTER, "KCNQ1")
+
+    assert {(v["cdna_notation"].lower(), v["protein_notation"]) for v in variants} == {
+        ("c.719a>c", "H240P"),
+        ("c.724g>a", "D242N"),
+        ("c.749t>a", "L250H"),
+        ("c.605-2a>g", None),
+    }
+
+
+def test_bic_nucleotide_numbers_are_not_relabelled_as_hgvs_cdna():
+    """BRCA1 BIC numbering counts from the mRNA start, 119 nt before c.1.
+
+    PMID 11044645 prints ``300T>G`` beside ``Cys61Gly`` under "Nucleotide
+    change": prefixing ``c.`` would assert codon 100. The protein is kept, as
+    are a written HGVS ``c.`` and a BIC insertion routed to legacy notation.
+    """
+    text = """Table 2. BRCA1 sequence variants
+
+| Nucleotide change | Amino acid change | Carriers |
+| --- | --- | --- |
+| 300T>G | Cys61Gly | 3 |
+| c.181T>G | p.Cys61Gly | 2 |
+| 4956A>G | Ser1613Gly | 7 |
+| 5382insC | Q1756fs | 4 |
+"""
+    variants = _parse_single_table(text, "BRCA1")
+
+    assert {
+        (v["cdna_notation"], v["protein_notation"], v["legacy_notation"])
+        for v in variants
+    } == {
+        (None, "Cys61Gly", None),
+        ("c.181T>G", "p.Cys61Gly", None),
+        (None, "Ser1613Gly", None),
+        (None, "Q1756fs", "5382insC"),
+    }
+    # Refusing the label keeps the row and its count.
+    assert {v["protein_notation"]: v["patients"]["count"] for v in variants}[
+        "Cys61Gly"
+    ] == 3
+
+
+def test_gene_symbol_in_the_protein_slot_does_not_veto_a_coding_change():
+    """SCN5A PMID 22840528: the Gene column is read as the protein column.
+
+    ``SCN5A`` has the shape of a protein change (three letters, digit, letter),
+    but it names no residue, so there is no codon to disagree with and every
+    row keeps its coding change.
+    """
+    text = """Table 2 Summary of Brugada Syndrome-Associated Mutations
+
+| Patient # | Gene | Exon | Nucleotide Change | Mutation | Mutation Type | Location | Age, yrs | Sex |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | SCN5A | 2 | 80G>A | R27H | Missense | N-terminal | 8 | M |
+| 2 | SCN5A | 2 | 127C>T | R43X ⁎ | Nonsense | N-terminal | 19 | M |
+| 4 | SCN5A | 16 | 2466G>T | W822C ⁎ | Missense | DI-S4 | 24 | M |
+"""
+    variants = _parse_single_table(text, "SCN5A")
+
+    assert sorted(v["cdna_notation"] for v in variants) == [
+        "c.127C>T",
+        "c.2466G>T",
+        "c.80G>A",
+    ]
+
+
+def test_cdna_past_the_coding_sequence_is_refused_only_when_length_is_known():
+    """KCNE1 encodes 129 residues; c.1588C>T is another gene's row."""
+    text = """Table 1. Variant carriers
+
+| cDNA | Protein | Carriers |
+| --- | --- | --- |
+| c.1588C>T | Q530X | 2 |
+| c.253G>A | D85N | 5 |
+"""
+    assert _identities(_parse_single_table(text, "KCNE1")) == {
+        (None, "Q530X"),
+        ("c.253G>A", "D85N"),
+    }
+    # No protein length is registered for this symbol: the bound is skipped
+    # rather than guessed, so nothing is lost on a gene without metadata.
+    assert _identities(_parse_single_table(text, "GVFNOLENGTH1")) == {
+        ("c.1588C>T", "Q530X"),
+        ("c.253G>A", "D85N"),
+    }
+
+
+def test_implausible_cdna_reasons_are_independent():
+    kcnq1_bound = 2538  # 3 * (676 + 1) coding nt, with the isoform allowance
+
+    # Bound: any exonic position past the coding sequence, written or assumed.
+    assert (
+        _implausible_cdna_reason(
+            "c.71003T>C",
+            None,
+            coding_prefix_assumed=False,
+            max_position=kcnq1_bound,
+        )
+        == "beyond_coding_sequence"
+    )
+    # Range end points count; intronic offsets do not.
+    assert (
+        _implausible_cdna_reason(
+            "c.2435_24363del",
+            None,
+            coding_prefix_assumed=True,
+            max_position=kcnq1_bound,
+        )
+        == "beyond_coding_sequence"
+    )
+    assert (
+        _implausible_cdna_reason(
+            "c.1032+5000G>A",
+            None,
+            coding_prefix_assumed=True,
+            max_position=kcnq1_bound,
+        )
+        is None
+    )
+    # Codon: only for a position this parser prefixed itself.
+    assert (
+        _implausible_cdna_reason(
+            "c.1328G>A",
+            "V110I",
+            coding_prefix_assumed=True,
+            max_position=kcnq1_bound,
+        )
+        == "codon_disagrees_with_protein"
+    )
+    assert (
+        _implausible_cdna_reason(
+            "c.1328G>A",
+            "V110I",
+            coding_prefix_assumed=False,
+            max_position=kcnq1_bound,
+        )
+        is None
+    )
+    assert (
+        _implausible_cdna_reason(
+            "c.328G>A",
+            "p.Val110Ile",
+            coding_prefix_assumed=True,
+            max_position=None,
+        )
+        is None
+    )
+    # Indels shift the first changed residue, so they are not codon-checked.
+    assert (
+        _implausible_cdna_reason(
+            "c.1149insT",
+            "p.Arg380fs",
+            coding_prefix_assumed=True,
+            max_position=None,
+        )
+        is None
+    )
