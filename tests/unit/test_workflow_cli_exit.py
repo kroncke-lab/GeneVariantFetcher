@@ -15,9 +15,10 @@ def test_workflow_result_controls_cli_exit(monkeypatch, tmp_path, entrypoint, su
     result = {"success": success, "error": "abstract retrieval failed"}
     monkeypatch.setenv("MODEL_PROVIDER", "azure")
     monkeypatch.setenv("AZURE_AI_API_KEY", "offline-test-key")
+    monkeypatch.setenv("AZURE_AI_API_BASE", "https://offline.test/openai/v1")
+    monkeypatch.setenv("NCBI_EMAIL", "ci@ncbi.test")
     monkeypatch.setattr(cli, "initialize_runtime", lambda: None)
     monkeypatch.setattr(workflow, "initialize_runtime", lambda: None)
-    monkeypatch.setattr(cli, "has_llm_provider_key", lambda: True)
     monkeypatch.setattr(workflow, "has_llm_provider_key", lambda: True)
     monkeypatch.setattr(
         cli, "automated_variant_extraction_workflow", lambda **kw: result

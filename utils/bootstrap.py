@@ -16,6 +16,10 @@ LLM_PROVIDER_KEY_ENV_VARS = (
     "ANTHROPIC_API_KEY",
 )
 
+# The repo-root .env that initialize_runtime() loads. None loads no project
+# .env (the offline test suite sets this so no developer .env reaches a test).
+PROJECT_ENV_FILE: Optional[Path] = Path(__file__).resolve().parent.parent / ".env"
+
 _BOOTSTRAP_LOCK = threading.Lock()
 _BOOTSTRAPPED = False
 _logger = logging.getLogger(__name__)
@@ -41,9 +45,8 @@ def initialize_runtime(
         if _BOOTSTRAPPED:
             return
 
-        project_root = Path(__file__).resolve().parent.parent
-        primary_env = env_file or (project_root / ".env")
-        if primary_env.exists():
+        primary_env = env_file or PROJECT_ENV_FILE
+        if primary_env is not None and primary_env.exists():
             load_dotenv(primary_env, override=False)
 
         extra_env = os.getenv(extra_env_var)

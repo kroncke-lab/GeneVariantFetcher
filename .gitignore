@@ -80,6 +80,7 @@ results_*/
 # Claude Code session metadata (per-machine, do not commit)
 .claude/
 *.log
+*.pid
 pipeline.log
 *.db
 gene_variant_fetcher_gold_standard/adjudications/*.sqlite3

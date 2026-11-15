@@ -60,11 +60,13 @@ def read_delimited_keeping_rows(file_path: Path, sep: str) -> pd.DataFrame:
     file parses exactly as ``pd.read_csv`` would. The inferred index is kept
     as a leading ``Unnamed: 0`` column, and a file with some long rows is
     re-read with the header widened by ``Unnamed: N`` columns; the number of
-    long rows is logged.
+    long rows is logged. Any other parse error (a broken quote, say) is
+    raised unchanged, so callers fall back to the raw text as they always did.
     """
     try:
         df = pd.read_csv(file_path, sep=sep, dtype=str)
-    except pd.errors.ParserError:
+    except pd.errors.ParserError as exc:
+        parse_error = exc
         df = None
     if df is not None:
         if not isinstance(df.index, pd.RangeIndex):
@@ -79,6 +81,8 @@ def read_delimited_keeping_rows(file_path: Path, sep: str) -> pd.DataFrame:
     header = rows[lead] if rows else []
     width = max((len(row) for row in rows), default=0)
     long_rows = sum(1 for row in rows[lead + 1 :] if len(row) > len(header))
+    if not long_rows:
+        raise parse_error
     logger.warning(
         "%s: %d row(s) have more fields than the %d-column header; keeping "
         "them with %d extra column(s)",

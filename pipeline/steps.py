@@ -597,7 +597,9 @@ def fetch_pmids(
         disease_terms: Optional disease aliases for PubMed query expansion.
 
     Returns:
-        StepResult with PMIDs in data["pmids"]
+        StepResult with PMIDs in data["pmids"] and the queries that failed in
+        data["failed_queries"]. It fails when every PubMed query, or every
+        enabled source, failed; ``stats["queries_failed"]`` counts the rest.
     """
     from config.settings import get_settings
     from gene_literature.discovery import discover_pmids_for_gene
@@ -626,6 +628,19 @@ def fetch_pmids(
             disease_terms=disease_terms,
         )
 
+        failed = pmid_discovery.failed_queries
+        if failed:
+            logger.warning(
+                "Discovery for %s is incomplete: %d of %d queries failed and "
+                "contributed no PMIDs: %s",
+                gene_symbol,
+                len(failed),
+                pmid_discovery.queries_total,
+                "; ".join(
+                    f"{item['source']} {item['query'][:160]!r}: {item['error']}"
+                    for item in failed
+                ),
+            )
         return StepResult(
             success=True,
             stats={
@@ -634,8 +649,13 @@ def fetch_pmids(
                 "europepmc_count": len(pmid_discovery.europepmc_pmids),
                 "total_unique": len(pmid_discovery.combined_pmids),
                 "pmids_removed_by_cap": len(pmid_discovery.removed_by_cap),
+                "queries_total": pmid_discovery.queries_total,
+                "queries_failed": len(failed),
             },
-            data={"pmids": list(pmid_discovery.combined_pmids)},
+            data={
+                "pmids": list(pmid_discovery.combined_pmids),
+                "failed_queries": list(failed),
+            },
         )
 
     except Exception as e:
@@ -1982,6 +2002,7 @@ def extract_variants(
 
     extractor_local = threading.local()
     untitled_pmids: set[str] = set()
+    reused_untitled_pmids: set[str] = set()
     untitled_lock = threading.Lock()
 
     def paper_title(pmid: str, record_path: Optional[str | Path]) -> Optional[str]:
@@ -1991,6 +2012,37 @@ def extract_variants(
             with untitled_lock:
                 untitled_pmids.add(pmid)
         return title
+
+    def reuse_with_title(
+        existing: ExtractionResult,
+        output_file: Path,
+        pmid: str,
+        record_path: Optional[str | Path],
+    ) -> ExtractionResult:
+        """Give a reused extraction the PubMed title this run holds.
+
+        The saved title is replaced in place. An extraction made without that
+        title (``paper_title_supplied`` missing or false) is also counted: its
+        title-derived counts need a re-extraction, which reuse never does.
+        """
+        data = existing.extracted_data
+        title = abstract_record_title(record_path)
+        if not title or not isinstance(data, dict):
+            return existing
+        metadata = data.get("extraction_metadata")
+        if not (isinstance(metadata, dict) and metadata.get("paper_title_supplied")):
+            with untitled_lock:
+                reused_untitled_pmids.add(pmid)
+        saved = data.get("paper_metadata")
+        if isinstance(saved, dict) and saved.get("title") == title:
+            return existing
+        _stamp_paper_title(data, title)
+        try:
+            with open(output_file, "w") as f:
+                json.dump(data, f, indent=2)
+        except OSError as exc:
+            logger.warning("Could not save the PubMed title for PMID %s: %s", pmid, exc)
+        return existing
 
     def get_extractor() -> ExpertExtractor:
         """Get a thread-local extractor to avoid shared mutable model state."""
@@ -2120,7 +2172,11 @@ def extract_variants(
                     fingerprint=fingerprint,
                 )
                 if existing is not None:
-                    return (existing, None)
+                    record_path = (abstract_records or {}).get(pmid)
+                    return (
+                        reuse_with_title(existing, output_file, pmid, record_path),
+                        None,
+                    )
 
             content = md_file.read_text(encoding="utf-8")
             title = paper_title(pmid, (abstract_records or {}).get(pmid))
@@ -2143,6 +2199,7 @@ def extract_variants(
                     md["source_type"] = "fulltext"
                     md["abstract_only"] = False
                     md["model_used"] = result.model_used
+                    md["paper_title_supplied"] = title is not None
                     _stamp_paper_title(result.extracted_data, title)
                 from pipeline.target_gene_specificity import (
                     apply_target_gene_specificity,
@@ -2186,7 +2243,10 @@ def extract_variants(
                     fingerprint=fingerprint,
                 )
                 if existing is not None:
-                    return (existing, None)
+                    return (
+                        reuse_with_title(existing, output_file, pmid, record_path),
+                        None,
+                    )
 
             with open(record_file, "r", encoding="utf-8") as f:
                 record = json.load(f)
@@ -2213,6 +2273,7 @@ def extract_variants(
                     md["source_type"] = "abstract_only"
                     md["abstract_only"] = True
                     md["model_used"] = result.model_used
+                    md["paper_title_supplied"] = title is not None
                     _stamp_paper_title(result.extracted_data, title)
                 from pipeline.target_gene_specificity import (
                     apply_target_gene_specificity,
@@ -2429,6 +2490,17 @@ def extract_variants(
             len(untitled),
             ", ".join(untitled[:25]),
             ", ..." if len(untitled) > 25 else "",
+        )
+    if reused_untitled_pmids:
+        stale = sorted(reused_untitled_pmids, key=lambda pmid: (len(pmid), pmid))
+        logger.warning(
+            "%d reused extraction(s) were made without the PubMed title this run "
+            "holds: their saved title is now the PubMed title, but title-derived "
+            "counts (the title-ascertainment tier) need a re-extraction of these "
+            "PMIDs, e.g. scripts/refresh_run_db.py --pmids-file. PMIDs: %s%s",
+            len(stale),
+            ", ".join(stale[:25]),
+            ", ..." if len(stale) > 25 else "",
         )
 
     if initial_failures:

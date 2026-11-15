@@ -75,6 +75,13 @@ def test_figure_counts_tolerates_junk():
         assert figure_counts(notes) == {}
 
 
+@pytest.mark.parametrize("context", [5, True, ["pedigree"], {"kind": "pedigree"}])
+def test_a_context_that_is_not_text_fails_closed(context):
+    """A description the reader did not write as text yields nothing, no error."""
+    assert not figure_context_is_patient_level(context)
+    assert figure_counts(json.dumps({"carriers": 4, "context": context})) == {}
+
+
 def test_figure_counts_rejects_non_integers():
     notes = json.dumps(
         {"carriers": "13", "affected": 2.5, "unaffected": True, "context": "pedigree"}
@@ -271,6 +278,24 @@ def test_apply_is_idempotent(tmp_path):
     second_summary = apply_count_repair(db)
     assert second_summary["rows_changed"] == 0
     assert _counts(db) == first
+
+
+def test_one_unreadable_figure_note_does_not_stop_the_pass(tmp_path):
+    db = _db(
+        tmp_path,
+        [
+            {"layer": "figure", "notes": json.dumps({"carriers": 4, "context": 5})},
+            {
+                "layer": "figure",
+                "notes": json.dumps({"carriers": 7, "context": "pedigree"}),
+            },
+        ],
+    )
+
+    summary = apply_count_repair(db)
+
+    assert summary["rows_changed"] == 1
+    assert _counts(db) == [(None, None, None), (7, None, None)]
 
 
 def test_dry_run_changes_nothing(tmp_path):

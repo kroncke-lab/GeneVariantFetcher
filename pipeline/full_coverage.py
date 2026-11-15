@@ -44,6 +44,27 @@ def _distinct_variants(db: Path) -> int:
         con.close()
 
 
+def _batch_import_was_partial(run_dir: Path) -> bool:
+    """True when a batch finished but some extraction files failed to import.
+
+    ``run_priority_extraction.py`` exits nonzero for a partial import, for a
+    crashed import and for a failed extraction. Only the first leaves a
+    database that further batches can extend.
+    """
+    try:
+        manifest = json.loads(
+            (run_dir / "run_manifest.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return False
+    if not isinstance(manifest, dict):
+        return False
+    if manifest.get("status") != "priority_extraction_incomplete":
+        return False
+    stats = manifest.get("statistics")
+    return not (isinstance(stats, dict) and stats.get("migration_error"))
+
+
 def run_walk_to_taper(
     gene: str,
     run_dir: Path,
@@ -103,6 +124,7 @@ def run_walk_to_taper(
             triage_mode,
         ]
         rc = subprocess.run(cmd, cwd=str(ROOT), env=env).returncode
+        import_incomplete = rc != 0 and _batch_import_was_partial(run_dir)
         batches += 1
         now = _distinct_variants(db)
         dv = now - prev
@@ -111,6 +133,7 @@ def run_walk_to_taper(
                 "offset": offset,
                 "top_n": step,
                 "returncode": rc,
+                "import_incomplete": import_incomplete,
                 "new_distinct_variants": dv,
                 "distinct_variants": now,
             }
@@ -123,7 +146,13 @@ def run_walk_to_taper(
                 dv,
                 now,
             )
-        if rc != 0:
+        if import_incomplete and logger:
+            logger.warning(
+                "full-coverage walk: batch at offset %d imported incompletely; "
+                "continuing with the next batch",
+                offset,
+            )
+        if rc != 0 and not import_incomplete:
             if logger:
                 logger.warning(
                     "full-coverage walk: batch rc=%d at offset %d; stopping",

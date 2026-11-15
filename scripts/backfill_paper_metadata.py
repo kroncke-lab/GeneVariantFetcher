@@ -6,6 +6,7 @@ the columns the local caches don't carry (mainly doi / pmc_id).
 Local sources (no network, no LLM):
   * abstract_json/{pmid}.json (in run dirs)        -> authors[0], journal, year
   * corpus/<GENE>/<PMID>/{pmid}_artifacts.json     -> doi, pmcid
+    (the corpus is GVF_CORPUS_DIR when set)
 
 Optional network fallback (``--fetch-missing``):
   * PubMed ESummary for bibliographic columns still missing after the local pass.
@@ -246,12 +247,16 @@ def run_backfill(
     max_fetch: Optional[int] = None,
 ) -> Dict[str, Dict[str, int]]:
     """Backfill one or more DBs. Reusable entry point (also called from gvf-run)."""
-    # Both defaults are repo-root *guesses*, so they go through the same guard as
-    # every other local-data fallback. Unguarded, an offline test that never passes
-    # `corpus` walks the developer's real corpus — now an external volume — and
-    # read_text()s every artifacts.json in it.
-    if corpus is None and not local_data_discovery_disabled():
-        corpus = REPO / "corpus"
+    # The corpus default is the run's corpus: GVF_CORPUS_DIR when set, else the
+    # <repo>/corpus guess, which `_resolve_corpus_dir` skips while local-data
+    # discovery is disabled. The roots default is a repo-root guess under the same
+    # guard. Unguarded, an offline test that never passes `corpus` walks the
+    # developer's real corpus — now an external volume — and read_text()s every
+    # artifacts.json in it.
+    if corpus is None:
+        from pipeline.steps import _resolve_corpus_dir
+
+        corpus = _resolve_corpus_dir()
     if roots is None:
         roots = (
             []
@@ -295,8 +300,8 @@ def main() -> int:
     )
     ap.add_argument(
         "--corpus",
-        default=str(REPO / "corpus"),
-        help="Corpus dir (artifacts.json source).",
+        default=None,
+        help="Corpus dir (artifacts.json source; default: GVF_CORPUS_DIR, else <repo>/corpus).",
     )
     ap.add_argument(
         "--roots",
@@ -319,7 +324,7 @@ def main() -> int:
 
     results = run_backfill(
         args.db,
-        corpus=Path(args.corpus).expanduser(),
+        corpus=Path(args.corpus).expanduser() if args.corpus else None,
         roots=[REPO / r for r in args.roots],
         fetch_missing=args.fetch_missing,
         email=args.email,

@@ -21,6 +21,7 @@ from pipeline.table_router import (
     parse_routed_table,
     parse_router_response,
 )
+from utils.gene_metadata import max_cdna_position
 
 
 SAMPLE_PAPER = """# Title
@@ -2244,6 +2245,34 @@ def test_gene_symbol_in_the_protein_slot_does_not_veto_a_coding_change():
     ]
 
 
+def test_codon_check_only_compares_an_allele_with_its_own_protein():
+    """Multi-allele cells veto a coding change only when they pair one-to-one.
+
+    Row 1 lists two alleles beside one protein: broadcasting ``M344I`` onto
+    ``1501C>T`` (codon 501) must not delete that second allele. Row 2 lists a
+    placeholder protein that normalization drops, so ``V110I`` would shift onto
+    ``253G>A`` (codon 85). Row 3 pairs two alleles with two proteins, so the
+    fused-looking ``1328G>A`` beside ``V110I`` is still refused.
+    """
+    text = """Table 1. KCNQ1 variants
+
+| Nucleotide change | Amino acid change | Carriers |
+| --- | --- | --- |
+| 1032G>A; 1501C>T | M344I | 2 |
+| 253G>A; 328G>A | -; V110I | 3 |
+| 1328G>A; 760G>A | V110I; V254M | 4 |
+"""
+    variants = _parse_single_table(text, "KCNQ1")
+    cdna_by_row = {}
+    for variant in variants:
+        row = variant["source_location"].rsplit("row ", 1)[1].split()[0]
+        cdna_by_row.setdefault(row, set()).add(variant["cdna_notation"])
+
+    assert cdna_by_row["1"] == {"c.1032G>A", "c.1501C>T"}
+    assert cdna_by_row["2"] == {"c.253G>A", "c.328G>A"}
+    assert cdna_by_row["3"] == {None, "c.760G>A"}
+
+
 def test_cdna_past_the_coding_sequence_is_refused_only_when_length_is_known():
     """KCNE1 encodes 129 residues; c.1588C>T is another gene's row."""
     text = """Table 1. Variant carriers
@@ -2266,8 +2295,18 @@ def test_cdna_past_the_coding_sequence_is_refused_only_when_length_is_known():
 
 
 def test_implausible_cdna_reasons_are_independent():
-    kcnq1_bound = 2538  # 3 * (676 + 1) coding nt, with the isoform allowance
+    kcnq1_bound = max_cdna_position("KCNQ1")
 
+    # The canonical stop codon (c.2029-c.2031 of 676 residues) is inside it.
+    assert (
+        _implausible_cdna_reason(
+            "c.2031A>G",
+            None,
+            coding_prefix_assumed=True,
+            max_position=kcnq1_bound,
+        )
+        is None
+    )
     # Bound: any exonic position past the coding sequence, written or assumed.
     assert (
         _implausible_cdna_reason(

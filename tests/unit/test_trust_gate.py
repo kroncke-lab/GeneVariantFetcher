@@ -3,6 +3,8 @@
 import json
 import sqlite3
 
+import pytest
+
 from harvesting.migrate_to_sqlite import create_database_schema
 from pipeline import trust_gate
 from pipeline.trust_gate import apply_trust_gate, decide_tier, evaluate_fact
@@ -117,11 +119,24 @@ def test_multiple_reasons_accumulate():
 
 
 def test_rule_version_is_stable_and_tagged():
-    # tg6 lets code-parsed labelled table facts outrank the median heuristic.
-    # The prefix is bumped deliberately so stored facts pin that decision.
+    # tg7 masks observations the somatic-versus-germline check labelled
+    # tumour-only; tg8 trusts a corroborated figure fill only with a valid audit
+    # record. The prefix is bumped deliberately so stored facts pin those
+    # decisions.
     version = trust_gate.rule_version()
-    assert version.startswith("tg6-")
+    assert version.startswith("tg8-")
     assert version == trust_gate.rule_version()
+
+
+def test_tumour_only_observation_masks_every_count_field():
+    counts = {"carriers": 4, "affected": 3, "unaffected": 1}
+    assert evaluate_fact(counts, origin_label="somatic") == ["somatic_observation"]
+    assert trust_gate._fields_masked_by("somatic_observation") == (
+        trust_gate.COUNT_TRUST_FIELDS
+    )
+    # Every other label is a flag only, and an absent label changes nothing.
+    for label in ("ambiguous", "germline", "unknown", None):
+        assert evaluate_fact(counts, origin_label=label) == []
 
 
 def test_recovered_count_without_per_variant_role_is_quarantined():
@@ -269,7 +284,7 @@ def test_apply_trust_gate_soft_quarantines_and_preserves_counts(tmp_path):
     assert stats["trusted"] == 1
     assert stats["quarantine"] == 1
     assert stats["by_reason"].get("population_count") == 1
-    assert stats["rule_version"].startswith("tg6-")
+    assert stats["rule_version"].startswith("tg8-")
 
     conn = sqlite3.connect(db)
     try:
@@ -605,3 +620,87 @@ def test_implied_unaffected_zero_masks_only_unaffected_field(tmp_path):
     assert field_trust["total_carriers"] == "trusted"
     # Raw counts are never mutated.
     assert affected == 12 and unaffected == 0
+
+
+def _figure_provenance(**corroboration):
+    """Carriers, affected and unaffected all filled from a figure."""
+    provenance = {
+        "carriers_source": "figure_count_repair",
+        "affected_source": "figure_count_repair",
+        "unaffected_source": "figure_count_repair",
+    }
+    for field, record in corroboration.items():
+        provenance[f"{field}_source"] = "figure_count_corroborated"
+        provenance[f"{field}_corroboration"] = record
+    return provenance
+
+
+_FIGURE_COUNTS = {"carriers": 4, "affected": 2, "unaffected": 1}
+
+
+def test_corroborated_figure_fill_is_trusted_field_by_field():
+    reasons = evaluate_fact(
+        _FIGURE_COUNTS,
+        provenance=_figure_provenance(
+            carriers={
+                "status": "corroborated",
+                "rule": "same_count_in_text",
+                "quote": "Four carriers of p.Arg835Gln were identified.",
+            },
+            affected={
+                "status": "corroborated",
+                "rule": "pedigree_partition_text_carriers",
+                "quote": "Four carriers of p.Arg835Gln were identified.",
+            },
+        ),
+    )
+
+    assert reasons == ["figure_count_unverified:unaffected"]
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        None,
+        {"status": "corroborated", "rule": "same_count_in_text", "quote": "  "},
+        {
+            "status": "corroborated",
+            "rule": "pedigree_partition_text_carriers",
+            "quote": "Four carriers were identified.",
+        },
+        {
+            "status": "uncorroborated",
+            "rule": "same_count_in_text",
+            "quote": "Four carriers were identified.",
+        },
+        {"status": "corroborated", "rule": "made_up", "quote": "Four carriers."},
+    ],
+    ids=[
+        "no-record",
+        "no-quote",
+        "partition-rule-on-carriers",
+        "uncorroborated",
+        "unknown-rule",
+    ],
+)
+def test_corroborated_label_without_a_valid_audit_stays_masked(record):
+    provenance = _figure_provenance()
+    provenance["carriers_source"] = "figure_count_corroborated"
+    if record is not None:
+        provenance["carriers_corroboration"] = record
+
+    reasons = evaluate_fact(_FIGURE_COUNTS, provenance=provenance)
+
+    assert "figure_count_unverified:total_carriers" in reasons
+
+
+def test_figure_corroboration_constants_match_count_repair():
+    from pipeline import count_repair
+
+    assert (
+        trust_gate.FIGURE_CORROBORATED_SOURCE == count_repair.FIGURE_CORROBORATED_SOURCE
+    )
+    assert set(trust_gate.FIGURE_CORROBORATION_RULES) == {
+        count_repair.RULE_SAME_COUNT_IN_TEXT,
+        count_repair.RULE_PEDIGREE_PARTITION,
+    }

@@ -35,6 +35,12 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from pipeline.phenotype_cells import (
+    EXPLICIT_UNAFFECTED_HEADER_KEYS,
+    is_diagnosis_age_header,
+    is_non_phenotype_subject_header,
+    row_phenotype_status,
+)
 from utils.gene_metadata import (
     gene_alias_regex,
     get_gene_aliases,
@@ -366,13 +372,19 @@ _HEADER_FIELD_KEYWORDS = {
         "brs",
         "disease",
     ),
-    "unaffected": (
-        "unaffected",
-        "asymptomatic",
-        "control",
-        "healthy",
-        "normal",
-        "nonaffected",
+    # Matched before "affected", so "Not affected" is never an affected column.
+    "unaffected": tuple(
+        dict.fromkeys(
+            (
+                "unaffected",
+                "asymptomatic",
+                "control",
+                "healthy",
+                "normal",
+                "nonaffected",
+                *EXPLICIT_UNAFFECTED_HEADER_KEYS,
+            )
+        )
     ),
     "uncertain": ("uncertain", "unknown", "equivocal", "borderline", "ambiguous"),
     "phenotype": ("phenotype", "diagnosis", "clinical", "symptom"),
@@ -515,76 +527,6 @@ _CLINICAL_MEASURE_TOKENS = (
     "relative",
     "year",
 )
-
-# Clinical status read out of free text, split by how much the wording can carry.
-#
-# The unambiguous set states the carrier's phenotype and nothing else, so it may
-# match anywhere inside a clinical cell — "asymptomatic LQT2 carrier" is how
-# papers write genotype-positive/phenotype-negative, and that row is the
-# non-penetrance signal this database exists to capture, so the disease token
-# must not outrank it.
-_UNAFFECTED_CLINICAL_RE = re.compile(
-    r"\b(unaffected|asymptomatic|no symptoms?)\b",
-    re.IGNORECASE,
-)
-# The ambiguous set is ordinary assay and cohort English: "normal trafficking",
-# "control-like kinetics", "normal current density". A substring match on these
-# used to be enough to record a confirmed unaffected carrier, so a proband whose
-# phenotype cell said "aborted cardiac arrest" was stored as affected=0,
-# unaffected=1. They are only believed as the *entire* clinical cell.
-_UNAFFECTED_WHOLE_CELL_RE = re.compile(
-    r"^(unaffected|asymptomatic|control|controls|healthy|normal|"
-    r"no symptoms?|none|negative)$",
-    re.IGNORECASE,
-)
-_UNINFORMATIVE_PHENOTYPE_RE = re.compile(
-    r"\b(unknown|uncertain|not reported|n/?a)\b", re.IGNORECASE
-)
-# A negated finding ("normal ECG, no syncope", "without arrhythmia") describes a
-# carrier who was assessed and found well, but the wording is a denied symptom
-# rather than a status term, so it does not reach the unaffected lexicon above.
-# Naming it affected because the cell mentions a condition would invent the
-# opposite partition, and enumerating every symptom that can be negated is not a
-# rule anyone can keep correct. Such a cell yields null, which is honest.
-# The negator must be followed by a word, so an ordinal ("Patient No. 3") is not
-# read as a denial.
-_NEGATED_FINDING_RE = re.compile(
-    r"\b(?:no|without|free\s+of|denies|negative\s+for)\s+[a-z]|\bnone\b",
-    re.IGNORECASE,
-)
-
-
-def _phenotype_says_unaffected(phenotype: Optional[str]) -> bool:
-    """Whether the phenotype cell states the carrier had no disease phenotype.
-
-    Checked before the affirmative-condition branch on purpose: an unambiguous
-    status wins over a disease token in the same cell, because "asymptomatic
-    LQT2 carrier" is a genotype-positive/phenotype-negative row, not an affected
-    one. Silence is never read as unaffected — an empty or unmapped cell leaves
-    both partitions null.
-    """
-    text = (phenotype or "").strip()
-    if not text:
-        return False
-    return bool(
-        _UNAFFECTED_CLINICAL_RE.search(text) or _UNAFFECTED_WHOLE_CELL_RE.match(text)
-    )
-
-
-def _phenotype_names_a_condition(phenotype: Optional[str]) -> bool:
-    """Whether the phenotype cell affirmatively names a condition.
-
-    Runs only after ``_phenotype_says_unaffected`` has declined, so a cell that
-    both denies findings and names a condition ("normal ECG, no syncope") is
-    left null rather than counted as an affected carrier.
-    """
-    text = (phenotype or "").strip()
-    if not text or not re.search(r"[A-Za-z]", text):
-        return False
-    if _UNINFORMATIVE_PHENOTYPE_RE.search(text) or _NEGATED_FINDING_RE.search(text):
-        return False
-    return True
-
 
 # Caption can also be embedded as the first cell of the header row, e.g.
 #   | Table S3: rare variants ... | ... |
@@ -2034,6 +1976,9 @@ def _implausible_cdna_reason(
       that still fall inside the coding sequence (``1328 G>A`` beside
       ``V110I``). A ``c.`` the paper wrote itself is left to the bound: its
       coordinate system is the source's claim, not this parser's guess.
+
+    Pass ``protein`` only when it is this allele's own change (the cells pair
+    one-to-one); with ``None`` only the bound applies.
     """
     bases = [int(value) for value in _CDNA_BASE_POSITION_RE.findall(cdna)]
     if max_position and bases and max(bases) > max_position:
@@ -3145,6 +3090,57 @@ def _read_count_cell(
     return value
 
 
+# Header words that name the carrier's phenotype itself. A bare "clinical"
+# does not: "Clinically relevant", "Clinical course" and "Clinical criteria"
+# are not this carrier's phenotype, so they never stand in for a skipped column.
+_PHENOTYPE_NAMING_KEYWORDS = (
+    "phenotyp",
+    "diagnos",
+    "symptom",
+    "presentation",
+    "manifestation",
+    "feature",
+    "finding",
+)
+
+
+def _phenotype_reading_column(
+    table: MarkdownTable, mapped_idx: Optional[int]
+) -> Optional[int]:
+    """The column whose cells phenotype a one-carrier row, or None.
+
+    The mapped phenotype column when it is about this carrier. When it is about
+    someone or something else (a parent's phenotype, a genetic test, a variant
+    classification, a bare age), the first other column that names the
+    phenotype, a diagnosis, symptoms, the presentation, manifestations, features
+    or findings and is about this carrier; failing that, a column dating the
+    carrier's diagnosis of a named condition; failing that, None rather than a
+    column chosen for a bare "clinical". No mapped column means no reading.
+    """
+    headers = table.header_cells
+    if mapped_idx is None or not 0 <= mapped_idx < len(headers):
+        return None
+    mapped = headers[mapped_idx]
+    if not is_non_phenotype_subject_header(mapped) and not is_diagnosis_age_header(
+        mapped
+    ):
+        return mapped_idx
+    for idx, header in enumerate(headers):
+        if (
+            any(
+                keyword in _normalize_header(header)
+                for keyword in _PHENOTYPE_NAMING_KEYWORDS
+            )
+            and not is_non_phenotype_subject_header(header)
+            and not is_diagnosis_age_header(header)
+        ):
+            return idx
+    return next(
+        (idx for idx, header in enumerate(headers) if is_diagnosis_age_header(header)),
+        None,
+    )
+
+
 def parse_routed_table(
     table: MarkdownTable, mapping: Dict[str, int], gene_symbol: str
 ) -> List[Dict[str, Any]]:
@@ -3171,6 +3167,10 @@ def parse_routed_table(
     )
     unc_idx = _usable_count_index(table, mapping.get("uncertain"), normalized_headers)
     pheno_idx = mapping.get("phenotype")
+    phenotype_idx = _phenotype_reading_column(table, pheno_idx)
+    phenotype_header = (
+        table.header_cells[phenotype_idx] if phenotype_idx is not None else ""
+    )
     clin_idx = mapping.get("clinical_significance")
     # Retain explicitly labelled alternative count columns (for example
     # training/final or two registry views) as source cells. They are not
@@ -3361,21 +3361,28 @@ def parse_routed_table(
         affected = _read_count_cell(table, aff_idx, cell)
         unaffected = _read_count_cell(table, unaff_idx, cell)
         uncertain = _read_count_cell(table, unc_idx, cell)
-        phenotype = cell(pheno_idx)
+        phenotype = cell(phenotype_idx)
         clinical = cell(clin_idx)
 
         # A carrier/patient total does not establish either phenotype partition.
-        # Only the mapped phenotype cell can populate one. Reading clinical
-        # status out of the whole row let an unrelated functional-effect cell
-        # ("normal trafficking", "control-like kinetics") record a symptomatic
-        # proband as a confirmed unaffected carrier. `clinical` is deliberately
-        # not consulted: `clinical_significance` is the variant's pathogenicity
-        # call, not the carrier's phenotype.
-        if total is not None and affected is None and unaffected is None:
-            if infer_one_carrier and _phenotype_says_unaffected(phenotype):
+        # Only the row's phenotype cell (``_phenotype_reading_column``) can
+        # populate one. Reading clinical status out of the whole row let an
+        # unrelated functional-effect cell ("normal trafficking", "control-like
+        # kinetics") record a symptomatic proband as a confirmed unaffected
+        # carrier. `clinical` is deliberately not consulted:
+        # `clinical_significance` is the variant's pathogenicity call, not the
+        # carrier's phenotype.
+        if (
+            infer_one_carrier
+            and total is not None
+            and affected is None
+            and unaffected is None
+        ):
+            status = row_phenotype_status([(phenotype_header, phenotype or "")])
+            if status == "unaffected":
                 affected = 0
                 unaffected = total
-            elif infer_one_carrier and _phenotype_names_a_condition(phenotype):
+            elif status == "affected":
                 affected = total
 
         # If we have affected + unaffected but no total, derive it.
@@ -3402,6 +3409,18 @@ def parse_routed_table(
             total = affected
             carrier_idx = aff_idx
             case_series = True
+
+        # The codon check below may only compare an allele with its own protein.
+        # Parallel cells pair by position only when every part of both cells
+        # parsed: one protein broadcast across several nucleotide changes, or a
+        # placeholder ("-") dropped from the protein cell, leaves the pairing
+        # unknown, and an unknown pairing must never delete a nucleotide change.
+        alleles_pair_one_to_one = (
+            len(cdna_identities)
+            == len(protein_values)
+            == len(_split_variant_cell(cell(cdna_idx)))
+            == len(_split_variant_cell(cell(protein_idx)))
+        )
 
         n_variants = max(len(cdna_identities), len(protein_values), 1)
         for variant_idx in range(n_variants):
@@ -3430,7 +3449,7 @@ def parse_routed_table(
             # Never convert the number into another coordinate system.
             if cdna and _implausible_cdna_reason(
                 cdna,
-                protein,
+                protein if alleles_pair_one_to_one else None,
                 coding_prefix_assumed=bool(cdna_identity.get("coding_prefix_assumed")),
                 max_position=max_coding_position,
             ):

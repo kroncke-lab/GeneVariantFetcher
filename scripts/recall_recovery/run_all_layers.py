@@ -8,7 +8,10 @@ runs and writes progression/QC artifacts.
   0. baseline    — score the DB as-is (after main extraction + migration)
   1. clinvar     — ingest ClinVar variants citing PMIDs already in the DB
   2. pubtator    — ingest NCBI PubTator3 mutations for PMIDs already in the DB
-  3. figures     — vision-LLM figure reader over every PMID with images on disk
+  3. figures     — vision-LLM figure reader over every PMID with images on disk;
+                   with ``EXTRACT_PEDIGREES`` on, pedigree-captioned images go to
+                   the pedigree roster reader instead (``--pedigrees``). A
+                   harvest with no figure images is a successful empty pass.
   4. v12_merge   — OPT-IN ONLY (``--with-v12 PATH``): copy variants from an
                    older manually-curated DB. Refuses by default because the
                    v12 baseline was only ever produced for KCNH2 and is NOT
@@ -52,6 +55,8 @@ from pathlib import Path
 from typing import Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 logger = logging.getLogger("run_all_layers")
 
@@ -185,6 +190,23 @@ def run_pubtator(gene: str, db: Path, gold: Optional[Path], pmid_source: str) ->
         return {"added": None}
 
 
+def _pedigree_lane_enabled() -> bool:
+    """Whether ``EXTRACT_PEDIGREES`` sends pedigree figures to the roster reader.
+
+    Reads the validated setting; falls back to the raw variable (default off)
+    only when settings cannot be constructed, so an unrelated invalid setting
+    cannot switch a paid vision lane on.
+    """
+    try:
+        from config.settings import get_settings
+
+        return bool(get_settings().extract_pedigrees)
+    except Exception:  # noqa: BLE001 - fall back to the raw flag
+        from utils.env_utils import get_env_bool
+
+        return get_env_bool("EXTRACT_PEDIGREES", False)
+
+
 def run_figures(gene: str, db: Path, pmc_dir: Optional[Path], out: Path) -> dict:
     if not pmc_dir or not pmc_dir.is_dir():
         logger.warning("Skipping figures layer — pmc_dir missing: %s", pmc_dir)
@@ -203,6 +225,8 @@ def run_figures(gene: str, db: Path, pmc_dir: Optional[Path], out: Path) -> dict
         "--db",
         str(db),
     ]
+    if _pedigree_lane_enabled():
+        cmd.append("--pedigrees")
     logger.info("figures → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     logger.debug("stdout (tail): %s", result.stdout[-600:])

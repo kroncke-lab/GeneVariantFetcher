@@ -21,10 +21,10 @@ console script is missing.
 
 Check dependency compatibility with `.venv/bin/python -m pip check`, or
 `uv pip check --python .venv/bin/python` in a uv environment without pip.
-Do not print API keys while checking configuration. `MODEL_PROVIDER` selects
-the provider; a credential alone does not. Set `MODEL_PROVIDER=azure` with the
-Azure credentials for this workstation's preferred route. Explicit per-stage
-model overrides still win; the shipped unset-provider default is Anthropic.
+Do not print API keys while checking configuration. An explicit
+`MODEL_PROVIDER` wins; unset, the only configured key selects its provider,
+else Anthropic. Set `MODEL_PROVIDER=azure` with the Azure credentials for this
+workstation's preferred route. Explicit per-stage model overrides still win.
 
 Compile only tracked Python files, avoiding virtual environments and paper data:
 

@@ -37,8 +37,9 @@ python scripts/acquisition_ev/predict_yield.py --email you@example.com
 # --genes KCNH2,SCN5A to subset;  --refresh to ignore the abstract cache
 ```
 
-Artifacts: `eval_output/metrics.json`, `eval_output/per_paper_scores.csv`. Exit code
-is 0 when the score beats the noise thresholds, 2 otherwise.
+Artifacts: `eval_output/metrics.json` and `eval_output/per_paper_scores.csv`,
+written beside the script on each run and not tracked by Git. Exit code is 0
+when the score beats the noise thresholds, 2 otherwise.
 
 ## Result on the cardiac ion-channel gold standards (n=1502)
 

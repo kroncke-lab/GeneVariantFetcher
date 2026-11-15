@@ -9,7 +9,10 @@ from types import SimpleNamespace
 import pytest
 
 from config.settings import ANTHROPIC_HAIKU_MODEL_ID
-from gene_literature.llm_relevance import BaseLLMRelevanceChecker, RelevanceChecker
+from gene_literature.llm_relevance import (
+    BaseLLMRelevanceChecker,
+    SynonymRelevanceChecker,
+)
 from utils.llm_trace import (
     TRACE_INDEX_NAME,
     TRACE_MANIFEST_NAME,
@@ -46,7 +49,7 @@ def _reset_trace_configuration():
 
 
 def test_direct_anthropic_relevance_uses_the_central_active_haiku_model():
-    checker = RelevanceChecker(api_key="fixture-key")
+    checker = SynonymRelevanceChecker(api_key="fixture-key")
 
     assert BaseLLMRelevanceChecker.DEFAULT_MODEL == ANTHROPIC_HAIKU_MODEL_ID
     assert checker.model == ANTHROPIC_HAIKU_MODEL_ID
@@ -160,14 +163,13 @@ def test_direct_anthropic_relevance_call_and_decision_are_traced(tmp_path: Path)
         seen_request.update(request)
         return message
 
-    checker = RelevanceChecker(api_key="fixture-key", model="claude-fixture")
+    checker = SynonymRelevanceChecker(api_key="fixture-key", model="claude-fixture")
     checker._client = SimpleNamespace(messages=SimpleNamespace(create=create_message))
 
-    decision = checker.check_relevance(
+    decision = checker.check_synonym_relevance(
         gene_name="SCN5A",
-        title="Expression-only study",
-        abstract="No patient variants were studied.",
-        pmid="12345678",
+        synonym="sodium channel protein",
+        source="other_designation",
     )
 
     assert decision.is_relevant is False
@@ -184,7 +186,8 @@ def test_direct_anthropic_relevance_call_and_decision_are_traced(tmp_path: Path)
         record for record in records if record["record_type"] == "decision_event"
     )
     assert (
-        "Expression-only study" in call["request"]["payload"]["messages"][0]["content"]
+        "Synonym candidate: sodium channel protein"
+        in call["request"]["payload"]["messages"][0]["content"]
     )
     assert call["response"]["envelope"]["content"][0]["text"] == response_text
     assert final["event"]["data"]["is_relevant"] is False

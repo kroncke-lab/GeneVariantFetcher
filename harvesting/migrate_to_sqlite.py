@@ -271,11 +271,17 @@ def infer_source_layer(variant_data: Dict[str, Any]) -> str:
 
 
 def normalize_affected_status(status: Any) -> Optional[str]:
-    """Normalize extracted individual status values to the SQLite enum."""
+    """Normalize extracted individual status values to the SQLite enum.
+
+    Only a closed list of labels maps to ``affected`` or ``unaffected``; every
+    other label, however close, is ``uncertain``. The unaffected list beyond
+    the single words holds only phrases that state the carrier does not have
+    the phenotype ("not affected", "phenotype-negative", "healthy carrier").
+    """
 
     if status is None:
         return None
-    text = str(status).strip().lower()
+    text = re.sub(r"[\s_]+", " ", str(status).strip().lower()).rstrip(" .")
     if not text:
         return None
     if text in {"affected", "case", "symptomatic", "diseased", "patient"}:
@@ -288,6 +294,18 @@ def normalize_affected_status(status: Any) -> Optional[str]:
         "normal",
         "nonaffected",
         "non-affected",
+        "non affected",
+        "not affected",
+        "clinically unaffected",
+        "phenotypically unaffected",
+        "phenotype-negative",
+        "phenotype negative",
+        "phenotypically negative",
+        "unaffected carrier",
+        "healthy carrier",
+        "no phenotype",
+        "non-penetrant",
+        "nonpenetrant",
     }:
         return "unaffected"
     if text in {
@@ -3871,13 +3889,14 @@ def main():
     logger.info("\n" + "=" * 80)
     if failed_files:
         # Each failed file was rolled back, so the database is missing those
-        # papers: a nonzero exit keeps callers from treating it as complete.
+        # papers. Exit 3 is the incomplete-import code gvf extract and gvf-run
+        # use too; 1 stays "crashed".
         logger.error(
             f"✗ MIGRATION INCOMPLETE: {failed_files} extraction file(s) failed "
             f"to import; {db_path} is missing those papers"
         )
         logger.info("=" * 80)
-        return 1
+        return 3
     logger.info("✓ MIGRATION COMPLETE")
     logger.info("=" * 80)
 

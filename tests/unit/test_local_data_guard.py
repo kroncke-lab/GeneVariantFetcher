@@ -14,6 +14,7 @@ so they never depend on what is actually checked out next to this repo.
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import pytest
 
@@ -195,7 +196,9 @@ def test_explicit_corpus_dir_wins_over_the_guard(monkeypatch, tmp_path):
 
 
 def _plant_corpus_scout_zones(monkeypatch, tmp_path, pmid="12345678", gene="KCNH2"):
+    # The corpus guess is pipeline.steps._resolve_corpus_dir's <repo>/corpus.
     monkeypatch.setattr(paper_final_check, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(steps, "__file__", str(tmp_path / "pipeline" / "steps.py"))
     paper_dir = tmp_path / "corpus" / gene / pmid
     paper_dir.mkdir(parents=True)
     zones = paper_dir / f"{pmid}_DATA_ZONES.md"
@@ -240,6 +243,21 @@ def test_scout_zones_still_read_from_an_explicit_run_dir_under_the_guard(
 
     assert path == str(scout_dir / "12345678_DATA_ZONES.md")
     assert text is not None and text.startswith("run zones")
+
+
+@requires_guard
+def test_scout_zones_read_an_explicit_corpus_dir_under_the_guard(monkeypatch, tmp_path):
+    """GVF_CORPUS_DIR names the corpus, so the guard does not hide it."""
+    zones = tmp_path / "elsewhere" / "KCNH2" / "12345678" / "12345678_DATA_ZONES.md"
+    zones.parent.mkdir(parents=True)
+    zones.write_text("zone text " * 100, encoding="utf-8")
+    monkeypatch.setenv("GVF_CORPUS_DIR", str(tmp_path / "elsewhere"))
+
+    text, path = paper_final_check._load_scout_zones("12345678", "KCNH2", None)
+
+    assert local_data_discovery_disabled() is True
+    assert path == str(zones)
+    assert text is not None and text.startswith("zone text")
 
 
 # ---------------------------------------------------------------------------
@@ -376,6 +394,29 @@ def test_explicit_backfill_corpus_wins_over_the_guard(monkeypatch, tmp_path):
     artifacts = backfill_paper_metadata.build_artifact_map(tmp_path / "corpus")
 
     assert "12345678" in artifacts
+
+
+@requires_guard
+def test_backfill_default_corpus_is_an_explicit_corpus_dir(monkeypatch, tmp_path):
+    """gvf-run calls run_backfill without a corpus; GVF_CORPUS_DIR supplies it."""
+    paper_dir = tmp_path / "elsewhere" / "KCNH2" / "12345678"
+    paper_dir.mkdir(parents=True)
+    (paper_dir / "12345678_artifacts.json").write_text(
+        json.dumps({"doi": "10.1000/test", "pmcid": "PMC1234567"}), encoding="utf-8"
+    )
+    db = tmp_path / "KCNH2.db"
+    connection = sqlite3.connect(db)
+    connection.execute("CREATE TABLE papers (pmid TEXT PRIMARY KEY, title TEXT)")
+    connection.execute("INSERT INTO papers VALUES ('12345678', 'title')")
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("GVF_CORPUS_DIR", str(tmp_path / "elsewhere"))
+
+    filled = backfill_paper_metadata.run_backfill([str(db)])
+
+    assert local_data_discovery_disabled() is True
+    assert filled[str(db)]["doi"] == 1
+    assert filled[str(db)]["pmc_id"] == 1
 
 
 # ---------------------------------------------------------------------------

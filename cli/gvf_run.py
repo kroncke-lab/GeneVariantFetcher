@@ -9,8 +9,10 @@ Order of operations with the default source recovery on. Stages are named
 by their --skip token; the "Step N" labels in the log do not follow this
 order (source-qc and layers are both logged as Step 3):
 
-  - doctor — validate .env keys, the external-storage links, the browser
-    recovery tier and NCBI reachability. A full-recovery run with an EZproxy
+  - doctor — validate .env keys, the model provider and every stage's model
+    against the configured credentials (stopping before any work if a stage
+    that will run cannot call its model), the external-storage links, the
+    browser recovery tier and NCBI reachability. A full-recovery run with an EZproxy
     configured then probes live institutional access and stops if the session
     is dead; with no proxy configured it runs in open-access mode and lists
     the papers it could not acquire in source_qc/not_acquired.csv.
@@ -29,10 +31,10 @@ order (source-qc and layers are both logged as Step 3):
     standard CSV under gene_variant_fetcher_gold_standard/normalized/. The
     canonical KCNH2 baseline is opt-in only because merging it is not
     cold-start behavior.
-  - count-repair, carrier-guard, count-recovery, vf-enrich, trust-gate,
-    paper-final-check, paper-final-check-gate — post-extraction count and
-    trust passes on the DB (Steps 3.45-3.9; see _run_gvf_pipeline for which
-    are default-on).
+  - count-repair, carrier-guard, count-recovery, vf-enrich, somatic-check,
+    trust-gate, paper-final-check, paper-final-check-gate — post-extraction
+    count and trust passes on the DB (Steps 3.45-3.9; see _run_gvf_pipeline
+    for which are default-on).
   - corpus-sync, metadata-backfill — fold new source into corpus/ and
     backfill paper citations.
   - publish-review — opt-in: publish the DB to the Variant_Browser review
@@ -41,10 +43,12 @@ order (source-qc and layers are both logged as Step 3):
     scored, and what's gated on credentials. RUN_STATUS.json and the closing
     log block carry the same per-stage paper counts and failures.
 
-Exit codes: 0 complete; 2 refused to start (an unknown --skip token, invalid
-flags, a failed doctor check, no run dir for --skip extract); 3 extraction
-failed or a completeness-affecting stage failed; 4 extraction produced no
-database; 5 a configured institutional proxy has no live session.
+Exit codes: 0 complete; 1 crashed or interrupted; 2 refused to start (an
+unknown --skip token, invalid flags, a failed doctor check, no run dir for
+--skip extract); 3 incomplete: extraction or its SQLite import failed, or a
+completeness-affecting stage failed, so the database may be missing data; 4
+extraction produced no database; 5 a configured institutional proxy has no
+live session.
 
 Cold-start invocation (one command, no flags beyond gene + email):
 
@@ -63,6 +67,7 @@ import csv
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -74,8 +79,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from pydantic import ValidationError
+
 from utils.bootstrap import (
-    has_llm_provider_key,
     initialize_runtime,
     llm_provider_key_status,
 )
@@ -91,6 +97,120 @@ from utils.local_storage import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 logger = logging.getLogger("gvf_run")
+
+
+# ---------------------------------------------------------------------------
+# Configuration errors without credential values
+# ---------------------------------------------------------------------------
+
+# pydantic prints each failing input after ``input_value=``. For a Settings
+# model validator that input is the whole environment mapping, so the text of a
+# configuration error carries credential values.
+_VALIDATION_INPUT = re.compile(r"input_value=.*?, input_type=")
+
+
+_HIDDEN_INPUT = "input_value=<hidden>, input_type="
+
+
+def hide_validation_input(text: str) -> str:
+    """``text`` with every pydantic ``input_value=...`` segment replaced.
+
+    A stderr tail can start, or a truncated message stop, inside a segment; the
+    part of the input such a cut leaves is hidden as well.
+    """
+    text = _VALIDATION_INPUT.sub(_HIDDEN_INPUT, text)
+    close = text.find(", input_type=")
+    opening = text.find("input_value=")
+    if close != -1 and (opening == -1 or close < opening):
+        text = "<hidden>" + text[close:]
+    opening = text.rfind("input_value=")
+    if opening != -1 and not text.startswith(_HIDDEN_INPUT, opening):
+        text = text[:opening] + "input_value=<hidden>"
+    return text
+
+
+def _validation_error(exc: Optional[BaseException]) -> Optional[BaseException]:
+    """The pydantic ValidationError ``exc`` is or was raised from, else None."""
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, ValidationError):
+            return exc
+        exc = exc.__cause__ or exc.__context__
+    return None
+
+
+def _settings_error_text(exc: Exception) -> str:
+    """A Settings construction failure as its validation messages only.
+
+    ``str(ValidationError)`` can echo the input mapping, credential values
+    included, so only each error's location and message are kept. The location
+    names the setting at fault (its field or environment variable), never its
+    value.
+    """
+    try:
+        errors = exc.errors()
+    except Exception:  # noqa: BLE001 - not a pydantic ValidationError
+        return type(exc).__name__
+    messages = []
+    for error in errors:
+        message = str(error.get("msg") or "")
+        if not message:
+            continue
+        location = ".".join(str(part) for part in error.get("loc") or ())
+        messages.append(f"{location}: {message}" if location else message)
+    return "; ".join(messages) or type(exc).__name__
+
+
+def error_text(exc: BaseException) -> str:
+    """``str(exc)`` in a form safe to log, persist or print.
+
+    A pydantic ValidationError becomes its validation messages, and any
+    ``input_value=...`` segment another exception's text embeds is hidden.
+    """
+    if isinstance(exc, ValidationError):
+        return _settings_error_text(exc)
+    return hide_validation_input(str(exc))
+
+
+class _HideValidationInput(logging.Filter):
+    """Keep pydantic validation input out of this logger's records.
+
+    A ValidationError passed as an argument, or behind the traceback of a
+    ``logger.exception`` call, is reduced to its messages, and an
+    ``input_value=...`` segment in formatted text (a child process's stderr
+    tail, say) is hidden, so a configuration error never writes credential
+    values into the run log.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            validation = _validation_error(
+                record.exc_info[1] if record.exc_info else None
+            )
+            if isinstance(record.args, tuple):
+                record.args = tuple(
+                    error_text(arg)
+                    if isinstance(arg, BaseException) and _validation_error(arg)
+                    else arg
+                    for arg in record.args
+                )
+            message = record.getMessage()
+            safe = hide_validation_input(message)
+            if validation is not None:
+                text = error_text(validation)
+                if text not in safe:
+                    safe = f"{safe}: {text}"
+                record.exc_info = None
+                record.exc_text = None
+            if safe != message or validation is not None:
+                record.msg, record.args = safe, None
+        except Exception:  # noqa: BLE001 - a filter must never break logging
+            pass
+        return True
+
+
+logger.addFilter(_HideValidationInput())
 
 
 def validate_prior_vf_enrichment(db: Path) -> dict:
@@ -299,6 +419,7 @@ def _apply_local_storage_checks(status: dict) -> None:
     status["local_storage"] = {
         name: external_path_state(name) for name in EXTERNAL_PATHS
     }
+    notes = status.setdefault("local_storage_notes", [])
     corpus_override = os.environ.get("GVF_CORPUS_DIR", "").strip()
     for name, state in status["local_storage"].items():
         if name == "corpus" and corpus_override:
@@ -321,6 +442,244 @@ def _apply_local_storage_checks(status: dict) -> None:
                 f"{name}/ is local (set GVF_ALLOW_LOCAL_CORPUS=1 to opt in)"
             ] = False
             status["ok"] = False
+        elif state == "absent" and not local_storage_allowed():
+            # Not a blocker: the run still completes, it just keeps no cache.
+            notes.append(
+                f"{name}/ does not exist and GVF_ALLOW_LOCAL_CORPUS is unset, so "
+                "corpus sync (Step 4.5) will not create a source cache and the "
+                "next run re-fetches every paper. On a machine with no external "
+                "volume set GVF_ALLOW_LOCAL_CORPUS=1 (as .env.example does); to "
+                "keep the cache elsewhere set GVF_CORPUS_DIR."
+            )
+
+
+def _stage_model_rows(settings) -> list[dict]:
+    """Every gvf-run stage that calls a model, with the model it resolves to.
+
+    ``runs`` is True when the stage runs under this configuration, False when a
+    setting switches it off, and None for the full-coverage walk, which only
+    the --full-coverage flag turns on. ``self_skips`` marks the stage that
+    skips itself when its model is unreachable instead of failing.
+    """
+    return [
+        {
+            "stage": "Tier 2 relevance filter",
+            "setting": "TIER2_MODEL",
+            "models": [settings.get_tier2_model()],
+            "runs": bool(settings.enable_tier2),
+            "switch": "ENABLE_TIER2",
+        },
+        {
+            "stage": "Tier 3 extraction",
+            "setting": "TIER3_MODELS",
+            "models": settings.get_tier3_models(),
+            "runs": True,
+            "switch": "",
+        },
+        {
+            "stage": "Tier 3 adjudication and claim verification",
+            "setting": "TIER3_ADJUDICATOR_MODELS",
+            "models": settings.get_tier3_adjudicator_models(),
+            "runs": bool(settings.enable_tier3_ensemble_qa),
+            "switch": "ENABLE_TIER3_ENSEMBLE_QA",
+        },
+        {
+            "stage": "Table router",
+            "setting": "TABLE_ROUTER_MODEL",
+            "models": [settings.get_table_router_model()],
+            "runs": bool(settings.enable_table_router),
+            "switch": "ENABLE_TABLE_ROUTER",
+        },
+        {
+            # The recovery layers' figure reader (and, with EXTRACT_PEDIGREES,
+            # its pedigree reader) runs on every gvf-run; figure-text OCR in
+            # source recovery (GVF_EXTRACT_FIGURE_TEXT) uses the same model.
+            "stage": "Figure and pedigree vision",
+            "setting": "VISION_MODEL",
+            "models": [settings.get_vision_model()],
+            "runs": True,
+            "switch": "",
+        },
+        {
+            "stage": "Count recovery (Step 3.55)",
+            "setting": "COUNT_RECOVERY_MODEL",
+            "models": [settings.get_count_recovery_model()],
+            "runs": bool(settings.count_recovery_enabled),
+            "switch": "COUNT_RECOVERY_ENABLED",
+        },
+        {
+            "stage": "Per-paper final check (Step 3.8)",
+            "setting": "PAPER_FINAL_CHECK_MODEL",
+            "models": [settings.get_paper_final_check_model()],
+            "runs": bool(settings.paper_final_check_enabled),
+            "switch": "PAPER_FINAL_CHECK_ENABLED",
+            "self_skips": True,
+        },
+        {
+            "stage": "Full-coverage walk (Step 2.5)",
+            "setting": "--extraction-model",
+            "models": [settings.get_full_coverage_model()],
+            "runs": None,
+            "switch": "--full-coverage",
+        },
+    ]
+
+
+def _provider_summary(settings, provider: str, configured: list[str]) -> str:
+    """One line saying which provider was selected and why."""
+    from config.settings import PROVIDER_CREDENTIAL_ENV
+
+    reason = settings.model_provider_reason
+    if reason == "explicit":
+        return f"{provider} (set by MODEL_PROVIDER)"
+    if reason == "sole_credential":
+        key = PROVIDER_CREDENTIAL_ENV[provider][0]
+        return (
+            f"{provider} (selected because {key} is the only provider API key "
+            "set; set MODEL_PROVIDER to choose explicitly)"
+        )
+    if configured:
+        keys = ", ".join(PROVIDER_CREDENTIAL_ENV[p][0] for p in configured)
+        return (
+            f"{provider} (the default: several provider API keys are set "
+            f"({keys}); set MODEL_PROVIDER to choose explicitly)"
+        )
+    return f"{provider} (the default: no provider API key is set)"
+
+
+def model_plan() -> dict:
+    """Resolve the model provider and every stage's model before work starts.
+
+    The provider is MODEL_PROVIDER when set; otherwise the provider of the only
+    configured API key, else Anthropic (``Settings.select_model_provider``).
+    Every stage that runs must resolve to a model whose provider has
+    credentials, or the run would fail at that stage's first call: each such
+    stage is a ``problem`` naming the variables to set. The parked per-paper
+    final check skips itself when its model is unreachable, so it is listed
+    under ``not_run`` instead, which gvf-run records as a run warning.
+    """
+    from config.settings import (
+        MODEL_PROVIDER_ALIASES,
+        PROVIDER_CREDENTIAL_ENV,
+        Settings,
+        model_provider_for,
+    )
+
+    plan: dict = {"stages": [], "problems": [], "not_run": []}
+    try:
+        settings = Settings()
+    except Exception as exc:  # noqa: BLE001 - the doctor reports, never raises
+        plan["error"] = _settings_error_text(exc)
+        plan["problems"].append(f"configuration does not load: {plan['error']}")
+        return plan
+
+    provider = settings.selected_model_provider()
+    configured = settings.configured_model_providers()
+    plan["provider"] = provider
+    plan["reason"] = settings.model_provider_reason
+    plan["summary"] = _provider_summary(settings, provider, configured)
+    plan["missing_by_provider"] = {
+        name: settings.missing_provider_credentials(name)
+        for name in PROVIDER_CREDENTIAL_ENV
+    }
+
+    if provider not in PROVIDER_CREDENTIAL_ENV:
+        plan["problems"].append(
+            f"MODEL_PROVIDER={settings.model_provider!r} is not one of "
+            f"{', '.join(sorted(MODEL_PROVIDER_ALIASES))}"
+        )
+    elif plan["missing_by_provider"][provider]:
+        missing = " and ".join(plan["missing_by_provider"][provider])
+        others = [p for p in configured if p != provider]
+        hint = (
+            f", or set MODEL_PROVIDER to {' or '.join(others)} (key already set)"
+            if others and settings.model_provider_reason != "explicit"
+            else ""
+        )
+        plan["problems"].append(
+            f"model provider {plan['summary']} needs {missing}: set it{hint}"
+        )
+
+    try:
+        rows = _stage_model_rows(settings)
+    except Exception as exc:  # noqa: BLE001 - the doctor reports, never raises
+        plan["problems"].append(
+            f"stage models do not resolve: {type(exc).__name__}: {error_text(exc)}"
+        )
+        return plan
+    for row in rows:
+        row["needs"] = _credential_gaps(plan, row["models"])
+        models = ", ".join(row["models"]) or "(none)"
+        if row["runs"] is None:
+            row["state"] = "opt-in"
+        elif not row["runs"]:
+            row["state"] = "off"
+        elif row.get("self_skips") and not _paper_check_reachable(row["models"][0]):
+            row["state"] = "skipped"
+            plan["not_run"].append(
+                f"{row['stage']} did not run: {models} needs "
+                f"{' and '.join(row['needs']) or 'its provider credentials'}; set "
+                f"them, or set {row['setting']} to a model {provider} serves"
+            )
+        elif row["needs"]:
+            row["state"] = "blocked"
+            # A gap in the selected provider's own credentials is reported once,
+            # above; a stage pointed at another provider is reported here.
+            other = [
+                model
+                for model in row["models"]
+                if model_provider_for(model) not in (None, provider)
+            ]
+            other_needs = _credential_gaps(plan, other)
+            if other_needs:
+                switch = (
+                    f" (or turn it off with {row['switch']})" if row["switch"] else ""
+                )
+                plan["problems"].append(
+                    f"{row['stage']} would fail at its first call: "
+                    f"{', '.join(other)} needs {' and '.join(other_needs)}. Set "
+                    f"them, or set {row['setting']} to a model {provider} "
+                    f"serves{switch}"
+                )
+        else:
+            row["state"] = "runs"
+        plan["stages"].append(row)
+    return plan
+
+
+def _credential_gaps(plan: dict, models: list[str]) -> list[str]:
+    """Unset credential variables the providers of ``models`` need."""
+    from config.settings import model_provider_for
+
+    gaps: list[str] = []
+    for model in models:
+        provider = model_provider_for(model) or ""
+        for env_var in plan.get("missing_by_provider", {}).get(provider, []):
+            if env_var not in gaps:
+                gaps.append(env_var)
+    return gaps
+
+
+def _variantfeatures_db() -> Optional[Path]:
+    """The variantFeatures database Step 3.6 reads, or None.
+
+    ``default_variantfeatures_db_path`` honours an explicit
+    ``VARIANTFEATURES_DB`` first and guesses a sibling checkout only while
+    local-data discovery is enabled, so it is called unconditionally.
+    """
+    try:
+        from utils.gene_metadata import default_variantfeatures_db_path
+
+        return default_variantfeatures_db_path()
+    except Exception as exc:  # noqa: BLE001 - never fail a run on a QC lookup
+        logger.debug("could not resolve the variantFeatures DB (%s)", exc)
+        return None
+
+
+def _variantfeatures_status() -> dict:
+    """Whether Step 3.6 will find a variantFeatures database to read."""
+    path = _variantfeatures_db()
+    return {"available": path is not None, "path": str(path) if path else None}
 
 
 def doctor() -> dict:
@@ -343,11 +702,18 @@ def doctor() -> dict:
         status["required"][k] = present
         if not present:
             status["ok"] = False
-    provider_status = llm_provider_key_status()
-    status["llm_providers"] = provider_status
-    status["required"]["LLM provider key"] = has_llm_provider_key()
-    if not has_llm_provider_key():
+    status["llm_providers"] = llm_provider_key_status()
+    # The provider and every stage's model must be callable with the configured
+    # credentials; a key for some other provider does not count.
+    plan = model_plan()
+    status["model_plan"] = plan
+    if plan.get("provider"):
+        status["required"][f"LLM provider credentials ({plan['provider']})"] = not (
+            plan["missing_by_provider"].get(plan["provider"])
+        )
+    if plan["problems"]:
         status["ok"] = False
+    status["variantfeatures"] = _variantfeatures_status()
     for k in RECOMMENDED_ENV + CREDENTIAL_UNLOCKS:
         bucket = "unlocks" if k in CREDENTIAL_UNLOCKS else "recommended"
         status[bucket][k] = bool(os.environ.get(k))
@@ -384,6 +750,82 @@ def doctor() -> dict:
         status["ncbi_reachable"] = False
         status["ncbi_error"] = str(e)[:100]
     return status
+
+
+_STAGE_STATE_TEXT = {
+    "runs": "",
+    "off": "  [off: {switch}]",
+    "opt-in": "  [off: runs only with {switch}]",
+    "skipped": "  [will not run: needs {needs}]",
+    "blocked": "  [BLOCKED: needs {needs}]",
+}
+
+
+def _doctor_findings(
+    status: dict,
+    *,
+    full_coverage: bool,
+    extraction_model: Optional[str],
+    vf_enrich: bool,
+) -> tuple[list[str], list[str]]:
+    """Log the doctor's provider, stage-to-model and local-data findings.
+
+    Returns ``(problems, not_run)``. A problem stops the run before any work
+    starts; a ``not_run`` line names a stage this run will skip and is kept as
+    a run warning. A status without a model plan (a stubbed doctor) yields
+    neither. The rows as logged, a requested full-coverage walk with the model
+    this run uses, are kept under the plan's ``shown`` key for RUN_REPORT.md.
+    """
+    plan = status.get("model_plan") or {}
+    problems = list(plan.get("problems", []))
+    not_run = list(plan.get("not_run", []))
+    provider = plan.get("provider")
+    if provider:
+        logger.info("🧠 model provider: %s", plan.get("summary", provider))
+        logger.info("   stage -> model:")
+        shown: list[dict] = []
+        for row in plan.get("stages", []):
+            models = list(row["models"])
+            state = row["state"]
+            if row["runs"] is None and full_coverage:
+                if extraction_model:
+                    models = [extraction_model]
+                needs = _credential_gaps(plan, models)
+                state = "blocked" if needs else "runs"
+                if needs:
+                    problems.append(
+                        f"{row['stage']} would fail at its first call: "
+                        f"{', '.join(models)} needs {' and '.join(needs)}. Pass "
+                        f"{row['setting']} with a model {provider} serves, or "
+                        f"drop {row['switch']}"
+                    )
+            else:
+                needs = row.get("needs", [])
+            suffix = _STAGE_STATE_TEXT.get(state, "").format(
+                switch=row["switch"], needs=" and ".join(needs)
+            )
+            logger.info(
+                "     %-44s %s%s", row["stage"], ", ".join(models) or "(none)", suffix
+            )
+            shown.append({**row, "models": models, "needs": needs, "state": state})
+        plan["shown"] = shown
+        if provider == "azure":
+            logger.info(
+                "   Azure model names are deployment names on your AI Foundry "
+                "resource; set AZURE_DEPLOYMENT_* or the stage variables above to "
+                "yours and check them with scripts/smoke_azure_models.py"
+            )
+    for note in status.get("local_storage_notes") or []:
+        logger.warning("📦 %s", note)
+    variantfeatures = status.get("variantfeatures")
+    if vf_enrich and variantfeatures and not variantfeatures.get("available"):
+        logger.warning(
+            "🔬 no variantFeatures database (set VARIANTFEATURES_DB): Step 3.6 "
+            "will not add canonical variant names or in-silico scores and will "
+            "not quarantine wrong-gene variants, so a variant whose residue "
+            "cannot exist in this gene stays in the database and its counts."
+        )
+    return problems, not_run
 
 
 # ---------------------------------------------------------------------------
@@ -470,7 +912,7 @@ def step_extract(
         if isinstance(summary, dict) and summary.get("success") is False:
             raise RuntimeError(str(summary.get("error") or "workflow reported failure"))
     except Exception as exc:
-        raise ExtractionStepError(run_dir, str(exc)) from exc
+        raise ExtractionStepError(run_dir, error_text(exc)) from exc
     return run_dir
 
 
@@ -509,22 +951,30 @@ def _find_db(run_dir: Path, gene: str) -> Optional[Path]:
 
 def _db_import_record(
     run_dir: Path, gene: str, db: Path
-) -> Optional[tuple[int, object, Path]]:
-    """``(failed files, total files, record path)`` for the import behind ``db``.
+) -> Optional[tuple[int, object, Path, Optional[str]]]:
+    """``(failed files, total files, record path, crash)`` for the import behind
+    ``db``.
 
     The import behind ``db`` is the refresh rebuild that wrote it or, for the
     run's ``<GENE>.db``, the newer of the extraction workflow's migration and a
-    full-coverage batch's re-migration. None when no import record exists.
+    full-coverage batch's re-migration. ``crash`` is the error of a batch
+    import that crashed and rolled back, counted as at least one failed file
+    even when its per-file count reads 0. None when no import record exists.
     """
     try:
         target = db.resolve()
     except OSError:
         return None
-    records: list[tuple[float, Path, int, object]] = []
+    records: list[tuple[float, Path, int, object, Optional[str]]] = []
 
-    def consider(path: Path, failed: object, total: object) -> None:
+    def consider(
+        path: Path, failed: object, total: object, crash: Optional[str] = None
+    ) -> None:
         try:
-            records.append((path.stat().st_mtime, path, int(failed or 0), total))
+            count = int(failed or 0)
+            if crash:
+                count = max(count, 1)
+            records.append((path.stat().st_mtime, path, count, total, crash))
         except (OSError, TypeError, ValueError):
             return
 
@@ -543,18 +993,24 @@ def _db_import_record(
             consider(workflow, migration.get("failed"), migration.get("total_files"))
         priority = run_dir / "extraction_priority" / "priority_extraction_summary.json"
         stats = _read_json_object(priority).get("stats")
-        if isinstance(stats, dict) and "migration_failed" in stats:
+        crash = isinstance(stats, dict) and stats.get("migration_error")
+        if isinstance(stats, dict) and ("migration_failed" in stats or crash):
             try:
                 total: object = int(stats.get("migration_failed") or 0) + int(
                     stats.get("migration_successful") or 0
                 )
             except (TypeError, ValueError):
                 total = "?"
-            consider(priority, stats.get("migration_failed"), total)
+            consider(
+                priority,
+                stats.get("migration_failed"),
+                total,
+                hide_validation_input(str(crash)) if crash else None,
+            )
     if not records:
         return None
-    _, source, failed, total = max(records, key=lambda record: record[0])
-    return failed, total, source
+    _, source, failed, total, crash = max(records, key=lambda record: record[0])
+    return failed, total, source, crash
 
 
 def _db_import_failure(run_dir: Path, gene: str, db: Path) -> Optional[str]:
@@ -562,7 +1018,12 @@ def _db_import_failure(run_dir: Path, gene: str, db: Path) -> Optional[str]:
     record = _db_import_record(run_dir, gene, db)
     if record is None or record[0] <= 0:
         return None
-    failed, total, source = record
+    failed, total, source, crash = record
+    if crash:
+        return (
+            f"SQLite import of a full-coverage batch failed ({crash}) and was "
+            f"rolled back; {db.name} is missing that batch's papers (see {source})"
+        )
     return (
         f"SQLite import: {failed} of {total} extraction file(s) failed and were "
         f"rolled back; {db.name} is missing those papers (errors: {source})"
@@ -594,6 +1055,33 @@ def _extraction_issues(run_dir: Path, gene: str) -> tuple[list[str], list[str]]:
         f"extraction failed for {failed} of {failed + extracted} paper(s) "
         f"(see {gene}_workflow.log)"
     ]
+
+
+def _discovery_issues(run_dir: Path, gene: str) -> list[str]:
+    """Stage warnings for discovery queries that failed and PMIDs the cap removed."""
+    stats = _read_json_object(run_dir / f"{gene}_workflow_summary.json").get(
+        "statistics"
+    )
+    if not isinstance(stats, dict):
+        return []
+    try:
+        failed = int(stats.get("discovery_queries_failed") or 0)
+        total = int(stats.get("discovery_queries_total") or 0)
+        capped = int(stats.get("pmids_removed_by_cap") or 0)
+    except (TypeError, ValueError):
+        return ["workflow summary has unreadable discovery counts"]
+    issues = []
+    if failed:
+        issues.append(
+            f"discovery incomplete: {failed} of {total} queries failed and "
+            f"contributed no PMIDs (see {gene}_workflow.log)"
+        )
+    if capped:
+        issues.append(
+            f"discovery cap removed {capped} PMID(s), listed in "
+            f"{gene}_pmids_over_cap.txt"
+        )
+    return issues
 
 
 def _find_gold(gene: str) -> Optional[Path]:
@@ -1110,6 +1598,7 @@ def _run_summary(
     stage_failures: list[str],
     stage_warnings: list[str],
     report_written: bool = True,
+    somatic_check: Optional[dict] = None,
 ) -> dict:
     """Per-stage paper counts, failure counts and where to look, for one run."""
     workflow = _read_json_object(run_dir / f"{gene}_workflow_summary.json")
@@ -1132,6 +1621,9 @@ def _run_summary(
     return {
         "papers": {
             "discovered": stats.get("pmids_discovered"),
+            "discovery_queries_total": stats.get("discovery_queries_total"),
+            "discovery_queries_failed": stats.get("discovery_queries_failed"),
+            "removed_by_cap": stats.get("pmids_removed_by_cap"),
             "passed_filters": stats.get("pmids_passed_filters"),
             "download_failed": stats.get("papers_download_failed"),
             "full_text": integrity.get("full_text"),
@@ -1142,6 +1634,7 @@ def _run_summary(
             "in_database": _count_papers(db),
         },
         "institutional_access": institutional_access,
+        "somatic_check": somatic_check,
         "stage_failures": len(stage_failures),
         "stage_warnings": len(stage_warnings),
         "look_at": [str(path) for path in look_at],
@@ -1150,6 +1643,48 @@ def _run_summary(
 
 def _count_text(value: object) -> str:
     return "—" if value is None else str(value)
+
+
+def _somatic_check_text(status: dict) -> str:
+    """One line on the somatic-versus-germline check (Step 3.65).
+
+    ``masked`` is recorded only when the trust gate (Step 3.7) completed; it is
+    the gate that masks a tumour-only observation's counts.
+    """
+    state = status.get("status")
+    if state == "skipped":
+        return "skipped; counts were not checked for tumour-only origin"
+    if state == "failed":
+        return (
+            f"FAILED ({status.get('reason')}); counts were not checked for "
+            "tumour-only origin"
+        )
+    masked = status.get("masked")
+    masking = (
+        "not masked: the trust gate did not complete"
+        if masked is None
+        else f"{masked} masked by the trust gate"
+    )
+    return (
+        f"{_count_text(status.get('somatic'))} of "
+        f"{_count_text(status.get('observations'))} count observation(s) "
+        f"tumour-only ({masking}), {_count_text(status.get('ambiguous'))} "
+        "ambiguous (flagged, counts kept)"
+    )
+
+
+def _discovery_text(papers: dict) -> Optional[str]:
+    """Failed discovery queries and cap removals, or None for a run without
+    discovery (an explicit PMID list, or a summary that predates the counts)."""
+    total = papers.get("discovery_queries_total")
+    failed = papers.get("discovery_queries_failed")
+    capped = papers.get("removed_by_cap")
+    if not (total or failed or capped):
+        return None
+    return (
+        f"{_count_text(failed)} of {_count_text(total)} discovery queries failed; "
+        f"{_count_text(capped)} PMID(s) removed by the discovery cap"
+    )
 
 
 def _summary_block(
@@ -1188,6 +1723,13 @@ def _summary_block(
         f"  Institutional access: {access.get('mode', 'unknown')} — "
         f"{access.get('detail', '')}",
     ]
+    discovery = _discovery_text(papers)
+    if discovery:
+        lines.insert(3, f"  Discovery: {discovery}")
+    if summary.get("somatic_check"):
+        lines.append(
+            f"  Somatic check: {_somatic_check_text(summary['somatic_check'])}"
+        )
     if stage_failures:
         lines.append(f"  Stage failures ({len(stage_failures)}):")
         lines.extend(f"    - {failure}" for failure in stage_failures)
@@ -1217,9 +1759,46 @@ def step_report(
     paper_final_check: Optional[dict] = None,
     run_summary: Optional[dict] = None,
 ) -> None:
-    """Write a RUN_REPORT.md summarizing the whole run."""
+    """Write a RUN_REPORT.md summarizing the whole run.
+
+    The JSON inputs (layer progression, source-QC and recovery summaries) are
+    read first. One that cannot be parsed is appended to ``stage_warnings``,
+    naming the file, and its section says so; the rest is still written.
+    """
     stage_failures = stage_failures or []
-    stage_warnings = stage_warnings or []
+    if stage_warnings is None:
+        stage_warnings = []
+
+    def read_input(path: Path) -> Optional[dict]:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            problem = f"RUN_REPORT.md: could not read {path} ({exc})"
+        else:
+            if isinstance(data, dict):
+                return data
+            problem = f"RUN_REPORT.md: could not read {path} (not a JSON object)"
+        logger.warning("%s", problem)
+        stage_warnings.append(problem)
+        return None
+
+    progression_path = layer_outdir / "progression.json" if layer_outdir else None
+    progression = (
+        read_input(progression_path)
+        if progression_path and progression_path.exists()
+        else None
+    )
+    source_qc = (
+        read_input(source_qc_summary)
+        if source_qc_summary and source_qc_summary.exists()
+        else None
+    )
+    outcome = (
+        read_input(source_recovery.outcome_summary)
+        if source_recovery and source_recovery.outcome_summary.exists()
+        else None
+    )
+
     lines: list[str] = []
     lines.append(f"# GVF Run Report — {gene}")
     lines.append("")
@@ -1248,6 +1827,8 @@ def step_report(
         lines.append("|---|---:|")
         for label, key in (
             ("Discovered", "discovered"),
+            ("Discovery queries that failed", "discovery_queries_failed"),
+            ("PMIDs removed by the discovery cap", "removed_by_cap"),
             ("Passed Tier 1/2 filters", "passed_filters"),
             ("Download failures", "download_failed"),
             ("Full text at end of run", "full_text"),
@@ -1266,6 +1847,11 @@ def step_report(
         if papers.get("abstract_only"):
             lines.append(
                 f"- Papers not acquired, with the reason: `{run_dir / NOT_ACQUIRED_CSV}`"
+            )
+        if run_summary.get("somatic_check"):
+            lines.append(
+                "- Somatic-versus-germline check: "
+                f"{_somatic_check_text(run_summary['somatic_check'])}"
             )
         lines.append(
             f"- Stage failures: {len(stage_failures)}; best-effort warnings: "
@@ -1391,15 +1977,34 @@ def step_report(
         lines.append(f"  - {k}: {'✓' if v else '–'}")
     storage = doctor_status.get("local_storage") or {}
     if storage:
+        marks = {
+            "linked": "✓",
+            "local": "✓" if local_storage_allowed() else "✗",
+            "dangling": "✗",
+            "absent": "–",
+        }
+        corpus_override = os.environ.get("GVF_CORPUS_DIR", "").strip()
         lines.append("External storage:")
         for name, state in storage.items():
-            mark = {"linked": "✓", "dangling": "✗", "absent": "–"}.get(state, "?")
-            lines.append(f"  - {name}/: {mark} ({state})")
+            if name == "corpus" and corpus_override:
+                # The doctor does not check the repo-local link under an
+                # override, so the report does not mark it either.
+                lines.append(f"  - {name}/: – (GVF_CORPUS_DIR override)")
+                continue
+            lines.append(f"  - {name}/: {marks.get(state, '?')} ({state})")
+    plan = doctor_status.get("model_plan") or {}
+    if plan.get("provider"):
+        lines.append(f"Model provider: {plan.get('summary', plan['provider'])}")
+        for row in plan.get("shown") or plan.get("stages", []):
+            suffix = _STAGE_STATE_TEXT.get(row.get("state"), "").format(
+                switch=row.get("switch", ""), needs=" and ".join(row.get("needs", []))
+            )
+            models = ", ".join(row.get("models", [])) or "(none)"
+            lines.append(f"  - {row.get('stage')}: `{models}`{suffix}")
     lines.append(f"- NCBI reachable: {doctor_status.get('ncbi_reachable')}")
     lines.append("")
 
-    if layer_outdir and (layer_outdir / "progression.json").exists():
-        progression = json.loads((layer_outdir / "progression.json").read_text())
+    if progression is not None:
         rows = progression.get("progression", [])
         scoring_enabled = bool(progression.get("scoring_enabled"))
         lines.append(
@@ -1468,16 +2073,20 @@ def step_report(
     else:
         lines.append("## Recall Progression")
         lines.append("")
-        lines.append(
-            "_Recovery layers were skipped or did not produce progression output._"
-        )
+        if progression_path and progression_path.exists():
+            lines.append(
+                f"_`{progression_path}` could not be read; see the warnings above._"
+            )
+        else:
+            lines.append(
+                "_Recovery layers were skipped or did not produce progression output._"
+            )
         lines.append(
             "Review internal QC signals instead (see docs/NEW_GENE_RUNBOOK.md)."
         )
         lines.append("")
 
-    if source_qc_summary and source_qc_summary.exists():
-        source_qc = json.loads(source_qc_summary.read_text())
+    if source_qc is not None:
         coverage = source_qc.get("pmid_coverage", {})
         lines.append("## Source Acquisition QC (Gold-Free)")
         lines.append("")
@@ -1505,8 +2114,7 @@ def step_report(
         lines.append(f"- Refresh source overrides: `{qc_dir / 'source_override.csv'}`")
         lines.append("")
 
-    if source_recovery and source_recovery.outcome_summary.exists():
-        outcome = json.loads(source_recovery.outcome_summary.read_text())
+    if outcome is not None:
         coverage = outcome.get("pmid_coverage", {})
         recall = outcome.get("pmid_recall", {})
         lines.append("## Source Recovery")
@@ -1640,7 +2248,7 @@ def step_corpus_sync(
     except Exception as e:  # noqa: BLE001 - corpus sync is best-effort
         logger.warning("corpus sync failed (non-fatal): %s", e)
         if stage_warnings is not None:
-            stage_warnings.append(f"corpus sync failed: {e}")
+            stage_warnings.append(f"corpus sync failed: {error_text(e)}")
 
 
 # ---------------------------------------------------------------------------
@@ -1704,7 +2312,7 @@ def step_backfill_metadata(
     except Exception as e:  # noqa: BLE001
         logger.warning("paper metadata backfill failed (%s); continuing", e)
         if stage_warnings is not None:
-            stage_warnings.append(f"metadata backfill failed: {e}")
+            stage_warnings.append(f"metadata backfill failed: {error_text(e)}")
 
 
 def step_publish_review(
@@ -1910,11 +2518,26 @@ def step_count_recovery(gene: str, db: Path, run_dir: Optional[Path] = None) -> 
     return stats
 
 
-def step_vf_enrich(gene: str, db: Path) -> dict:
-    """variantFeatures: canonical names + in silico scores + wrong-gene FP quarantine."""
+def step_vf_enrich(gene: str, db: Path, vf_db: Optional[Path] = None) -> dict:
+    """variantFeatures: canonical names + in silico scores + wrong-gene FP quarantine.
+
+    ``vf_db`` is the database ``default_variantfeatures_db_path`` resolved, so
+    the enrichment script reads the same ``VARIANTFEATURES_DB`` the run checked.
+    """
     from pipeline.vf_enrichment import enrich_and_quarantine
 
-    return enrich_and_quarantine(gene, db, logger=logger)
+    return enrich_and_quarantine(gene, db, vf_db=vf_db, logger=logger)
+
+
+def step_somatic_check(db: Path) -> dict:
+    """Label each count observation somatic / germline / ambiguous / unknown.
+
+    Reads only the observation's own evidence. The trust gate masks the counts
+    of an observation labelled somatic; every other label is a recorded flag.
+    """
+    from pipeline.somatic_germline_qc import apply_somatic_germline_check
+
+    return apply_somatic_germline_check(db)
 
 
 def step_trust_gate(db: Path) -> dict:
@@ -1941,7 +2564,7 @@ def step_paper_final_check(
 
         settings = get_settings()
     except Exception as e:  # noqa: BLE001 - misconfigured settings must not fail run
-        return {"skipped": f"settings unavailable: {e}"}
+        return {"skipped": f"settings unavailable: {error_text(e)}"}
 
     if not settings.paper_final_check_enabled:
         return {"skipped": "disabled (paper_final_check_enabled=false)"}
@@ -2043,6 +2666,7 @@ SKIP_TOKENS = (
     "carrier-guard",
     "count-recovery",
     "vf-enrich",
+    "somatic-check",
     "trust-gate",
     "paper-final-check",
     "paper-final-check-gate",
@@ -2116,13 +2740,11 @@ def _attempt_ezproxy_self_heal(access) -> Optional[object]:
         return None
     if not (getattr(access, "login_redirect", False) or access.ez_cookies == 0):
         return None
+    # The profile check probes a home-directory path; the offline suite must
+    # never discover developer state through it.
+    if local_data_discovery_disabled():
+        return None
     try:
-        from utils.env_utils import local_data_discovery_disabled
-
-        # The profile check probes a home-directory path; the offline suite
-        # must never discover developer state through it.
-        if local_data_discovery_disabled():
-            return None
         from scripts.ezproxy_relogin import (
             profile_is_bootstrapped,
             resolve_profile_dir,
@@ -2300,7 +2922,7 @@ def finalize_trace_artifacts(
         stage_warnings.append(warning)
         return None
     except Exception as exc:  # noqa: BLE001 - tracing must not change the outcome
-        warning = f"could not build LLM trace manifest: {exc}"
+        warning = f"could not build LLM trace manifest: {error_text(exc)}"
         logger.warning("%s", warning)
         stage_warnings.append(warning)
         return None
@@ -2321,7 +2943,7 @@ def finalize_trace_artifacts(
             run_id=session.run_id,
         )
     except Exception as exc:  # noqa: BLE001
-        warning = f"could not build LLM trace report: {exc}"
+        warning = f"could not build LLM trace report: {error_text(exc)}"
         logger.warning("%s", warning)
         stage_warnings.append(warning)
         return {"manifest": manifest}
@@ -2590,6 +3212,14 @@ def _run_gvf_pipeline(
     # Step 1: doctor
     logger.info("🩺 Step 1: doctor")
     status = doctor()
+    doctor_problems, doctor_not_run = _doctor_findings(
+        status,
+        full_coverage=full_coverage and "walk" not in skip,
+        extraction_model=extraction_model,
+        vf_enrich=vf_enrich and "vf-enrich" not in skip,
+    )
+    if doctor_problems:
+        status["ok"] = False
     if not status["ok"] and "doctor" not in skip:
         logger.error(
             "Doctor failed required-env check; pass --skip doctor to override."
@@ -2597,11 +3227,22 @@ def _run_gvf_pipeline(
         for k, v in status["required"].items():
             if not v:
                 logger.error("  missing: %s", k)
-        if not any(status.get("llm_providers", {}).values()):
-            logger.error(
-                "  missing: one of OPENAI_API_KEY, AZURE_AI_API_KEY, ANTHROPIC_API_KEY"
-            )
+        for problem in doctor_problems:
+            logger.error("  %s", problem)
         return 2
+    # A check --skip doctor overrode is recorded, so the run summary still says
+    # what the doctor found instead of only the log.
+    overridden = [
+        f"missing: {name}"
+        for name, present in (status.get("required") or {}).items()
+        if not present
+    ] + doctor_problems
+    for problem in overridden:
+        logger.warning("doctor (skipped): %s", problem)
+        stage_warnings.append(f"doctor check overridden by --skip doctor: {problem}")
+    # Stages the doctor found cannot run are recorded, so the run summary says
+    # they did not run instead of leaving them silently absent.
+    stage_warnings.extend(doctor_not_run)
 
     # A "full-dataset" run is one that actually attempts paywalled/supplementary
     # recovery: source recovery ON, not a --pmid-file calibration run, and the
@@ -2780,7 +3421,7 @@ def _run_gvf_pipeline(
                     gene,
                     "failed",
                     3,
-                    [*stage_failures, f"extract: {e}"],
+                    [*stage_failures, f"extract: {error_text(e)}"],
                     stage_warnings,
                     started,
                     e.run_dir / f"{gene}.db",
@@ -2809,6 +3450,9 @@ def _run_gvf_pipeline(
             logger.warning("%s", issue)
         stage_failures.extend(extraction_failures)
         stage_warnings.extend(extraction_warnings)
+        for issue in _discovery_issues(run_dir, gene):
+            logger.warning("%s", issue)
+            stage_warnings.append(issue)
 
     # Trace the WHOLE remaining lifecycle, not just extraction. On the
     # skip-extract path this points at a run-scoped directory so the previous
@@ -2823,11 +3467,14 @@ def _run_gvf_pipeline(
     if full_coverage and "walk" not in skip:
         logger.info("🚶 Step 2.5: full-coverage walk-to-taper extraction")
         try:
+            from config.settings import get_settings
+
             walk_start_offset = extraction_priority_offset + seeded_priority_count
             stats = step_full_coverage_walk(
                 gene=gene,
                 run_dir=run_dir,
-                model=extraction_model or "azure_ai/gpt-5.4",
+                # The provider's walk model, as the doctor's stage table showed.
+                model=extraction_model or get_settings().get_full_coverage_model(),
                 max_workers=extraction_workers or 10,
                 start_offset=walk_start_offset,
                 min_new_variants=taper_min_variants,
@@ -2850,7 +3497,7 @@ def _run_gvf_pipeline(
             db = _find_db(run_dir, gene) or db
         except Exception as e:  # noqa: BLE001 - best-effort; keep the bounded extraction
             logger.exception("full-coverage walk failed (%s); continuing", e)
-            stage_warnings.append(f"full-coverage walk failed: {e}")
+            stage_warnings.append(f"full-coverage walk failed: {error_text(e)}")
     elif full_coverage and "walk" in skip:
         logger.info("⏭️  Step 2.5: full-coverage walk — SKIPPED")
 
@@ -2938,7 +3585,7 @@ def _run_gvf_pipeline(
                 )
         except Exception as e:  # noqa: BLE001
             logger.exception("figure-count adoption failed (%s); continuing", e)
-            stage_warnings.append(f"figure-count adoption failed: {e}")
+            stage_warnings.append(f"figure-count adoption failed: {error_text(e)}")
     else:
         logger.info("⏭️  Step 3.45: adopt deterministic figure counts — SKIPPED")
 
@@ -2952,7 +3599,7 @@ def _run_gvf_pipeline(
             step_carrier_guard(db=db)
         except Exception as e:  # noqa: BLE001
             logger.exception("carrier guard failed (%s); continuing", e)
-            stage_warnings.append(f"carrier guard failed: {e}")
+            stage_warnings.append(f"carrier guard failed: {error_text(e)}")
     elif full_coverage and not carrier_guard:
         logger.info("⏭️  Step 3.5: carrier-count guard — SKIPPED")
 
@@ -3008,8 +3655,8 @@ def _run_gvf_pipeline(
                 # Explicit enablement that cannot run is a failure, not a
                 # silently-successful run with zero recovered counts.
                 logger.exception("count recovery failed (%s)", e)
-                stage_failures.append(f"count recovery failed: {e}")
-                count_recovery_status = {"status": "error", "reason": str(e)}
+                stage_failures.append(f"count recovery failed: {error_text(e)}")
+                count_recovery_status = {"status": "error", "reason": error_text(e)}
 
     # NOT gated on full_coverage. This is the only check that validates a
     # variant's gene against an independent reference, and it was reachable only
@@ -3020,23 +3667,16 @@ def _run_gvf_pipeline(
     # ...but only when the warehouse is actually reachable. It is a 36GB SQLite
     # on an external volume; forcing it unconditionally would hang a collaborator
     # laptop or CI, and this same DB previously wedged the offline test suite for
-    # ~685s. Unavailable is a loud warning, never a silent no-op.
-    vf_db_path = None
-    try:
-        from utils.gene_metadata import default_variantfeatures_db_path
-        from utils.env_utils import local_data_discovery_disabled
-
-        if not local_data_discovery_disabled():
-            vf_db_path = default_variantfeatures_db_path()
-    except Exception as e:  # noqa: BLE001 - never fail a run on a QC lookup
-        logger.debug("vf-enrich: could not resolve variantFeatures DB (%s)", e)
+    # ~685s. Unavailable is a loud warning, never a silent no-op. An explicit
+    # VARIANTFEATURES_DB is honoured even when local-data discovery is off.
+    vf_db_path = _variantfeatures_db()
 
     vf_enrich_required = require_vf_enrich or publish_review
 
     if vf_enrich and "vf-enrich" not in skip and (full_coverage or vf_db_path):
         logger.info("🔬 Step 3.6: variantFeatures enrich + wrong-gene FP quarantine")
         try:
-            vf_stats = step_vf_enrich(gene=gene, db=db)
+            vf_stats = step_vf_enrich(gene=gene, db=db, vf_db=vf_db_path)
             logger.info("vf-enrich: %s", vf_stats)
             enriched = isinstance(vf_stats, dict) and vf_stats.get("enriched") is True
             quarantined = (
@@ -3052,7 +3692,7 @@ def _run_gvf_pipeline(
                 (stage_failures if vf_enrich_required else stage_warnings).append(issue)
         except Exception as e:  # noqa: BLE001
             logger.exception("vf-enrich failed (%s); continuing", e)
-            issue = f"vf-enrich failed: {e}"
+            issue = f"vf-enrich failed: {error_text(e)}"
             (stage_failures if vf_enrich_required else stage_warnings).append(issue)
     elif vf_enrich and "vf-enrich" not in skip:
         issue = (
@@ -3084,6 +3724,31 @@ def _run_gvf_pipeline(
         issue = "vf-enrich disabled; wrong-gene FP quarantine was NOT applied"
         (stage_failures if vf_enrich_required else stage_warnings).append(issue)
 
+    # Step 3.65: somatic-versus-germline check, every gene. Labels each count
+    # observation from its own evidence only; Step 3.7 masks the counts of an
+    # observation labelled tumour-only and keeps raw values and identity, while
+    # ambiguous and unknown labels are flags that mask nothing. The check clears
+    # earlier labels before writing new ones, so when it fails the gate masks
+    # nothing for it; that is a stage failure, because the counts then reach
+    # the trusted projection without having been checked. --skip leaves any
+    # labels an earlier run stored in place for the gate.
+    somatic_check_status: dict = {"status": "skipped"}
+    if "somatic-check" not in skip:
+        logger.info("🧫 Step 3.65: somatic-versus-germline check")
+        try:
+            somatic_stats = step_somatic_check(db=db)
+            logger.info("somatic check: %s", somatic_stats)
+            somatic_check_status = {"status": "ran", **somatic_stats}
+        except Exception as e:  # noqa: BLE001
+            logger.exception("somatic check failed (%s); continuing", e)
+            stage_failures.append(
+                f"somatic check failed: {error_text(e)}; counts were not checked "
+                "for tumour-only origin"
+            )
+            somatic_check_status = {"status": "failed", "reason": error_text(e)}
+    else:
+        logger.info("⏭️  Step 3.65: somatic check — SKIPPED")
+
     # Step 3.7: per-fact trust gate — soft-quarantine gold-free-implausible count
     # facts into a two-tier (trusted/quarantine) DB. Default ON: this is the
     # primary automated quality control for unattended operation. It only sets
@@ -3092,10 +3757,20 @@ def _run_gvf_pipeline(
     if "trust-gate" not in skip:
         logger.info("🚦 Step 3.7: per-fact trust gate")
         try:
-            logger.info("trust gate: %s", step_trust_gate(db=db))
+            trust_gate_stats = step_trust_gate(db=db)
+            logger.info("trust gate: %s", trust_gate_stats)
+            if somatic_check_status["status"] == "ran":
+                by_reason = (
+                    trust_gate_stats.get("by_reason")
+                    if isinstance(trust_gate_stats, dict)
+                    else None
+                )
+                somatic_check_status["masked"] = (by_reason or {}).get(
+                    "somatic_observation", 0
+                )
         except Exception as e:  # noqa: BLE001
             logger.exception("trust gate failed (%s); continuing", e)
-            stage_warnings.append(f"trust gate failed: {e}")
+            stage_warnings.append(f"trust gate failed: {error_text(e)}")
     else:
         logger.info("⏭️  Step 3.7: trust gate — SKIPPED")
 
@@ -3130,7 +3805,7 @@ def _run_gvf_pipeline(
                 stage_warnings.append(pfc_warning)
         except Exception as e:  # noqa: BLE001
             logger.exception("paper final check failed (%s); continuing", e)
-            stage_warnings.append(f"paper final check failed: {e}")
+            stage_warnings.append(f"paper final check failed: {error_text(e)}")
     else:
         logger.info("⏭️  Step 3.8: paper final check — SKIPPED")
 
@@ -3234,7 +3909,9 @@ def _run_gvf_pipeline(
                 )
         except Exception as e:  # noqa: BLE001
             logger.exception("paper final-check trust composition failed (%s)", e)
-            stage_failures.append(f"paper final-check trust composition failed: {e}")
+            stage_failures.append(
+                f"paper final-check trust composition failed: {error_text(e)}"
+            )
     else:
         logger.info("⏭️  Step 3.9: paper final-check trust composition — SKIPPED")
 
@@ -3360,7 +4037,7 @@ def _run_gvf_pipeline(
             logger.info("🧪 %s", integ.message)
     except Exception as e:  # noqa: BLE001 - audit is best-effort, never fatal
         logger.warning("source-integrity audit failed (%s); continuing", e)
-        stage_warnings.append(f"source-integrity audit failed: {e}")
+        stage_warnings.append(f"source-integrity audit failed: {error_text(e)}")
 
     # Step 4.5: fold newly-fetched source into the consolidated corpus cache
     # (idempotent incremental merge — adds new papers / upgrades compromised
@@ -3414,59 +4091,76 @@ def _run_gvf_pipeline(
 
     exit_code = EXIT_STAGE_WARNINGS if stage_failures else 0
     run_status = "completed_with_warnings" if stage_failures else "completed"
-    run_summary = _run_summary(
-        run_dir=run_dir,
-        gene=gene,
-        db=db,
-        integrity=integrity_status,
-        institutional_access=institutional_access,
-        stage_failures=stage_failures,
-        stage_warnings=stage_warnings,
-        report_written="report" not in skip,
-    )
+
+    def persist_status(report_written: bool) -> dict:
+        summary = _run_summary(
+            run_dir=run_dir,
+            gene=gene,
+            db=db,
+            integrity=integrity_status,
+            institutional_access=institutional_access,
+            stage_failures=stage_failures,
+            stage_warnings=stage_warnings,
+            report_written=report_written,
+            somatic_check=somatic_check_status,
+        )
+        _write_run_status(
+            run_dir,
+            gene,
+            run_status,
+            exit_code,
+            stage_failures,
+            stage_warnings,
+            started,
+            db,
+            integrity_status,
+            count_recovery=count_recovery_status,
+            llm_trace=trace_summary,
+            gold_free_run=gold_free_run,
+            run_summary=summary,
+        )
+        return summary
+
+    # The status and exit code are on disk before the report is rendered, so a
+    # reporting problem can never cost the run the record of what it found.
+    run_summary = persist_status(report_written=False)
 
     # Step 6: report. Written last so it records every stage, the publish and
-    # the trace outcome included.
+    # the trace outcome included. Any error while rendering it is a warning;
+    # the status is then rewritten so RUN_STATUS.json lists it too.
     if "report" not in skip:
         logger.info("📝 Step 6: report")
         report_path = run_dir / "RUN_REPORT.md"
-        step_report(
-            gene=gene,
-            db=db,
-            run_dir=run_dir,
-            layer_outdir=layer_outdir,
-            source_qc_summary=source_qc_summary,
-            source_recovery=source_recovery_result,
-            doctor_status=status,
-            started_at=started,
-            duration_s=time.time() - started,
-            out_path=report_path,
-            stage_failures=stage_failures,
-            stage_warnings=stage_warnings,
-            paper_final_check=paper_final_check_result,
-            run_summary=run_summary,
-        )
-        # Copy to root output dir so users find it without spelunking
+        report_written = False
         try:
-            shutil.copy2(report_path, output / f"{gene}_RUN_REPORT.md")
-        except OSError:
-            pass
-
-    _write_run_status(
-        run_dir,
-        gene,
-        run_status,
-        exit_code,
-        stage_failures,
-        stage_warnings,
-        started,
-        db,
-        integrity_status,
-        count_recovery=count_recovery_status,
-        llm_trace=trace_summary,
-        gold_free_run=gold_free_run,
-        run_summary=run_summary,
-    )
+            step_report(
+                gene=gene,
+                db=db,
+                run_dir=run_dir,
+                layer_outdir=layer_outdir,
+                source_qc_summary=source_qc_summary,
+                source_recovery=source_recovery_result,
+                doctor_status=status,
+                started_at=started,
+                duration_s=time.time() - started,
+                out_path=report_path,
+                stage_failures=stage_failures,
+                stage_warnings=stage_warnings,
+                paper_final_check=paper_final_check_result,
+                run_summary=run_summary,
+            )
+            report_written = True
+        except Exception as exc:  # noqa: BLE001 - the status is already written
+            warning = f"RUN_REPORT.md could not be written: {error_text(exc)}"
+            logger.warning("%s", warning)
+            stage_warnings.append(warning)
+        if report_written:
+            # Copy to root output dir so users find it without spelunking
+            try:
+                shutil.copy2(report_path, output / f"{gene}_RUN_REPORT.md")
+            except OSError:
+                pass
+        run_summary = persist_status(report_written=report_written)
 
     logger.info("Done in %.1f min", (time.time() - started) / 60)
     log = logger.warning if stage_failures else logger.info

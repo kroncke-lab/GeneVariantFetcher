@@ -4,16 +4,71 @@ This module provides:
 - Path constants for test fixtures
 - Common fixtures used across unit and integration tests
 - Test configuration helpers
+
+Offline tests never read a developer's ``.env``. LiteLLM's import-time
+``.env`` load is switched off, ``Settings`` ignores the repo-root env file,
+``initialize_runtime()`` loads no project ``.env``, and the typed settings
+surface plus the provider-routing variables a shell may export are cleared,
+leaving one placeholder Anthropic key so ``Settings`` validates.
+A test that needs a value sets it itself. Tests marked ``requires_network`` or
+``requires_api`` (the opt-in live suites) instead read this checkout's own
+``.env``, without overriding values already exported.
 """
 
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
-# Load environment variables for tests
-load_dotenv()
+# Imported in its default DEV mode, LiteLLM loads the first .env found walking
+# up from its install directory (or from the working directory); with the
+# virtualenv inside a checkout that is the developer's real .env. PRODUCTION
+# mode skips that load and changes nothing else. Set before anything imports
+# LiteLLM.
+os.environ["LITELLM_MODE"] = "PRODUCTION"
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LIVE_TEST_MARKERS = ("requires_network", "requires_api")
+
+# Direct environment reads that choose a model, a provider endpoint or a rate
+# limit without going through a typed Settings field.
+MODEL_ROUTING_ENV_VARS = (
+    "AZURE_AI_MODEL_ROUTES",
+    "LLM_REQUESTS_PER_MINUTE",
+    "GVF_QA_MODEL",
+    "GVF_EXTRACTION_TRIAGE_MODEL",
+    "GVF_EXTRACTION_TRIAGE_MODE",
+)
+
+# Credential the offline suite runs under: it makes Settings valid and selects
+# the shipped default provider, the same resolution a developer's own key set
+# used to give these tests.
+OFFLINE_PROVIDER_KEY = ("ANTHROPIC_API_KEY", "offline-test-anthropic-key")
+
+
+@lru_cache(maxsize=1)
+def _settings_env_names() -> frozenset[str]:
+    """Every environment variable a typed ``Settings`` field reads."""
+    from pydantic import AliasChoices
+
+    from config.settings import Settings
+
+    names: set[str] = set()
+    for field_name, field in Settings.model_fields.items():
+        alias = field.validation_alias
+        if isinstance(alias, str):
+            names.add(alias)
+        elif isinstance(alias, AliasChoices):
+            names.update(choice for choice in alias.choices if isinstance(choice, str))
+        else:
+            names.add(field_name.upper())
+    return frozenset(names)
+
+
+def _is_live_test(request) -> bool:
+    return any(request.node.get_closest_marker(name) for name in LIVE_TEST_MARKERS)
 
 
 def _has_placeholder_ncbi_email() -> bool:
@@ -130,16 +185,28 @@ def clear_settings_cache():
 
 
 @pytest.fixture(autouse=True)
-def isolated_settings(monkeypatch):
-    """Keep offline unit tests independent of a developer's local .env."""
-    from config.settings import get_settings
+def isolated_settings(request, monkeypatch):
+    """Keep offline tests independent of a developer's ``.env`` and shell."""
+    from config.settings import Settings, get_settings
+    from utils import bootstrap
+
+    if _is_live_test(request):
+        for name, value in dotenv_values(REPO_ROOT / ".env").items():
+            if value is not None and name not in os.environ:
+                monkeypatch.setenv(name, value)
+    else:
+        monkeypatch.setitem(Settings.model_config, "env_file", None)
+        monkeypatch.setattr(bootstrap, "PROJECT_ENV_FILE", None)
+        for name in _settings_env_names().union(MODEL_ROUTING_ENV_VARS):
+            if name != "NCBI_EMAIL":
+                monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv(*OFFLINE_PROVIDER_KEY)
 
     if _has_placeholder_ncbi_email():
         monkeypatch.setenv("NCBI_EMAIL", "test@example.org")
-    # A developer .env may set GVF_COOKIE_FILE (loaded above via load_dotenv), which
-    # would route every load_chrome_cookies() call through the file path and break
-    # tests exercising the Chrome cookie path. Tests that want the file path set it
-    # explicitly (see test_cookie_file_loader.py).
+    # GVF_COOKIE_FILE routes every load_chrome_cookies() call through the file
+    # path and would break tests exercising the Chrome cookie path. Tests that
+    # want the file path set it explicitly (see test_cookie_file_loader.py).
     monkeypatch.delenv("GVF_COOKIE_FILE", raising=False)
     get_settings.cache_clear()
     yield

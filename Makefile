@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
-EMAIL ?= brett.kroncke@gmail.com
+EMAIL ?=
 OUTPUT ?= ./results
 
 .PHONY: help install test run regression-gate
@@ -20,8 +20,8 @@ install:  ## Create .venv and install GVF with browser + dev extras
 test:  ## Run the offline unit suite (the CI-gated set)
 	$(PY) -m pytest tests/unit -q
 
-run:  ## Run the pipeline on a gene: make run GENE=KCNH2 [EMAIL=brett.kroncke@gmail.com] [OUTPUT=./results]
-	@test -n "$(GENE)" || { echo "Usage: make run GENE=<SYMBOL> [EMAIL=brett.kroncke@gmail.com] [OUTPUT=./results]"; exit 2; }
+run:  ## Run the pipeline on a gene: make run GENE=KCNH2 EMAIL=you@example.org [OUTPUT=./results]
+	@test -n "$(GENE)" && test -n "$(EMAIL)" || { echo "Usage: make run GENE=<SYMBOL> EMAIL=<your address, e.g. you@example.org> [OUTPUT=./results]"; exit 2; }
 	$(PY) -m cli gvf-run $(GENE) --email $(EMAIL) --output $(OUTPUT)
 
 regression-gate:  ## Score the curated benchmark and FAIL on any regression (fail-closed; needs canonical DBs — run as a nightly/cron)

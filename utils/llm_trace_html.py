@@ -76,6 +76,8 @@ EXPECTED_DECISION_EVENTS: dict[str, str] = {
     "synonym_relevance": "synonym_relevance_decision",
     "figure_text_extraction": "figure_text_extraction_decision",
     "figure_variant_read": "figure_variant_read_decision",
+    # No current call uses this stage; the entry keeps a report built over an
+    # older trace from listing its pedigree detection calls as a coverage gap.
     "pedigree_detection": "pedigree_detection_decision",
     "pedigree_extraction": "pedigree_extraction_decision",
     "representation_route": "representation_route_decision",

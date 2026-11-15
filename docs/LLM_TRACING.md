@@ -43,9 +43,9 @@ calls, plus the linkage a curator needs to follow retries:
 - `attempt_trace_links` — every attempt as `{attempt, role, trace_id, outcome}`,
   where `role` is `primary`, `empty_content_retry`, `json_repair`,
   `continuation`, `adjudication`, `fallback`, `table_router`, `figure_ocr`,
-  `figure_variant_read`, `pedigree_detect`, `pedigree_extract`,
-  `count_recovery` or `claim_debate`, and `outcome` is `accepted`,
-  `discarded`, `parse_failed` or `error`;
+  `figure_variant_read`, `pedigree_extract`, `count_recovery` or
+  `claim_debate`, and `outcome` is `accepted`, `discarded`, `parse_failed` or
+  `error`;
 - `repaired`, `parse_failures`, `provider_attempts`;
 - `decision_source` — which branch produced the outcome, including fail-open
   branches, which distinguish a provider **API failure** from an
@@ -231,8 +231,7 @@ an event.
 | `synonym_relevance` | `synonym_relevance_decision` | — emitted, single-call derivation |
 | `figure_text_extraction` | `figure_text_extraction_decision` | `TestFigureTextRoute` (3 cases) |
 | `figure_variant_read` | `figure_variant_read_decision` | `TestFigureVariantRoute` (3 cases) |
-| `pedigree_detection` | `pedigree_detection_decision` | `TestPedigreeRoute` (3 cases) |
-| `pedigree_extraction` | `pedigree_extraction_decision` | `TestPedigreeRoute` |
+| `pedigree_extraction` | `pedigree_extraction_decision` | `TestPedigreeRoute` (4 cases) |
 | `representation_route` (benchmark) | `representation_route_decision` | `test_codex_paper_eval.py` |
 | `paper_curation` (benchmark) | `paper_curation_decision` | `test_codex_paper_eval.py` |
 

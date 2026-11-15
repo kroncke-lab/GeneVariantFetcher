@@ -21,37 +21,63 @@ Typical use::
         --pmc-dir corpus/KCNH2 \\
         --out recall_metrics/figure_reads_$(date +%Y%m%d) \\
         --db validation_runs/canonical_baseline/KCNH2.db
+
+With ``--pedigrees`` (passed by ``run_all_layers.py`` when ``EXTRACT_PEDIGREES``
+is on), an image whose caption names a pedigree, kindred, family tree or
+segregation is read by the pedigree roster reader instead of the variant
+reader. Its roster (every person, their genotype evidence, their legend-defined
+status) is saved under ``pedigree_lane`` in the per-PMID report, and the
+genotype-positive counts of each family are stored, under the ``pedigree`` key
+of ``variant_papers.additional_notes``, only on a variant that the caption or
+the pedigree names and that the paper's text or tables already carry. A
+pedigree never creates a variant. ``pipeline.count_repair`` adopts and audits
+those counts at gvf-run Step 3.45.
+
+An empty workload (no PMID with figure images on disk, or no pedigree-captioned
+image) is a successful pass that reads nothing.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
+import re
 import sqlite3
 import sys
 from pathlib import Path
-from typing import Iterable, List, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from harvesting.figure_variant_reader import (  # noqa: E402
+    PEDIGREE_CAPTION_KEYWORDS,
+    FigureReadResult,
     PMIDFigureReport,
     find_pmid_figures,
+    load_figure_captions,
     read_figures_for_pmid,
+    read_images,
+)
+from pipeline.count_repair import PEDIGREE_NOTE_KEY  # noqa: E402
+from pipeline.pedigree_extractor import (  # noqa: E402
+    PedigreeExtractor,
+    combine_family_counts,
 )
 from utils.source_layers import (  # noqa: E402
     combine_source_layers,
     normalize_source_layer,
+    source_layer_tokens,
 )
 from utils.paper_scope import (  # noqa: E402
     db_paper_scope_exclusions,
     paper_scope_exclusion_reason,
     purge_excluded_paper_evidence,
 )
-from utils.variant_normalizer import VariantNormalizer  # noqa: E402
+from utils.variant_normalizer import VariantNormalizer, variants_match  # noqa: E402
 
 
 logger = logging.getLogger("extract_figure_variants")
@@ -195,6 +221,17 @@ def _discover_pmids_with_figures(pmc_dir: Path) -> List[str]:
 
 
 def _load_pmid_list(args: argparse.Namespace, pmc_dir: Path) -> List[str]:
+    """PMIDs to read, from every source the caller named.
+
+    Naming no source at all is a usage error. A named source that yields no
+    PMID -- typically ``--auto-pmids`` over a harvest with no figure images --
+    is an empty workload, which the caller treats as a successful pass.
+    """
+    if not (args.pmid or args.pmid_file or args.missing_csv or args.auto_pmids):
+        sys.exit(
+            "No PMIDs provided. Use --pmid, --pmid-file, --missing-csv, "
+            "or --auto-pmids to walk the pmc-dir for any PMID with figures."
+        )
     pmids: List[str] = list(args.pmid or [])
     if args.pmid_file:
         for line in Path(args.pmid_file).read_text().splitlines():
@@ -213,11 +250,6 @@ def _load_pmid_list(args: argparse.Namespace, pmc_dir: Path) -> List[str]:
                     pmids.append(pid)
     if args.auto_pmids:
         pmids.extend(_discover_pmids_with_figures(pmc_dir))
-    if not pmids:
-        sys.exit(
-            "No PMIDs provided. Use --pmid, --pmid-file, --missing-csv, "
-            "or --auto-pmids to walk the pmc-dir for any PMID with figures."
-        )
     seen = set()
     out: List[str] = []
     for p in pmids:
@@ -544,6 +576,368 @@ def ingest_cached_variants(
         con.close()
 
 
+# ---------------------------------------------------------------------------
+# Pedigree lane (--pedigrees)
+# ---------------------------------------------------------------------------
+
+#: Caption keywords that send an image to the pedigree roster reader instead of
+#: the variant reader: the caption-triage pedigree lexicon without "proband" and
+#: " generation", which also caption ECGs, chromatograms and next-generation
+#: sequencing panels whose identity reads the variant reader would then lose.
+PEDIGREE_ROUTE_KEYWORDS = tuple(
+    keyword
+    for keyword in PEDIGREE_CAPTION_KEYWORDS
+    if keyword.strip() not in {"proband", "generation"}
+)
+#: Layers meaning the paper's own text or tables name the variant. A pedigree
+#: may attach counts only to such a variant; it never creates one.
+TEXT_OR_TABLE_LAYERS = frozenset({"llm_text", "llm_table", "regex_text", "regex_table"})
+PEDIGREE_ROSTER_VERSION = "pedigree-roster-v1"
+_FAMILY_PREFIX_RE = re.compile(r"^(?:family|fam|kindred|pedigree)")
+
+
+def pedigree_route_keyword(caption: Optional[str]) -> Optional[str]:
+    """The pedigree keyword a caption names, or None to use the variant reader."""
+    low = (caption or "").lower()
+    for keyword in PEDIGREE_ROUTE_KEYWORDS:
+        if keyword in low:
+            return keyword.strip()
+    return None
+
+
+def read_pedigree_images(
+    pmid: str,
+    gene: str,
+    routed: List[Tuple[Path, str]],
+    captions: dict,
+    model: Optional[str] = None,
+) -> List[dict]:
+    """Read each pedigree-captioned image once; return one record per image.
+
+    A byte-identical copy of an image already read for this paper is recorded
+    as a duplicate and not read again. A failed read leaves its digest
+    unclaimed, so a copy still gets a second chance. No image, no model call.
+    """
+    records: List[dict] = []
+    extractor: Optional[PedigreeExtractor] = None
+    read_digests: dict = {}
+    for image, keyword in routed:
+        caption = captions.get(image.name.lower())
+        record = {
+            "image": image.name,
+            "image_path": str(image),
+            "route_keyword": keyword,
+            "caption": caption,
+            "sha256": None,
+            "duplicate_of": None,
+            "error": None,
+            "legend": None,
+            "families": [],
+        }
+        records.append(record)
+        try:
+            digest = hashlib.sha256(image.read_bytes()).hexdigest()
+        except OSError as exc:
+            record["error"] = f"read_image: {exc}"
+            continue
+        record["sha256"] = digest
+        if digest in read_digests:
+            record["duplicate_of"] = read_digests[digest]
+            continue
+        if extractor is None:
+            extractor = PedigreeExtractor(model=model, gene=gene, pmid=pmid)
+        read = extractor.extract_pedigree(image, caption=caption)
+        if read is None:
+            record["error"] = extractor.last_failure or "pedigree read failed"
+            continue
+        read_digests[digest] = image.name
+        record["legend"] = read["legend"]
+        record["families"] = read["families"]
+    return records
+
+
+def _scanned_variant_labels(text: Optional[str], gene: str) -> List[str]:
+    """Variant notations a caption or label names, as written and as normalized."""
+    if not text:
+        return []
+    from utils.variant_scanner import scan_document_for_variants
+
+    try:
+        scan = scan_document_for_variants(text, gene, source="figure_caption")
+    except Exception as exc:  # noqa: BLE001 - unreadable text names nothing
+        logger.debug("figure variant-label scan failed: %s", exc)
+        return []
+    labels: List[str] = []
+    for variant in scan.variants:
+        for token in (variant.raw_text, variant.normalized):
+            if token and token not in labels:
+                labels.append(token)
+    return labels
+
+
+def _notation_matches(label: str, notation: str, gene: str) -> bool:
+    for form in dict.fromkeys((label, label.replace("(", "").replace(")", ""))):
+        try:
+            if variants_match(form, notation, gene):
+                return True
+        except Exception:  # noqa: BLE001 - an unparseable label binds nothing
+            continue
+    return False
+
+
+def _text_or_table_variants(con: sqlite3.Connection, pmid: str) -> List[dict]:
+    """Variants the paper's own text or tables carry, with their notations.
+
+    A row with no explicit origin layer is skipped: its layer is inferred from
+    its notes, and writing a figure roster into them could change that.
+    """
+    candidates = []
+    for variant_id, primary, observed, protein, cdna in con.execute(
+        """SELECT vp.variant_id, vp.source_layer, vp.observed_source_layers,
+                  v.protein_notation, v.cdna_notation
+           FROM variant_papers vp JOIN variants v ON v.variant_id = vp.variant_id
+           WHERE vp.pmid = ?""",
+        (pmid,),
+    ):
+        if normalize_source_layer(primary) is None:
+            continue
+        if not source_layer_tokens(primary, observed) & TEXT_OR_TABLE_LAYERS:
+            continue
+        notations = [n for n in (protein, cdna) if n]
+        if notations:
+            candidates.append({"variant_id": int(variant_id), "notations": notations})
+    return candidates
+
+
+def _bind_variant(
+    labels: List[str], candidates: List[dict], gene: str
+) -> Tuple[Optional[int], str]:
+    """``(variant_id, outcome)``: the one existing variant ``labels`` name."""
+    if not labels:
+        return None, "no_variant_named"
+    matched = {
+        candidate["variant_id"]
+        for candidate in candidates
+        if any(
+            _notation_matches(label, notation, gene)
+            for label in labels
+            for notation in candidate["notations"]
+        )
+    }
+    if not matched:
+        return None, "variant_not_in_text_or_tables"
+    if len(matched) > 1:
+        return None, "ambiguous_variant"
+    return matched.pop(), "bound"
+
+
+def _family_key(variant_id: int, family: dict) -> tuple:
+    """Identity of one family: its printed label, else its panel and roster."""
+    label = re.sub(r"[^a-z0-9]", "", (family.get("family_label") or "").casefold())
+    label = _FAMILY_PREFIX_RE.sub("", label)
+    if label:
+        return (variant_id, "label", label)
+    roster = tuple(
+        sorted(
+            (str(p.get("id")), bool(p.get("carrier")), str(p.get("status")))
+            for p in family.get("individuals") or []
+        )
+    )
+    return (variant_id, "roster", family.get("panel"), roster)
+
+
+def _family_roster(
+    record: dict, family: dict, labels: List[str], named_by: str
+) -> dict:
+    legend = record.get("legend") or {}
+    return {
+        "image": record["image"],
+        "sha256": record.get("sha256"),
+        "panel": family.get("panel"),
+        "family_label": family.get("family_label"),
+        "caption": record.get("caption"),
+        "variant_labels": labels,
+        "named_by": named_by,
+        "legend": {
+            key: legend.get(key)
+            for key in ("source", "text", "captured", "uncaptured_reason")
+        },
+        "status_categories": list(legend.get("status_categories") or []),
+        "individuals": family.get("individuals") or [],
+        "counts": family.get("counts") or {},
+    }
+
+
+def _variant_roster(families: List[dict]) -> dict:
+    """One variant's roster: its distinct families and their combined counts."""
+    return {
+        "version": PEDIGREE_ROSTER_VERSION,
+        "context": "pedigree roster",
+        "counts": combine_family_counts([family["counts"] for family in families]),
+        "families": families,
+    }
+
+
+def bind_pedigree_families(
+    records: List[dict], candidates: List[dict], gene: str
+) -> Tuple[List[dict], dict]:
+    """Attach each family read to one variant the paper already carries.
+
+    A family is named by its own printed variant labels, or else by the
+    variants its figure's caption names. It binds only when those names match
+    exactly one variant from the paper's text or tables. A family seen again
+    (same printed label, or same panel and roster) for the same variant counts
+    once; a read with no genotype-positive person counts for nothing. Returns
+    the per-family outcomes and ``{variant_id: roster}`` for every variant with
+    at least one genotype-positive person.
+    """
+    bindings: List[dict] = []
+    first_seen: dict = {}
+    by_variant: dict = {}
+    for record in records:
+        if record.get("error") or record.get("duplicate_of"):
+            continue
+        caption_labels = _scanned_variant_labels(record.get("caption"), gene)
+        for family in record.get("families") or []:
+            printed = list(family.get("variant_labels") or [])
+            named_by = "family_labels" if printed else "caption"
+            labels = (
+                list(
+                    dict.fromkeys(
+                        printed + _scanned_variant_labels("; ".join(printed), gene)
+                    )
+                )
+                if printed
+                else caption_labels
+            )
+            variant_id, outcome = _bind_variant(labels, candidates, gene)
+            binding = {
+                "image": record["image"],
+                "family_label": family.get("family_label"),
+                "panel": family.get("panel"),
+                "named_by": named_by,
+                "variant_id": variant_id,
+                "outcome": outcome,
+                "carriers": (family.get("counts") or {}).get("carriers"),
+            }
+            bindings.append(binding)
+            if variant_id is None:
+                continue
+            if not binding["carriers"]:
+                # Nothing to count, and it must not claim the family: another
+                # read of the same family may show the genotypes this one lacks.
+                binding["outcome"] = "no_genotyped_carrier"
+                continue
+            key = _family_key(variant_id, family)
+            if key in first_seen:
+                binding["outcome"] = "duplicate_family"
+                binding["duplicate_of"] = first_seen[key]
+                continue
+            first_seen[key] = record["image"]
+            by_variant.setdefault(variant_id, []).append(
+                _family_roster(record, family, labels, named_by)
+            )
+    return bindings, {
+        variant_id: _variant_roster(families)
+        for variant_id, families in by_variant.items()
+    }
+
+
+def ingest_pedigree_reads(
+    pmid: str, gene: str, records: List[dict], db_path: Path
+) -> Tuple[List[dict], int]:
+    """Store bound pedigree rosters on existing variant links; never add a link."""
+    con = sqlite3.connect(str(db_path))
+    try:
+        reason = paper_scope_exclusion_reason(con, pmid)
+        if reason:
+            logger.warning("PMID %s: skipped pedigree ingestion (%s)", pmid, reason)
+            return [], 0
+        _ensure_source_layer_column(con)
+        bindings, rosters = bind_pedigree_families(
+            records, _text_or_table_variants(con, pmid), gene
+        )
+        written = 0
+        for variant_id, roster in sorted(rosters.items()):
+            row = con.execute(
+                "SELECT additional_notes FROM variant_papers "
+                "WHERE variant_id=? AND pmid=?",
+                (variant_id, pmid),
+            ).fetchone()
+            if row is None:
+                continue
+            note = _json_object(row[0])
+            note[PEDIGREE_NOTE_KEY] = roster
+            con.execute(
+                "UPDATE variant_papers SET additional_notes=? "
+                "WHERE variant_id=? AND pmid=?",
+                (json.dumps(note, sort_keys=True), variant_id, pmid),
+            )
+            written += 1
+        con.commit()
+        return bindings, written
+    finally:
+        con.close()
+
+
+def _read_with_pedigree_lane(
+    pmid: str, args: argparse.Namespace, pmc_dir: Path, images: List[Path]
+) -> Tuple[PMIDFigureReport, List[dict]]:
+    """Route pedigree-captioned images to the roster reader, the rest as usual."""
+    captions = load_figure_captions(pmc_dir, pmid)
+    routed = [
+        (image, keyword)
+        for image in images
+        if (keyword := pedigree_route_keyword(captions.get(image.name.lower())))
+    ]
+    routed_keywords = {str(image): keyword for image, keyword in routed}
+    ordinary = read_images(
+        [image for image in images if str(image) not in routed_keywords],
+        args.gene,
+        pmid=pmid,
+        model=args.model,
+        captions=captions,
+    )
+    pedigree_records = read_pedigree_images(
+        pmid, args.gene, routed, captions, model=args.model
+    )
+    if routed:
+        logger.info(
+            "PMID %s: %d pedigree-captioned image(s) read by the roster reader",
+            pmid,
+            len(routed),
+        )
+    by_path = {result.image_path: result for result in ordinary.per_figure}
+    report = PMIDFigureReport(pmid=pmid, gene=args.gene)
+    for image in images:
+        keyword = routed_keywords.get(str(image))
+        report.per_figure.append(
+            FigureReadResult(image_path=str(image), skipped=f"pedigree_lane:{keyword}")
+            if keyword
+            else by_path[str(image)]
+        )
+    return report, pedigree_records
+
+
+def _pedigree_outcome(pmid: str, args: argparse.Namespace, records: List[dict]) -> dict:
+    """Ingest one paper's pedigree reads (with --db) and summarize them."""
+    outcome = {
+        "pedigree_images": len(records),
+        "pedigree_reads": sum(
+            1 for r in records if not r.get("error") and not r.get("duplicate_of")
+        ),
+        "pedigree_families": [],
+        "pedigree_variants_written": 0,
+    }
+    if args.db and records:
+        bindings, written = ingest_pedigree_reads(
+            pmid, args.gene, records, Path(args.db)
+        )
+        outcome["pedigree_families"] = bindings
+        outcome["pedigree_variants_written"] = written
+    return outcome
+
+
 def run(args: argparse.Namespace) -> int:
     pmc_dir = Path(args.pmc_dir).expanduser()
     pmids = _load_pmid_list(args, pmc_dir)
@@ -556,9 +950,12 @@ def run(args: argparse.Namespace) -> int:
         "model": args.model,
         "pmids": [],
     }
+    if not pmids:
+        logger.info("No eligible figure images under %s; nothing to read", pmc_dir)
 
     total_variants = 0
     total_db_added = 0
+    total_pedigree_written = 0
     cached_pmids = 0
     excluded_pmids: dict[str, str] = {}
     if args.db:
@@ -611,6 +1008,13 @@ def run(args: argparse.Namespace) -> int:
         if report_file.exists() and not args.force:
             try:
                 cached = json.loads(report_file.read_text())
+                if ("pedigree_lane" in cached) != bool(args.pedigrees):
+                    # Which images the variant reader saw depends on the lane,
+                    # so a report written under the other setting is stale.
+                    raise ValueError(
+                        "report was written with the pedigree lane "
+                        + ("on" if "pedigree_lane" in cached else "off")
+                    )
                 logger.info(
                     "PMID %s: cached report at %s, skipping (use --force to re-run)",
                     pmid,
@@ -637,15 +1041,19 @@ def run(args: argparse.Namespace) -> int:
                         db_path=Path(args.db),
                     )
                     total_db_added += db_added
-                summary["pmids"].append(
-                    {
-                        "pmid": pmid,
-                        "figures": len(images),
-                        "variants": len(variants),
-                        "db_added": db_added,
-                        "cached": True,
-                    }
-                )
+                entry = {
+                    "pmid": pmid,
+                    "figures": len(images),
+                    "variants": len(variants),
+                    "db_added": db_added,
+                    "cached": True,
+                }
+                if args.pedigrees:
+                    entry.update(
+                        _pedigree_outcome(pmid, args, cached["pedigree_lane"]["images"])
+                    )
+                    total_pedigree_written += entry["pedigree_variants_written"]
+                summary["pmids"].append(entry)
                 continue
             except Exception as exc:
                 logger.warning(
@@ -653,15 +1061,24 @@ def run(args: argparse.Namespace) -> int:
                 )
 
         logger.info("PMID %s: reading %d figure(s)", pmid, len(images))
-        report = read_figures_for_pmid(
-            pmid=pmid,
-            gene=args.gene,
-            pmc_fulltext_dir=pmc_dir,
-            model=args.model,
-            max_images=args.max_images,
-        )
+        pedigree_records: List[dict] = []
+        if args.pedigrees:
+            report, pedigree_records = _read_with_pedigree_lane(
+                pmid, args, pmc_dir, images
+            )
+        else:
+            report = read_figures_for_pmid(
+                pmid=pmid,
+                gene=args.gene,
+                pmc_fulltext_dir=pmc_dir,
+                model=args.model,
+                max_images=args.max_images,
+            )
 
-        report_file.write_text(json.dumps(report.to_dict(), indent=2))
+        report_payload = report.to_dict()
+        if args.pedigrees:
+            report_payload["pedigree_lane"] = {"images": pedigree_records}
+        report_file.write_text(json.dumps(report_payload, indent=2))
         variants = report.distinct_variants
         total_variants += len(variants)
         db_added = 0
@@ -674,19 +1091,23 @@ def run(args: argparse.Namespace) -> int:
             len(variants),
             db_added,
         )
-        summary["pmids"].append(
-            {
-                "pmid": pmid,
-                "figures": len(images),
-                "variants": len(variants),
-                "db_added": db_added,
-                "cached": False,
-            }
-        )
+        entry = {
+            "pmid": pmid,
+            "figures": len(images),
+            "variants": len(variants),
+            "db_added": db_added,
+            "cached": False,
+        }
+        if args.pedigrees:
+            entry.update(_pedigree_outcome(pmid, args, pedigree_records))
+            total_pedigree_written += entry["pedigree_variants_written"]
+        summary["pmids"].append(entry)
     summary["cached_pmids"] = cached_pmids
 
     summary["total_variants"] = total_variants
     summary["total_db_added"] = total_db_added
+    if args.pedigrees:
+        summary["total_pedigree_variants_written"] = total_pedigree_written
     summary_file = out_dir / "summary.json"
     summary_file.write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
@@ -746,6 +1167,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help="Per-PMID image cap (default: all)",
+    )
+    p.add_argument(
+        "--pedigrees",
+        action="store_true",
+        help="Read images whose caption names a pedigree, kindred, family tree "
+        "or segregation with the pedigree roster reader instead of the variant "
+        "reader, and store each family's genotype-positive counts on a variant "
+        "the paper's text or tables already carry. run_all_layers.py passes "
+        "this when EXTRACT_PEDIGREES is on.",
     )
     p.add_argument("--verbose", "-v", action="store_true")
     return p

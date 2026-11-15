@@ -19,19 +19,29 @@ How to obtain API keys for each service GVF uses, and what works without them.
 | **Library EZproxy** | Optional | Institutional | Cloudflare-fronted subscription publishers (Wiley, AHA, Karger, Sage, NEJM) |
 | **PMC** | No publisher key | Yes | Available archive articles; not all PubMed records |
 
-**Minimum for a first run:** one LLM provider key with the matching
-`MODEL_PROVIDER`, plus the email passed as `gvf gvf-run --email`. Everything
-else is optional and only changes which papers arrive as full text rather than
-abstract only. Without a library proxy the run is an open-access run: it
-completes and lists every paper it could not acquire, with the reason, in
-`<run>/source_qc/not_acquired.csv`.
+**Minimum for a first run:** one LLM provider key plus the email passed as
+`gvf gvf-run --email`. Everything else is optional and only changes which
+papers arrive as full text rather than abstract only. Without a library proxy
+the run is an open-access run: it completes and lists every paper it could not
+acquire, with the reason, in `<run>/source_qc/not_acquired.csv`.
 
 ## Required: One LLM Provider Key
 
 **Purpose:** Powers LLM-based variant extraction (the core of GVF).
-GVF accepts Anthropic, OpenAI, or Azure AI credentials through LiteLLM. A key
-does not select its provider: `MODEL_PROVIDER` must match the credential. The
-shipped default is `anthropic`.
+GVF accepts Anthropic, OpenAI, or Azure AI credentials through LiteLLM. Every
+stage's default model follows one selected provider:
+
+- `MODEL_PROVIDER` set (`anthropic`, `openai` or `azure`): that provider, as
+  given, even if its key is missing — `gvf-run` then stops at Step 1 and names
+  the variable to set.
+- `MODEL_PROVIDER` unset and exactly one provider key set: that key's provider.
+- `MODEL_PROVIDER` unset and none or several keys set: `anthropic`.
+
+A per-stage model variable (`TIER2_MODEL`, `TIER3_MODELS`,
+`TIER3_ADJUDICATOR_MODELS`, `TABLE_ROUTER_MODEL`, `VISION_MODEL`,
+`COUNT_RECOVERY_MODEL`, ...) always wins over the provider default. `gvf-run`
+logs the selected provider and every stage's model at Step 1, and stops there
+when a stage that will run points at a provider with no credentials.
 
 ### Common Options
 
@@ -42,20 +52,38 @@ shipped default is `anthropic`.
 ### Configuration
 
 ```bash
-# In your .env file
-MODEL_PROVIDER=anthropic
+# In your .env file: one provider's credentials
 ANTHROPIC_API_KEY=your-anthropic-key
 # or:
-# MODEL_PROVIDER=openai
 # OPENAI_API_KEY=sk-your-key-here
-# or:
-# MODEL_PROVIDER=azure
+# or (Azure needs both):
 # AZURE_AI_API_KEY=your-azure-ai-key
 # AZURE_AI_API_BASE=https://your-resource.services.ai.azure.com
+# Only needed to choose between several configured keys:
+# MODEL_PROVIDER=openai
 
 # Or as environment variable
 export ANTHROPIC_API_KEY=your-anthropic-key
 ```
+
+Default models per provider (any per-stage variable overrides):
+
+| Stage | Anthropic | OpenAI | Azure (deployment names) |
+|---|---|---|---|
+| Tier 2 relevance | `anthropic/claude-haiku-4-5-20251001` | `gpt-4o-mini` | `azure_ai/gpt-5.4` |
+| Tier 3 extraction | `anthropic/claude-sonnet-4-6`, `anthropic/claude-opus-4-7` | `gpt-4o-mini`, `gpt-4o` | `azure_ai/grok-4.3` |
+| Tier 3 adjudication / claim verification | `anthropic/claude-sonnet-4-6` | `gpt-4o` | `azure_ai/gpt-5.4` |
+| Table router | `anthropic/claude-haiku-4-5-20251001` | `gpt-4o-mini` | `azure_ai/Kimi-K2.6-1` |
+| Figure vision (recovery-layer figure reader; pedigree reader only with `EXTRACT_PEDIGREES`) | `anthropic/claude-sonnet-4-6` | `gpt-4o` | `azure_ai/gpt-5.3-codex-1` |
+| Count recovery (off by default) | `anthropic/claude-opus-4-8` | `gpt-4o` | `azure_ai/gpt-5.6-sol` |
+| Full-coverage walk (`--full-coverage`) | first Tier 3 model | first Tier 3 model | `azure_ai/gpt-5.4` |
+| Per-paper final check (parked, off) | `azure_ai/gpt-5.6-sol` | `azure_ai/gpt-5.6-sol` | `azure_ai/gpt-5.6-sol` |
+
+The parked per-paper final check is an Azure-hosted independent reviewer for
+every provider; enabled without Azure credentials it is reported as not run.
+Azure names are deployments on the project's own AI Foundry resource: point
+`AZURE_DEPLOYMENT_GPT54`, `AZURE_DEPLOYMENT_KIMI`, `AZURE_DEPLOYMENT_GROK` or
+the stage variables at deployments on yours.
 
 To use deployments on multiple Azure resources, export `AZURE_AI_MODEL_ROUTES`
 as a JSON object in the process environment. For example:
@@ -320,11 +348,15 @@ Create a `.env` file in your GeneVariantFetcher directory:
 # === REQUIRED (gvf-run --email sets it for the run) ===
 NCBI_EMAIL=your-email@example.org
 
-# === REQUIRED: one LLM provider, matching MODEL_PROVIDER ===
-MODEL_PROVIDER=anthropic
+# === REQUIRED: one LLM provider (MODEL_PROVIDER only to choose among several) ===
 ANTHROPIC_API_KEY=your-anthropic-key
 # OPENAI_API_KEY=sk-your-openai-key
 # AZURE_AI_API_KEY=your-azure-ai-key
+# AZURE_AI_API_BASE=https://your-resource.services.ai.azure.com
+# MODEL_PROVIDER=anthropic
+
+# === LOCAL SOURCE CACHE (a machine with no external volume) ===
+GVF_ALLOW_LOCAL_CORPUS=1
 
 # === RECOMMENDED ===
 NCBI_API_KEY=your-ncbi-key

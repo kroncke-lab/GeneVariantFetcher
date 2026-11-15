@@ -36,15 +36,54 @@ an explicit unassessed/unphenotyped partition so that
 ``carriers = affected + unaffected + unassessed`` can be represented honestly,
 not an arithmetic shortcut.
 
+The same rule adopts the pedigree lane's counts. With ``EXTRACT_PEDIGREES`` on,
+``scripts/extract_figure_variants.py --pedigrees`` binds each pedigree roster to
+a variant the paper's text or tables already carry and stores it under the
+``pedigree`` key of the same blob. The counts are recounted here from the roster
+itself (genotype-positive people only; a status only where the figure's legend
+defines it), and adopted only when every count the row already holds agrees
+with the roster, since otherwise the roster describes a different cohort. When
+the figure reader's own counts for the row disagree with the roster, neither is
+adopted.
+
 Every adopted value is recorded in ``count_repair_log`` with the previous value,
 so the pass is reversible and auditable. It is idempotent because it only fills
 null fields.
 
+**Corroboration audit.** Each adopted field is checked, in code and without a
+model, against the paper's non-figure text (body, tables, captions; never the
+vision-derived ``## FIGURE IMAGE TEXT`` section) and against the pedigree
+figure's own caption:
+
+* ``same_count_in_text``: a sentence, paragraph, table row or caption states
+  the same integer in the same count role for the same variant, as judged by
+  the count-recovery literal validator (``pipeline.count_recovery``);
+* ``pedigree_partition_text_carriers`` (affected/unaffected from a pedigree
+  roster only): the roster's carriers split exactly into affected, unaffected
+  and uncertain under a legend that defines the field in every family, and the
+  roster's carrier total is itself stated in the text for that variant.
+
+A carrier total that matches the text corroborates carriers only. Two model
+reads that agree corroborate nothing. A statement binds to the variant only
+when its variant scan completed and names no other variant: a scan that timed
+out or failed cannot show that, so the statement corroborates nothing, and each
+record counts the scan statuses of the statements it examined
+(``variant_scans``).
+
+The audit runs on every fill and its outcome (rule, quote, locator, or the
+reason it failed) is always stored as ``{field}_corroboration``, so the
+corroborated fills can be measured against a reference before anything relies
+on them. Promotion is separate and opt-in (``FIGURE_COUNT_PROMOTION_ENABLED``,
+default off): only then is a corroborated field stamped
+``figure_count_corroborated``, which the trust gate lets into the trusted
+projection.
+
 **This pass writes values and provenance, never trust.** It runs at Step 3.45,
 ahead of the guards and the trust gate, so they judge the adopted numbers. It
-marks each field it filled with ``{field}_source = "figure_count_repair"``, and
-``pipeline/trust_gate.py`` turns that into a ``figure_count_unverified:<field>``
-quarantine of its own accord at Step 3.7.
+marks each field it filled with ``{field}_source``: ``figure_count_repair``, or
+``figure_count_corroborated`` for an audited field when promotion is on.
+``pipeline/trust_gate.py`` turns ``figure_count_repair`` into a
+``figure_count_unverified:<field>`` quarantine of its own accord at Step 3.7.
 
 An earlier version set ``trust_tier``/``field_trust``/``trust_reasons`` here
 directly. That accomplished nothing — the gate rebuilds those columns from
@@ -57,16 +96,33 @@ step that lands a value states where it came from and lets the gate rule on it.
 from __future__ import annotations
 
 import json
+import os
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
+
+from pipeline.count_recovery import (
+    GROUNDING_QUOTE_MAX_CHARS,
+    VariantGap,
+    _count_evidence,
+    _normalize,
+    _notation_matches_target,
+    _number_occurrences,
+    _variant_position,
+    corpus_root,
+    default_source_roots,
+    make_source_resolver,
+    quote_supports,
+)
 
 # The trust gate owns the reason vocabulary, and this source tag is the half of
 # it that this module writes. Imported rather than re-spelled so the producer and
 # the consumer cannot drift apart — which is exactly how the previous quarantine
 # came to be silently discarded.
 from pipeline.trust_gate import FIGURE_REPAIR_SOURCE
+from utils.env_utils import local_data_discovery_disabled
 from utils.source_layers import source_layer_tokens
 
 COUNT_COLUMNS = {
@@ -75,7 +131,25 @@ COUNT_COLUMNS = {
     "unaffected": "unaffected_count",
 }
 RULES = ("adopt_figure_counts",)
-COUNT_REPAIR_VERSION = "count-repair-v3"
+COUNT_REPAIR_VERSION = "count-repair-v4"
+
+#: Source stamped on an adopted figure field whose corroboration audit passed,
+#: when promotion is on. ``FIGURE_REPAIR_SOURCE`` stays on every other fill.
+FIGURE_CORROBORATED_SOURCE = "figure_count_corroborated"
+CORROBORATION_VERSION = "figure-corroboration-v2"
+#: Source label on the variant scans the corroboration audit runs.
+AUDIT_SCAN_SOURCE = "count_repair_audit"
+#: Raw switch read when settings cannot be constructed; default off.
+FIGURE_COUNT_PROMOTION_ENV = "FIGURE_COUNT_PROMOTION_ENABLED"
+#: Rule (a): the same per-variant count stated in non-figure text.
+RULE_SAME_COUNT_IN_TEXT = "same_count_in_text"
+#: Rule (b): a closed pedigree partition whose carrier total the text states.
+RULE_PEDIGREE_PARTITION = "pedigree_partition_text_carriers"
+#: Which lane read an adopted value.
+READER_LANE = "figure_reader"
+PEDIGREE_LANE = "pedigree_roster"
+#: Key of the pedigree lane's roster inside ``variant_papers.additional_notes``.
+PEDIGREE_NOTE_KEY = "pedigree"
 
 #: Per-variant role stamped on each adopted field, in the vocabulary
 #: ``pipeline.trust_gate`` reads. Kept in sync with its ``_RECOVERY_ROLE_BY_FIELD``.
@@ -113,12 +187,13 @@ NON_PATIENT_FIGURE_CONTEXT = (
 )
 
 
-def figure_context_is_patient_level(context: Optional[str]) -> bool:
+def figure_context_is_patient_level(context: Any) -> bool:
     """Whether a figure's own description denotes people rather than a curve."""
-    lowered = (context or "").strip().lower()
+    lowered = context.strip().lower() if isinstance(context, str) else ""
     if not lowered:
-        # No description is not evidence of a patient-level count. Fail closed:
-        # on a gene with no gold standard nobody would catch the difference.
+        # No description, or one that is not text, is not evidence of a
+        # patient-level count. Fail closed: on a gene with no gold standard
+        # nobody would catch the difference.
         return False
     return not any(marker in lowered for marker in NON_PATIENT_FIGURE_CONTEXT)
 
@@ -156,6 +231,127 @@ def adopt_figure_counts(
     }
 
 
+def pedigree_roster(additional_notes: Optional[str]) -> Optional[dict]:
+    """The pedigree lane's roster stored for this variant, or None."""
+    blob = _json_value(additional_notes, dict, {})
+    roster = blob.get(PEDIGREE_NOTE_KEY)
+    return roster if isinstance(roster, dict) else None
+
+
+def roster_counts(roster: dict) -> Optional[dict]:
+    """Recount a stored pedigree roster's genotype-positive people.
+
+    Applies the pedigree lane's own counting rules
+    (``pipeline.pedigree_extractor.pedigree_counts``) to each family's people,
+    so only people marked ``carrier`` count and a status total exists only where
+    every family's legend defines it. Returns None when the roster is
+    malformed, gives a carrier a status its family's legend does not define, or
+    disagrees with the counts stored beside it: the stored counts are what the
+    figure pass wrote, and a roster that no longer adds up to them cannot be
+    adopted.
+    """
+    # Imported here so a database without pedigree rosters never loads the
+    # vision module.
+    from pipeline.pedigree_extractor import (
+        ROSTER_COUNT_KEYS,
+        combine_family_counts,
+        pedigree_counts,
+    )
+
+    families = roster.get("families")
+    if not isinstance(families, list) or not families:
+        return None
+    recounts = []
+    for family in families:
+        people = family.get("individuals") if isinstance(family, dict) else None
+        if not isinstance(people, list) or not all(isinstance(p, dict) for p in people):
+            return None
+        categories = family.get("status_categories") or []
+        if not isinstance(categories, list):
+            return None
+        if any(
+            person.get("carrier") is True
+            and person.get("status") not in ("uncertain", *categories)
+            for person in people
+        ):
+            return None
+        recount = pedigree_counts(people, categories)
+        stated = family.get("counts")
+        if not isinstance(stated, dict) or any(
+            stated.get(key) != recount[key] for key in ROSTER_COUNT_KEYS
+        ):
+            return None
+        recounts.append(recount)
+    total = combine_family_counts(recounts)
+    stated = roster.get("counts")
+    if not isinstance(stated, dict) or any(
+        stated.get(key) != total[key] for key in ROSTER_COUNT_KEYS
+    ):
+        return None
+    return total
+
+
+def _stored_counts_disagree(counts: dict, recount: dict) -> bool:
+    """Whether a count the row already holds differs from the roster's."""
+    return any(
+        counts.get(field) is not None
+        and recount[field] is not None
+        and counts[field] != recount[field]
+        for field in COUNT_COLUMNS
+    )
+
+
+def adopt_pedigree_counts(counts: dict, notes: Optional[str]) -> dict:
+    """Fill null counts from the pedigree roster bound to this variant.
+
+    Adopts nothing when the roster holds no genotype-positive person, or when a
+    count the row already holds differs from the roster's: those numbers then
+    describe another cohort, and filling the rest from the roster would mix
+    the two.
+    """
+    roster = pedigree_roster(notes)
+    recount = roster_counts(roster) if roster else None
+    if (
+        not recount
+        or not recount["carriers"]
+        or _stored_counts_disagree(counts, recount)
+    ):
+        return {}
+    return {
+        field: recount[field]
+        for field in COUNT_COLUMNS
+        if recount[field] is not None and counts.get(field) is None
+    }
+
+
+def figure_fills(
+    counts: dict, notes: Optional[str], layer: Optional[str]
+) -> tuple[dict[str, tuple[int, str]], Optional[str]]:
+    """Null fields to fill from figures, each with the lane that read it.
+
+    Returns ``({field: (value, lane)}, conflict)``. A pedigree roster for the
+    row supersedes the figure reader's counts only when every count the reader
+    reported equals the roster's, and is adopted only when the row's stored
+    counts agree with it; otherwise nothing is adopted and ``conflict`` says
+    why. A row without a usable roster adopts the reader's counts as before.
+    """
+    reader = adopt_figure_counts(counts, notes, layer)
+    roster = pedigree_roster(notes)
+    recount = roster_counts(roster) if roster else None
+    if not recount or not recount["carriers"]:
+        return {field: (value, READER_LANE) for field, value in reader.items()}, None
+    if "figure" in source_layer_tokens(layer) and any(
+        recount.get(field) != value for field, value in figure_counts(notes).items()
+    ):
+        return {}, "figure_reader_disagrees_with_pedigree_roster"
+    if _stored_counts_disagree(counts, recount):
+        return {}, "stored_counts_disagree_with_pedigree_roster"
+    return {
+        field: (value, PEDIGREE_LANE)
+        for field, value in adopt_pedigree_counts(counts, notes).items()
+    }, None
+
+
 def repair_counts(
     counts: dict,
     notes: Optional[str],
@@ -167,10 +363,348 @@ def repair_counts(
     enabled = set(RULES) if rules is None else {rule for rule in rules if rule in RULES}
     if "adopt_figure_counts" not in enabled:
         return {}
+    fills, _conflict = figure_fills(counts, notes, layer)
     return {
-        field: (value, "adopt_figure_counts")
-        for field, value in adopt_figure_counts(counts, notes, layer).items()
+        field: (value, "adopt_figure_counts") for field, (value, _) in fills.items()
     }
+
+
+# --------------------------------------------------------------- corroboration
+
+#: Headings under which a harvest appends a model's reading of figure images.
+#: That text is a vision read, so it can never corroborate a figure count.
+_VISION_SECTION_HEADINGS = ("figure image text", "pedigree analysis")
+_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+_TABLE_SEPARATOR_RE = re.compile(r"^\|?[\s:|-]+\|?$")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;])\s+(?=[A-Z0-9(\[\"'])")
+
+
+def strip_vision_sections(text: str) -> str:
+    """Cut source text at the first vision-derived section.
+
+    Harvests append these sections after the body, captions and supplements,
+    and the model's transcription inside them carries headings of its own, so
+    no later heading can be trusted to end one. Everything from the first such
+    heading on is dropped; at worst that loses text appended after it, which
+    can only make the audit stricter.
+    """
+    lines = (text or "").splitlines()
+    for index, line in enumerate(lines):
+        heading = _HEADING_RE.match(line.strip())
+        if heading and heading.group(2).strip().lower().startswith(
+            _VISION_SECTION_HEADINGS
+        ):
+            return "\n".join(lines[:index])
+    return "\n".join(lines)
+
+
+def corroboration_units(text: str) -> list[tuple[str, str]]:
+    """Split source text into the spans a corroborating statement may occupy.
+
+    Table rows become ``header + row`` pairs so the header names the column a
+    number sits in; prose becomes paragraphs (when short enough to quote) and
+    sentences.
+    """
+    units: list[tuple[str, str]] = []
+    prose: list[str] = []
+    header: Optional[str] = None
+
+    def flush_prose() -> None:
+        paragraph = " ".join(prose).strip()
+        prose.clear()
+        if not paragraph:
+            return
+        if len(paragraph) <= GROUNDING_QUOTE_MAX_CHARS:
+            units.append(("paragraph", paragraph))
+        for sentence in _SENTENCE_SPLIT_RE.split(paragraph):
+            if sentence.strip() and sentence.strip() != paragraph:
+                units.append(("sentence", sentence.strip()))
+
+    for raw_line in (text or "").splitlines():
+        line = raw_line.strip()
+        if line.startswith("|") or line.count("|") >= 2:
+            flush_prose()
+            if _TABLE_SEPARATOR_RE.match(line):
+                continue
+            if header is None:
+                header = line
+            else:
+                units.append(("table_row", f"{header}\n{line}"))
+            continue
+        header = None
+        if not line or _HEADING_RE.match(line):
+            flush_prose()
+            continue
+        prose.append(line)
+    flush_prose()
+    return units
+
+
+def _variant_target(
+    variant_id: int, protein: Optional[str], cdna: Optional[str]
+) -> Optional[VariantGap]:
+    parts = tuple(dict.fromkeys(p.strip() for p in (protein, cdna) if p and p.strip()))
+    if not parts:
+        return None
+    return VariantGap(variant_id, " ".join(parts), [], parts=parts)
+
+
+def _position_tokens(target: VariantGap) -> set[str]:
+    """Digit runs of the variant's notations; any mention of it contains one."""
+    return {run for part in target.parts for run in re.findall(r"\d+", part)}
+
+
+def _scan_unit(unit: str, gene: str, scans: dict[tuple[str, str], Any]) -> Any:
+    """The variant scan of one candidate statement, run once per statement."""
+    key = (gene, unit)
+    if key not in scans:
+        from utils.variant_scanner import ScanResult, scan_document_for_variants
+
+        try:
+            scans[key] = scan_document_for_variants(
+                unit, gene, source=AUDIT_SCAN_SOURCE
+            )
+        except Exception:  # noqa: BLE001 - an unscanned statement binds nothing
+            scans[key] = ScanResult(status="failed", reason="scanner_raised")
+    return scans[key]
+
+
+def _notation_kind(*tokens: Optional[str]) -> str:
+    """``cdna`` for a ``c.`` notation, else ``protein``."""
+    return (
+        "cdna"
+        if any(token and token.strip().lower().startswith("c.") for token in tokens)
+        else "protein"
+    )
+
+
+def _scan_names_only_target(variants: list, target: VariantGap, gene: str) -> bool:
+    """Whether every variant a complete scan found denotes ``target``.
+
+    A token denotes the target when it matches one of the target's notations.
+    Failing that, the statement still names only the target when every token's
+    residue is one of the target's and each unmatched token is written in a
+    notation the target does not carry, so its notation cannot decide it: an
+    unmatched ``c.1810G>A`` beside a target stored only as ``p.G604S``. An
+    unmatched ``p.G604D`` beside a stored ``p.G604S`` is another variant at the
+    same residue. This is never looser than ``count_recovery.quote_binds_variant``
+    on a complete scan, so that validator's binding on the exact notation, used
+    when its own re-scan does not complete, accepts nothing a complete scan
+    would refuse.
+    """
+    matched = [
+        any(
+            _notation_matches_target(token, target, gene)
+            for token in (variant.raw_text, variant.normalized)
+            if token
+        )
+        for variant in variants
+    ]
+    if all(matched):
+        return True
+    parts = target.parts or (target.notation,)
+    target_kinds = {_notation_kind(part) for part in parts}
+    target_positions = {
+        position for part in parts if (position := _variant_position(part)) is not None
+    }
+    return bool(target_positions) and all(
+        (_variant_position(variant.raw_text) or _variant_position(variant.normalized))
+        in target_positions
+        and (
+            is_match
+            or _notation_kind(variant.raw_text, variant.normalized) not in target_kinds
+        )
+        for variant, is_match in zip(variants, matched)
+    )
+
+
+def find_text_support(
+    units: list[tuple[str, str]],
+    target: VariantGap,
+    gene: str,
+    field: str,
+    value: int,
+    *,
+    scans: Optional[dict[tuple[str, str], Any]] = None,
+) -> tuple[Optional[dict], dict[str, int]]:
+    """The first unit that states ``value`` as ``field`` for ``target``.
+
+    Returns ``(support, scan_statuses)``: ``support`` is None when no unit
+    does, and ``scan_statuses`` counts the variant-scan status of every
+    candidate unit examined. A unit binds only when its variant scan completed
+    and every variant it found denotes ``target`` (``_scan_names_only_target``);
+    a scan that timed out, failed or was skipped cannot show that, so the unit
+    corroborates nothing. ``scans`` caches each unit's scan across calls.
+    """
+    scans = {} if scans is None else scans
+    statuses: dict[str, int] = {}
+    positions = _position_tokens(target)
+    for kind, unit in units:
+        if positions and not any(position in unit for position in positions):
+            continue
+        if not _number_occurrences(_normalize(unit), value):
+            continue
+        # Prose evidence needs both the count statement and the variant binding;
+        # check the cheap half first, since binding runs the variant scanner.
+        if "|" not in unit and not quote_supports(unit, value, field=field):
+            continue
+        scanned = _scan_unit(unit, gene, scans)
+        statuses[scanned.status] = statuses.get(scanned.status, 0) + 1
+        if scanned.status != "complete" or not _scan_names_only_target(
+            scanned.variants, target, gene
+        ):
+            continue
+        evidence = _count_evidence(unit, target, gene, field, value)
+        if evidence is None:
+            continue
+        return {
+            "source_kind": kind,
+            "quote": unit[:GROUNDING_QUOTE_MAX_CHARS],
+            "locator": evidence["evidence_locator"],
+        }, statuses
+    return None, statuses
+
+
+def _uncorroborated(
+    lane: str, reason: str, variant_scans: Optional[dict[str, int]] = None
+) -> dict:
+    return {
+        "status": "uncorroborated",
+        "lane": lane,
+        "reason": reason,
+        "variant_scans": dict(variant_scans or {}),
+        "version": CORROBORATION_VERSION,
+    }
+
+
+def _add_statuses(total: dict[str, int], statuses: dict[str, int]) -> None:
+    for status, count in statuses.items():
+        total[status] = total.get(status, 0) + count
+
+
+def audit_figure_fills(
+    fills: dict[str, tuple[int, str]],
+    *,
+    counts: dict,
+    roster: Optional[dict],
+    target: Optional[VariantGap],
+    gene: Optional[str],
+    source_text: Optional[str],
+    scans: Optional[dict[tuple[str, str], Any]] = None,
+) -> dict[str, dict]:
+    """Decide, per adopted field, whether non-figure source corroborates it.
+
+    ``counts`` are the row's stored counts before this fill. Returns one record
+    per field of ``fills``: ``status`` (``corroborated``/``uncorroborated``),
+    the ``lane`` that read the value, either the ``rule``, ``quote`` and
+    ``locator`` that passed or the ``reason`` none did, and ``variant_scans``:
+    how many candidate statements examined for the field had each variant-scan
+    status (``complete``, ``timed_out``, ``failed``, ``skipped``). Only a
+    statement whose scan completed can corroborate. ``scans`` caches each
+    statement's scan across calls.
+    """
+    if target is None or not gene:
+        return {
+            field: _uncorroborated(lane, "variant notation unavailable")
+            for field, (_, lane) in fills.items()
+        }
+    units: list[tuple[str, str]] = []
+    if source_text:
+        units.extend(corroboration_units(strip_vision_sections(source_text)))
+    for family in (roster or {}).get("families") or []:
+        caption = family.get("caption") if isinstance(family, dict) else None
+        if isinstance(caption, str) and caption.strip():
+            units.append(("figure_caption", caption.strip()))
+            units.extend(
+                ("figure_caption", sentence)
+                for sentence in _SENTENCE_SPLIT_RE.split(caption.strip())
+                if sentence.strip() and sentence.strip() != caption.strip()
+            )
+    if not units:
+        return {
+            field: _uncorroborated(lane, "no non-figure source text available")
+            for field, (_, lane) in fills.items()
+        }
+
+    scans = {} if scans is None else scans
+    examined: dict[str, dict[str, int]] = {field: {} for field in fills}
+    outcomes: dict[str, dict] = {}
+    for field, (value, lane) in fills.items():
+        support, statuses = find_text_support(
+            units, target, gene, field, value, scans=scans
+        )
+        _add_statuses(examined[field], statuses)
+        if support:
+            outcomes[field] = {
+                "status": "corroborated",
+                "lane": lane,
+                "rule": RULE_SAME_COUNT_IN_TEXT,
+                "variant_scans": dict(examined[field]),
+                "version": CORROBORATION_VERSION,
+                **support,
+            }
+
+    pending = [
+        field
+        for field, (_, lane) in fills.items()
+        if field in ("affected", "unaffected")
+        and lane == PEDIGREE_LANE
+        and field not in outcomes
+    ]
+    recount = roster_counts(roster) if roster else None
+    if pending and recount:
+        carriers = recount["carriers"]
+        same_cohort = counts.get("carriers") in (None, carriers)
+        closed = (
+            recount["affected"] is not None
+            and recount["unaffected"] is not None
+            and recount["affected"] + recount["unaffected"] + recount["uncertain"]
+            == carriers
+        )
+        support, statuses = (
+            find_text_support(units, target, gene, "carriers", carriers, scans=scans)
+            if same_cohort and closed
+            else (None, {})
+        )
+        for field in pending:
+            _add_statuses(examined[field], statuses)
+            if support is None:
+                continue
+            outcomes[field] = {
+                "status": "corroborated",
+                "lane": PEDIGREE_LANE,
+                "rule": RULE_PEDIGREE_PARTITION,
+                "variant_scans": dict(examined[field]),
+                "version": CORROBORATION_VERSION,
+                "partition": {
+                    key: recount[key]
+                    for key in ("carriers", "affected", "unaffected", "uncertain")
+                },
+                **support,
+            }
+
+    for field, (_, lane) in fills.items():
+        if field in outcomes:
+            continue
+        if field in pending:
+            reason = (
+                "no non-figure text states this count, and the roster's "
+                "carrier total is not stated in text for a closed partition"
+            )
+        elif field == "carriers":
+            reason = "no non-figure text states this carrier count for the variant"
+        else:
+            reason = "no non-figure text states this count for the variant"
+        unchecked = sum(
+            count for status, count in examined[field].items() if status != "complete"
+        )
+        if unchecked:
+            reason += (
+                f"; {unchecked} candidate statement(s) left unchecked by an "
+                "incomplete variant scan"
+            )
+        outcomes[field] = _uncorroborated(lane, reason, examined[field])
+    return outcomes
 
 
 def _json_value(raw: Any, expected_type: type, default: Any) -> Any:
@@ -213,8 +747,10 @@ def _stamp_figure_provenance(
     cur: sqlite3.Cursor,
     variant_id: Any,
     pmid: Any,
-    fields: set[str],
+    outcomes: dict[str, dict],
     columns: set[str],
+    *,
+    promote: bool = False,
 ) -> None:
     """Record which fields this pass filled, so the trust gate can rule on them.
 
@@ -229,7 +765,10 @@ def _stamp_figure_provenance(
 
     Marks only the fields actually adopted here, not every field the figure
     reader happened to see, so a count that some other layer supplied in the
-    meantime is not mistaken for a vision read.
+    meantime is not mistaken for a vision read. ``outcomes`` maps each adopted
+    field to its corroboration audit record, always stored beside the source
+    tag; the tag says ``figure_count_corroborated`` only when ``promote`` is on
+    and the audit passed.
     """
     if "count_provenance" not in columns:
         return
@@ -238,8 +777,14 @@ def _stamp_figure_provenance(
         (variant_id, pmid),
     ).fetchone()
     provenance = _json_value(row[0] if row else None, dict, {})
-    for field in sorted(fields):
-        provenance[f"{field}_source"] = FIGURE_REPAIR_SOURCE
+    for field in sorted(outcomes):
+        outcome = outcomes[field]
+        provenance[f"{field}_source"] = (
+            FIGURE_CORROBORATED_SOURCE
+            if promote and outcome.get("status") == "corroborated"
+            else FIGURE_REPAIR_SOURCE
+        )
+        provenance[f"{field}_corroboration"] = outcome
         provenance.setdefault(f"{field}_count_type", FIGURE_COUNT_ROLES[field])
     provenance["figure_count_repair_version"] = COUNT_REPAIR_VERSION
     cur.execute(
@@ -248,26 +793,120 @@ def _stamp_figure_provenance(
     )
 
 
+def figure_count_promotion_enabled() -> bool:
+    """Whether corroborated figure fills may enter the trusted projection.
+
+    Reads ``Settings.figure_count_promotion_enabled`` (off when the field is
+    absent), falling back to the raw ``FIGURE_COUNT_PROMOTION_ENABLED``
+    variable, default off, only when settings cannot be constructed.
+    """
+    try:
+        from config.settings import get_settings
+
+        return bool(getattr(get_settings(), "figure_count_promotion_enabled", False))
+    except Exception:  # noqa: BLE001 - fall back to the raw flag
+        from utils.env_utils import get_env_bool
+
+        return get_env_bool(FIGURE_COUNT_PROMOTION_ENV, False)
+
+
+def _default_source_roots(db: Path) -> list[Path]:
+    """The run's own source text first; the shared corpus only when allowed.
+
+    ``corpus_root()`` is a guessed workstation path unless ``GVF_CORPUS_DIR``
+    names it, so it is dropped when local-data discovery is disabled.
+    """
+    roots = default_source_roots(db)
+    if local_data_discovery_disabled() and not os.environ.get("GVF_CORPUS_DIR"):
+        guessed = corpus_root()
+        roots = [root for root in roots if root != guessed]
+    return roots
+
+
+def _variant_identity(
+    cur: sqlite3.Cursor, variant_id: Any
+) -> tuple[Optional[str], Optional[VariantGap]]:
+    """``(gene, target)`` naming a stored variant for the corroboration audit."""
+    try:
+        row = cur.execute(
+            "SELECT gene_symbol, protein_notation, cdna_notation FROM variants "
+            "WHERE variant_id=?",
+            (variant_id,),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None, None
+    if row is None:
+        return None, None
+    return row[0], _variant_target(int(variant_id), row[1], row[2])
+
+
 def apply_count_repair(
     db,
     *,
     rules: Optional[set] = None,
     dry_run: bool = False,
     logger: Optional[Any] = None,
+    source_for_pmid: Optional[Callable[[str], Optional[str]]] = None,
+    promote_corroborated: Optional[bool] = None,
 ) -> dict:
-    """Repair counts across a run database. Returns a per-rule change summary."""
+    """Repair counts across a run database. Returns a per-rule change summary.
+
+    ``source_for_pmid`` returns a paper's source text for the corroboration
+    audit; by default it is read from the run directory beside ``db`` (and the
+    shared corpus, when local-data discovery is allowed). The audit runs and is
+    recorded on every fill; ``promote_corroborated`` (None = the
+    ``FIGURE_COUNT_PROMOTION_ENABLED`` setting, default off) decides whether a
+    corroborated fill is stamped ``figure_count_corroborated``.
+    """
     db = Path(db)
     enabled = set(RULES) if rules is None else {r for r in rules if r in RULES}
+    promote = (
+        figure_count_promotion_enabled()
+        if promote_corroborated is None
+        else bool(promote_corroborated)
+    )
     summary = {
         "rows_examined": 0,
         "rows_changed": 0,
         "rows_created": 0,
         "ambiguous_variant_papers": 0,
         "dry_run": dry_run,
+        "figure_count_promotion": promote,
+        "figure_fields_audited": 0,
+        "figure_fields_corroborated": 0,
+        "figure_fields_uncorroborated": 0,
+        "figure_fields_scan_incomplete": 0,
+        "figure_fields_promoted": 0,
+        "pedigree_fields_adopted": 0,
+        "figure_lane_conflicts": 0,
     }
     summary.update({rule: 0 for rule in RULES})
     if not enabled:
         return summary
+
+    resolvers: dict[str, Callable[[str], Optional[str]]] = {}
+    texts: dict[tuple[str, str], Optional[str]] = {}
+    scans: dict[tuple[str, str], Any] = {}
+
+    def source_text(gene: str, pmid: str) -> Optional[str]:
+        key = (gene, pmid)
+        if key not in texts:
+            try:
+                if source_for_pmid is not None:
+                    texts[key] = source_for_pmid(pmid)
+                else:
+                    if gene not in resolvers:
+                        resolvers[gene] = make_source_resolver(
+                            gene, _default_source_roots(db)
+                        )
+                    texts[key] = resolvers[gene](pmid)
+            except OSError as exc:
+                if logger:
+                    logger.warning(
+                        "count repair: cannot read PMID %s source: %s", pmid, exc
+                    )
+                texts[key] = None
+        return texts[key]
 
     con = sqlite3.connect(str(db))
     try:
@@ -345,17 +984,50 @@ def apply_count_repair(
                 summary["ambiguous_variant_papers"] += 1
                 continue
             counts = {f: row[f] for f in COUNT_COLUMNS}
-            changes = {
-                field: (value, rule)
-                for field, (value, rule) in repair_counts(
-                    counts,
-                    row["additional_notes"],
-                    row["observed_source_layers"],
-                    rules=enabled,
-                ).items()
-            }
-            if not changes:
+            fills, conflict = figure_fills(
+                counts, row["additional_notes"], row["observed_source_layers"]
+            )
+            if conflict:
+                summary["figure_lane_conflicts"] += 1
+                if logger:
+                    logger.info(
+                        "count repair: PMID %s variant %s adopts no figure count (%s)",
+                        row["pmid"],
+                        row["variant_id"],
+                        conflict,
+                    )
+            if not fills:
                 continue
+            try:
+                gene, target = _variant_identity(cur, row["variant_id"])
+                outcomes = audit_figure_fills(
+                    fills,
+                    counts=counts,
+                    roster=pedigree_roster(row["additional_notes"]),
+                    target=target,
+                    gene=gene,
+                    source_text=(
+                        source_text(gene, str(row["pmid"])) if gene and target else None
+                    ),
+                    scans=scans,
+                )
+            except Exception as exc:  # noqa: BLE001 - the audit never blocks a fill
+                # The audit only decides a label, so a failure leaves every
+                # fill uncorroborated (masked) rather than costing the run the
+                # fills themselves.
+                if logger:
+                    logger.warning(
+                        "count repair: corroboration audit failed for PMID %s "
+                        "variant %s: %s",
+                        row["pmid"],
+                        row["variant_id"],
+                        exc,
+                    )
+                reason = f"corroboration audit failed: {type(exc).__name__}: {exc}"
+                outcomes = {
+                    field: _uncorroborated(lane, reason[:300])
+                    for field, (_, lane) in fills.items()
+                }
             summary["rows_changed"] += 1
             penetrance_id = row["penetrance_id"]
             if penetrance_id is None and not dry_run:
@@ -367,8 +1039,20 @@ def apply_count_repair(
                 summary["rows_created"] += 1
             elif penetrance_id is None:
                 summary["rows_created"] += 1
-            for field, (value, rule) in changes.items():
+            for field, (value, lane) in fills.items():
+                rule = "adopt_figure_counts"
                 summary[rule] += 1
+                summary["pedigree_fields_adopted"] += lane == PEDIGREE_LANE
+                summary["figure_fields_audited"] += 1
+                if outcomes[field]["status"] == "corroborated":
+                    summary["figure_fields_corroborated"] += 1
+                    summary["figure_fields_promoted"] += promote
+                else:
+                    summary["figure_fields_uncorroborated"] += 1
+                    summary["figure_fields_scan_incomplete"] += any(
+                        status != "complete"
+                        for status in outcomes[field].get("variant_scans") or {}
+                    )
                 if dry_run:
                     continue
                 cur.execute(
@@ -396,8 +1080,9 @@ def apply_count_repair(
                     cur,
                     row["variant_id"],
                     row["pmid"],
-                    set(changes),
+                    outcomes,
                     variant_paper_columns,
+                    promote=promote,
                 )
         if dry_run:
             con.rollback()
@@ -408,10 +1093,20 @@ def apply_count_repair(
 
     if logger:
         logger.info(
-            "count repair%s: %d/%d rows changed (figure=%d)",
+            "count repair%s: %d/%d rows changed (figure=%d, pedigree=%d, "
+            "lane conflicts=%d); corroboration audit: %d audited, %d corroborated, "
+            "%d promoted (promotion %s), %d uncorroborated with an incomplete "
+            "variant scan",
             " (dry run)" if dry_run else "",
             summary["rows_changed"],
             summary["rows_examined"],
             summary["adopt_figure_counts"],
+            summary["pedigree_fields_adopted"],
+            summary["figure_lane_conflicts"],
+            summary["figure_fields_audited"],
+            summary["figure_fields_corroborated"],
+            summary["figure_fields_promoted"],
+            "on" if promote else "off",
+            summary["figure_fields_scan_incomplete"],
         )
     return summary

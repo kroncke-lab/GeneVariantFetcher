@@ -1,7 +1,7 @@
-"""Unified LLM-based relevance checking for papers and synonyms.
+"""LLM-based relevance checking for gene synonyms.
 
-This module consolidates the common LLM calling logic used for relevance
-assessments, reducing code duplication between paper and synonym checking.
+``BaseLLMRelevanceChecker`` holds the Anthropic call, tracing and response
+parsing; ``SynonymRelevanceChecker`` asks whether a synonym is worth searching.
 """
 
 from __future__ import annotations
@@ -46,16 +46,6 @@ def _fallback_reason(failure: Optional[str]) -> str:
 # =============================================================================
 # Result Dataclasses
 # =============================================================================
-
-
-@dataclass
-class RelevanceScore:
-    """Relevance assessment for a paper."""
-
-    is_relevant: bool
-    confidence: float  # 0.0 to 1.0
-    reasoning: str
-    pmid: str
 
 
 @dataclass
@@ -186,152 +176,6 @@ class BaseLLMRelevanceChecker(ABC):
     def _create_fallback_result(self, reason: str, **kwargs) -> Any:
         """Create a fallback result when LLM is unavailable. Implemented by subclasses."""
         pass
-
-
-# =============================================================================
-# Paper Relevance Checker
-# =============================================================================
-
-
-class RelevanceChecker(BaseLLMRelevanceChecker):
-    """Check if papers are actually about the gene using LLM assessment."""
-
-    def __init__(
-        self,
-        api_key: Optional[str] = None,
-        model: str = ANTHROPIC_HAIKU_MODEL_ID,
-        batch_size: int = 10,
-    ) -> None:
-        """Initialize the relevance checker.
-
-        Args:
-            api_key: Anthropic API key (or set ANTHROPIC_API_KEY env var)
-            model: Claude model to use (haiku is cost-effective)
-            batch_size: Number of papers to process in parallel (reserved for future use)
-        """
-        super().__init__(api_key=api_key, model=model)
-        self.batch_size = batch_size
-
-    def _build_prompt(
-        self, gene_name: str, title: str, abstract: Optional[str], **kwargs
-    ) -> str:
-        """Build the paper relevance prompt."""
-        text_to_check = f"Title: {title}\n"
-        if abstract:
-            text_to_check += f"\nAbstract: {abstract}"
-
-        return f"""You are analyzing whether a scientific paper is actually about the gene "{gene_name}" and whether it likely contains variant- or individual-level genetic information useful for extraction.
-
-Sometimes gene symbols match common abbreviations that have nothing to do with the gene. For example:
-- "TTR" could mean the gene Transthyretin OR "time to reimbursement"
-- "CAT" could mean the gene Catalase OR "computed axial tomography"
-
-Analyze this paper and determine if it's genuinely about the gene {gene_name}. Only mark NOT RELEVANT when the abstract clearly shows the study is not about genetic variation, such as:
-- Discussing the gene only in passing without analyzing genetic variants
-- Focusing on expression, protein function, pathways, or other non-variant biology
-- Describing group-level mutations with no hint of variant-level detail
-- Covering non-genetic topics (clinical workflows, imaging, ML predictions without genotypes, epidemiology without variants)
-- Using non-human organisms without human-disease genetic variation
-- Mechanistic/functional biology with no specific mutations, alleles, genotypes, or patient cases
-- Risk or outcome studies that lack individual genotypes or variant types
-
-Do NOT exclude a paper when mutations/variants are mentioned generally, the genetic focus is unclear but plausible, or the abstract might hide useful variant details in tables/figures/supplements. When uncertain, treat it as relevant.
-
-{text_to_check}
-
-Respond with ONLY a JSON object with this exact format:
-{{
-  "is_relevant": true or false,
-  "confidence": 0.0 to 1.0,
-  "reasoning": "brief explanation"
-}}
-
-Lean toward relevance unless the abstract unmistakably indicates it is not about variant-level genetic information."""
-
-    def _create_fallback_result(
-        self, reason: str, pmid: str = "", **kwargs
-    ) -> RelevanceScore:
-        """Create a fallback result assuming relevance."""
-        return RelevanceScore(
-            is_relevant=True,
-            confidence=0.5,
-            reasoning=reason,
-            pmid=pmid,
-        )
-
-    def check_relevance(
-        self,
-        gene_name: str,
-        title: str,
-        abstract: Optional[str],
-        pmid: str,
-    ) -> RelevanceScore:
-        """Check if a single paper is relevant to the gene.
-
-        Args:
-            gene_name: The gene being searched for
-            title: Paper title
-            abstract: Paper abstract (if available)
-            pmid: PubMed ID
-
-        Returns:
-            RelevanceScore with assessment
-        """
-        with (
-            llm_trace_scope(
-                gene=gene_name,
-                pmid=pmid,
-                stage="paper_relevance",
-                component=type(self).__name__,
-            ),
-            llm_attempt_ledger(),
-        ):
-            if not self.api_key:
-                decision = self._create_fallback_result(
-                    "No API key provided; cannot assess relevance", pmid=pmid
-                )
-                decision_source = "fail_open_no_api_key"
-            elif self._get_client() is None:
-                decision = self._create_fallback_result(
-                    "anthropic package not installed", pmid=pmid
-                )
-                decision_source = "fail_open_client_unavailable"
-            else:
-                prompt = self._build_prompt(
-                    gene_name=gene_name, title=title, abstract=abstract
-                )
-                result, failure = self._call_llm(prompt)
-                if result:
-                    decision = RelevanceScore(
-                        is_relevant=result.get("is_relevant", False),
-                        confidence=float(result.get("confidence", 0.5)),
-                        reasoning=result.get("reasoning", ""),
-                        pmid=pmid,
-                    )
-                    decision_source = "parsed_model_response"
-                else:
-                    decision = self._create_fallback_result(
-                        _fallback_reason(failure), pmid=pmid
-                    )
-                    decision_source = f"fail_open_{failure or 'unparseable_response'}"
-
-            record_trace_event(
-                "paper_relevance_decision",
-                {
-                    "selected_model": self.model,
-                    "is_relevant": decision.is_relevant,
-                    "confidence": decision.confidence,
-                    "reasoning": decision.reasoning,
-                    "decision_source": decision_source,
-                    "selection_policy": (
-                        "Use the parsed relevance judgment when available; "
-                        "otherwise fail open so an unavailable or malformed LLM "
-                        "cannot silently discard a paper."
-                    ),
-                    **attempt_link_summary(),
-                },
-            )
-            return decision
 
 
 # =============================================================================

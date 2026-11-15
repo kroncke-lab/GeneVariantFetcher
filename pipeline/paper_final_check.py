@@ -43,8 +43,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional, Protocol
 
-from utils.env_utils import local_data_discovery_disabled
-
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -509,13 +507,22 @@ def _load_scout_zones(
 ) -> tuple[Optional[str], Optional[str]]:
     """Data-Scout ``DATA_ZONES.md`` (scout-narrowed high-value regions) for a pmid.
 
-    Looks in ``run_dir/scout_output`` first, then the corpus copy. Returns
-    ``(text, path)`` or ``(None, None)``. Never raises."""
+    Looks in ``run_dir/scout_output`` first, then the corpus copy (the corpus is
+    ``GVF_CORPUS_DIR`` when set; the ``<repo>/corpus`` guess is skipped while
+    local-data discovery is disabled). Returns ``(text, path)`` or
+    ``(None, None)``. Never raises."""
     dirs: list[Path] = []
     if run_path is not None:
         dirs.append(run_path / "scout_output")
-    if gene and not local_data_discovery_disabled():
-        dirs.append(REPO_ROOT / "corpus" / gene / pmid)
+    if gene:
+        from pipeline.steps import _resolve_corpus_dir
+
+        try:
+            corpus = _resolve_corpus_dir()
+        except OSError:
+            corpus = None
+        if corpus is not None:
+            dirs.append(corpus / gene / pmid)
     for d in dirs:
         f = d / f"{pmid}_DATA_ZONES.md"
         try:

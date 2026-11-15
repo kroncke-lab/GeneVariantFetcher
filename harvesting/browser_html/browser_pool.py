@@ -8,11 +8,17 @@ Playwright fingerprints so publishers don't immediately serve us a CAPTCHA.
 from __future__ import annotations
 
 import logging
+import os
+import stat
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
+
+# Persistent-profile default: the repo's ignored .gvf/ state directory, the
+# same on every operating system. The profile can hold live SSO cookies.
+DEFAULT_PROFILE_DIR = Path(__file__).resolve().parents[2] / ".gvf" / "browser_profile"
 
 
 _STEALTH_SCRIPT = """
@@ -92,11 +98,11 @@ class BrowserPool:
         if self.use_profile:
             if self.profile_path:
                 user_data_dir = Path(self.profile_path).expanduser()
+                user_data_dir.mkdir(parents=True, exist_ok=True)
             else:
-                user_data_dir = (
-                    Path.home() / "Library/Application Support/GVF-Chrome-Profile"
-                )
-            user_data_dir.mkdir(parents=True, exist_ok=True)
+                user_data_dir = DEFAULT_PROFILE_DIR
+                user_data_dir.mkdir(parents=True, exist_ok=True)
+                os.chmod(user_data_dir, stat.S_IRWXU)
             launch_kwargs = {
                 "headless": self.headless,
                 "slow_mo": self.slow_mo,

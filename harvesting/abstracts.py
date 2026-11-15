@@ -20,12 +20,146 @@ this schema:
 
 import json
 import logging
+import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
-from utils.pubmed_utils import batch_fetch_metadata, fetch_paper_abstract
+from Bio import Entrez
+
+from utils.pubmed_utils import (
+    _RETRYABLE_EXCEPTIONS,
+    _set_entrez_email,
+    batch_fetch_metadata,
+    fetch_paper_abstract,
+)
+from utils.retry_utils import get_standard_retry_decorator
 
 logger = logging.getLogger(__name__)
+
+# NCBI accepts up to 200 ids in one EFetch request.
+EFETCH_BATCH_SIZE = 200
+
+# Each record of a PubMed text reply carries its own "PMID: <id>" line.
+_RECORD_PMID = re.compile(r"^PMID: *(\d+)", re.MULTILINE)
+
+# Same retry policy as the single-PMID abstract fetch in utils.pubmed_utils.
+_batch_retry = get_standard_retry_decorator(
+    retry_exceptions=_RETRYABLE_EXCEPTIONS,
+    max_attempts=3,
+    multiplier=1.5,
+    min_wait=1.0,
+    max_wait=15.0,
+)
+
+
+@_batch_retry
+def _efetch_abstract_text(pmids: Sequence[str], email: Optional[str] = None) -> str:
+    """One EFetch request for the PubMed text records of ``pmids``."""
+    _set_entrez_email(email)
+    handle = Entrez.efetch(
+        db="pubmed", id=",".join(pmids), rettype="abstract", retmode="text"
+    )
+    try:
+        return handle.read()
+    finally:
+        handle.close()
+
+
+def split_abstract_records(
+    reply: str, pmids: Sequence[str]
+) -> Optional[Dict[str, str]]:
+    """Split a multi-record PubMed text reply into each PMID's own record.
+
+    PubMed numbers the records of one reply ``1.``, ``2.``, ... at the start of
+    a line after a blank line, and each record has one ``PMID:`` line. Every
+    record is returned as a one-PMID request returns it: numbered ``1.`` and
+    wrapped in the reply's own leading and trailing whitespace. Returns None
+    when the reply cannot be split unambiguously (it does not open with record
+    1, or a record does not hold exactly one ``PMID:`` line naming a requested,
+    not yet seen PMID); the caller then fetches those PMIDs one at a time.
+    PMIDs the reply omits are simply absent from the result.
+    """
+    body = reply.strip()
+    if not body.startswith("1. "):
+        return None
+    lead = reply[: len(reply) - len(reply.lstrip())]
+    trail = reply[len(reply.rstrip()) :]
+    starts = [0]
+    while True:
+        marker = f"\n\n{len(starts) + 1}. "
+        found = body.find(marker, starts[-1])
+        if found < 0:
+            break
+        starts.append(found + 2)
+
+    wanted = set(pmids)
+    records: Dict[str, str] = {}
+    for number, start in enumerate(starts, start=1):
+        end = starts[number] if number < len(starts) else len(body)
+        record = body[start:end].rstrip()
+        record_pmids = _RECORD_PMID.findall(record)
+        if len(record_pmids) != 1:
+            return None
+        pmid = record_pmids[0]
+        if pmid not in wanted or pmid in records:
+            return None
+        records[pmid] = lead + "1. " + record[len(f"{number}. ") :] + trail
+    return records
+
+
+def fetch_abstract_texts(
+    pmids: Sequence[str], email: Optional[str] = None
+) -> Dict[str, Optional[str]]:
+    """PubMed text record (citation + abstract) per PMID, None when unavailable.
+
+    One EFetch request per ``EFETCH_BATCH_SIZE`` PMIDs. A PMID its batch reply
+    does not supply — the request failed after retries, the reply could not be
+    split unambiguously, or it omitted that PMID — is fetched on its own exactly
+    as a single-PMID run would, so each PMID still succeeds or fails, and is
+    logged, individually.
+    """
+    texts: Dict[str, Optional[str]] = {}
+    batched = 0
+    for offset in range(0, len(pmids), EFETCH_BATCH_SIZE):
+        batch = [str(pmid) for pmid in pmids[offset : offset + EFETCH_BATCH_SIZE]]
+        records: Dict[str, str] = {}
+        try:
+            reply = _efetch_abstract_text(batch, email=email)
+        except Exception as exc:  # noqa: BLE001 - fall back to per-PMID requests
+            logger.warning(
+                "Batched abstract EFetch failed for %d PMIDs starting at %s (%s); "
+                "fetching them one at a time.",
+                len(batch),
+                batch[0],
+                exc,
+            )
+        else:
+            split = split_abstract_records(reply or "", batch)
+            if split is None:
+                logger.warning(
+                    "Could not split the batched abstract reply for %d PMIDs "
+                    "starting at %s; fetching them one at a time.",
+                    len(batch),
+                    batch[0],
+                )
+            else:
+                records = split
+        batched += len(records)
+        for pmid in batch:
+            texts[pmid] = (
+                records[pmid]
+                if pmid in records
+                else fetch_paper_abstract(pmid, email=email)
+            )
+    logger.info(
+        "Fetched %d of %d abstracts in batched requests; %d fetched one at a "
+        "time, %d unavailable.",
+        batched,
+        len(texts),
+        len(texts) - batched,
+        sum(1 for text in texts.values() if not text),
+    )
+    return texts
 
 
 def _normalize_authors(raw_authors: Optional[List[Any]]) -> List[str]:
@@ -99,20 +233,13 @@ def fetch_and_save_abstracts(
 
     all_metadata = batch_fetch_metadata(pmids_to_fetch, email=email)
     logger.info("Fetched metadata for %d PMIDs.", len(all_metadata))
+    abstracts = fetch_abstract_texts(pmids_to_fetch, email=email)
 
     for pmid in pmids_to_fetch:
         logger.info("Processing PMID %s", pmid)
 
         metadata = all_metadata.get(pmid, {})
-        try:
-            abstract = fetch_paper_abstract(pmid, email=email)
-        except Exception as exc:  # Tenacity will re-raise after retries
-            logger.error(
-                "Failed to fetch abstract for PMID %s after retries; continuing without it. Error: %s",
-                pmid,
-                exc,
-            )
-            abstract = None
+        abstract = abstracts.get(pmid)
 
         record = {
             "metadata": {

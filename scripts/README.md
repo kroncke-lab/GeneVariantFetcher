@@ -116,7 +116,6 @@ new recall work unless a runbook points here.
 
 | Script | Status |
 | --- | --- |
-| `test_insttoken_unlock.py` | Manual Elsevier insttoken unlock; not a read-only probe — it writes `{PMID}_FULL_CONTEXT.md` into the output directory. |
 | `check_ezproxy.py` | Manual institutional-access probe. |
 | `check_wiley_api.py` | Manual Wiley TDM credential/connectivity probe; requires network. |
 | `discover_recall.py` | Historical recall-discovery helper. |

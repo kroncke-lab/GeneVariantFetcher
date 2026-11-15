@@ -26,6 +26,10 @@ from utils.logging_utils import setup_logging
 
 logger = logging.getLogger("gvf.priority_extraction")
 
+# Exit status when extraction ran but its SQLite import failed or is
+# incomplete; the same code gvf extract, gvf-run and the migration CLI use.
+EXIT_INCOMPLETE_IMPORT = 3
+
 
 def _read_pmids(path: Path) -> list[str]:
     if not path.exists():
@@ -416,24 +420,31 @@ def main() -> int:
     )
     output_locations["priority_extraction_summary"] = str(summary_path)
 
-    _update_manifest(
-        run_dir,
-        status="priority_extraction_complete",
-        statistics=stats,
-        output_locations=output_locations,
-    )
-    logger.info("Priority extraction complete: %s", stats)
+    import_problem = None
     if stats.get("migration_error"):
         # The migration crashed and rolled back, so the DB lacks this batch.
-        logger.error("SQLite migration failed: %s", stats["migration_error"])
-        return 1
-    if stats.get("migration_failed"):
-        logger.warning(
-            "SQLite migration: %d extraction file(s) failed and were rolled back; "
-            "%s is missing those papers",
-            stats["migration_failed"],
-            output_locations.get("sqlite_database"),
+        import_problem = f"SQLite migration failed: {stats['migration_error']}"
+    elif stats.get("migration_failed"):
+        import_problem = (
+            f"SQLite migration: {stats['migration_failed']} extraction file(s) "
+            "failed and were rolled back; "
+            f"{output_locations.get('sqlite_database')} is missing those papers"
         )
+    _update_manifest(
+        run_dir,
+        status=(
+            "priority_extraction_incomplete"
+            if import_problem
+            else "priority_extraction_complete"
+        ),
+        statistics=stats,
+        output_locations=output_locations,
+        warnings=[import_problem] if import_problem else [],
+    )
+    logger.info("Priority extraction finished: %s", stats)
+    if import_problem:
+        logger.error("%s", import_problem)
+        return EXIT_INCOMPLETE_IMPORT
     return 0
 
 

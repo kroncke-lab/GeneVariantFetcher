@@ -100,28 +100,39 @@ def external_volume_name(name: str) -> str | None:
         return None
 
 
-def _remedy_lines(name: str) -> list:
-    """Guidance for restoring ``name``, matched to what the checkout looks like.
+def _remedy_lines(name: str, state: str) -> list:
+    """Guidance for ``name``, matched to what the checkout looks like.
 
-    A dangling link means a known drive is detached — say which one. Nothing to
-    read means a fresh clone, where telling someone to mount a volume they have
-    never heard of is worse than saying nothing: they need the setup path.
+    A dangling link means a known drive is detached — say which one. Otherwise
+    (no ``name``/ at all, or a plain directory) the likely reader has no
+    external volume, so the opt-in variable comes first and nothing tells them
+    to mount a drive they have never heard of.
     """
-    volume = external_volume_name(name)
-    if volume:
+    if state == "dangling":
+        volume = external_volume_name(name)
+        if volume:
+            return [
+                f"The {name}/ symlink points at {external_link_target(name)}.",
+                f"Attach the volume {volume!r} and mount it at /Volumes/{volume}, then retry.",
+            ]
         return [
-            f"Attach the volume {volume!r} and mount it at /Volumes/{volume}, then retry.",
-            f"The {name}/ symlink points at {external_link_target(name)}.",
+            f"Restore the target of the {name}/ symlink "
+            f"({external_link_target(name)}), then retry."
         ]
-    return [
-        f"This checkout has no {name}/ at all, which is the normal state of a "
-        f"fresh clone. The corpus is a cache of fetched source, so it is safe to "
-        f"start empty — it just has to be somewhere deliberate.",
-        "Set one up as either an absolute symlink to your own storage:",
-        f"    ln -s /path/to/your/storage {name}",
-        f"or a plain local directory, with {ALLOW_LOCAL_ENV}=1 set:",
-        f"    mkdir {name}",
+    lines = []
+    if state == "absent":
+        lines.append(
+            f"This checkout has no {name}/ at all, which is the normal state of a "
+            f"fresh clone. The corpus is a cache of fetched source, so it is safe "
+            f"to start empty — it just has to be somewhere deliberate."
+        )
+    lines += [
+        f"On a machine with no external volume, set {ALLOW_LOCAL_ENV}=1 (in .env, "
+        f"as .env.example does) for a plain local {name}/ cache.",
+        f"To keep it elsewhere, set GVF_CORPUS_DIR or make {name}/ an absolute "
+        f"symlink (ln -s /path/to/storage {name}).",
     ]
+    return lines
 
 
 def _guarded_root(target: Path) -> str | None:
@@ -163,12 +174,23 @@ def require_external_storage(target: Path) -> None:
         "dangling": f"{name}/ is a symlink whose target is unreachable",
         "local": f"{name}/ is a real local directory rather than an external link",
     }[state]
+    if state == "dangling":
+        reason = (
+            f"Refusing to create {target} in its place: on the internal disk it "
+            f"would be a second copy that no later run reads — re-fetching source "
+            f"you already have."
+        )
+    else:
+        reason = (
+            f"Refusing to use {target} without an explicit opt-in: where the corpus "
+            f"lives on an external volume, a local copy would be a second corpus "
+            f"that no later run reads — re-fetching source you already have."
+        )
     lines = [
         f"cannot use {name}/ — {found}.",
         "",
-        f"Refusing to create it, because {target} on the internal disk would be a "
-        f"second copy that no later run reads — re-fetching source you already have.",
+        reason,
         "",
-        *_remedy_lines(name),
+        *_remedy_lines(name, state),
     ]
     raise LocalStorageError("\n".join(lines))

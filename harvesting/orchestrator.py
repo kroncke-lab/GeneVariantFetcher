@@ -316,15 +316,6 @@ except ImportError:
     SCOUT_AVAILABLE = False
     get_settings = None
 
-# Import pedigree extractor (with fallback)
-try:
-    from pipeline.pedigree_extractor import PedigreeExtractor
-
-    PEDIGREE_EXTRACTOR_AVAILABLE = True
-except ImportError:
-    PEDIGREE_EXTRACTOR_AVAILABLE = False
-    PedigreeExtractor = None
-
 from utils.manifest import Manifest, ManifestEntry, Stage, Status
 
 
@@ -698,78 +689,6 @@ class PMCHarvester:
         except Exception as e:
             logger.warning(f"Failed to extract figures from PMC article {pmcid}: {e}")
             return 0, captions_result
-
-    def _run_pedigree_extraction(self, pmid: str) -> Optional[str]:
-        """
-        Run pedigree extraction on figures extracted from this paper.
-
-        Args:
-            pmid: PubMed ID
-
-        Returns:
-            Markdown summary of pedigree findings, or None if no pedigrees found
-        """
-        if not PEDIGREE_EXTRACTOR_AVAILABLE:
-            return None
-
-        try:
-            settings = get_settings()
-            if not settings.extract_pedigrees:
-                return None
-        except Exception:
-            return None
-
-        # Look for figures directory
-        figures_dir = self.output_dir / f"{pmid}_figures"
-        if not figures_dir.exists():
-            logger.debug(f"No figures directory for PMID {pmid}")
-            return None
-
-        # Check if there are any images
-        image_files = list(figures_dir.glob("*.png")) + list(figures_dir.glob("*.jpg"))
-        if not image_files:
-            return None
-
-        try:
-            settings = get_settings()
-            extractor = PedigreeExtractor(
-                model=settings.vision_model,
-                detection_confidence_threshold=settings.pedigree_confidence_threshold,
-                gene=self.gene_symbol,
-                pmid=pmid,
-            )
-
-            print(f"  Analyzing {len(image_files)} figures for pedigrees...")
-            results = extractor.process_figures_directory(figures_dir)
-
-            if results:
-                # Save pedigree results as JSON
-                pedigree_json_path = self.output_dir / f"{pmid}_PEDIGREES.json"
-                with open(pedigree_json_path, "w") as f:
-                    json.dump(results, f, indent=2, default=str)
-
-                # Generate markdown summary
-                summary = extractor.summarize_for_extraction(results)
-
-                # Also save as standalone markdown
-                pedigree_md_path = self.output_dir / f"{pmid}_PEDIGREES.md"
-                pedigree_md_path.write_text(summary)
-
-                pedigree_count = len(results)
-                total_individuals = sum(len(r.get("individuals", [])) for r in results)
-                print(
-                    f"  ✓ Pedigree analysis: {pedigree_count} pedigree(s), "
-                    f"{total_individuals} individuals extracted"
-                )
-                return summary
-            else:
-                print("  - No pedigrees detected in figures")
-                return None
-
-        except Exception as e:
-            logger.warning(f"Pedigree extraction failed for PMID {pmid}: {e}")
-            print(f"  - Pedigree extraction failed: {e}")
-            return None
 
     def _run_data_scout(self, pmid: str, unified_content: str) -> bool:
         """
@@ -1632,10 +1551,10 @@ class PMCHarvester:
         - Supplement download and conversion
         - Create unified markdown file
 
-        NO data scout and NO pedigree extraction here. Both run only from
-        batch_post_process() (batch_data_scout(), then run_post_processing()
-        for pedigrees), which harvest() calls after all downloads complete
-        when run_scout=True.
+        NO data scout here. It runs only from batch_post_process(), which
+        harvest() calls after all downloads complete when run_scout=True.
+        Pedigree figures are read later, by the figure recovery layer
+        (scripts/extract_figure_variants.py --pedigrees).
 
         Args:
             pmid: PubMed ID to process
@@ -1792,7 +1711,7 @@ class PMCHarvester:
         except Exception as e:
             logger.warning(f"Failed to write captions_index.json for {pmid}: {e}")
 
-        # Create unified markdown file (WITHOUT pedigree extraction).
+        # Create the unified markdown file.
         # Captions block lives between main text and supplements so it is
         # contiguous with the article body for the scanner / LLM.
         unified_content = self._build_unified_content(
@@ -2068,8 +1987,8 @@ class PMCHarvester:
         """
         Download content for a PMID that has no PMCID but may have free full text via publisher.
 
-        This handles the download only. NO data scout or pedigree extraction -
-        those happen in batch_post_process().
+        This handles the download only. NO data scout - that happens in
+        batch_post_process().
 
         Args:
             pmid: PubMed ID to process
@@ -2281,55 +2200,12 @@ class PMCHarvester:
             )  # unified_content contains error message
         return True, str(output_file), unified_content
 
-    def run_post_processing(self, pmid: str, unified_content: str = None) -> bool:
-        """
-        Run post-processing on a downloaded paper (pedigree extraction only).
-
-        This method should be called AFTER download_pmid() completes for all papers.
-        It handles:
-        - Pedigree extraction from figures (expensive vision-model calls,
-          ``settings.vision_model``)
-        - Appending pedigree summary to the unified markdown file
-
-        Note: Data scout is a separate phase (batch_data_scout()), which
-        batch_post_process() runs before this one.
-
-        Args:
-            pmid: PubMed ID to post-process
-            unified_content: Optional pre-loaded content. If not provided, reads from file.
-
-        Returns:
-            True if post-processing completed successfully, False otherwise
-        """
-        print(f"\n  Post-processing PMID: {pmid}")
-
-        output_file = self.output_dir / f"{pmid}_FULL_CONTEXT.md"
-
-        # Load unified content if not provided
-        if unified_content is None:
-            if not output_file.exists():
-                print(f"  ❌ Cannot post-process: {output_file.name} not found")
-                return False
-            unified_content = output_file.read_text(encoding="utf-8")
-
-        # Run pedigree extraction on figures (if any were extracted)
-        # This is the expensive vision-model step - batched after all downloads complete
-        pedigree_summary = self._run_pedigree_extraction(pmid)
-        if pedigree_summary:
-            # Append pedigree summary to unified content and re-save
-            unified_content += pedigree_summary
-            with open(output_file, "w", encoding="utf-8") as f:
-                f.write(unified_content)
-            print(f"  ✓ Updated {output_file.name} with pedigree data")
-
-        return True
-
     def batch_data_scout(self, pmids: List[str]) -> Tuple[int, int]:
         """
         Run data scout on a batch of downloaded papers.
 
-        Data scout identifies high-value data zones in the text - this is cheap
-        text analysis that should run before expensive pedigree extraction.
+        Data scout identifies high-value data zones in the text (cheap text
+        analysis, no model call).
 
         Args:
             pmids: List of PubMed IDs to analyze
@@ -2372,179 +2248,24 @@ class PMCHarvester:
         print(f"\n  Data scout complete: {successful} succeeded, {failed} failed")
         return successful, failed
 
-    def _has_pedigree_indicators(self, pmid: str) -> bool:
-        """
-        Check if a paper's figure legends suggest pedigree content.
-
-        Scans the FULL_CONTEXT.md for figure-related text containing
-        pedigree indicators like "pedigree", "family", "proband", etc.
-
-        Args:
-            pmid: PubMed ID to check
-
-        Returns:
-            True if pedigree-related figure content is likely present
-        """
-        # Keywords that suggest pedigree figures
-        pedigree_keywords = [
-            "pedigree",
-            "family tree",
-            "proband",
-            "affected",
-            "carrier",
-            "unaffected",
-            "heterozygous",
-            "homozygous",
-            "kindred",
-            "index patient",
-            "index case",
-            "familial",
-            "inheritance",
-            "autosomal dominant",
-            "autosomal recessive",
-            "segregat",
-            "generation",
-            "siblings",
-            "offspring",
-            "consanguineous",
-        ]
-
-        output_file = self.output_dir / f"{pmid}_FULL_CONTEXT.md"
-        if not output_file.exists():
-            return False
-
-        try:
-            content = output_file.read_text(encoding="utf-8").lower()
-
-            # Look for figure legends/captions containing pedigree keywords
-            # Common patterns: "Figure 1.", "Fig. 1:", "**Figure 1**", etc.
-            import re
-
-            # Find all figure caption regions (figure reference + next ~500 chars)
-            figure_pattern = r"(fig\.?(?:ure)?\.?\s*\d+[^a-z])"
-            matches = list(re.finditer(figure_pattern, content, re.IGNORECASE))
-
-            for match in matches:
-                # Get text around the figure reference (caption area)
-                start = match.start()
-                end = min(start + 500, len(content))
-                caption_region = content[start:end]
-
-                # Check for pedigree keywords in this region
-                for keyword in pedigree_keywords:
-                    if keyword in caption_region:
-                        return True
-
-            # Also check for standalone pedigree mentions that might indicate figures
-            if "pedigree" in content and ("figure" in content or "fig." in content):
-                return True
-
-        except Exception as e:
-            logger.warning(f"Error checking pedigree indicators for {pmid}: {e}")
-            return True  # Err on the side of processing if we can't check
-
-        return False
-
-    def batch_pedigree_extraction(self, pmids: List[str]) -> Tuple[int, int]:
-        """
-        Run pedigree extraction on a batch of downloaded papers.
-
-        This method filters papers in two stages:
-        1. Must have figures extracted
-        2. Figure legends must suggest pedigree content (keyword scan)
-
-        This dramatically reduces expensive vision-model API calls.
-        Should be called after data scout completes.
-
-        Args:
-            pmids: List of PubMed IDs to process
-
-        Returns:
-            Tuple of (successful_count, failed_count)
-        """
-        if not pmids:
-            print("  No PMIDs for pedigree extraction")
-            return 0, 0
-
-        # Stage 1: Filter to only papers that have figures
-        pmids_with_figures = []
-        for pmid in pmids:
-            figures_dir = self.output_dir / f"{pmid}_figures"
-            if figures_dir.exists():
-                image_files = list(figures_dir.glob("*.png")) + list(
-                    figures_dir.glob("*.jpg")
-                )
-                if image_files:
-                    pmids_with_figures.append(pmid)
-
-        no_figures_count = len(pmids) - len(pmids_with_figures)
-
-        # Stage 2: Filter by figure legend content (pedigree keywords)
-        print(
-            f"\n  Scanning {len(pmids_with_figures)} papers for pedigree indicators..."
-        )
-        pmids_likely_pedigree = []
-        for pmid in pmids_with_figures:
-            if self._has_pedigree_indicators(pmid):
-                pmids_likely_pedigree.append(pmid)
-
-        no_indicators_count = len(pmids_with_figures) - len(pmids_likely_pedigree)
-
-        print(f"\n{'=' * 60}")
-        print("PEDIGREE EXTRACTION PHASE")
-        print(f"  {len(pmids_likely_pedigree)} papers likely have pedigrees")
-        print(
-            f"  (Skipped: {no_figures_count} no figures, {no_indicators_count} no pedigree keywords)"
-        )
-        print("  (GPT-4o vision calls)")
-        print(f"{'=' * 60}")
-
-        if not pmids_likely_pedigree:
-            print("  No papers appear to have pedigree figures")
-            return 0, 0
-
-        successful = 0
-        failed = 0
-
-        for idx, pmid in enumerate(pmids_likely_pedigree, 1):
-            print(f"\n[{idx}/{len(pmids_likely_pedigree)}]", end="")
-
-            try:
-                if self.run_post_processing(pmid):
-                    successful += 1
-                else:
-                    failed += 1
-            except Exception as e:
-                print(f"  ❌ Pedigree extraction failed for {pmid}: {e}")
-                failed += 1
-
-        print(
-            f"\n  Pedigree extraction complete: {successful} succeeded, {failed} failed"
-        )
-        return successful, failed
-
     def batch_post_process(self, pmids: List[str]) -> Tuple[int, int]:
         """
-        Run full post-processing on a batch of downloaded papers.
+        Run post-processing (the data scout) on a batch of downloaded papers.
 
-        This runs both data scout AND pedigree extraction in sequence.
-        For more control, use batch_data_scout() and batch_pedigree_extraction() separately.
+        Pedigree figures are not read here; the figure recovery layer reads
+        them (scripts/extract_figure_variants.py --pedigrees).
 
         Args:
             pmids: List of PubMed IDs to post-process
 
         Returns:
-            Tuple of (successful_count, failed_count) for pedigree extraction
+            Tuple of (successful_count, failed_count) for the data scout
         """
         if not pmids:
             print("  No PMIDs to post-process")
             return 0, 0
 
-        # Phase 1: Data scout (cheap text analysis)
-        self.batch_data_scout(pmids)
-
-        # Phase 2: Pedigree extraction (expensive vision model)
-        return self.batch_pedigree_extraction(pmids)
+        return self.batch_data_scout(pmids)
 
     def _try_elsevier_api(
         self, doi: str, pmid: str
@@ -2677,14 +2398,14 @@ class PMCHarvester:
         """
         Harvest full-text and supplements for a list of PMIDs.
 
-        By default, only performs downloads. Post-processing (data scout and pedigree
-        extraction) can be enabled via run_scout flag or called separately via
-        batch_data_scout() and batch_pedigree_extraction().
+        By default, only performs downloads. Post-processing (the data scout)
+        can be enabled via run_scout flag or called separately via
+        batch_data_scout().
 
         Args:
             pmids: List of PubMed IDs to process
             delay: Delay in seconds between processing each PMID
-            run_scout: If True, run data scout and pedigree extraction after downloads.
+            run_scout: If True, run the data scout after downloads.
                        Default False - download only. Call batch_post_process() separately
                        for post-processing.
             manifest_path: Path to write manifest.json. If None, defaults to

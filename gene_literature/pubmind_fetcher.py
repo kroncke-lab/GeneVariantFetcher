@@ -58,6 +58,9 @@ class PubMindFetcher:
 
         # Use shared browser session from http_utils
         self.session = get_browser_session()
+        # Why the last fetch_pmids_for_gene call returned no PMIDs, when PubMind
+        # could not be reached or parsed; None after a successful lookup.
+        self.last_error: Optional[str] = None
 
     def _request_with_retry(
         self, url: str, params: dict, timeout: int = 30
@@ -177,6 +180,7 @@ class PubMindFetcher:
         Includes retry logic with exponential backoff for transient server errors.
         """
         search_params = {"query": gene_symbol, "field": "gene", "operator": "OR"}
+        self.last_error = None
 
         response, error = self._request_with_retry(
             self.PUBMIND_SEARCH_URL, search_params
@@ -184,6 +188,7 @@ class PubMindFetcher:
 
         if error:
             logger.warning(f"Failed to access PubMind for gene {gene_symbol}: {error}")
+            self.last_error = error
             return []
 
         try:
@@ -206,6 +211,7 @@ class PubMindFetcher:
 
         except Exception as e:
             logger.error(f"Error parsing PubMind response: {e}")
+            self.last_error = f"Error parsing PubMind response: {e}"
             return []
 
     def _extract_pmids_from_html(self, soup: BeautifulSoup) -> List[str]:

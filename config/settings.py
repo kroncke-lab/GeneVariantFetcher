@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar, List, Optional, Union
 
-from pydantic import AliasChoices, Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, PrivateAttr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from config.constants import (
@@ -37,6 +37,31 @@ AZURE_TABLE_ROUTER_DEFAULT = "Kimi-K2.6-1"
 AZURE_TIER3_DEFAULT = "grok-4.3"
 AZURE_PAPER_FINAL_CHECK_DEFAULT = "gpt-5.6-sol"
 
+# OpenAI defaults for the stages whose generic field default names another
+# provider. They reuse the OpenAI models the Tier 2/Tier 3 fields already ship
+# (gpt-4o-mini, gpt-4o): the cheap model classifies tables, the stronger one
+# adjudicates, reads figures and recovers counts. Per-stage env vars still win.
+OPENAI_TABLE_ROUTER_DEFAULT = "gpt-4o-mini"
+OPENAI_ADJUDICATOR_DEFAULT = "gpt-4o"
+OPENAI_VISION_DEFAULT = "gpt-4o"
+OPENAI_COUNT_RECOVERY_DEFAULT = "gpt-4o"
+
+# Model providers and the variables that must be set to call each one. Azure
+# AI Foundry also needs its endpoint.
+PROVIDER_CREDENTIAL_ENV: dict[str, tuple[str, ...]] = {
+    "anthropic": ("ANTHROPIC_API_KEY",),
+    "openai": ("OPENAI_API_KEY",),
+    "azure": ("AZURE_AI_API_KEY", "AZURE_AI_API_BASE"),
+}
+DEFAULT_MODEL_PROVIDER = "anthropic"
+# Accepted MODEL_PROVIDER spellings and the provider each one selects.
+MODEL_PROVIDER_ALIASES = {
+    "anthropic": "anthropic",
+    "openai": "openai",
+    "azure": "azure",
+    "azure_ai": "azure",
+}
+
 # Tier-model env var names. Used to decide whether the user explicitly set
 # a tier model (in which case --model-provider does not override it) vs.
 # left it at the field default.
@@ -51,6 +76,18 @@ _TIER_ENV_VARS = {
 }
 
 
+def model_provider_for(model: str) -> Optional[str]:
+    """The provider whose credentials a LiteLLM model string needs, if known."""
+    name = (model or "").strip().lower()
+    if name.startswith(("azure_ai/", "azure/")):
+        return "azure"
+    if name.startswith("anthropic/") or "claude" in name:
+        return "anthropic"
+    if name.startswith(("openai/", "gpt-")):
+        return "openai"
+    return None
+
+
 class Settings(BaseSettings):
     """Centralized application settings loaded from environment variables."""
 
@@ -62,6 +99,10 @@ class Settings(BaseSettings):
         "azure_deployment_gpt5_codex": (
             "AZURE_DEPLOYMENT_GPT5_CODEX",
             "use the stage-specific model/deployment variables documented in .env.example",
+        ),
+        "azure_ai_api_version": (
+            "AZURE_AI_API_VERSION",
+            "remove it from .env",
         ),
         "tier1_model": (
             "TIER1_MODEL",
@@ -139,7 +180,9 @@ class Settings(BaseSettings):
         ),
     )
     azure_ai_api_version: Optional[str] = Field(
-        default="2024-08-01-preview", validation_alias="AZURE_AI_API_VERSION"
+        default="2024-08-01-preview",
+        validation_alias="AZURE_AI_API_VERSION",
+        description="Deprecated no-op: nothing in GVF reads it.",
     )
     azure_deployment_gpt5_codex: Optional[str] = Field(
         default=None, validation_alias="AZURE_DEPLOYMENT_GPT5_CODEX"
@@ -172,21 +215,24 @@ class Settings(BaseSettings):
         description="Azure AI Foundry DeepSeek deployment name",
     )
 
-    # Model provider selector. When set to "anthropic" (default), per-tier
-    # model strings default to the ANTHROPIC_* values below — but only for
-    # tiers where the corresponding TIER*_MODEL env var is unset. Setting an
-    # explicit env var always wins, so each tier remains independently
-    # configurable. Set MODEL_PROVIDER=azure to use the Azure AI Foundry
-    # deployments (`gvf extract` also exposes a lower-level CLI override).
+    # Model provider selector. Every stage's default model follows the
+    # selected provider; an explicit per-stage env var always wins, so each
+    # stage remains independently configurable. An explicit MODEL_PROVIDER is
+    # used as given. Left unset, the provider whose API key is the only one
+    # configured is selected; with none or several, Anthropic is
+    # (select_model_provider). `gvf extract` also exposes a lower-level
+    # --model-provider override.
     model_provider: str = Field(
-        default="anthropic",
+        default=DEFAULT_MODEL_PROVIDER,
         validation_alias="MODEL_PROVIDER",
         description=(
-            "LLM provider selector: 'anthropic' (default), 'azure', or 'openai'."
-            " 'anthropic' switches every tier to Claude defaults unless the"
-            " specific TIER*_MODEL env var is also set."
+            "LLM provider selector: 'anthropic', 'azure', or 'openai'. Unset,"
+            " the provider of the only configured API key is selected, else"
+            " 'anthropic'. Stage defaults follow it unless the stage's own"
+            " model env var is set."
         ),
     )
+    _model_provider_reason: str = PrivateAttr(default="default")
 
     # Model Configuration
     tier1_model: Optional[str] = Field(
@@ -880,9 +926,23 @@ class Settings(BaseSettings):
         description="Extract images from PDFs during harvesting",
     )
     extract_pedigrees: bool = Field(
-        default=True,
+        default=False,
         validation_alias="EXTRACT_PEDIGREES",
-        description="Run pedigree detection and extraction on extracted figures",
+        description=(
+            "Read figures whose caption names a pedigree, kindred, family tree or"
+            " segregation with the pedigree roster reader instead of the variant"
+            " reader (figure recovery layer; one vision call per such image). Off"
+            " until a scored run supports it."
+        ),
+    )
+    figure_count_promotion_enabled: bool = Field(
+        default=False,
+        validation_alias="FIGURE_COUNT_PROMOTION_ENABLED",
+        description=(
+            "Let figure-derived counts that the Step 3.45 corroboration audit"
+            " matched to non-figure text enter the trusted projection. Off until"
+            " a replay on opened locks measures the corroborated fills."
+        ),
     )
     vision_model: str = Field(
         default="azure_ai/gpt-5.3-codex-1",
@@ -1031,12 +1091,6 @@ class Settings(BaseSettings):
             )
         return v_norm
 
-    pedigree_confidence_threshold: float = Field(
-        default=0.7,
-        validation_alias="PEDIGREE_CONFIDENCE_THRESHOLD",
-        description="Minimum confidence (0.0-1.0) to classify an image as a pedigree",
-    )
-
     # Tier 3.5: Browser-based HTML fallback for free-after-embargo papers.
     # Drives Playwright to fetch fully-rendered HTML from publishers that block
     # requests-based access; reuses the existing SupplementScraper to parse the
@@ -1080,7 +1134,8 @@ class Settings(BaseSettings):
         validation_alias="BROWSER_HTML_PROFILE_PATH",
         description=(
             "Persistent Chrome user-data directory for Tier 3.5. Use a dedicated "
-            "GVF profile, not the daily Chrome profile that may be locked."
+            "GVF profile, not the daily Chrome profile that may be locked. Unset: "
+            "the repo's ignored .gvf/browser_profile."
         ),
     )
     browser_html_channel: str = Field(
@@ -1115,6 +1170,9 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         populate_by_name=True,
+        # The input a model validator sees is the whole environment mapping,
+        # API keys included; a configuration error must never echo it.
+        hide_input_in_errors=True,
     )
 
     @field_validator("tier3_models", mode="after")
@@ -1159,13 +1217,20 @@ class Settings(BaseSettings):
             return [str(item).strip().lower() for item in v if str(item).strip()]
         return v
 
+    # Includes the example values .env.example, QUICKSTART.md and API_KEYS.md
+    # show, so a copied example is reported instead of sent to NCBI or a model.
     _PLACEHOLDER_VALUES: ClassVar[set] = {
         "your_api_key",
         "your_email@example.com",
+        "you@example.org",
         "changeme",
         "change_me",
         "your-openai-api-key",
         "your-anthropic-api-key",
+        "your-anthropic-key",
+        "your-azure-ai-key",
+        "sk-your-openai-key",
+        "sk-your-key-here",
     }
 
     @staticmethod
@@ -1232,6 +1297,30 @@ class Settings(BaseSettings):
         if error_parts:
             raise ValueError(" ".join(error_parts))
 
+        return self
+
+    @model_validator(mode="after")
+    def select_model_provider(self):
+        """Fill an unset MODEL_PROVIDER from the configured credentials.
+
+        An explicit, non-empty MODEL_PROVIDER is kept exactly as given, even
+        when its credential is missing: nothing is switched behind the user's
+        back, and the gvf-run doctor names the variable to set instead. Unset,
+        the provider whose API key is the only one configured is selected; with
+        none or several, the default (Anthropic) applies.
+        ``model_provider_reason`` records which rule decided.
+        """
+        explicit = (self.model_provider or "").strip()
+        if "model_provider" in self.model_fields_set and explicit:
+            self._model_provider_reason = "explicit"
+            return self
+        configured = self.configured_model_providers()
+        if len(configured) == 1:
+            self.model_provider = configured[0]
+            self._model_provider_reason = "sole_credential"
+        else:
+            self.model_provider = DEFAULT_MODEL_PROVIDER
+            self._model_provider_reason = "default"
         return self
 
     @model_validator(mode="after")
@@ -1304,14 +1393,60 @@ class Settings(BaseSettings):
     # The pipeline asks "which model should this tier use?" via these
     # helpers. Explicit stage-model overrides win, followed by provider-specific
     # defaults: Anthropic, Azure deployments with azure_ai/ routing, or OpenAI.
-    # A credential alone never selects its provider. Each stage remains
-    # independently configurable while --model-provider switches the defaults.
+    # The provider is MODEL_PROVIDER, or with it unset the provider of the only
+    # configured API key (select_model_provider). Each stage remains
+    # independently configurable while the provider switches the defaults.
+
+    def configured_model_providers(self) -> List[str]:
+        """Providers whose API key is set to a real value, in a fixed order."""
+        keys = {
+            "anthropic": self.anthropic_api_key,
+            "openai": self.openai_api_key,
+            "azure": self.azure_ai_api_key,
+        }
+        return [
+            provider
+            for provider, value in keys.items()
+            if value and str(value).strip() and not self._is_placeholder(str(value))
+        ]
+
+    @property
+    def model_provider_reason(self) -> str:
+        """Why ``model_provider`` holds its value.
+
+        ``explicit`` (MODEL_PROVIDER was set), ``sole_credential`` (the only
+        configured API key chose it) or ``default`` (none or several keys).
+        """
+        return self._model_provider_reason
+
+    def selected_model_provider(self) -> str:
+        """The provider stage defaults follow, with aliases folded (azure_ai)."""
+        value = (self.model_provider or "").strip().lower()
+        return MODEL_PROVIDER_ALIASES.get(value, value)
+
+    def missing_provider_credentials(self, provider: str) -> List[str]:
+        """Variables ``provider`` needs that are unset or still placeholders."""
+        values = {
+            "ANTHROPIC_API_KEY": self.anthropic_api_key,
+            "OPENAI_API_KEY": self.openai_api_key,
+            "AZURE_AI_API_KEY": self.azure_ai_api_key,
+            "AZURE_AI_API_BASE": self.azure_ai_api_base,
+        }
+        missing = []
+        for env_var in PROVIDER_CREDENTIAL_ENV.get(provider, ()):
+            value = values.get(env_var)
+            if not value or not str(value).strip() or self._is_placeholder(str(value)):
+                missing.append(env_var)
+        return missing
 
     def _is_anthropic(self) -> bool:
-        return (self.model_provider or "").strip().lower() == "anthropic"
+        return self.selected_model_provider() == "anthropic"
 
     def _is_azure(self) -> bool:
-        return (self.model_provider or "").strip().lower() in {"azure", "azure_ai"}
+        return self.selected_model_provider() == "azure"
+
+    def _is_openai(self) -> bool:
+        return self.selected_model_provider() == "openai"
 
     def _tier_env_set(self, field_name: str) -> bool:
         env_var = _TIER_ENV_VARS.get(field_name)
@@ -1359,6 +1494,8 @@ class Settings(BaseSettings):
         if self._is_azure() and not self._tier_env_set("tier3_adjudicator_models"):
             model = self._azure_model_string(self.azure_deployment_gpt54 or "gpt-5.4")
             return [model] if model else []
+        if self._is_openai() and not self._tier_env_set("tier3_adjudicator_models"):
+            return [OPENAI_ADJUDICATOR_DEFAULT]
         models = self.tier3_adjudicator_models
         if isinstance(models, str):
             return [m.strip() for m in models.split(",") if m.strip()]
@@ -1374,12 +1511,28 @@ class Settings(BaseSettings):
                 )
                 or f"azure_ai/{AZURE_TABLE_ROUTER_DEFAULT}"
             )
+        if self._is_openai() and not self._tier_env_set("table_router_model"):
+            return OPENAI_TABLE_ROUTER_DEFAULT
         return self.table_router_model
 
     def get_vision_model(self) -> str:
         if self._is_anthropic() and not self._tier_env_set("vision_model"):
             return self.anthropic_vision_model
+        if self._is_openai() and not self._tier_env_set("vision_model"):
+            return OPENAI_VISION_DEFAULT
         return self.vision_model
+
+    def get_full_coverage_model(self) -> str:
+        """Extraction model for the opt-in full-coverage walk (--full-coverage).
+
+        ``--extraction-model`` overrides it. Azure walks with its
+        high-throughput gpt-5.4 deployment; every other provider walks with its
+        primary Tier 3 extraction model.
+        """
+        if self._is_azure():
+            return f"azure_ai/{AZURE_TIER2_DEFAULT}"
+        models = self.get_tier3_models()
+        return models[0] if models else ""
 
     @staticmethod
     def _azure_model_string(deployment: str | None) -> str | None:
@@ -1438,26 +1591,28 @@ class Settings(BaseSettings):
         """Return the count-recovery model, honouring ``model_provider``.
 
         ``COUNT_RECOVERY_MODEL`` remains the strongest override. Without one, an
-        Anthropic-only deployment gets its strongest Anthropic model instead of
-        silently routing Step 3.55 to a hardcoded ``azure_ai/gpt-5.6-sol`` that
-        would fail every call — the defect this resolver exists to close.
+        Anthropic or OpenAI deployment gets its own provider's strongest model
+        instead of silently routing Step 3.55 to a hardcoded
+        ``azure_ai/gpt-5.6-sol`` that would fail every call.
         """
         if self._tier_env_set("count_recovery_model"):
             return str(self.count_recovery_model).strip()
         if self._is_anthropic():
             return str(self.final_arbiter_model or FINAL_ARBITER_DEFAULT).strip()
+        if self._is_openai():
+            return OPENAI_COUNT_RECOVERY_DEFAULT
         return str(self.count_recovery_model or "").strip() or (
             f"azure_ai/{AZURE_PAPER_FINAL_CHECK_DEFAULT}"
         )
 
     def provider_credential_for_model(self, model: str) -> tuple[str, Optional[str]]:
         """Return ``(env var name, value)`` for the credential a model needs."""
-        name = (model or "").strip().lower()
-        if name.startswith("azure_ai/") or name.startswith("azure/"):
+        provider = model_provider_for(model)
+        if provider == "azure":
             return "AZURE_AI_API_KEY", self.azure_ai_api_key
-        if name.startswith("anthropic/") or "claude" in name:
+        if provider == "anthropic":
             return "ANTHROPIC_API_KEY", self.anthropic_api_key
-        if name.startswith("openai/") or name.startswith("gpt-"):
+        if provider == "openai":
             return "OPENAI_API_KEY", self.openai_api_key
         return "", "present"
 

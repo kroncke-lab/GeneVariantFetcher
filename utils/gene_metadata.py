@@ -47,6 +47,11 @@ class GeneMetadata:
     protein_ids: tuple[str, ...] = ()
     sources: tuple[str, ...] = field(default_factory=tuple)
     variantfeatures_db: Optional[str] = None
+    # Residues encoded by the longest coding sequence among the gene's recorded
+    # VariantFeatures transcripts. Unlike ``protein_length``, which may come
+    # from the highest residue any variant reached, this is never inferred
+    # from observed variants.
+    transcript_protein_length: Optional[int] = None
 
 
 BUILTIN_GENE_METADATA: dict[str, GeneMetadata] = {
@@ -298,6 +303,7 @@ def get_gene_metadata(
         protein_ids=_dedupe([*base.protein_ids, *vf.protein_ids]),
         sources=sources,
         variantfeatures_db=vf.variantfeatures_db,
+        transcript_protein_length=vf.transcript_protein_length,
     )
 
 
@@ -334,22 +340,37 @@ def max_cdna_position(
 ) -> Optional[int]:
     """Largest exonic ``c.`` position a coding-DNA notation can carry for a gene.
 
-    The recorded protein's coding sequence spans ``3 * (length + 1)``
-    nucleotides, stop codon included. That length is one transcript's, and
-    papers cite longer ones (BRCA1 NM_007300 adds 21 residues to NM_007294);
-    ``get_gene_metadata`` also keeps a VariantFeatures length down to 80% of a
-    curated one. The bound therefore allows a coding sequence longer by the
-    inverse of that ratio. Intronic offsets are not positions in this sense:
+    Only an authoritative length counts: the curated built-in length or a
+    recorded transcript's coding sequence. ``protein_length`` alone is not
+    enough, because VariantFeatures can derive it from the highest residue
+    any recorded variant reached, and a sparse table would then make real
+    coding positions look impossible.
+
+    The coding sequence spans ``3 * (length + 1)`` nucleotides, stop codon
+    included, from the longest authoritative length. Papers also cite longer
+    transcripts (BRCA1 NM_007300 adds 21 residues to NM_007294), so the bound
+    allows a quarter more, rounded up; it is never below the curated coding
+    sequence's last base. Intronic offsets are not positions in this sense:
     ``c.477+5G>C`` is bounded by 477.
 
-    Returns ``None`` when no protein length is known; callers then skip the
-    bound rather than guess one.
+    Returns ``None`` when no authoritative length is known; callers then skip
+    the bound rather than guess one.
     """
 
-    length = get_gene_metadata(gene_symbol, variantfeatures_db).protein_length
-    if not length:
+    curated = BUILTIN_GENE_METADATA.get(normalize_gene_symbol(gene_symbol))
+    metadata = get_gene_metadata(gene_symbol, variantfeatures_db)
+    lengths = [
+        length
+        for length in (
+            curated.protein_length if curated else None,
+            metadata.transcript_protein_length,
+        )
+        if length
+    ]
+    if not lengths:
         return None
-    return 3 * (length + 1) * 5 // 4
+    coding_nucleotides = 3 * (max(lengths) + 1)
+    return -(-coding_nucleotides * 5 // 4)
 
 
 def known_gene_aliases(
@@ -677,6 +698,7 @@ def _read_variantfeatures_metadata(
     ensembl_id: str | None = None
     ncbi_id: str | None = None
     protein_length: int | None = known_protein_length
+    transcript_lengths: list[int] = []
 
     if _has_table(conn, "genes"):
         row = _first_gene_row(
@@ -714,6 +736,8 @@ def _read_variantfeatures_metadata(
             if protein_id:
                 protein_ids.append(str(protein_id))
             derived = _protein_length_from_cds(cds_length)
+            if derived:
+                transcript_lengths.append(derived)
             if derived and not protein_length:
                 protein_length = derived
 
@@ -786,6 +810,7 @@ def _read_variantfeatures_metadata(
         protein_ids=_dedupe(protein_ids),
         sources=("variantfeatures",),
         variantfeatures_db=str(db_path),
+        transcript_protein_length=max(transcript_lengths, default=None),
     )
 
 

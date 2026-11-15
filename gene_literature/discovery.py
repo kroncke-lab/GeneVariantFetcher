@@ -7,7 +7,7 @@ import logging
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Mapping, Optional, Sequence
+from typing import Dict, List, Mapping, Optional, Sequence
 
 from config.settings import Settings, get_settings
 from utils.pubmed_utils import query_europepmc
@@ -19,9 +19,20 @@ from .pubmind_fetcher import PubMindFetcher
 logger = logging.getLogger(__name__)
 
 
+class DiscoveryError(RuntimeError):
+    """Raised when discovery has no usable result: every PubMed query failed,
+    or every enabled source did."""
+
+
 @dataclass
 class PMIDDiscoveryResult:
-    """Structured representation of PMID discovery results."""
+    """Structured representation of PMID discovery results.
+
+    ``failed_queries`` lists each query that returned nothing usable, as
+    ``{"source", "query", "error"}``: a PubMed query that still failed or read
+    short of its reported hit count after retries, or a PubMind lookup that
+    failed. ``queries_total`` counts every query attempted, failed or not.
+    """
 
     pubmind_pmids: List[str]
     pubmed_pmids: List[str]
@@ -29,6 +40,8 @@ class PMIDDiscoveryResult:
     combined_pmids: List[str]
     synonyms_used: List[str] = field(default_factory=list)
     removed_by_cap: List[str] = field(default_factory=list)
+    queries_total: int = 0
+    failed_queries: List[Dict[str, str]] = field(default_factory=list)
 
 
 def _pmid_number(pmid: str) -> int:
@@ -131,6 +144,10 @@ def discover_pmids_for_gene(
     counts and the removed PMIDs are saved beside ``combined_output`` as
     ``<name>_over_cap.txt``.
 
+    A query that fails is skipped and listed in ``failed_queries``. When every
+    PubMed query fails, or every enabled source does, ``DiscoveryError`` is
+    raised instead: an outage must not pass for a gene without literature.
+
     Args:
         gene_symbol: Primary gene symbol to search for
         email: NCBI email for API access
@@ -176,12 +193,23 @@ def discover_pmids_for_gene(
 
     # Number of discovery queries that returned each PMID; orders the cap.
     query_hits: Counter[str] = Counter()
+    queries_total = 0
+    failed_queries: list[dict[str, str]] = []
 
     # PubMind discovery
     pubmind_pmids: list[str] = []
     if use_pubmind:
+        queries_total += 1
         pubmind_fetcher = PubMindFetcher(email=effective_email)
         pubmind_pmids = pubmind_fetcher.fetch_pmids_for_gene(gene_symbol)
+        if pubmind_fetcher.last_error:
+            failed_queries.append(
+                {
+                    "source": "PubMind",
+                    "query": gene_symbol,
+                    "error": pubmind_fetcher.last_error,
+                }
+            )
         query_hits.update(set(pubmind_pmids))
         if pubmind_output:
             pubmind_fetcher.save_pmids_to_file(pubmind_pmids, pubmind_output)
@@ -197,24 +225,27 @@ def discover_pmids_for_gene(
             disease=disease,
             disease_terms=disease_terms,
         )
+        pubmed_failures = 0
         for query in queries:
+            queries_total += 1
             try:
                 query_pmids = set(pubmed_client.search(query))
-            except PubMedError as exc:
+            except (PubMedError, json.JSONDecodeError) as exc:
+                # json.JSONDecodeError: NCBI occasionally returns malformed JSON
+                # (e.g. an unescaped newline inside an ERROR string).
                 logger.warning("PubMed query failed for '%s': %s", query, exc)
-                continue
-            except json.JSONDecodeError as exc:
-                # NCBI occasionally returns malformed JSON (e.g. an unescaped
-                # newline inside an ERROR string). Skip the offending query
-                # rather than crashing the entire discovery run.
-                logger.warning(
-                    "PubMed returned malformed JSON for '%s': %s — skipping query",
-                    query,
-                    exc,
+                failed_queries.append(
+                    {"source": "PubMed", "query": query, "error": str(exc)}
                 )
+                pubmed_failures += 1
                 continue
             query_hits.update(query_pmids)
             pubmed_pmids.update(query_pmids)
+        if queries and pubmed_failures == len(queries):
+            raise DiscoveryError(
+                f"Every PubMed query for {gene_symbol} failed ({len(queries)}); "
+                f"last error: {failed_queries[-1]['error']}"
+            )
 
         pubmed_pmids_list = sorted(pubmed_pmids, key=_pmid_number)
         logger.info(
@@ -228,10 +259,17 @@ def discover_pmids_for_gene(
     # EuropePMC discovery
     europepmc_pmids: list[str] = []
     if use_europepmc:
+        queries_total += 1
         europepmc_pmids = sorted(
             query_europepmc(gene_symbol, max_results=effective_max_results)
         )
         query_hits.update(europepmc_pmids)
+
+    if failed_queries and len(failed_queries) == queries_total:
+        raise DiscoveryError(
+            f"Every discovery query for {gene_symbol} failed; last error: "
+            f"{failed_queries[-1]['error']}"
+        )
 
     # Merge, de-duplicate and apply the cap in a fixed, documented order.
     ranked_pmids = rank_discovered_pmids(query_hits)
@@ -277,6 +315,8 @@ def discover_pmids_for_gene(
         combined_pmids=combined_pmids,
         synonyms_used=synonyms_list,
         removed_by_cap=removed_by_cap,
+        queries_total=queries_total,
+        failed_queries=failed_queries,
     )
 
 

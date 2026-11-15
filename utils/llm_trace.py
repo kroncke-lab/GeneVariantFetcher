@@ -514,8 +514,8 @@ def note_llm_attempt(
 
     Roles in use: ``primary``, ``empty_content_retry``, ``json_repair``,
     ``continuation``, ``adjudication``, ``fallback``, ``table_router``,
-    ``figure_ocr``, ``figure_variant_read``, ``pedigree_detect``,
-    ``pedigree_extract``, ``count_recovery``, ``claim_debate``.
+    ``figure_ocr``, ``figure_variant_read``, ``pedigree_extract``,
+    ``count_recovery``, ``claim_debate``.
 
     ``attempt=None`` (preferred) takes the next monotonic number from the ledger.
     """

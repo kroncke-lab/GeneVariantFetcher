@@ -1423,7 +1423,10 @@ Family characteristics and pathological characteristics of breast cancers of ind
     ]
     assert [v["source_notation"] for v in variants] == ["490 delCT", "1184 insA"]
     assert all(v["patients"]["count"] == 1 for v in variants)
-    assert all(v["penetrance_data"].get("affected_count") is None for v in variants)
+    # "Age of diagnosis of breast cancer" dates each listed individual's own
+    # diagnosis, so the row is affected; the family-history columns add nothing.
+    assert all(v["penetrance_data"].get("affected_count") == 1 for v in variants)
+    assert all(v["penetrance_data"].get("unaffected_count") is None for v in variants)
     assert all(v["source_ref"] == "Table 5" for v in variants)
     first = variants[0]
     assert first["column_ref"] == "implicit one carrier per clinical row"

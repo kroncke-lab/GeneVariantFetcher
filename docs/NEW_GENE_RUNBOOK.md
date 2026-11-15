@@ -4,7 +4,7 @@ This is the cold-start flow for a gene with no manually curated gold standard.
 The turnkey entry point is:
 
 ```bash
-gvf gvf-run <GENE> --email brett.kroncke@gmail.com --output ./results [--disease "<phenotype>"]
+gvf gvf-run <GENE> --email you@example.org --output ./results [--disease "<phenotype>"]
 ```
 
 Source recovery (paywall + supplement acquisition) runs by default in
@@ -30,8 +30,8 @@ source .venv/bin/activate
 Required for any run:
 
 - One LLM provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Azure AI/OpenAI
-  credentials) with the matching `MODEL_PROVIDER`: table/figure extraction and
-  Tier 2 triage.
+  credentials; with one key set, its provider is selected; `MODEL_PROVIDER`
+  chooses among several): table/figure extraction and Tier 2 triage.
 - An NCBI email, passed as `--email` (it sets `NCBI_EMAIL` for the run).
 
 Optional, each widening which papers arrive as full text:
@@ -101,10 +101,12 @@ The harvester should reuse non-empty `pmc_fulltext/*_FULL_CONTEXT.md` files and 
 and reporting. It ends with a `GVF RUN SUMMARY` block (also at the top of
 `RUN_REPORT.md` and under `summary` in `RUN_STATUS.json`): papers discovered,
 passing the filters, landing full text, extracted and in the database, every
-stage failure and warning, and where to look. Exit code 3 means the run
-finished but a completeness-affecting stage failed — for example a recovery
-layer, or extraction files that failed to import into SQLite — so the
-database may be missing data. Check that its final DB has non-zero `papers`,
+stage failure and warning, and where to look. Exit code 3 means the run is
+incomplete: extraction or its SQLite import failed, or a
+completeness-affecting stage failed (a recovery layer, say), so the database
+may be missing data. Exit code 1 means it crashed or was interrupted.
+`gvf extract` and `python -m harvesting.migrate_to_sqlite` also exit 3 for a
+failed or incomplete import. Check that the final DB has non-zero `papers`,
 `variants`, `variant_papers`, and, for clinical papers, `individual_records` or
 `penetrance_data`.
 
@@ -163,7 +165,7 @@ The no-gold acquisition and staged refresh loop runs by default as part of
 `gvf-run`:
 
 ```bash
-gvf gvf-run GENE --email brett.kroncke@gmail.com --output results/
+gvf gvf-run GENE --email you@example.org --output results/
 ```
 
 This runs `source-qc`, fetches `source_qc/fetch_input.csv` with
@@ -178,7 +180,7 @@ For a fast pass without that later recovery stage, skip source recovery
 (ordinary harvesting still uses its configured free-text and publisher routes):
 
 ```bash
-gvf gvf-run GENE --email brett.kroncke@gmail.com --output results/ --no-source-recovery
+gvf gvf-run GENE --email you@example.org --output results/ --no-source-recovery
 ```
 
 For a manual no-gold audit on an existing run:
@@ -307,7 +309,7 @@ fail the run, but `--publish-review` makes Step 3.6 VariantFeatures enrichment
 required, and any required stage failure exits nonzero and refuses the publish:
 
 ```bash
-gvf gvf-run GENE --email brett.kroncke@gmail.com --output results/ \
+gvf gvf-run GENE --email you@example.org --output results/ \
   --pmid-file <pmids.txt> --disease "<phenotype>" --publish-review
 ```
 

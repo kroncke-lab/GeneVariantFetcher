@@ -4,7 +4,9 @@
 (written by ``fetch_abstracts`` before extraction), hands it to the extractor,
 and saves it as the paper title. A paper without a title is extracted with
 ``title=None``; the title-ascertainment tier treats a ``"Paper <pmid>"``
-stand-in exactly like no title. Offline: the extractor is replaced by a fake.
+stand-in exactly like no title. A reused extraction gets the title too, and one
+made without it is reported for re-extraction. Offline: the extractor is
+replaced by a fake.
 """
 
 from __future__ import annotations
@@ -91,6 +93,84 @@ def test_fulltext_extraction_gets_and_saves_the_pubmed_title(tmp_path, monkeypat
     )
     # The PubMed title replaces the model's echo in the saved paper metadata.
     assert saved["paper_metadata"]["title"] == TITLE
+    assert saved["extraction_metadata"]["paper_title_supplied"] is True
+
+
+def _must_not_extract(self, paper):
+    raise AssertionError("an unchanged source must be reused, not re-extracted")
+
+
+def _reuse_warnings(caplog):
+    return [
+        record.getMessage()
+        for record in caplog.records
+        if "reused extraction" in record.getMessage()
+    ]
+
+
+def test_reused_extraction_made_without_the_title_gets_it_and_a_warning(
+    tmp_path, monkeypatch, caplog
+):
+    harvest_dir, extraction_dir, abstract_dir = _run_dirs(tmp_path)
+    (harvest_dir / f"{PMID}_FULL_CONTEXT.md").write_text(FULLTEXT, encoding="utf-8")
+    record = _abstract_record(abstract_dir, PMID, {"pmid": PMID, "title": TITLE})
+    extraction_dir.mkdir()
+    saved_file = extraction_dir / f"SCN5A_PMID_{PMID}.json"
+    saved_file.write_text(
+        json.dumps(
+            {
+                "paper_metadata": {"pmid": PMID, "title": f"Paper {PMID}"},
+                "variants": [],
+                "extraction_metadata": {"source_type": "fulltext"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ExpertExtractor, "extract", _must_not_extract)
+    caplog.set_level(logging.WARNING, logger="pipeline.steps")
+
+    result = extract_variants(
+        harvest_dir=harvest_dir,
+        extraction_dir=extraction_dir,
+        gene_symbol="SCN5A",
+        abstract_records={PMID: record},
+        max_workers=1,
+    )
+
+    assert result.stats["papers_extracted"] == 1
+    saved = json.loads(saved_file.read_text(encoding="utf-8"))
+    assert saved["paper_metadata"]["title"] == TITLE
+    assert "paper_title_supplied" not in saved["extraction_metadata"]
+    warnings = _reuse_warnings(caplog)
+    assert len(warnings) == 1 and PMID in warnings[0]
+    assert "re-extraction" in warnings[0]
+
+
+def test_extraction_made_with_the_title_is_reused_without_a_warning(
+    tmp_path, monkeypatch, caplog
+):
+    harvest_dir, extraction_dir, abstract_dir = _run_dirs(tmp_path)
+    (harvest_dir / f"{PMID}_FULL_CONTEXT.md").write_text(FULLTEXT, encoding="utf-8")
+    record = _abstract_record(abstract_dir, PMID, {"pmid": PMID, "title": TITLE})
+    run = dict(
+        harvest_dir=harvest_dir,
+        extraction_dir=extraction_dir,
+        gene_symbol="SCN5A",
+        abstract_records={PMID: record},
+        max_workers=1,
+    )
+    _fake_extractor(monkeypatch, {})
+    extract_variants(**run)
+    saved_file = extraction_dir / f"SCN5A_PMID_{PMID}.json"
+    first = saved_file.read_text(encoding="utf-8")
+    monkeypatch.setattr(ExpertExtractor, "extract", _must_not_extract)
+    caplog.set_level(logging.WARNING, logger="pipeline.steps")
+
+    result = extract_variants(**run)
+
+    assert result.stats["papers_extracted"] == 1
+    assert saved_file.read_text(encoding="utf-8") == first
+    assert _reuse_warnings(caplog) == []
 
 
 def test_untitled_papers_get_no_title_and_one_warning(tmp_path, monkeypatch, caplog):

@@ -47,10 +47,11 @@ def _pmid(payload: dict) -> str:
 def _paper_context(payload: dict, source_dir: Path | None, pmid: str) -> str:
     """Paper-level text drives the somatic-vs-germline study-type signal.
 
-    The extraction payload only carries a placeholder title, so the somatic
-    signal (tumor-sequencing vs germline cohort) is not in it. When a run dir is
-    given we pull the real abstract from ``abstract_json/{pmid}.json``, which
-    exists for every discovered PMID (full-text or abstract-only).
+    The extraction payload carries the PubMed title (``paper_metadata.title``)
+    but no abstract, and a title alone rarely says whether the cohort was
+    tumour-sequenced or germline-tested. When a run dir is given we also pull
+    the abstract from ``abstract_json/{pmid}.json``, which exists for every
+    discovered PMID (full-text or abstract-only).
     """
     meta = payload.get("paper_metadata") or {}
     parts = [str(meta.get("title") or ""), str(payload.get("abstract") or "")]

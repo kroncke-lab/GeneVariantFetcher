@@ -32,6 +32,12 @@ missense to BRCA truncating/case-control without per-gene tuning:
   unsupported 100%-penetrance assertion, so **only the unaffected field** is
   soft-quarantined — affected/total stay trusted. Proband case reports/series
   and unknown-design papers never trip it (the cardiac default is preserved).
+- ``somatic_observation``  the somatic-versus-germline check (gvf-run Step
+  3.65, ``pipeline.somatic_germline_qc``) labelled this observation tumour-only
+  from its own evidence: an explicit somatic or tumour-specimen statement and no
+  germline, familial, blood/saliva or segregation signal. A tumour variant is
+  not a heritable carrier, so every count field is masked; the raw integers and
+  the variant identity stay. Ambiguous and unknown labels mask nothing.
 
 The pure core (``evaluate_fact``) has no DB dependency and is unit-tested
 directly; ``apply_trust_gate`` is the SQLite adapter and composes each row's
@@ -54,6 +60,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from pipeline.count_provenance import PATIENT_ROW_PHENOTYPE_SOURCE
+from pipeline.somatic_germline_qc import ORIGIN_LABEL_COLUMN, SOMATIC
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +140,7 @@ RULE_IDS = (
     "implied_unaffected_zero",
     "recovered_count_unverified",
     "figure_count_unverified",
+    "somatic_observation",
 )
 
 #: Roles ``pipeline.count_recovery`` may stamp on a recovered count. A value
@@ -153,6 +161,16 @@ _RECOVERY_ROLE_BY_FIELD = {
 #: from the figure reader's own serialized reading (gvf-run Step 3.45).
 FIGURE_REPAIR_SOURCE = "figure_count_repair"
 FIGURE_REASON_PREFIX = "figure_count_unverified"
+#: Source ``pipeline.count_repair`` stamps instead when promotion is enabled and
+#: its audit matched the figure fill to non-figure text. Kept equal to
+#: ``count_repair.FIGURE_CORROBORATED_SOURCE``.
+FIGURE_CORROBORATED_SOURCE = "figure_count_corroborated"
+#: Audit rules that may corroborate each count field. A carrier total stated in
+#: the text supports a pedigree's affected/unaffected split, never the reverse.
+FIGURE_CORROBORATION_RULES = {
+    "same_count_in_text": ("carriers", "affected", "unaffected"),
+    "pedigree_partition_text_carriers": ("affected", "unaffected"),
+}
 
 COUNT_TRUST_FIELDS = ("total_carriers", "affected", "unaffected", "uncertain")
 
@@ -209,13 +227,23 @@ def rule_version() -> str:
             "reason_fields": {k: sorted(v) for k, v in sorted(REASON_FIELDS.items())},
             "recovery_source": RECOVERY_SOURCE,
             "per_variant_recovery_roles": sorted(PER_VARIANT_RECOVERY_ROLES),
+            "somatic_origin_label": SOMATIC,
+            "figure_corroborated_source": FIGURE_CORROBORATED_SOURCE,
+            "figure_corroboration_rules": {
+                rule: list(fields)
+                for rule, fields in sorted(FIGURE_CORROBORATION_RULES.items())
+            },
         },
         sort_keys=True,
     )
     # tg6: an explicitly labelled, code-parsed per-variant table cell outranks
     # the within-paper median heuristic.  The outlier rule remains active for
     # prose, model-authored tables, and unlabelled/ambiguous count columns.
-    return "tg6-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+    # tg7: an observation the somatic-versus-germline check labelled
+    # tumour-only has every count field masked.
+    # tg8: a figure fill stamped corroborated is trusted only with a valid
+    # audit record (rule allowed for that field, supporting quote present).
+    return "tg8-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
 def _as_int(value: Any) -> Optional[int]:
@@ -282,11 +310,22 @@ def _source_supported_table_carrier(provenance: dict[str, Any]) -> bool:
     )
 
 
+def _figure_fill_corroborated(provenance: dict[str, Any], count_field: str) -> bool:
+    """True when the stored audit record supports a corroborated figure fill."""
+    record = provenance.get(f"{count_field}_corroboration")
+    if not isinstance(record, dict) or record.get("status") != "corroborated":
+        return False
+    allowed = FIGURE_CORROBORATION_RULES.get(str(record.get("rule") or ""), ())
+    return count_field in allowed and bool(str(record.get("quote") or "").strip())
+
+
 def evaluate_fact(
     counts: dict[str, Any],
     provenance: Optional[dict[str, Any]] = None,
     paper_stats: Optional[dict[str, Any]] = None,
     study_context: Optional[dict[str, Any]] = None,
+    *,
+    origin_label: Optional[str] = None,
 ) -> list[str]:
     """Return the sorted reason codes a single count fact trips (empty = clean).
 
@@ -295,12 +334,19 @@ def evaluate_fact(
     (``carriers_count_type``, ``carriers_column_label``). ``paper_stats``:
     ``{"carriers_median": float, "carriers_n": int}`` for the fact's paper.
     ``study_context``: optional paper-level fields from extraction_metadata
-    (``study_design``, ``ascertainment``, ``study_type``).
+    (``study_design``, ``ascertainment``, ``study_type``). ``origin_label``:
+    the observation's somatic-versus-germline label, when the check ran.
     """
     provenance = provenance or {}
     paper_stats = paper_stats or {}
     study_context = study_context or {}
     reasons: set[str] = set()
+
+    # somatic_observation: the observation's own evidence says the variant was
+    # seen only in tumour material. Not a heritable carrier, so no count field
+    # of this observation may stand as germline evidence.
+    if str(origin_label or "").strip().lower() == SOMATIC:
+        reasons.add("somatic_observation")
 
     carriers = _as_int(counts.get("carriers"))
     affected = _as_int(counts.get("affected"))
@@ -376,7 +422,9 @@ def evaluate_fact(
     # — the raw column keeps it and count_repair_log records what it replaced —
     # but nothing in the paper's text or tables corroborates it, and this is the
     # layer with the weakest identity precision on gold PMIDs. It is masked from
-    # the trusted projection until a non-figure source or a curator agrees.
+    # the trusted projection until a non-figure source or a curator agrees: a
+    # fill stamped corroborated passes only with a valid audit record, so the
+    # label alone never unmasks a field.
     #
     # Deliberately NOT routed through the recovery rule above: that rule only
     # fires when the stamped *role* is wrong, so a well-formed figure fill would
@@ -385,7 +433,11 @@ def evaluate_fact(
     # kind of claim and must not share a rule.
     for count_field, trust_field in _TRUST_FIELD_BY_COUNT.items():
         source = str(provenance.get(f"{count_field}_source") or "").strip().lower()
-        if source == FIGURE_REPAIR_SOURCE:
+        if source == FIGURE_CORROBORATED_SOURCE and _figure_fill_corroborated(
+            provenance, count_field
+        ):
+            continue
+        if source in (FIGURE_REPAIR_SOURCE, FIGURE_CORROBORATED_SOURCE):
             reasons.add(f"{FIGURE_REASON_PREFIX}:{trust_field}")
 
     # population_count: population allele magnitude, by label or by ceiling.
@@ -527,6 +579,13 @@ def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
             role_select.append(
                 f"pd.{col} AS {col}" if col in pd_cols else f"NULL AS {col}"
             )
+        # The somatic-versus-germline check's label for this observation;
+        # absent on databases the check has never run on.
+        role_select.append(
+            f"pd.{ORIGIN_LABEL_COLUMN} AS origin_label"
+            if ORIGIN_LABEL_COLUMN in pd_cols
+            else "NULL AS origin_label"
+        )
         role_sql = ",\n                       ".join(role_select)
 
         rows = [
@@ -670,6 +729,7 @@ def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
                 provenance,
                 pmid_stats,
                 study_context=study_context,
+                origin_label=r.get("origin_label"),
             )
             existing_reasons: list[str] = []
             try:

@@ -36,6 +36,7 @@ from pipeline.count_provenance import (
     TABLE_COHORT_PHENOTYPE_SOURCE,
 )
 from pipeline.count_outlier_guard import COUNT_FIELDS, _clear_field, _read_field
+from pipeline.phenotype_cells import EXPLICIT_UNAFFECTED_HEADER_PHRASES
 from utils.source_layers import source_layer_tokens
 
 # Copying a lone carrier onto affected is often a true one-proband case
@@ -66,6 +67,9 @@ _UNAFFECTED_LABEL_MARKERS = (
     "healthy",
     "normal",
     "silent",
+    # "Not affected", "Non-affected", "Phenotype-negative", "G+/P-" ...: the
+    # printed per-variant unaffected columns both table parsers read.
+    *EXPLICIT_UNAFFECTED_HEADER_PHRASES,
 )
 
 # count_type values that do not source an integer; "per_variant_carrier" is

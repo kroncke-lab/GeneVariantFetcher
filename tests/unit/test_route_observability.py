@@ -510,11 +510,11 @@ class TestPedigreeRoute:
 
         extractor = PedigreeExtractor.__new__(PedigreeExtractor)
         extractor.model = "anthropic/claude-fixture"
-        extractor.detection_threshold = 0.7
         extractor.gene = "KCNH2"
         extractor.pmid = "12345678"
         extractor._last_vision_status = None
         extractor._last_vision_error = None
+        extractor.last_failure = None
 
         _fake_provider(monkeypatch, text_or_exc)
         monkeypatch.setattr(
@@ -522,82 +522,79 @@ class TestPedigreeRoute:
         )
         return extractor
 
-    def test_detection_and_extraction_are_separate_linked_stages(
-        self, tmp_path: Path, monkeypatch
-    ):
-        """One `pedigree_vision` stage could not tell detection from extraction."""
+    def test_extraction_emits_a_linked_decision(self, tmp_path: Path, monkeypatch):
         trace_root = configure_llm_tracing(tmp_path / "traces", run_id="ped")
         image = _png(tmp_path)
-
-        detector = self._extractor(
-            monkeypatch,
-            json.dumps({"is_pedigree": True, "confidence": 0.93, "reason": "symbols"}),
-        )
-        is_ped, confidence, _ = detector.is_pedigree(image)
-        assert is_ped and confidence == 0.93
 
         extractor = self._extractor(
             monkeypatch,
             json.dumps(
                 {
-                    "individuals": [{"id": "II-1"}, {"id": "II-2"}],
-                    "total_generations": 2,
-                    "inheritance_pattern": "autosomal dominant",
+                    "legend": {
+                        "source": "image",
+                        "text": "filled = affected",
+                        "entries": [
+                            {
+                                "symbol": "filled",
+                                "meaning": "affected",
+                                "category": "affected",
+                            }
+                        ],
+                    },
+                    "pedigrees": [
+                        {
+                            "family_label": "Family 1",
+                            "variant_labels": ["G604S"],
+                            "individuals": [{"id": "II-1"}, {"id": "II-2"}],
+                        }
+                    ],
                 }
             ),
         )
-        result = extractor.extract_pedigree(image)
-        assert len(result["individuals"]) == 2
+        result = extractor.extract_pedigree(image, caption="Pedigree of family 1")
+        assert len(result["families"][0]["individuals"]) == 2
 
         stages = {
             r["context"]["stage"]
             for r in _records(trace_root)
             if r["record_type"] == "llm_call"
         }
-        assert stages == {"pedigree_detection", "pedigree_extraction"}
-
-        detect = _decision(trace_root, "pedigree_detection_decision")
-        assert detect["decision_source"] == "model_detection"
-        assert detect["is_pedigree"] is True
-        assert detect["passes_threshold"] is True
-        assert detect["accepted_response_trace_id"]
+        assert stages == {"pedigree_extraction"}
 
         extract = _decision(trace_root, "pedigree_extraction_decision")
         assert extract["decision_source"] == "model_extraction"
+        assert extract["family_count"] == 1
         assert extract["individual_count"] == 2
-        assert extract["inheritance_pattern"] == "autosomal dominant"
+        assert extract["carrier_count"] == 0
+        assert extract["legend_captured"] is True
         assert extract["accepted_response_trace_id"]
-        assert (
-            extract["accepted_response_trace_id"]
-            != detect["accepted_response_trace_id"]
-        )
 
-    def test_unparseable_detection_is_not_an_accepted_response(
+    def test_unparseable_extraction_is_not_an_accepted_response(
         self, tmp_path: Path, monkeypatch
     ):
         trace_root = configure_llm_tracing(tmp_path / "traces", run_id="ped-bad")
-        detector = self._extractor(monkeypatch, "not json at all")
+        extractor = self._extractor(monkeypatch, "not json at all")
 
-        is_ped, confidence, reason = detector.is_pedigree(_png(tmp_path))
+        assert extractor.extract_pedigree(_png(tmp_path)) is None
 
-        assert (is_ped, confidence) == (False, 0.0)
-        data = _decision(trace_root, "pedigree_detection_decision")
+        assert extractor.last_failure == "unparseable_response"
+        data = _decision(trace_root, "pedigree_extraction_decision")
         assert data["decision_source"] == "unparseable_response"
         assert data["accepted_response_trace_id"] is None
         assert data["parse_failures"] == 1
 
     def test_failed_vision_call_is_recorded(self, tmp_path: Path, monkeypatch):
         trace_root = configure_llm_tracing(tmp_path / "traces", run_id="ped-fail")
-        detector = self._extractor(monkeypatch, RuntimeError("vision down"))
+        extractor = self._extractor(monkeypatch, RuntimeError("vision down"))
 
-        assert detector.is_pedigree(_png(tmp_path))[0] is False
+        assert extractor.extract_pedigree(_png(tmp_path)) is None
 
-        data = _decision(trace_root, "pedigree_detection_decision")
+        data = _decision(trace_root, "pedigree_extraction_decision")
         assert data["decision_source"] == "call_failed"
         assert "vision down" in data["error"]
         assert data["failed_trace_ids"]
 
-    def test_extraction_missing_individuals_is_reported(
+    def test_extraction_missing_pedigrees_is_reported(
         self, tmp_path: Path, monkeypatch
     ):
         trace_root = configure_llm_tracing(tmp_path / "traces", run_id="ped-noind")
@@ -606,7 +603,7 @@ class TestPedigreeRoute:
         assert extractor.extract_pedigree(_png(tmp_path)) is None
 
         data = _decision(trace_root, "pedigree_extraction_decision")
-        assert data["decision_source"] == "missing_individuals_field"
+        assert data["decision_source"] == "missing_pedigrees_field"
         assert data["individual_count"] == 0
 
 

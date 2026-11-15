@@ -1,6 +1,79 @@
 # GVF Handoff Tasks
 
-Last reviewed: 2026-10-17.
+Last reviewed: 2026-11-15.
+
+## Turnkey literature phenotype/genotype pipeline, second round — 2026-11-15
+
+Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
+`main`); GPT-6 Astra and Grok 4.7 review it before it moves to `main`.
+
+- [x] Row-level phenotype cells: one gold-free reader
+      (`pipeline/phenotype_cells.py`) for the Markdown parser and the table
+      router; explicit unaffected headers shared with the phenotype guard;
+      Step 3.65 somatic-versus-germline labels with trust rule tg7.
+- [x] Pedigree lane reachable behind `EXTRACT_PEDIGREES` (now default off);
+      figure-fill corroboration audit always recorded, promotion opt-in.
+- [x] One provider key runs every stage; the doctor checks each stage's model
+      before any work; configuration errors never echo credential values
+      (`Settings` hides its input in errors); abstracts fetched 200 PMIDs per
+      EFetch; tests isolated from the developer's `.env`.
+- [ ] Off-target gene guard false positive: `table_router._gene_symbol_tokens`
+      upper-cases every 3-12-letter word, so ordinary words (Syncope, Trio,
+      Maternal) read as other genes' symbols and a clinical table with no gene
+      column loses every row (RYR2 33606749 and 26114861 Table 1, 36 probands
+      each). Count only tokens upper-case in the source or known symbols;
+      replay the corpus.
+- [ ] Markdown gene attribution ignores a Genotype column of LQTn labels
+      (18452873 Table 2 emits KCNQ1/SCN5A/KCNJ2 rows under all three genes;
+      24168455, an EIF2AK3 paper, under KCNQ1; 12442276 KCNH2 rows under
+      KCNQ1). `TABLE_LABEL_GENE_ALIASES` maps LQT1/2/3 for table labels only.
+- [ ] Router mapping defects seen in the phenotype hand-check: 34860437
+      `Gene/NM` mapped as the protein column; 22682623 `No. Observations` not
+      read as carriers (E1308X has 4, stored 1); 28438721 rowspan continuation
+      rows shifted one column left.
+- [ ] `row_control_like` treats "polymorphism" anywhere in a row as a control
+      (wrong on SCN5A 16712702 and BRCA2 24372583 patient rows; right on 18
+      SCN5A 20129283 control rows). Bind it to the status column.
+- [ ] Run one BRCA2 database through Step 3.65 before relying on the somatic
+      mask; it is unmeasured on cancer-gene runs.
+- [ ] Paired `EXTRACT_PEDIGREES` run on gold-118 to measure the pedigree lane.
+- [ ] Step 3.55 count recovery (default off) still binds a quote on the exact
+      notation when its variant scan is incomplete and accepts another change at
+      the same residue; Step 3.45 no longer does. Apply the same gate in
+      `pipeline/count_recovery.py`.
+- [ ] One live 3-PMID check that batched abstracts match single-PMID replies.
+- [ ] Unify `_paper_check_reachable` (cli/gvf_run.py) with
+      `config/settings.py::model_provider_for`; they disagree on bare `gpt-5*`
+      names and on `openai/` models with only an Azure key.
+- [ ] Expose `pipeline/steps.py::_resolve_corpus_dir` as a public helper with a
+      quiet mode; the parked final check calls it per paper and warns each time
+      the corpus is unreachable.
+- [ ] Spreadsheet continuation rows with `nan` cells are not forward-filled
+      (RYR2 38551768 now abstains instead of inheriting the proband's row).
+- [ ] MYBPC3 11499719: an explicit "No clinical phenotype" sits in a bare
+      "Age at Onset" column neither parser reads; needs the Markdown column
+      selection to read negatives there.
+- [ ] **Brett decides:**
+      (1) symptom-free rows — a bare "No"/"Neg" under Symptoms or Clinical
+      features is now null; gold reads 28438721's as unaffected, but 34860437's
+      are diagnosed LQTS patients, and `pipeline/prompts.py` lines 74 and 77-79
+      disagree on which rule holds;
+      (2) cohort-ascertained values — 18 router rows were affected only through
+      how the study was ascertained; should a cohort-level lane restore them?
+      (3) whether "Age at onset of <condition>" counts for any condition or only
+      "Age at diagnosis of ...";
+      (4) BRCA1 26681312 "Clinical history: None" (16 rows, now null);
+      (5) "Clinical criteria" columns not read as phenotype (BRCA1 24884479,
+      15 rows); (6) bare "Age at diagnosis" columns (BMPR2 21801371, 36 rows of
+      PAH patients now null);
+      (7) pedigree rule (b): may the stored text-extraction carrier count serve
+      as the roster's carrier total (recommendation: no);
+      (8) a failed trust gate is a warning but now also leaves tumour-only
+      counts unmasked — make it a stage failure when Step 3.65 found any;
+      (9) whether RUN_REPORT shows count-recovery status;
+      (10) LiteLLM's import-time `.env` walk-up makes a run started in a
+      worktree load the main checkout's `.env` (`LITELLM_MODE=PRODUCTION`
+      would stop it).
 
 ## Recall/precision plan from the GCF brief — 2026-10-17
 
@@ -1470,6 +1543,12 @@ missing paper or table with speculative count arithmetic.
       fills in the trusted projection: the masked fills measured 90/91 exact
       (`pipeline/count_repair.py`), far above every destroyed/killed
       break-even. Measure before changing the mask.
+      2026-11-15: the path exists and is off. Step 3.45 audits every figure
+      fill and stores `{field}_corroboration`; `FIGURE_COUNT_PROMOTION_ENABLED`
+      (default off) stamps corroborated fills, and trust rule tg8 trusts them
+      only with a valid audit record. Still to do: the opened-lock 3.45 + 3.7
+      replay in `docs/ARCHITECTURE.md` (needs the results volume), then decide
+      the default.
 - [ ] Variant Browser publish path: one blocked label currently aborts the
       whole publish run with no unblock/skip-and-continue path, and a bare
       legacy label can still merge into a genuine HGVS identity via the

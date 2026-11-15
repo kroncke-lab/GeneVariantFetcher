@@ -30,10 +30,10 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from utils.gene_metadata import (  # noqa: E402
+    default_variantfeatures_db_path,
     resolve_variantfeatures_gene_symbols,
 )
 
-VF_DEFAULT = Path.home() / "GitRepos" / "variantFeatures" / "data" / "variants.db"
 # Headline predictors get their own columns; all present ones go in scores_json.
 PREDICTORS = (
     "alphamissense",
@@ -412,11 +412,28 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gene", required=True)
     ap.add_argument("--db", required=True, type=Path)
-    ap.add_argument("--vf", default=VF_DEFAULT, type=Path)
+    ap.add_argument(
+        "--vf",
+        default=None,
+        type=Path,
+        help=(
+            "variantFeatures SQLite (default: VARIANTFEATURES_DB, then the "
+            "locations utils.gene_metadata.default_variantfeatures_db_path checks)"
+        ),
+    )
     ap.add_argument(
         "--fp-out", default=None, help="false-positive report CSV (default next to db)"
     )
     args = ap.parse_args()
+    if args.vf is None:
+        args.vf = default_variantfeatures_db_path()
+    if args.vf is None:
+        print(
+            "ERROR: no variantFeatures database found; set VARIANTFEATURES_DB or "
+            "pass --vf",
+            file=sys.stderr,
+        )
+        return 2
 
     prot_map, cdna_map, meta, max_pos, vpos, residues = load_vf(args.vf, args.gene)
     # Residue maps for the other genes GVF knows, so a mismatch can be told

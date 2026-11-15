@@ -53,8 +53,8 @@ verification outside the checkout.
    The lower-level `gvf extract` command still exists for debugging individual
    stages, but it is not the way to bring up a new gene. Cold-start flow for a
    gene with no gold standard, including the institutional-access preflight
-   that stops a default run with exit code 5 when EZproxy access is
-   unavailable: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
+   that stops a default run with exit code 5 when a configured EZproxy has no
+   live session: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
 
 ## Extending Extractors
 
@@ -106,8 +106,9 @@ pytest tests/unit tests/recall -q
 # Run specific test file
 pytest tests/unit/test_normalization.py -v
 
-# Run with coverage
-pytest tests/ --cov=pipeline --cov=harvesting --cov-report=term-missing
+# Run with coverage (pytest-cov is not in the dev extra; install it first:
+# .venv/bin/python -m pip install pytest-cov)
+pytest tests/unit --cov=pipeline --cov=harvesting --cov-report=term-missing
 
 # Run linting
 .venv/bin/python -m ruff check .

@@ -1,9 +1,11 @@
 """PubMed discovery keeps every hit; a PMID cap is explicit and ordered.
 
-``PubMedClient.search`` pages through all results and splits a query larger
-than ESearch's 9,999-record window into PMID ranges. ``discover_pmids_for_gene``
-merges the sources and applies its cap by query support, oldest first -- never
-by a string sort of PMIDs. Offline: a fake ESearch answers every request.
+``PubMedClient.search`` pages through all results, splits a query larger than
+ESearch's 9,999-record window into PMID ranges, and fails a query it cannot
+read in full instead of returning part of it. ``discover_pmids_for_gene``
+merges the sources, records failed queries, and applies its cap by query
+support, oldest first -- never by a string sort of PMIDs. Offline: a fake
+ESearch answers every request.
 """
 
 from __future__ import annotations
@@ -18,38 +20,53 @@ import pytest
 import gene_literature.discovery as discovery
 import gene_literature.pubmed_client as pubmed_client
 from gene_literature.discovery import (
+    DiscoveryError,
+    PMIDDiscoveryResult,
     build_gene_keyword_queries,
     discover_pmids_for_gene,
     rank_discovered_pmids,
 )
 from gene_literature.pubmed_client import ESEARCH_MAX_RECORDS, PubMedClient, PubMedError
+from pipeline.steps import fetch_pmids
 
 _RANGED = re.compile(r"\((?P<base>.*)\) AND (?P<low>\d+):(?P<high>\d+)\[uid\]")
 
 
+@pytest.fixture(autouse=True)
+def _no_backoff(monkeypatch):
+    monkeypatch.setattr(pubmed_client.time, "sleep", lambda seconds: None)
+
+
 class FakeESearch(PubMedClient):
     """Answers ESearch the way PubMed does: a hit count, newest PMID first,
-    only the first 9,999 records of a query, and ``low:high[uid]`` ranges."""
+    only the first 9,999 records of a query, and ``low:high[uid]`` ranges.
 
-    def __init__(self, hits_by_term, **kwargs):
-        super().__init__(**kwargs)
+    ``failing_terms`` get a backend ERROR on every request; ``ignore_ranges``
+    answers a ranged term as if the range were absent.
+    """
+
+    def __init__(self, hits_by_term, *, failing_terms=(), ignore_ranges=False, **kw):
+        super().__init__(**kw)
         self.hits_by_term = hits_by_term
+        self.failing_terms = set(failing_terms)
+        self.ignore_ranges = ignore_ranges
         self.requests = []
+        self.ids_returned = 0
 
     def _request(self, endpoint, params):
         assert endpoint == "esearch.fcgi"
+        # A runaway search fails here instead of hanging the test.
+        assert len(self.requests) < 500, "runaway ESearch request loop"
         self.requests.append(dict(params))
         term = params["term"]
         ranged = _RANGED.fullmatch(term)
-        if ranged:
+        base = ranged["base"] if ranged else term
+        if base in self.failing_terms:
+            return json.dumps({"esearchresult": {"ERROR": "Search Backend failed"}})
+        pmids = self.hits_by_term[base]
+        if ranged and not self.ignore_ranges:
             low, high = int(ranged["low"]), int(ranged["high"])
-            pmids = [
-                pmid
-                for pmid in self.hits_by_term[ranged["base"]]
-                if low <= int(pmid) <= high
-            ]
-        else:
-            pmids = self.hits_by_term[term]
+            pmids = [pmid for pmid in pmids if low <= int(pmid) <= high]
         retstart = int(params.get("retstart", 0))
         retmax = min(int(params.get("retmax", 20)), ESEARCH_MAX_RECORDS)
         if retstart > ESEARCH_MAX_RECORDS - 1:
@@ -57,14 +74,30 @@ class FakeESearch(PubMedClient):
                 {"esearchresult": {"ERROR": "'retstart' cannot be larger than 9998."}}
             )
         newest_first = sorted(pmids, key=int, reverse=True)[:ESEARCH_MAX_RECORDS]
+        idlist = self._page(newest_first, retstart, retmax)
+        self.ids_returned += len(idlist)
         return json.dumps(
-            {
-                "esearchresult": {
-                    "count": str(len(pmids)),
-                    "idlist": newest_first[retstart : retstart + retmax],
-                }
-            }
+            {"esearchresult": {"count": str(len(pmids)), "idlist": idlist}}
         )
+
+    def _page(self, ordered, retstart, retmax):
+        return ordered[retstart : retstart + retmax]
+
+
+class _ShortReads(FakeESearch):
+    """Reports the true hit count but ends the first ``short`` reads early: the
+    first page holds ``keep`` PMIDs and later pages are empty, with no ERROR."""
+
+    def __init__(self, hits_by_term, *, short, keep, **kw):
+        super().__init__(hits_by_term, **kw)
+        self.short, self.keep, self.reads = short, keep, 0
+
+    def _page(self, ordered, retstart, retmax):
+        if retmax and retstart == 0:
+            self.reads += 1
+        if retmax and self.reads <= self.short:
+            return ordered[: self.keep] if retstart == 0 else []
+        return super()._page(ordered, retstart, retmax)
 
 
 def _pmids(start, count, step=1):
@@ -93,35 +126,65 @@ def test_search_splits_a_query_larger_than_the_esearch_window():
         int(r["retstart"]) + int(r["retmax"]) <= ESEARCH_MAX_RECORDS
         for r in client.requests
     )
+    # Ranges are counted (retmax=0) before they are read; only the first reply,
+    # which reported the 25,000 hits, carried a page that was not used.
+    assert client.ids_returned == 25_000 + ESEARCH_MAX_RECORDS
+    for request in client.requests:
+        ranged = _RANGED.fullmatch(request["term"])
+        if ranged and request["retmax"] != "0":
+            low, high = int(ranged["low"]), int(ranged["high"])
+            assert sum(low <= int(p) <= high for p in hits) <= ESEARCH_MAX_RECORDS
 
 
-class _FlakyESearch(FakeESearch):
-    """Reports a backend ERROR (in an HTTP 200 reply) for the first N requests."""
+def test_search_fails_a_query_whose_pages_stop_before_the_reported_count():
+    client = _ShortReads({"q": _pmids(30_000_000, 8_000)}, short=99, keep=100)
 
-    def __init__(self, hits_by_term, failures, **kwargs):
-        super().__init__(hits_by_term, **kwargs)
-        self.failures = failures
-
-    def _request(self, endpoint, params):
-        if self.failures:
-            self.failures -= 1
-            self.requests.append(dict(params))
-            return json.dumps({"esearchresult": {"ERROR": "Search Backend failed"}})
-        return super()._request(endpoint, params)
+    with pytest.raises(PubMedError, match="100 of the 8,000 PMIDs"):
+        client.search("q")
+    assert client.reads == client.max_retries
 
 
-def test_search_retries_a_transient_esearch_error(monkeypatch):
-    monkeypatch.setattr(pubmed_client.time, "sleep", lambda seconds: None)
+def test_search_reads_again_after_a_short_reply():
+    hits = _pmids(30_000_000, 8_000)
+    client = _ShortReads({"q": hits}, short=1, keep=100)
+
+    assert sorted(client.search("q")) == hits
+    assert client.reads == 2
+
+
+def test_search_refuses_a_split_whose_halves_do_not_add_up():
+    client = FakeESearch({"big": _pmids(10_000_000, 25_000)}, ignore_ranges=True)
+
+    with pytest.raises(PubMedError, match="do not add up"):
+        client.search("big")
+    assert len(client.requests) == 3
+
+
+def test_search_stops_at_the_request_ceiling():
+    client = FakeESearch({"big": _pmids(10_000_000, 25_000, step=7)}, max_requests=4)
+
+    with pytest.raises(PubMedError, match="more than 4 ESearch requests"):
+        client.search("big")
+    assert len(client.requests) == 4
+
+
+def test_search_retries_a_transient_esearch_error():
+    class Flaky(FakeESearch):
+        def _request(self, endpoint, params):
+            if len(self.requests) < 2:
+                self.requests.append(dict(params))
+                return json.dumps({"esearchresult": {"ERROR": "Search Backend failed"}})
+            return super()._request(endpoint, params)
+
     hits = _pmids(30_000_000, 5)
-    client = _FlakyESearch({"q": hits}, failures=2)
+    client = Flaky({"q": hits})
 
     assert sorted(client.search("q")) == hits
     assert len(client.requests) == 3
 
 
-def test_search_raises_when_the_esearch_error_persists(monkeypatch):
-    monkeypatch.setattr(pubmed_client.time, "sleep", lambda seconds: None)
-    client = _FlakyESearch({"q": _pmids(30_000_000, 5)}, failures=10)
+def test_search_raises_when_the_esearch_error_persists():
+    client = FakeESearch({"q": _pmids(30_000_000, 5)}, failing_terms={"q"})
 
     with pytest.raises(PubMedError, match="Search Backend failed"):
         client.search("q")
@@ -136,38 +199,50 @@ def test_rank_puts_query_support_first_then_oldest_pmid():
     assert ranked == ["20000000", "8000000", "9999999", "10000000", "31000000"]
 
 
-def _settings(cap, *, pubmind=False):
+def _settings(cap, *, pubmind=False, pubmed=True):
     return SimpleNamespace(
         ncbi_email="test@example.org",
         max_papers_per_source=cap,
         use_pubmind=pubmind,
-        use_pubmed=True,
+        use_pubmed=pubmed,
         use_europepmc=False,
         pubmind_only=False,
     )
 
 
-def _wire(monkeypatch, hits_by_query_index, pubmind_pmids=()):
+def _wire(
+    monkeypatch,
+    hits_by_query_index,
+    pubmind_pmids=(),
+    *,
+    failing=(),
+    pubmind_error=None,
+):
     queries = build_gene_keyword_queries("KCNH2")
     hits = {query: [] for query in queries}
     for index, pmids in hits_by_query_index.items():
         hits[queries[index]] = list(pmids)
+    failing_terms = {queries[index] for index in failing}
     monkeypatch.setattr(
-        discovery, "PubMedClient", lambda **kwargs: FakeESearch(hits, **kwargs)
+        discovery,
+        "PubMedClient",
+        lambda **kwargs: FakeESearch(hits, failing_terms=failing_terms, **kwargs),
     )
 
     class FakePubMind:
         def __init__(self, email):
-            pass
+            self.last_error = None
 
         def fetch_pmids_for_gene(self, gene_symbol, max_results=None):
             assert max_results is None, "PubMind must be read in full"
-            return list(pubmind_pmids)
+            self.last_error = pubmind_error
+            return [] if pubmind_error else list(pubmind_pmids)
 
         def save_pmids_to_file(self, pmids, output_file):
             pass
 
     monkeypatch.setattr(discovery, "PubMindFetcher", FakePubMind)
+    return queries
 
 
 def test_discovery_keeps_every_hit_of_a_query_past_the_esearch_window(
@@ -189,6 +264,7 @@ def test_discovery_keeps_every_hit_of_a_query_past_the_esearch_window(
     assert sorted(result.combined_pmids) == sorted(base)
     assert result.removed_by_cap == []
     assert len(result.pubmed_pmids) == 12_000
+    assert (result.queries_total, result.failed_queries) == (5, [])
     # Matched by two queries first, oldest first within each group.
     assert result.combined_pmids[0] == base[0]
     assert result.combined_pmids[900] == base[900]
@@ -239,3 +315,91 @@ def test_default_cap_comes_from_settings(tmp_path, monkeypatch):
     assert len(result.removed_by_cap) == 15
     assert result.combined_pmids[0] == "30000000"
     assert result.removed_by_cap[0] == "30000025"
+
+
+def test_a_failed_query_is_recorded_and_the_others_are_kept(monkeypatch):
+    base = _pmids(20_000_000, 50)
+    queries = _wire(monkeypatch, {0: base, 1: base[:10]}, failing=(1,))
+
+    result = discover_pmids_for_gene("KCNH2", settings=_settings(10_000))
+
+    assert sorted(result.combined_pmids) == base
+    assert result.queries_total == 5
+    assert result.failed_queries == [
+        {
+            "source": "PubMed",
+            "query": queries[1],
+            "error": "PubMed ESearch error: Search Backend failed",
+        }
+    ]
+
+
+def test_discovery_fails_when_every_pubmed_query_fails(monkeypatch):
+    _wire(monkeypatch, {0: _pmids(20_000_000, 50)}, failing=range(5))
+
+    with pytest.raises(DiscoveryError, match="Every PubMed query for KCNH2 failed"):
+        discover_pmids_for_gene("KCNH2", settings=_settings(10_000, pubmind=True))
+
+
+def test_a_pubmind_failure_is_fatal_only_when_pubmind_is_the_only_source(
+    monkeypatch,
+):
+    _wire(monkeypatch, {0: _pmids(20_000_000, 50)}, pubmind_error="503 after 4")
+
+    result = discover_pmids_for_gene("KCNH2", settings=_settings(10_000, pubmind=True))
+    assert len(result.combined_pmids) == 50
+    assert result.failed_queries == [
+        {"source": "PubMind", "query": "KCNH2", "error": "503 after 4"}
+    ]
+
+    with pytest.raises(DiscoveryError, match="Every discovery query for KCNH2"):
+        discover_pmids_for_gene(
+            "KCNH2", settings=_settings(10_000, pubmind=True, pubmed=False)
+        )
+
+
+def test_fetch_pmids_counts_and_names_failed_queries(tmp_path, monkeypatch, caplog):
+    failed = [{"source": "PubMed", "query": "(KCNH2) AND (x)", "error": "boom"}]
+    monkeypatch.setattr(
+        "config.settings.get_settings", lambda: SimpleNamespace(ncbi_email="t@x.org")
+    )
+    monkeypatch.setattr(
+        discovery,
+        "discover_pmids_for_gene",
+        lambda **kwargs: PMIDDiscoveryResult(
+            pubmind_pmids=[],
+            pubmed_pmids=["1", "2"],
+            europepmc_pmids=[],
+            combined_pmids=["1", "2"],
+            queries_total=6,
+            failed_queries=failed,
+        ),
+    )
+    caplog.set_level(logging.WARNING, logger="pipeline.steps")
+
+    result = fetch_pmids("KCNH2", "t@x.org", tmp_path)
+
+    assert result.success is True
+    assert (result.stats["queries_total"], result.stats["queries_failed"]) == (6, 1)
+    assert result.data["failed_queries"] == failed
+    warnings = [
+        r.getMessage() for r in caplog.records if "incomplete" in r.getMessage()
+    ]
+    assert len(warnings) == 1 and "1 of 6 queries failed" in warnings[0]
+    assert "boom" in warnings[0]
+
+
+def test_fetch_pmids_fails_when_discovery_cannot_proceed(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "config.settings.get_settings", lambda: SimpleNamespace(ncbi_email="t@x.org")
+    )
+
+    def outage(**kwargs):
+        raise DiscoveryError("Every PubMed query for KCNH2 failed (5)")
+
+    monkeypatch.setattr(discovery, "discover_pmids_for_gene", outage)
+
+    result = fetch_pmids("KCNH2", "t@x.org", tmp_path)
+
+    assert result.success is False
+    assert "Every PubMed query" in result.error

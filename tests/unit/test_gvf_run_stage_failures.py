@@ -41,6 +41,34 @@ def test_report_surfaces_stage_failures(tmp_path):
     assert "INCOMPLETE — 1 stage failure(s)" in text
 
 
+def test_unreadable_summary_becomes_a_warning_in_the_callers_list(tmp_path):
+    qc_summary = tmp_path / "source_qc" / "source_acquisition_summary.json"
+    qc_summary.parent.mkdir()
+    qc_summary.write_text('{"pmid_coverage": {', encoding="utf-8")
+    warnings: list[str] = []
+    out = tmp_path / "RUN_REPORT.md"
+
+    step_report(
+        gene="LDLR",
+        db=tmp_path / "LDLR.db",
+        run_dir=tmp_path,
+        layer_outdir=None,
+        source_qc_summary=qc_summary,
+        source_recovery=None,
+        doctor_status={},
+        started_at=0.0,
+        duration_s=60.0,
+        out_path=out,
+        stage_failures=[],
+        stage_warnings=warnings,
+    )
+
+    assert len(warnings) == 1 and str(qc_summary) in warnings[0]
+    text = out.read_text()
+    assert "## Best-effort Warnings" in text and str(qc_summary) in text
+    assert "## Source Acquisition QC" not in text
+
+
 def test_report_clean_when_no_stage_failures(tmp_path):
     text = _report(tmp_path, [])
     assert "## Stage Failures" not in text
@@ -94,3 +122,25 @@ def test_step_layers_returns_none_on_failure(tmp_path, monkeypatch):
     )
     assert out is None
     assert any("run_all_layers.py" in f for f in failures)
+
+
+def test_report_does_not_mark_the_corpus_link_under_an_override(tmp_path, monkeypatch):
+    monkeypatch.setenv("GVF_CORPUS_DIR", str(tmp_path / "cache"))
+    out = tmp_path / "RUN_REPORT.md"
+
+    step_report(
+        gene="LDLR",
+        db=tmp_path / "LDLR.db",
+        run_dir=tmp_path,
+        layer_outdir=None,
+        source_qc_summary=None,
+        source_recovery=None,
+        doctor_status={"local_storage": {"corpus": "absent", "results": "linked"}},
+        started_at=0.0,
+        duration_s=60.0,
+        out_path=out,
+    )
+
+    text = out.read_text()
+    assert "  - corpus/: – (GVF_CORPUS_DIR override)" in text
+    assert "  - results/: ✓ (linked)" in text

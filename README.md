@@ -41,13 +41,16 @@ gene class are still in progress.
 The current production entry point is:
 
 ```bash
-gvf gvf-run <GENE> --email brett.kroncke@gmail.com --output ./results [--disease "<phenotype>"]
+gvf gvf-run <GENE> --email you@example.org --output ./results [--disease "<phenotype>"]
 ```
 
 Source recovery, including paywall and supplement acquisition, runs by default.
-A run with source recovery on and no `--pmid-file` first verifies live
-institutional (EZproxy) access and stops with exit code 5 when it is
-unavailable; `--allow-degraded-institutional` overrides that check.
+With no library proxy configured the run is an open-access run and lists the
+papers it could not acquire in `<run>/source_qc/not_acquired.csv`. When an
+institutional (EZproxy) proxy is configured, a run with source recovery on and
+no `--pmid-file` first verifies live access through it and stops with exit code
+5 when the session is dead; `--allow-degraded-institutional` overrides that
+check.
 Pass `--no-source-recovery` only to skip the later recovery stage for a fast
 pass or a controlled measurement run; ordinary harvesting still uses its
 configured full-text routes.
@@ -165,7 +168,7 @@ Follow [`docs/QUICKSTART.md`](docs/QUICKSTART.md) for the canonical install and
 
 ```bash
 source .venv/bin/activate
-gvf gvf-run KCNH2 --email brett.kroncke@gmail.com --output ./results --disease "Long QT Syndrome"
+gvf gvf-run KCNH2 --email you@example.org --output ./results --disease "Long QT Syndrome"
 ```
 
 The primary output is:
@@ -253,9 +256,11 @@ Live network and institutional-access checks are opt-in:
 ```
 
 Project dependencies are defined in [`pyproject.toml`](pyproject.toml). Install
-with `pip install -e ".[browser,dev]"`. A pinned snapshot of a known-good
-environment is committed as [`requirements.lock`](requirements.lock)
-(`uv pip install -r requirements.lock`); each run records a combined hash of
+with `pip install -e ".[browser,dev]"` (Python 3.11 or newer). A pinned snapshot
+of a known-good environment, frozen from Python 3.13, is committed as
+[`requirements.lock`](requirements.lock) (`uv pip install -r requirements.lock`);
+its numpy and scipy pins need Python 3.12 or newer, so on 3.11 install from
+`pyproject.toml` instead. Each run records a combined hash of
 that lock and `pyproject.toml`, the git SHA, versioned extractor code/config hashes, the legacy raw digest, and the
 resolved model routing in its `run_manifest.json` under `provenance`.
 

@@ -24,10 +24,10 @@ from cli.automated_workflow import (
 from cli.audit_paywalls import run_paywall_audit
 from cli.discover import discover_command, run_discover
 from cli.extract import run_extraction
-from cli.gvf_run import SKIP_TOKENS
+from cli.gvf_run import SKIP_TOKENS, error_text, hide_validation_input
 from cli.reharvest import reharvest_command
 from cli.scout import run_scout
-from utils.bootstrap import has_llm_provider_key, initialize_runtime
+from utils.bootstrap import initialize_runtime
 
 __all__ = [
     "automated_variant_extraction_workflow",
@@ -269,10 +269,11 @@ def extract_command(
         typer.Option(
             "--model-provider",
             help=(
-                "LLM provider for all tiers: 'anthropic' (default), 'azure', or"
-                " 'openai'. Pass 'azure' to fall back to Azure AI Foundry"
-                " deployments. Per-tier env vars (TIER2_MODEL, TIER3_MODELS,"
-                " TABLE_ROUTER_MODEL, VISION_MODEL) still win."
+                "LLM provider for all tiers: 'anthropic', 'azure', or 'openai'."
+                " Default: MODEL_PROVIDER, else the provider of the only"
+                " configured API key, else 'anthropic'. Per-tier env vars"
+                " (TIER2_MODEL, TIER3_MODELS, TABLE_ROUTER_MODEL, VISION_MODEL)"
+                " still win."
             ),
         ),
     ] = None,
@@ -322,24 +323,45 @@ def extract_command(
 
         reset_settings_cache()
 
-    # Anthropic requires its own key here; other routes retain the general
-    # key-presence preflight. Actual credentials are resolved per model call.
-    selected_provider = (
-        (model_provider.strip().lower() if model_provider else None)
-        or os.getenv("MODEL_PROVIDER", "").strip().lower()
-        or "anthropic"
+    # The provider resolves as it does for gvf-run: MODEL_PROVIDER (or
+    # --model-provider), else the provider of the only configured API key, else
+    # Anthropic; its credentials must be set. --email is this run's NCBI_EMAIL,
+    # as in gvf-run, so the configuration validates with the address given here.
+    os.environ["NCBI_EMAIL"] = email
+    from config.settings import (
+        MODEL_PROVIDER_ALIASES,
+        PROVIDER_CREDENTIAL_ENV,
+        get_settings,
+        reset_settings_cache,
     )
-    if selected_provider == "anthropic":
-        if not os.getenv("ANTHROPIC_API_KEY"):
-            typer.echo(
-                "⚠️  ERROR: --model-provider=anthropic requires ANTHROPIC_API_KEY in your .env file.",
-                err=True,
-            )
-            raise typer.Exit(1)
-    elif not (has_llm_provider_key()):
-        typer.echo("⚠️  ERROR: No LLM provider API key found in environment!", err=True)
+
+    reset_settings_cache()
+    try:
+        settings = get_settings()
+    except Exception as exc:
         typer.echo(
-            "Set OPENAI_API_KEY, AZURE_AI_API_KEY, or ANTHROPIC_API_KEY in your .env file.",
+            f"⚠️  ERROR: configuration does not load: {error_text(exc)}", err=True
+        )
+        raise typer.Exit(1)
+    provider = settings.selected_model_provider()
+    if provider not in PROVIDER_CREDENTIAL_ENV:
+        typer.echo(
+            f"⚠️  ERROR: MODEL_PROVIDER={settings.model_provider!r} is not one of "
+            f"{', '.join(sorted(MODEL_PROVIDER_ALIASES))}",
+            err=True,
+        )
+        raise typer.Exit(1)
+    missing = settings.missing_provider_credentials(provider)
+    if missing:
+        others = [p for p in settings.configured_model_providers() if p != provider]
+        hint = (
+            f", or pass --model-provider {' or '.join(others)} (key already set)"
+            if others and settings.model_provider_reason != "explicit"
+            else ""
+        )
+        typer.echo(
+            f"⚠️  ERROR: model provider {provider} needs {' and '.join(missing)}: "
+            f"set it in your .env file{hint}",
             err=True,
         )
         raise typer.Exit(1)
@@ -398,19 +420,27 @@ def extract_command(
             extraction_triage_include_defer=extraction_triage_include_defer,
             extraction_triage_max_llm=extraction_triage_max_llm,
         )
-        if isinstance(summary, dict) and summary.get("success") is False:
-            raise RuntimeError(str(summary.get("error") or "workflow reported failure"))
     except KeyboardInterrupt:
         typer.echo("\n⚠️  Workflow interrupted by user", err=True)
         raise typer.Exit(1)
     except Exception as e:
-        typer.echo(f"\n❌ Workflow failed with error: {e}", err=True)
+        typer.echo(f"\n❌ Workflow failed with error: {error_text(e)}", err=True)
         raise typer.Exit(1)
 
+    # A failed or incomplete SQLite import exits 3, as it does for gvf-run and
+    # the migration CLI, whether the workflow then reported failure or not; 1
+    # stays "the workflow failed or crashed".
     import_failure = migration_failure_message(summary)
     if import_failure:
-        typer.echo(f"\n⚠️  {import_failure}", err=True)
+        typer.echo(f"\n⚠️  {hide_validation_input(import_failure)}", err=True)
         raise typer.Exit(EXIT_INCOMPLETE_IMPORT)
+    if isinstance(summary, dict) and summary.get("success") is False:
+        error = str(summary.get("error") or "workflow reported failure")
+        typer.echo(
+            f"\n❌ Workflow failed with error: {hide_validation_input(error)}",
+            err=True,
+        )
+        raise typer.Exit(1)
 
 
 app.command("discover")(discover_command)
@@ -671,7 +701,8 @@ def gvf_run_command(
             "--extraction-model",
             help=(
                 "LiteLLM model id for the full-coverage walk's extraction "
-                "(default azure_ai/gpt-5.4). Only used with --full-coverage."
+                "(default: azure_ai/gpt-5.4 on Azure, otherwise the first Tier 3 "
+                "model). Only used with --full-coverage."
             ),
         ),
     ] = None,
@@ -965,7 +996,7 @@ def scout_command(
                 raise typer.Exit(1)
 
     except Exception as e:
-        typer.echo(f"Fatal error: {e}", err=True)
+        typer.echo(f"Fatal error: {error_text(e)}", err=True)
         raise typer.Exit(1)
 
 
@@ -1037,8 +1068,8 @@ def extract_folder_command(
                 raise typer.Exit(1)
 
     except ValidationError as e:
-        typer.echo(f"Input validation failed: {e}", err=True)
+        typer.echo(f"Input validation failed: {error_text(e)}", err=True)
         raise typer.Exit(2)
     except Exception as e:
-        typer.echo(f"Fatal error: {e}", err=True)
+        typer.echo(f"Fatal error: {error_text(e)}", err=True)
         raise typer.Exit(1)

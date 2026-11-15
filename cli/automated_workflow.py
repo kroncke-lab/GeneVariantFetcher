@@ -41,6 +41,11 @@ def migration_failure_message(summary: object) -> str | None:
     migration = summary.get("database_migration") if isinstance(summary, dict) else None
     if not isinstance(migration, dict):
         return None
+    if migration.get("error"):
+        return (
+            f"SQLite import failed: {migration['error']}; the database holds no "
+            "extracted papers"
+        )
     try:
         failed = int(migration.get("failed") or 0)
     except (TypeError, ValueError):
@@ -460,6 +465,15 @@ def automated_variant_extraction_workflow(
             return {"success": False, "error": pmid_result.error}
 
         pmids = pmid_result.data.get("pmids", [])
+        for key in ("queries_total", "queries_failed"):
+            workflow_stats[f"discovery_{key}"] = pmid_result.stats.get(key, 0)
+        workflow_stats["pmids_removed_by_cap"] = pmid_result.stats.get(
+            "pmids_removed_by_cap", 0
+        )
+        for failed in pmid_result.data.get("failed_queries", []):
+            run_manifest.add_warning(
+                f"Discovery query failed ({failed['source']}): {failed['error']}"
+            )
         logger.info(
             f"✓ Found {pmid_result.stats.get('pubmind_count', 0)} PubMind PMIDs, "
             f"{pmid_result.stats.get('pubmed_count', 0)} PubMed PMIDs, "
@@ -1099,7 +1113,18 @@ def automated_variant_extraction_workflow(
         checkpoint_manager.save(checkpoint)
         run_manifest.add_error(error)
         run_manifest.finalize(success=False)
-        return {"success": False, "error": error}
+        return {
+            "success": False,
+            "error": error,
+            "database_migration": {
+                "successful": workflow_stats["migration_successful"],
+                "failed": workflow_stats["migration_failed"],
+                "total_files": migrate_result.stats.get("total_files", 0),
+                "error": None
+                if migrate_result.success
+                else (migrate_result.error or "unknown error"),
+            },
+        }
     elif workflow_stats["migration_failed"]:
         # Record on the run manifest so a partial migration is visible in the
         # durable run status, not just the transient log.
@@ -1180,6 +1205,11 @@ def automated_variant_extraction_workflow(
         "workflow_timestamp": workflow_stats["workflow_timestamp"],
         "statistics": {
             "pmids_discovered": workflow_stats.get("pmids_discovered", 0),
+            "discovery_queries_total": workflow_stats.get("discovery_queries_total", 0),
+            "discovery_queries_failed": workflow_stats.get(
+                "discovery_queries_failed", 0
+            ),
+            "pmids_removed_by_cap": workflow_stats.get("pmids_removed_by_cap", 0),
             "pmids_filtered_out": workflow_stats.get("pmids_filtered_out", 0),
             "pmids_passed_filters": workflow_stats.get("pmids_passed_filters", 0),
             "papers_downloaded": workflow_stats.get("papers_downloaded", 0),
@@ -1460,13 +1490,13 @@ Examples:
             synonyms=args.synonyms,
             scout_first=args.scout_first,
         )
-        if isinstance(summary, dict) and summary.get("success") is False:
-            raise RuntimeError(str(summary.get("error") or "workflow reported failure"))
-
         import_failure = migration_failure_message(summary)
         if import_failure:
             logger.error(f"\n⚠️  {import_failure}")
             sys.exit(EXIT_INCOMPLETE_IMPORT)
+
+        if isinstance(summary, dict) and summary.get("success") is False:
+            raise RuntimeError(str(summary.get("error") or "workflow reported failure"))
 
         # Exit with success code
         sys.exit(0)

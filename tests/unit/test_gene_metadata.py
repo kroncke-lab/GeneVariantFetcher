@@ -974,11 +974,146 @@ def test_brca2_has_a_registered_protein_length():
 
 def test_max_cdna_position_bounds_the_coding_sequence_or_abstains():
     # KCNQ1: 676 residues plus the stop codon is 2,031 coding nucleotides. The
-    # longer-transcript allowance still sits below the exon-fused "3478 G>A"
-    # (exon 3 + c.478) that PDF table extraction produces.
-    assert max_cdna_position("KCNQ1") == 2538
+    # longer-transcript allowance (2,031 * 1.25, rounded up) still sits below
+    # the exon-fused "3478 G>A" (exon 3 + c.478) that PDF table extraction
+    # produces.
+    assert max_cdna_position("KCNQ1") == 2539
     # BRCA1 papers cite NM_007300 (1,884 residues) as well as NM_007294.
     assert max_cdna_position("BRCA1") >= 3 * (1884 + 1)
     # No registered length and no VariantFeatures database: no bound at all.
     assert get_gene_metadata("GVFNOLENGTH1").protein_length is None
     assert max_cdna_position("GVFNOLENGTH1") is None
+
+
+def _write_sparse_consequence_db(db_path, *, cds_length=None):
+    """A non-curated gene whose recorded variants stop at residue 100."""
+
+    conn = sqlite3.connect(db_path)
+    conn.executescript(
+        """
+        CREATE TABLE variant_consequences (
+            gene_symbol TEXT,
+            transcript_id TEXT,
+            hgvs_p TEXT,
+            hgvs_c TEXT,
+            aa_pos INTEGER,
+            aa_ref TEXT,
+            aa_alt TEXT
+        );
+        CREATE INDEX idx_consequences_gene_pos
+            ON variant_consequences(gene_symbol, aa_pos);
+        INSERT INTO variant_consequences VALUES
+            ('SPARSE1', 'ENST000SPARSE', NULL, NULL, 10, 'C', 'R'),
+            ('SPARSE1', 'ENST000SPARSE', NULL, NULL, 101, 'G', 'D');
+        CREATE TABLE transcripts (
+            transcript_id TEXT,
+            gene_symbol TEXT,
+            refseq_match TEXT,
+            protein_id TEXT,
+            cds_length INTEGER,
+            is_canonical INTEGER,
+            is_mane_select INTEGER
+        );
+        CREATE INDEX idx_transcripts_gene ON transcripts(gene_symbol);
+        """
+    )
+    if cds_length is not None:
+        conn.execute(
+            "INSERT INTO transcripts VALUES "
+            "('ENST000SPARSE', 'SPARSE1', NULL, NULL, ?, 1, 1)",
+            (cds_length,),
+        )
+    conn.commit()
+    conn.close()
+
+
+def test_max_cdna_position_ignores_a_length_inferred_from_observed_variants(
+    tmp_path, monkeypatch
+):
+    """A sparse VariantFeatures slice reports the highest residue it saw.
+
+    Residue 100 is not the end of a 3,003-nt coding sequence, so a bound built
+    on it would delete a real ``c.601G>A`` and, with no protein beside it, the
+    whole row. Only a transcript's coding length may bound such a gene.
+    """
+    from pipeline.table_router import (
+        _infer_column_mapping_from_headers,
+        enumerate_markdown_tables,
+        parse_routed_table,
+    )
+
+    db_path = tmp_path / "variants.db"
+    _write_sparse_consequence_db(db_path)
+    monkeypatch.setenv("VARIANTFEATURES_DB", str(db_path))
+    clear_gene_metadata_cache()
+
+    assert get_gene_metadata("SPARSE1").protein_length == 100
+    assert max_cdna_position("SPARSE1") is None
+    (table,) = enumerate_markdown_tables(
+        "Table 1. Variants\n\n| cDNA | Carriers |\n| --- | --- |\n| 601G>A | 2 |\n"
+    )
+    mapping = _infer_column_mapping_from_headers(table, target_gene="SPARSE1")
+    assert [
+        v["cdna_notation"] for v in parse_routed_table(table, mapping, "SPARSE1")
+    ] == ["c.601G>A"]
+
+    # A recorded transcript is authoritative: 1,000 residues plus the stop.
+    sized_path = tmp_path / "sized.db"
+    _write_sparse_consequence_db(sized_path, cds_length=3003)
+    monkeypatch.setenv("VARIANTFEATURES_DB", str(sized_path))
+    clear_gene_metadata_cache()
+
+    assert get_gene_metadata("SPARSE1").protein_length == 100
+    assert get_gene_metadata("SPARSE1").transcript_protein_length == 1000
+    assert max_cdna_position("SPARSE1") >= 3003
+    clear_gene_metadata_cache()
+
+
+def test_max_cdna_position_never_falls_below_the_curated_stop_codon(
+    tmp_path, monkeypatch
+):
+    """A VariantFeatures length at the 80% floor must not shrink the bound.
+
+    ``_choose_protein_length`` keeps a slice length down to ``int(0.8 * L)``
+    of the curated one (KCNQ1 540 of 676, BRCA1 1,490 of 1,863). The bound is
+    still built on the curated coding sequence, so its stop codon survives.
+    """
+    from pipeline.table_router import _implausible_cdna_reason
+
+    db_path = tmp_path / "variants.db"
+    conn = sqlite3.connect(db_path)
+    conn.executescript(
+        """
+        CREATE TABLE variants (
+            gene TEXT,
+            resnum INTEGER,
+            uniprot_id TEXT,
+            var TEXT,
+            var_hgvs_p TEXT,
+            var_hgvs_c TEXT,
+            wt_aa TEXT,
+            mut_aa TEXT
+        );
+        INSERT INTO variants VALUES
+            ('KCNQ1', 540, 'P51787', 'A540T', NULL, NULL, 'A', 'T'),
+            ('BRCA1', 1490, 'P38398', 'S1490N', NULL, NULL, 'S', 'N');
+        """
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setenv("VARIANTFEATURES_DB", str(db_path))
+    clear_gene_metadata_cache()
+
+    for gene, curated, stop_base in (("KCNQ1", 676, 2031), ("BRCA1", 1863, 5592)):
+        assert get_gene_metadata(gene).protein_length == int(curated * 0.8)
+        assert max_cdna_position(gene) >= 3 * (curated + 1) == stop_base
+        assert (
+            _implausible_cdna_reason(
+                f"c.{stop_base}A>G",
+                None,
+                coding_prefix_assumed=False,
+                max_position=max_cdna_position(gene),
+            )
+            is None
+        )
+    clear_gene_metadata_cache()

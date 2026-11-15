@@ -124,8 +124,9 @@ FINAL OUTPUTS:
 QC and source recovery (on by default), the additive recovery layers (inside
 source recovery when that refreshes the DB, otherwise right after it), Step
 3.45 figure-count adoption, VariantFeatures enrichment and false-positive
-quarantine, the default-on per-fact trust gate and corpus sync, then reporting
-and optional review publication. With `--no-source-recovery` the recovery
+quarantine, the somatic-versus-germline check (Step 3.65), the default-on
+per-fact trust gate and corpus sync, then reporting and optional review
+publication. With `--no-source-recovery` the recovery
 layers follow migration directly and source QC runs after the trust gate.
 VariantFeatures remains warning-only for ordinary exploratory runs; collaborator
 runs can make it mandatory with `--require-vf-enrich`, and publication always
@@ -224,13 +225,47 @@ observations before inferring a one-person row. Population/prediction annotation
 or clinical-classification metadata without a subject header cannot establish
 that row grain; an unlabelled trailing numeric annotation cannot become a carrier
 count. Explicit carrier/phenotype count columns remain eligible, and patient rows
-can retain their carrier total alongside annotations. Only patient phenotype
-columns can supply an implicit affected/unaffected partition; clinical significance,
-somatic impact, and missing placeholders such as `nan` do not phenotype the person.
+can retain their carrier total alongside annotations. A per-variant column named
+for one phenotype ("Unaffected", "Not affected", "Non-affected", "Healthy
+carriers", "Phenotype-negative", "G+/P-", "Affected carriers") fills that field;
+a carrier column named that way ("Unaffected carriers", "Affected carriers") is
+not added to the carrier total when a plain count column exists, while a people
+count such as "Affected families/patients (number)" stays the carrier total.
+
+Row-level phenotype cells are read by one gold-free reader,
+`pipeline/phenotype_cells.py::row_phenotype_status`, which both this parser and
+the table router (`parse_routed_table`) call; the explicit-unaffected header
+vocabulary is shared the same way with the phenotype count guard. Only patient
+phenotype columns can supply an implicit affected/unaffected partition: clinical
+significance or variant-classification columns (BIC, ClinVar, ACMG, designation),
+testing criteria, somatic impact, genetic or molecular tests, family, parents or
+screening columns, and columns wholly about age or sex do not phenotype the
+person, and the router falls back from such a column only to one naming the
+phenotype, a diagnosis, symptoms, the presentation, manifestations, features or
+findings. An explicit negative statement ("not affected", "phenotype-negative",
+"asymptomatic") makes the carrier unaffected, and so does a bare
+"no"/"none"/"neg"/"negative"/"absent" under a header that names the phenotype,
+the diagnosis or the affection status; under "Symptoms" or "Clinical features" a
+bare negative is null, because a symptom-free patient can still carry the
+diagnosis. A classification, genotype label, missing-data placeholder (`nan`,
+"n.d.", "VUS", "carrier"), denied single finding ("no syncope"), course note
+("no disease progression") or the sex leaves both fields null; a named condition
+stays affected; and a negative statement beside a named condition in the same row
+(several relatives in one cell, "LQTS (asymptomatic)") abstains. A column dating
+this carrier's diagnosis or onset of a named condition ("Age at diagnosis of
+LQTS", "Age of onset of breast cancer") counts as affected only when the cell
+holds an age; blank, NA or anything else there is no information.
 Recognized classification columns preserve their source value (including conflicting
 classifications); missing or misaligned classification cells remain uncertain.
 This guard changes future regex extraction only; archived observations require
 separate source-reviewed refresh and are not silently rewritten.
+
+The vertical PDF-table parser applies the routed-table parser's cDNA
+plausibility check (`table_router._implausible_cdna_reason`): a `c.` label past
+the gene's coding sequence, or a bare position the parser prefixed itself whose
+codon disagrees with the row's protein change, is dropped and the row keeps its
+protein. The codon comparison runs only when the nucleotide and protein cells
+each hold a single allele; otherwise only the length bound applies.
 
 Variant-paper provenance separates origin from corroboration:
 `variant_papers.source_layer` is one primary enum, while
@@ -462,10 +497,19 @@ source policy, recovery, or scoring acceptance.
 
 ### Model Provider And Reasoning Effort
 
-`config/settings.py` resolves the effective model for each stage. The shipped
-provider default is Anthropic. Set `MODEL_PROVIDER=azure` to use the measured
-Azure staging route below; explicit per-tier model environment variables always
-win. The lower-level `gvf extract` command also exposes `--model-provider`.
+`config/settings.py` resolves the effective model for each stage, and every
+stage's default follows one provider (`Settings.select_model_provider`): an
+explicit `MODEL_PROVIDER` as given; otherwise the provider whose API key is the
+only one configured; otherwise Anthropic. OpenAI defaults reuse the shipped
+OpenAI tier models (`gpt-4o-mini` for Tier 2 and the table router, `gpt-4o`
+for adjudication, vision and count recovery). Set `MODEL_PROVIDER=azure` to use
+the measured Azure staging route below; explicit per-tier model environment
+variables always win. The `gvf-run` doctor (Step 1) logs the provider, the
+reason it was selected and every stage's model, and stops the run when a stage
+that will run has no credentials for its model's provider; the parked per-paper
+final check, which skips itself when unreachable, is recorded as not run
+instead. The lower-level `gvf extract` applies the same provider rule and
+credential check; `--model-provider` chooses explicitly.
 A separate final per-paper sniff test with GPT-5.6 Sol at `xhigh` (Step 3.8) is
 retained but parked/default-off. When enabled, it records exact fact/field findings and does not
 replace routine Tier 2 or mutate extracted counts. Step 3.9 deterministically
@@ -653,13 +697,87 @@ deterministic, one-sided PMID-cluster bootstrap; `run_eval.py compare` applies
 that rule. Score refuses any answer-key path or digest other than the one pinned
 in setup, and the lock binds each production run's observed gold-free status.
 
+### Figure counts and the pedigree lane (Step 3 figures, Step 3.45)
+
+The figure recovery layer (`scripts/extract_figure_variants.py`, launched by
+`scripts/recall_recovery/run_all_layers.py`) reads figure images for variant
+identities and packs any counts it sees into `variant_papers.additional_notes`.
+A harvest with no figure images is a successful pass that reads nothing. With
+`EXTRACT_PEDIGREES` on, an image whose caption names a pedigree, kindred, family
+tree or segregation goes to `pipeline/pedigree_extractor.py` instead of the
+variant reader. The model transcribes each person (symbol, printed genotype
+evidence) and the figure's own legend; code decides what counts. Only a person
+whose own genotype evidence shows the variant is a carrier: non-carriers,
+untested and obligate carriers count for nothing. A carrier is affected or
+unaffected only where the legend (a key drawn in the image, or text found
+verbatim in the caption) defines that symbol, and a status count of zero is
+kept only when no carrier's status is uncertain. A family's counts attach, under
+the `pedigree` key of `additional_notes`, only to a variant that the caption or
+pedigree names and the paper's text or tables already carry; a pedigree never
+creates a variant, and an image or family read twice counts once.
+
+Step 3.45 (`pipeline/count_repair.py`) adopts figure counts into NULL fields
+only. A pedigree roster is recounted from its people and adopted only when every
+count the row already holds agrees with it, and only when the figure reader's
+own counts for the row do too. Each adopted field then gets a code-owned
+corroboration audit against the paper's non-figure text (body, tables,
+captions; never the vision-derived `## FIGURE IMAGE TEXT` section):
+`same_count_in_text` when the count-recovery literal validator finds the same
+integer in the same role for the same variant, or, for a pedigree's affected or
+unaffected count, `pedigree_partition_text_carriers` when the roster's carriers
+split exactly under a legend that defines both statuses and the text states the
+roster's carrier total. A carrier total alone corroborates carriers only; two
+model reads that agree corroborate nothing. A statement binds to the variant
+only when its variant scan completed and every variant it names is this one (an
+unmatched notation of the kind the variant itself carries, such as another
+change at the same residue, rejects it); a scan that timed out or failed binds
+nothing, and each record counts its statements' scan statuses in
+`variant_scans`. The audit runs on every fill and its
+record (rule, quote and locator, or the reason it failed) is always stored in
+`count_provenance` as `{field}_corroboration`. Promotion is opt-in:
+`FIGURE_COUNT_PROMOTION_ENABLED` (default off). Only when it is on is a
+corroborated field stamped `figure_count_corroborated`, which the trust gate lets
+into the trusted projection; otherwise every figure fill keeps
+`figure_count_repair` and stays masked, as before the audit existed. Step 3.45
+logs whether promotion was on and how many fills it audited, corroborated and
+promoted.
+
+Measuring promotion costs nothing once run databases are available; no single
+script does it. For each opened lock, work on two dereferenced copies of the run
+directory (`cp -RL <lock> <copy>`; `production_runs` is a symlink), `off` and
+`on`, never on the lock itself:
+
+1. In each gene's active DB, undo Step 3.45 from its own log, one statement per
+   field: `UPDATE penetrance_data SET total_carriers_observed = (SELECT
+   l.previous_value FROM count_repair_log l WHERE l.penetrance_id =
+   penetrance_data.penetrance_id AND l.field = 'carriers') WHERE penetrance_id
+   IN (SELECT penetrance_id FROM count_repair_log WHERE field = 'carriers');`,
+   repeated for `affected`/`affected_count` and `unaffected`/`unaffected_count`,
+   then `DELETE FROM count_repair_log;`.
+2. Replay Steps 3.45 and 3.7 against the copy's own frozen text (its sibling
+   `pmc_fulltext/`, never the shared corpus): `.venv/bin/python -c "import sys;
+   from pathlib import Path; from pipeline.count_recovery import
+   make_source_resolver; from pipeline.count_repair import apply_count_repair;
+   from pipeline.trust_gate import apply_trust_gate; db = Path(sys.argv[1]);
+   print(apply_count_repair(db, promote_corroborated=sys.argv[3] == 'on',
+   source_for_pmid=make_source_resolver(sys.argv[2], [db.parent /
+   'pmc_fulltext']))); apply_trust_gate(db)" <GENE>.db <GENE> on|off`. Fills
+   whose `variant_scans` holds a status other than `complete` were not fully
+   audited: check `figure_fields_scan_incomplete` in the printed summary and
+   rerun those copies before comparing.
+3. Project each copy with `benchmarks/codex_paper_eval/db_to_predictions.py
+   --run-dir <copy> --production-root <copy>/production_runs --trust-mode trusted
+   --identity-mode trusted --paper-primary --out <copy>/predictions.json`, score
+   it with `scripts/phenotype_value_precision.py --run-dir <copy>`, and compare
+   trusted affected and unaffected exact/supplied between `on` and `off`.
+
 ### Additive count recovery (Step 3.55, default OFF)
 
 Most other count stages are *subtractive*: `carrier_guard` NULLs implausible
 counts, `count_outlier_guard` clears statistical outliers, `count_classifier`
 refuses counts whose provenance is not per-variant. Step 3.45
-(`pipeline/count_repair.py`) does fill NULL fields, but only with counts the
-figure reader had already read. `pipeline/count_recovery.py`
+(`pipeline/count_repair.py`) does fill NULL fields, but only with counts a
+figure lane had already read (above). `pipeline/count_recovery.py`
 is the only stage that **fills** a count no reader ever emitted — measured
 on the locked 48-paper set, production left `total_carriers_observed` NULL on
 58.4% of the gold variants it had correctly identified.
@@ -703,7 +821,7 @@ unacceptable MAE or attribution regression (see `TASKS.md`).
 ### Gold-free trust gate (Step 3.7) and traceability
 
 Before the LLM final check, a deterministic **gold-free** gate
-(`pipeline/trust_gate.py`, rule generation **tg6**) soft-quarantines
+(`pipeline/trust_gate.py`, rule generation **tg7**) soft-quarantines
 structurally-implausible counts into a two-tier (`trusted` / `quarantine`)
 projection. It **never** deletes a row or NULLs a raw value — quarantined fields
 are only masked from the trusted projection the scorer/report read by default,
@@ -721,7 +839,8 @@ transfer from cardiac missense to BRCA case-control:
 | `study_type_mismatch` | clinical carrier counts from a review/functional/GWAS paper |
 | `implied_unaffected_zero` | a *derived* unaffected=0 (affected=total, zero not sourced) in an affirmatively cohort/biobank/case-control/family-cascade study — masks **only** the unaffected field; dormant on proband/unknown-design papers |
 | `recovered_count_unverified` | a count written by Step 3.55 whose provenance does not name the per-variant role for the field it filled — recovery lands rows as `quarantine` on purpose, so this gate is what *promotes* them |
-| `figure_count_unverified:<field>` | Step 3.45 filled that field from the figure reader's own reading and no non-figure source corroborates it — masks **only** the named field |
+| `figure_count_unverified:<field>` | Step 3.45 filled that field from a figure reading (the figure reader or a pedigree roster) and did not promote it: promotion is off (the default) or the corroboration audit found no non-figure text supporting it (`{field}_source = figure_count_repair`) — masks **only** the named field |
+| `somatic_observation` | Step 3.65 labelled the observation tumour-only: its own evidence explicitly says the variant was somatic or seen in tumour material, and carries no germline, familial, blood/saliva or segregation signal — masks every count field |
 
 Each reason maps to the count fields it masks (`REASON_FIELDS`); most mask the
 whole fact, `implied_unaffected_zero` masks only `unaffected`,
@@ -729,6 +848,25 @@ whole fact, `implied_unaffected_zero` masks only `unaffected`,
 `figure_count_unverified:<field>` only the field it names. The scorer reads
 `penetrance_data.field_trust` per field (`cli/compare_variants.py`), falling back
 to the row-level `trust_tier` when field masks are absent.
+
+**Somatic versus germline (Step 3.65).** `pipeline/somatic_germline_qc.py`
+labels every `penetrance_data` row `somatic`, `ambiguous`, `germline` or
+`unknown` and stores the label and matched phrases in `origin_label` /
+`origin_evidence`. It runs for every gene and reads only that observation's own
+evidence: the quotes and table captions of the count facts whose value equals
+one of the row's counts, plus the variant-paper key quotes and the individual
+records when the row is the variant's only count observation in the paper. A
+negated statement ("no somatic mutation", "not found in tumour") does not count,
+and incidental wording does not either: "endomyocardial biopsy", a cell line,
+"tumor necrosis factor", a tumour elsewhere in a sentence about a relative, loss
+of heterozygosity and a COSMIC annotation never make an observation somatic.
+Only `somatic` is masked; `ambiguous` (tumour and germline evidence together)
+and `unknown` keep their counts. A failure clears earlier labels first, so the
+gate masks nothing for it, and is recorded as a stage failure; `--skip
+somatic-check` leaves earlier labels in place. The run summary reports how many
+observations were masked and how many flagged ambiguous. The term-presence
+classifier behind `scripts/apply_somatic_germline_qc.py` remains a screening
+estimate and is not used by the pipeline.
 
 **Traceability.** `variant_papers.source_notation` stores the verbatim variant
 string as written in each paper (before normalization), captured from the LLM

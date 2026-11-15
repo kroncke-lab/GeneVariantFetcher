@@ -1,20 +1,35 @@
 """
 Pedigree Extractor Module
 
-Uses vision-capable LLMs to extract family/carrier information from
-pedigree diagrams in scientific papers.
+Uses vision-capable LLMs to transcribe the people in a paper's pedigree
+figures, then decides in code which of them may be counted.
 
-Pedigree figures are common in case reports and family studies but often
-contain information not described in the text (e.g., asymptomatic carriers
-shown as half-filled symbols).
+Pedigree figures are where a paper most often shows a genotype-positive
+relative who was examined and is unaffected. The model only transcribes what is
+drawn and printed: each person's symbol, the genotype evidence printed next to
+them, and the figure's own legend. Code then applies the counting rules:
+
+* only a person with their own genotype evidence that shows the variant is a
+  carrier; untested relatives, non-carriers, and obligate carriers count for
+  nothing;
+* a carrier is affected or unaffected only when the figure's legend (a key in
+  the image, or the caption) defines that symbol; with no usable legend every
+  status is uncertain, never guessed from fill conventions.
+
+The read runs from the figure recovery layer
+(``scripts/extract_figure_variants.py --pedigrees``), behind the
+``EXTRACT_PEDIGREES`` setting. Which variant a pedigree belongs to, and whether
+its counts may be adopted or trusted, is decided downstream: there by binding
+to variants the paper's text or tables already carry, and in
+``pipeline.count_repair`` by a corroboration audit against non-figure text.
 """
 
 import base64
 import json
 import logging
-import os
+import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -164,84 +179,344 @@ def _call_azure_responses_api_vision(
     return parse_llm_json_response(text_payload)
 
 
-# Prompt for detecting if an image is a pedigree diagram
-PEDIGREE_DETECTION_PROMPT = """Analyze this figure from a medical genetics paper.
+# The model transcribes; it does not count and it does not interpret symbols
+# from convention. Every rule that turns this transcription into a count lives
+# in code below, so a curator can audit the decision against the roster.
+PEDIGREE_EXTRACTION_PROMPT = """\
+You are reading one figure from a biomedical article about the {gene} gene. \
+The figure's printed caption is reproduced between the markers below; it may \
+be missing or describe only part of the image.
 
-Is this a family pedigree diagram? Pedigree diagrams show family trees with:
-- Squares (males) and circles (females)
-- Filled shapes (affected individuals) and empty shapes (unaffected)
-- Half-filled shapes (carriers)
-- Lines connecting family members
-- Generation labels (I, II, III, etc.)
+<<<CAPTION
+{caption}
+CAPTION>>>
 
-Answer with JSON only:
-{
-    "is_pedigree": true or false,
-    "confidence": 0.0 to 1.0,
-    "reason": "brief explanation of why this is or isn't a pedigree"
-}"""
+If the image contains one or more family pedigrees, transcribe every person in \
+every pedigree. Do not count people and do not summarize; list them.
+
+Symbol meanings must come from THIS figure's own legend: a key drawn in the \
+image, or the caption above. Never apply a textbook convention (filled = \
+affected, open = unaffected, half-filled = carrier) that the legend does not \
+state.
+
+1. "legend": copy the legend text exactly as printed. "source" is "caption" \
+when the legend is in the caption above, "image" when it is drawn in the \
+figure, and "none" when the figure has no legend. List each symbol the legend \
+defines with exactly one category: affected, unaffected, phenotype_unknown, \
+carrier, non_carrier, obligate_carrier, not_tested, deceased, proband, other.
+2. "pedigrees": one object per family. "family_label" is the family or kindred \
+name as printed (null if none); "panel" is the panel letter (null if none); \
+"variant_labels" lists every {gene} variant printed in or above that pedigree, \
+copied exactly (e.g. "G604S", "c.1810G>A"); [] if none is printed.
+3. "individuals": one object per person symbol, including people with no \
+annotations.
+   - "id": the printed identifier (e.g. "II-3"); if none is printed, the \
+generation numeral and left-to-right position (e.g. "II-3").
+   - "symbol": the symbol as drawn (e.g. "filled square", "open circle with \
+central dot").
+   - "status": "affected" or "unaffected" only when the legend defines this \
+person's symbol that way; otherwise "unknown". With no legend, every status \
+is "unknown".
+   - "genotype_evidence": the genotype text printed next to this person, \
+exactly as shown (e.g. "+/-", "M/N", "G604S/+", "WT"), or the genotype marker \
+drawn on the symbol; null when nothing about this person's genotype is shown.
+   - "genotype_source": "printed_label" for printed genotype text, \
+"symbol_marker" for a drawn marker that the legend defines, null when there \
+is no genotype evidence.
+   - "genotype": "carrier" only when this person's own genotype evidence, read \
+with the legend, shows that they carry the variant; "non_carrier" when it \
+shows that they do not; otherwise "untested_or_unknown". A person with no \
+genotype evidence is never "carrier", whatever their symbol. An obligate or \
+inferred carrier who was not tested is "untested_or_unknown".
+   - "is_proband", "is_deceased": true or false.
+
+Return JSON only, with no commentary and no markdown fences:
+{{"legend": {{"source": "caption", "text": "...", "entries": [{{"symbol": "...", \
+"meaning": "...", "category": "affected"}}]}}, "pedigrees": [{{"family_label": \
+"...", "panel": null, "variant_labels": ["..."], "individuals": [{{"id": "II-3", \
+"symbol": "...", "status": "unknown", "genotype_evidence": null, \
+"genotype_source": null, "genotype": "untested_or_unknown", "is_proband": false, \
+"is_deceased": false}}]}}]}}
+If the image contains no pedigree, return {{"legend": {{"source": "none", \
+"text": "", "entries": []}}, "pedigrees": []}}."""
+
+#: Categories a legend entry may define; anything else is recorded as "other".
+LEGEND_CATEGORIES = frozenset(
+    {
+        "affected",
+        "unaffected",
+        "phenotype_unknown",
+        "carrier",
+        "non_carrier",
+        "obligate_carrier",
+        "not_tested",
+        "deceased",
+        "proband",
+        "other",
+    }
+)
+#: Where a legend may be printed. "none" (or anything else) means no legend.
+LEGEND_SOURCES = frozenset({"caption", "image"})
+#: The statuses a carrier may be counted under once the legend defines them.
+STATUS_CATEGORIES = ("affected", "unaffected")
+
+#: Printed genotype labels that say the person does not carry the variant, was
+#: not tested, or has an unknown genotype. Compared after case folding, removing
+#: whitespace, and mapping every dash or minus sign to "-". "+/+" is absent on
+#: purpose: papers use "+" for both the variant and the wild-type allele, so only
+#: the legend can say which.
+NEGATIVE_GENOTYPE_LABELS = frozenset(
+    {
+        "-",
+        "--",
+        "-/-",
+        "wt",
+        "wt/wt",
+        "n/n",
+        "n",
+        "neg",
+        "negative",
+        "normal",
+        "noncarrier",
+        "non-carrier",
+        "nt",
+        "n.t.",
+        "nottested",
+        "untested",
+        "na",
+        "n/a",
+        "?",
+        "unknown",
+    }
+)
+_DASHES_RE = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]")
+_WS_RE = re.compile(r"\s+")
+_MAX_TEXT_CHARS = 1000
+#: Words marking a carrier that was inferred rather than genotyped. A legend
+#: marker that also covers such people ("genotyped or obligate carrier") cannot
+#: tell a tested relative from an untested one, so it defines no carrier.
+_NOT_GENOTYPED_RE = re.compile(
+    r"obligate|inferred|presumed|untested|not tested|ungenotyped|not genotyped",
+    re.IGNORECASE,
+)
 
 
-# Prompt for extracting family structure from a pedigree
-PEDIGREE_EXTRACTION_PROMPT = """Extract the family structure from this pedigree diagram.
+def _clean_text(value: Any, limit: int = _MAX_TEXT_CHARS) -> Optional[str]:
+    """A stripped, length-bounded string, or None for empty/missing values."""
+    if value is None or isinstance(value, (dict, list)):
+        return None
+    text = _WS_RE.sub(" ", str(value)).strip()
+    return text[:limit] or None
 
-Standard pedigree symbols:
-- Square = male, Circle = female
-- Filled/solid = affected by the condition
-- Empty/unfilled = unaffected
-- Half-filled (left or right) = carrier/heterozygote
-- Diagonal line through symbol = deceased
-- Arrow or "P" = proband (index case)
-- Diamond = sex unknown
-- Horizontal line between symbols = mating/partnership
-- Vertical lines = descent to offspring
 
-For each individual visible in the pedigree, extract:
-1. Their position (generation Roman numeral + number, e.g., "II-3")
-2. Sex (male/female/unknown)
-3. Affection status (affected/unaffected/carrier/unknown)
-4. Whether they are the proband
-5. Any genotype labels shown near the symbol (e.g., "+/−", "WT/mut", "N/M")
-6. Any other annotations (age, deceased, etc.)
+def _token(value: Any) -> str:
+    """Lower-case category token: "Non-carrier" -> "non_carrier"."""
+    text = _clean_text(value) or ""
+    return re.sub(r"[\s-]+", "_", text.lower())
 
-Return as JSON:
-{
-    "individuals": [
-        {
-            "id": "II-1",
-            "sex": "male",
-            "affection_status": "affected",
-            "is_proband": false,
-            "is_carrier": false,
-            "genotype_label": "+/−",
-            "is_deceased": false,
-            "age_if_shown": null,
-            "notes": "any other annotations"
-        }
-    ],
-    "total_generations": 3,
-    "inheritance_pattern": "autosomal dominant" or "autosomal recessive" or "X-linked" or "unknown",
-    "family_notes": "any additional observations about the pedigree"
-}
 
-Be thorough - count every individual shown, even those without detailed annotations.
-If you cannot determine a value, use null rather than guessing."""
+def _fold(text: str) -> str:
+    """Case- and dash-insensitive form used to find legend text in a caption."""
+    return _WS_RE.sub(" ", _DASHES_RE.sub("-", text.casefold())).strip()
+
+
+def _genotype_label_key(text: str) -> str:
+    return _WS_RE.sub("", _DASHES_RE.sub("-", text.casefold()))
+
+
+def normalize_legend(raw: Any, caption: Optional[str]) -> Dict[str, Any]:
+    """Record the legend the model transcribed and decide whether statuses may rest on it.
+
+    A legend is *captured* when the model located it in the image or in the
+    caption and listed what its symbols mean. A legend the model says is in the
+    caption must actually be there: the caption is code-read text, so a
+    paraphrase or an invented key is caught rather than trusted.
+    """
+    raw = raw if isinstance(raw, dict) else {}
+    source = _token(raw.get("source")) or "none"
+    text = _clean_text(raw.get("text")) or ""
+    entries: List[Dict[str, Any]] = []
+    for entry in raw.get("entries") or []:
+        if not isinstance(entry, dict):
+            continue
+        category = _token(entry.get("category"))
+        entries.append(
+            {
+                "symbol": _clean_text(entry.get("symbol"), 200),
+                "meaning": _clean_text(entry.get("meaning"), 200),
+                "category": category if category in LEGEND_CATEGORIES else "other",
+            }
+        )
+
+    reason: Optional[str] = None
+    if source not in LEGEND_SOURCES or not entries:
+        reason = "no_legend"
+    elif source == "caption" and not (
+        text and caption and _fold(text) in _fold(caption)
+    ):
+        reason = "legend_not_found_in_caption"
+    captured = reason is None
+    categories = {entry["category"] for entry in entries} if captured else set()
+    carrier_marker_defined = captured and any(
+        entry["category"] == "carrier"
+        and not _NOT_GENOTYPED_RE.search(
+            f"{entry['symbol'] or ''} {entry['meaning'] or ''}"
+        )
+        for entry in entries
+    )
+    return {
+        "source": source,
+        "text": text,
+        "entries": entries,
+        "captured": captured,
+        "uncaptured_reason": reason,
+        "status_categories": [c for c in STATUS_CATEGORIES if c in categories],
+        "carrier_marker_defined": carrier_marker_defined,
+    }
+
+
+def _carrier_call(person: Dict[str, Any], legend: Dict[str, Any]) -> Tuple[bool, str]:
+    """Whether this person is genotype-positive, and the reason in plain words."""
+    genotype = _token(person.get("genotype"))
+    evidence = _clean_text(person.get("genotype_evidence"), 200)
+    source = _token(person.get("genotype_source"))
+    if genotype != "carrier":
+        return False, f"genotype {genotype or 'not reported'}"
+    if not evidence:
+        return False, "no genotype evidence shown for this person"
+    key = _genotype_label_key(evidence)
+    if key in NEGATIVE_GENOTYPE_LABELS or "obligate" in key:
+        return False, "genotype evidence is negative, untested or inferred"
+    if source == "printed_label":
+        return True, "printed genotype label"
+    if legend["carrier_marker_defined"]:
+        return True, "genotype marker the legend defines as carrier"
+    return False, "genotype marker without a legend definition"
+
+
+def _status_call(person: Dict[str, Any], legend: Dict[str, Any]) -> str:
+    status = _token(person.get("status"))
+    if status in legend["status_categories"]:
+        return status
+    return "uncertain"
+
+
+def normalize_individuals(
+    raw_individuals: Any, legend: Dict[str, Any]
+) -> List[Dict[str, Any]]:
+    """Apply the carrier and status rules to one pedigree's transcribed people.
+
+    A person listed twice under the same identifier is kept once. A person
+    without an identifier gets a positional one so they stay distinct.
+    """
+    people: List[Dict[str, Any]] = []
+    seen: set = set()
+    for position, person in enumerate(raw_individuals or [], start=1):
+        if not isinstance(person, dict):
+            continue
+        person_id = _clean_text(person.get("id"), 40) or f"#{position}"
+        if person_id in seen:
+            continue
+        seen.add(person_id)
+        carrier, carrier_basis = _carrier_call(person, legend)
+        people.append(
+            {
+                "id": person_id,
+                "symbol": _clean_text(person.get("symbol"), 200),
+                "status": _status_call(person, legend),
+                "reported_status": _token(person.get("status")) or None,
+                "carrier": carrier,
+                "carrier_basis": carrier_basis,
+                "genotype_evidence": _clean_text(person.get("genotype_evidence"), 200),
+                "genotype_source": _token(person.get("genotype_source")) or None,
+                "is_proband": person.get("is_proband") is True,
+                "is_deceased": person.get("is_deceased") is True,
+            }
+        )
+    return people
+
+
+#: The counts a pedigree roster states, per family and per variant.
+ROSTER_COUNT_KEYS = ("carriers", "affected", "unaffected", "uncertain")
+
+
+def pedigree_counts(
+    individuals: List[Dict[str, Any]], status_categories: List[str]
+) -> Dict[str, Optional[int]]:
+    """Count one pedigree's genotype-positive people.
+
+    Only carriers enter any count; non-carriers and untested relatives are
+    reported separately so the exclusion is visible. ``uncertain`` is the
+    carriers whose status the legend does not establish, so the partition
+    always closes. ``affected`` and ``unaffected`` are None when the legend
+    does not define that status, and a zero is None while any carrier is
+    uncertain: a counted zero claims that no carrier had the status, which
+    holds only once every carrier's status is known.
+    """
+    carriers = [person for person in individuals if person.get("carrier") is True]
+    affected = sum(1 for person in carriers if person.get("status") == "affected")
+    unaffected = sum(1 for person in carriers if person.get("status") == "unaffected")
+    uncertain = len(carriers) - affected - unaffected
+
+    def reported(status: str, count: int) -> Optional[int]:
+        if status not in status_categories or (count == 0 and uncertain):
+            return None
+        return count
+
+    return {
+        "carriers": len(carriers),
+        "affected": reported("affected", affected),
+        "unaffected": reported("unaffected", unaffected),
+        "uncertain": uncertain,
+        "not_counted": len(individuals) - len(carriers),
+    }
+
+
+def combine_family_counts(
+    family_counts: List[Dict[str, Optional[int]]],
+) -> Dict[str, Optional[int]]:
+    """Sum distinct families; a status total exists only if every family states it."""
+
+    def total(key: str) -> Optional[int]:
+        values = [counts.get(key) for counts in family_counts]
+        return None if any(value is None for value in values) else sum(values)
+
+    return {key: total(key) for key in ROSTER_COUNT_KEYS}
+
+
+def normalize_pedigree_read(
+    raw: Dict[str, Any], caption: Optional[str]
+) -> Dict[str, Any]:
+    """Turn the model's transcription into a code-decided roster per family."""
+    legend = normalize_legend(raw.get("legend"), caption)
+    families: List[Dict[str, Any]] = []
+    for pedigree in raw.get("pedigrees") or []:
+        if not isinstance(pedigree, dict):
+            continue
+        individuals = normalize_individuals(pedigree.get("individuals"), legend)
+        labels = []
+        for label in pedigree.get("variant_labels") or []:
+            text = _clean_text(label, 80)
+            if text and text not in labels:
+                labels.append(text)
+        families.append(
+            {
+                "family_label": _clean_text(pedigree.get("family_label"), 80),
+                "panel": _clean_text(pedigree.get("panel"), 20),
+                "variant_labels": labels,
+                "individuals": individuals,
+                "counts": pedigree_counts(individuals, legend["status_categories"]),
+            }
+        )
+    return {"legend": legend, "families": families}
 
 
 class PedigreeExtractor:
-    """
-    Extract carrier/family information from pedigree figures using vision models.
-
-    This class provides methods to:
-    1. Detect whether an image is a pedigree diagram
-    2. Extract structured family data from pedigree images
-    3. Process all figures from a paper to find and analyze pedigrees
-    """
+    """Transcribe pedigree figures with a vision model and apply the counting rules."""
 
     def __init__(
         self,
         model: Optional[str] = None,
-        detection_confidence_threshold: float = 0.7,
         *,
         gene: Optional[str] = None,
         pmid: Optional[str] = None,
@@ -252,23 +527,22 @@ class PedigreeExtractor:
         Args:
             model: Vision-capable model to use. If None, uses the provider-aware
                    settings.get_vision_model(). Must support image input.
-            detection_confidence_threshold: Minimum confidence to consider an image
-                                           a pedigree (0.0-1.0).
-            gene: Target gene symbol, used only to scope the vision trace.
-            pmid: PubMed ID, used only to scope the vision trace. A pedigree
-                  prompt contains neither, so without these the trace lands in
-                  ``_unscoped/`` and a curator cannot tell which paper a
-                  pedigree read belongs to.
+            gene: Target gene symbol; names the gene in the prompt and scopes
+                  the vision trace.
+            pmid: PubMed ID, used only to scope the vision trace. Without it the
+                  trace lands in ``_unscoped/`` and a curator cannot tell which
+                  paper a pedigree read belongs to.
         """
         settings = get_settings()
         self.model = model or settings.get_vision_model()
-        self.detection_threshold = detection_confidence_threshold
         self.gene = gene
         self.pmid = pmid
         # Why the last vision call produced no usable result, so the decision
         # event can distinguish empty output / unparseable JSON / a failed call.
         self._last_vision_status: Optional[str] = None
         self._last_vision_error: Optional[str] = None
+        #: Why the last extract_pedigree() returned None (its decision source).
+        self.last_failure: Optional[str] = None
 
         logger.info(f"PedigreeExtractor initialized with model={self.model}")
 
@@ -313,10 +587,8 @@ class PedigreeExtractor:
         "operation unsupported" for those models. Other vision-capable models
         continue to use the standard chat-completions path via LiteLLM.
 
-        ``stage``/``role`` separate detection from extraction in the trace: they
-        ask different questions of the same model about the same image, and
-        collapsing them left a curator unable to tell which call produced a
-        detection confidence and which produced a family structure.
+        ``stage``/``role`` name the call in the trace so a curator can find the
+        request and response behind a roster.
 
         Args:
             prompt: Text prompt for the model
@@ -404,56 +676,6 @@ class PedigreeExtractor:
                 logger.error(f"Vision API call failed for {image_path.name}: {e}")
                 return None
 
-    def is_pedigree(self, image_path: Path) -> tuple[bool, float, str]:
-        """
-        Check if an image is a pedigree diagram.
-
-        Args:
-            image_path: Path to the image file
-
-        Returns:
-            Tuple of (is_pedigree, confidence, reason)
-        """
-        with llm_attempt_ledger():
-            self._reset_vision_status()
-            result = self._call_vision_model(
-                PEDIGREE_DETECTION_PROMPT,
-                image_path,
-                max_tokens=200,
-                stage="pedigree_detection",
-                role="pedigree_detect",
-            )
-
-            if result is None:
-                self._record_pedigree_decision(
-                    "pedigree_detection_decision",
-                    image_path,
-                    {"is_pedigree": False, "confidence": 0.0},
-                    decision_source=self._last_vision_status or "call_failed",
-                )
-                return False, 0.0, "Detection failed"
-
-            is_ped = result.get("is_pedigree", False)
-            confidence = result.get("confidence", 0.0)
-            reason = result.get("reason", "")
-            self._record_pedigree_decision(
-                "pedigree_detection_decision",
-                image_path,
-                {
-                    "is_pedigree": bool(is_ped),
-                    "confidence": confidence,
-                    "detection_threshold": self.detection_threshold,
-                    "passes_threshold": bool(
-                        is_ped
-                        and isinstance(confidence, (int, float))
-                        and confidence >= self.detection_threshold
-                    ),
-                    "rationale": reason,
-                },
-                decision_source="model_detection",
-            )
-            return is_ped, confidence, reason
-
     def _reset_vision_status(self) -> None:
         self._last_vision_status: Optional[str] = None
         self._last_vision_error: Optional[str] = None
@@ -479,259 +701,86 @@ class PedigreeExtractor:
             },
         )
 
-    def extract_pedigree(self, image_path: Path) -> Optional[Dict]:
+    def extract_pedigree(
+        self, image_path: Path, caption: Optional[str] = None
+    ) -> Optional[Dict]:
         """
-        Extract family structure from a pedigree image.
+        Transcribe the pedigrees in one figure image and apply the counting rules.
 
         Args:
-            image_path: Path to the pedigree image
+            image_path: Path to the figure image
+            caption: The figure's printed caption, read from the paper's text.
+                     It is shown to the model as a possible legend and is the
+                     text a caption-sourced legend is checked against.
 
         Returns:
-            Dict containing:
-            - individuals: List of family members with their attributes
-            - total_generations: Number of generations shown
-            - inheritance_pattern: Detected inheritance pattern
-            - family_notes: Additional observations
-
-            Returns None on failure.
+            ``{"legend": {...}, "families": [...]}`` from
+            :func:`normalize_pedigree_read` (``families`` is empty when the
+            image holds no pedigree), or None when the call failed or the
+            response had no ``pedigrees`` list.
         """
+        prompt = PEDIGREE_EXTRACTION_PROMPT.format(
+            gene=self.gene or "target",
+            caption=(caption or "").strip() or "(no caption available)",
+        )
         with llm_attempt_ledger():
             self._reset_vision_status()
+            self.last_failure = None
             result = self._call_vision_model(
-                PEDIGREE_EXTRACTION_PROMPT,
+                prompt,
                 image_path,
-                max_tokens=4000,
+                max_tokens=8000,
                 stage="pedigree_extraction",
                 role="pedigree_extract",
             )
 
             if result is None:
+                self.last_failure = self._last_vision_status or "call_failed"
                 self._record_pedigree_decision(
                     "pedigree_extraction_decision",
                     image_path,
-                    {"individual_count": 0},
-                    decision_source=self._last_vision_status or "call_failed",
+                    {"family_count": 0, "individual_count": 0},
+                    decision_source=self.last_failure,
                 )
                 return None
 
-            # Validate required fields
-            if "individuals" not in result:
-                logger.warning(
-                    f"Extraction result missing 'individuals' for {image_path}"
-                )
+            if not isinstance(result, dict) or not isinstance(
+                result.get("pedigrees"), list
+            ):
+                logger.warning(f"Pedigree read missing 'pedigrees' for {image_path}")
+                self.last_failure = "missing_pedigrees_field"
                 self._record_pedigree_decision(
                     "pedigree_extraction_decision",
                     image_path,
-                    {"individual_count": 0, "returned_keys": sorted(result)[:20]},
-                    decision_source="missing_individuals_field",
+                    {
+                        "family_count": 0,
+                        "individual_count": 0,
+                        "returned_keys": (
+                            sorted(result)[:20] if isinstance(result, dict) else []
+                        ),
+                    },
+                    decision_source=self.last_failure,
                 )
                 return None
 
-            individuals = result.get("individuals")
+            read = normalize_pedigree_read(result, caption)
+            families = read["families"]
             self._record_pedigree_decision(
                 "pedigree_extraction_decision",
                 image_path,
                 {
-                    "individual_count": (
-                        len(individuals) if isinstance(individuals, list) else 0
+                    "family_count": len(families),
+                    "individual_count": sum(len(f["individuals"]) for f in families),
+                    "carrier_count": sum(f["counts"]["carriers"] for f in families),
+                    "legend_source": read["legend"]["source"],
+                    "legend_captured": read["legend"]["captured"],
+                    "legend_uncaptured_reason": read["legend"]["uncaptured_reason"],
+                    "selection_policy": (
+                        "Transcribe pedigree people; count only people whose own "
+                        "genotype evidence shows the variant, and give a status "
+                        "only where the figure's legend defines the symbol."
                     ),
-                    "total_generations": result.get("total_generations"),
-                    "inheritance_pattern": result.get("inheritance_pattern"),
-                    "rationale": result.get("family_notes"),
                 },
                 decision_source="model_extraction",
             )
-            return result
-
-    def process_figures_directory(
-        self,
-        figures_dir: Path,
-        detect_only: bool = False,
-    ) -> List[Dict]:
-        """
-        Process all figures in a directory, finding and extracting pedigrees.
-
-        Args:
-            figures_dir: Directory containing extracted figure images
-            detect_only: If True, only detect pedigrees without full extraction
-
-        Returns:
-            List of results for each identified pedigree, containing:
-            - image: Filename of the image
-            - confidence: Detection confidence
-            - (if not detect_only) Full extraction data
-        """
-        if not figures_dir.exists():
-            logger.warning(f"Figures directory does not exist: {figures_dir}")
-            return []
-
-        # Find all image files
-        image_extensions = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
-        image_files = [
-            f
-            for f in sorted(figures_dir.iterdir())
-            if f.suffix.lower() in image_extensions
-        ]
-
-        if not image_files:
-            logger.info(f"No images found in {figures_dir}")
-            return []
-
-        logger.info(f"Processing {len(image_files)} images from {figures_dir}")
-        results = []
-
-        for img_path in image_files:
-            # First, detect if this is a pedigree
-            is_ped, confidence, reason = self.is_pedigree(img_path)
-
-            if is_ped and confidence >= self.detection_threshold:
-                logger.info(
-                    f"Pedigree detected: {img_path.name} (confidence: {confidence:.2f})"
-                )
-                print(
-                    f"  Found pedigree: {img_path.name} (confidence: {confidence:.0%})"
-                )
-
-                if detect_only:
-                    results.append(
-                        {
-                            "image": img_path.name,
-                            "image_path": str(img_path),
-                            "is_pedigree": True,
-                            "confidence": confidence,
-                            "detection_reason": reason,
-                        }
-                    )
-                else:
-                    # Full extraction
-                    extraction = self.extract_pedigree(img_path)
-                    if extraction:
-                        individuals = extraction.get("individuals", [])
-                        affected = sum(
-                            1
-                            for ind in individuals
-                            if ind.get("affection_status") == "affected"
-                        )
-                        carriers = sum(
-                            1 for ind in individuals if ind.get("is_carrier")
-                        )
-                        print(
-                            f"    Extracted: {len(individuals)} individuals, "
-                            f"{affected} affected, {carriers} carriers"
-                        )
-
-                        results.append(
-                            {
-                                "image": img_path.name,
-                                "image_path": str(img_path),
-                                "confidence": confidence,
-                                "detection_reason": reason,
-                                **extraction,
-                            }
-                        )
-                    else:
-                        logger.warning(
-                            f"Extraction failed for pedigree {img_path.name}"
-                        )
-                        results.append(
-                            {
-                                "image": img_path.name,
-                                "image_path": str(img_path),
-                                "is_pedigree": True,
-                                "confidence": confidence,
-                                "detection_reason": reason,
-                                "extraction_error": "Full extraction failed",
-                            }
-                        )
-            else:
-                logger.debug(
-                    f"Not a pedigree: {img_path.name} "
-                    f"(is_ped={is_ped}, confidence={confidence:.2f})"
-                )
-
-        return results
-
-    def summarize_for_extraction(self, pedigree_results: List[Dict]) -> str:
-        """
-        Create a text summary of pedigree findings for inclusion in variant extraction.
-
-        This summary can be appended to the paper text before sending to the
-        ExpertExtractor to incorporate pedigree-derived carrier information.
-
-        Args:
-            pedigree_results: Results from process_figures_directory()
-
-        Returns:
-            Markdown-formatted summary of pedigree findings
-        """
-        if not pedigree_results:
-            return ""
-
-        lines = [
-            "\n\n# PEDIGREE ANALYSIS (extracted from figures)\n",
-            "*The following carrier information was extracted from pedigree figures using vision analysis.*\n",
-        ]
-
-        for idx, result in enumerate(pedigree_results, 1):
-            image_name = result.get("image", "Unknown")
-            individuals = result.get("individuals", [])
-            inheritance = result.get("inheritance_pattern", "unknown")
-            family_notes = result.get("family_notes", "")
-
-            lines.append(f"\n## Pedigree {idx} ({image_name})\n")
-
-            if inheritance and inheritance != "unknown":
-                lines.append(f"**Inheritance pattern:** {inheritance}\n")
-
-            if family_notes:
-                lines.append(f"**Notes:** {family_notes}\n")
-
-            if individuals:
-                lines.append(
-                    "\n| ID | Sex | Status | Proband | Carrier | Genotype | Notes |"
-                )
-                lines.append(
-                    "|-----|-----|--------|---------|---------|----------|-------|"
-                )
-
-                for ind in individuals:
-                    ind_id = ind.get("id", "?")
-                    sex = ind.get("sex", "?")
-                    status = ind.get("affection_status", "?")
-                    is_proband = "Yes" if ind.get("is_proband") else ""
-                    is_carrier = "Yes" if ind.get("is_carrier") else ""
-                    genotype = ind.get("genotype_label") or ""
-                    notes_parts = []
-                    if ind.get("is_deceased"):
-                        notes_parts.append("deceased")
-                    if ind.get("age_if_shown"):
-                        notes_parts.append(f"age {ind['age_if_shown']}")
-                    if ind.get("notes"):
-                        notes_parts.append(ind["notes"])
-                    notes = "; ".join(notes_parts)
-
-                    lines.append(
-                        f"| {ind_id} | {sex} | {status} | {is_proband} | "
-                        f"{is_carrier} | {genotype} | {notes} |"
-                    )
-
-                # Summary counts
-                affected_count = sum(
-                    1
-                    for ind in individuals
-                    if ind.get("affection_status") == "affected"
-                )
-                unaffected_count = sum(
-                    1
-                    for ind in individuals
-                    if ind.get("affection_status") == "unaffected"
-                )
-                carrier_count = sum(1 for ind in individuals if ind.get("is_carrier"))
-
-                lines.append(
-                    f"\n**Summary:** {len(individuals)} individuals total, "
-                    f"{affected_count} affected, {unaffected_count} unaffected, "
-                    f"{carrier_count} carriers\n"
-                )
-
-        return "\n".join(lines)
+            return read

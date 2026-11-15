@@ -75,6 +75,13 @@ def _skip_institutional_preflight(monkeypatch):
         "step_paper_final_check_gate",
         lambda db: {"skipped": "wiring fixture"},
     )
+    # The somatic check reads the same placeholder; a failure there is a stage
+    # failure, so keep it inert unless a test replaces it.
+    monkeypatch.setattr(
+        gvf_run,
+        "step_somatic_check",
+        lambda db: {"observations": 0, "somatic": 0, "ambiguous": 0},
+    )
     # Keep the wiring suite hermetic. The dedicated corpus-sync test below
     # replaces this stub with a recorder and verifies default/disabled behavior.
     # Calling the real step would scan and rewrite the user's local multi-GB
@@ -683,9 +690,11 @@ def test_full_coverage_quality_steps_are_toggleable(tmp_path: Path, monkeypatch)
         gvf_run, "step_vf_enrich", lambda **kwargs: calls.append("vf") or {}
     )
 
+    # The walk takes its default model from Settings, which refuses the
+    # example.com placeholder address as NCBI_EMAIL.
     rc = gvf_run.run_gvf_pipeline(
         gene="TESTGENE",
-        email="x@example.com",
+        email="x@lab.test",
         output=tmp_path / "out",
         source_recovery=False,
         skip=["layers", "source-qc"],
@@ -807,6 +816,142 @@ def test_trust_gate_is_skippable(tmp_path: Path, monkeypatch):
     )
     assert rc == 0
     assert calls == [], "trust gate should be skippable via skip=['trust-gate']"
+
+
+def test_somatic_check_feeds_the_trust_gate_and_reaches_the_summary(
+    tmp_path: Path, monkeypatch
+):
+    """Step 3.65 runs by default, before Step 3.7, and the run summary says how
+    many observations were masked as tumour-only and how many were flagged."""
+    captured: dict = {}
+    order: list[str] = []
+    monkeypatch.setattr(gvf_run, "doctor", _ok_doctor)
+    monkeypatch.setattr(gvf_run, "step_extract", _fake_extract_factory(captured))
+    monkeypatch.setattr(
+        gvf_run,
+        "step_somatic_check",
+        lambda db: (
+            order.append("somatic")
+            or {"observations": 12, "somatic": 2, "ambiguous": 3, "germline": 5}
+        ),
+    )
+    monkeypatch.setattr(
+        gvf_run,
+        "step_trust_gate",
+        lambda db: (
+            order.append("trust")
+            or {"trusted": 10, "quarantine": 2, "by_reason": {"somatic_observation": 2}}
+        ),
+    )
+
+    output = tmp_path / "out"
+    rc = gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@example.com",
+        output=output,
+        source_recovery=False,
+        skip=["layers", "source-qc"],
+    )
+
+    assert rc == 0
+    assert order == ["somatic", "trust"]
+    run_dir = output / "TESTGENE" / "run1"
+    status = json.loads((run_dir / "RUN_STATUS.json").read_text())
+    somatic = status["summary"]["somatic_check"]
+    assert somatic["status"] == "ran"
+    assert (somatic["somatic"], somatic["ambiguous"], somatic["masked"]) == (2, 3, 2)
+    report = (run_dir / "RUN_REPORT.md").read_text()
+    assert (
+        "Somatic-versus-germline check: 2 of 12 count observation(s) tumour-only "
+        "(2 masked by the trust gate), 3 ambiguous" in report
+    )
+
+
+def test_somatic_labels_without_a_trust_gate_are_reported_unmasked(
+    tmp_path: Path, monkeypatch
+):
+    """With Step 3.7 skipped nothing masks a tumour-only observation's counts."""
+    captured: dict = {}
+    monkeypatch.setattr(gvf_run, "doctor", _ok_doctor)
+    monkeypatch.setattr(gvf_run, "step_extract", _fake_extract_factory(captured))
+    monkeypatch.setattr(
+        gvf_run,
+        "step_somatic_check",
+        lambda db: {"observations": 12, "somatic": 2, "ambiguous": 3},
+    )
+
+    output = tmp_path / "out"
+    gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@example.com",
+        output=output,
+        source_recovery=False,
+        skip=["layers", "source-qc", "trust-gate"],
+    )
+
+    report = (output / "TESTGENE" / "run1" / "RUN_REPORT.md").read_text()
+    assert (
+        "2 of 12 count observation(s) tumour-only (not masked: the trust gate did "
+        "not complete), 3 ambiguous" in report
+    )
+
+
+def test_somatic_check_is_skippable(tmp_path: Path, monkeypatch):
+    captured: dict = {}
+    calls: list = []
+    monkeypatch.setattr(gvf_run, "doctor", _ok_doctor)
+    monkeypatch.setattr(gvf_run, "step_extract", _fake_extract_factory(captured))
+    monkeypatch.setattr(
+        gvf_run, "step_somatic_check", lambda db: calls.append(db) or {}
+    )
+    monkeypatch.setattr(gvf_run, "step_trust_gate", lambda db: {"trusted": 0})
+
+    output = tmp_path / "out"
+    rc = gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@example.com",
+        output=output,
+        source_recovery=False,
+        skip=["layers", "source-qc", "somatic-check"],
+    )
+
+    assert rc == 0
+    assert calls == []
+    status = json.loads((output / "TESTGENE" / "run1" / "RUN_STATUS.json").read_text())
+    assert status["summary"]["somatic_check"] == {"status": "skipped"}
+
+
+def test_somatic_check_failure_is_recorded_and_the_run_continues(
+    tmp_path: Path, monkeypatch
+):
+    captured: dict = {}
+    trust_calls: list = []
+    monkeypatch.setattr(gvf_run, "doctor", _ok_doctor)
+    monkeypatch.setattr(gvf_run, "step_extract", _fake_extract_factory(captured))
+
+    def broken(db):
+        raise RuntimeError("no such column: origin_label")
+
+    monkeypatch.setattr(gvf_run, "step_somatic_check", broken)
+    monkeypatch.setattr(
+        gvf_run, "step_trust_gate", lambda db: trust_calls.append(db) or {}
+    )
+
+    output = tmp_path / "out"
+    rc = gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@example.com",
+        output=output,
+        source_recovery=False,
+        skip=["layers", "source-qc"],
+    )
+
+    # Not silently treated as passed: a stage failure and a failed status.
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    assert len(trust_calls) == 1, "the trust gate still runs after the failure"
+    status = json.loads((output / "TESTGENE" / "run1" / "RUN_STATUS.json").read_text())
+    assert any("somatic check failed" in f for f in status["stage_failures"])
+    assert status["summary"]["somatic_check"]["status"] == "failed"
 
 
 def test_paper_final_check_runs_by_default(tmp_path: Path, monkeypatch):

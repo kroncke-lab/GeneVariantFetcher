@@ -124,9 +124,11 @@ Live network/institutional checks are opt-in:
   create a real local `corpus/` and the run would build a second corpus on the
   internal disk that no later run reads, re-fetching paywalled source already
   cached on the volume. `require_external_storage()` refuses that write, so
-  `scripts/build_source_corpus.py` exits 2 with the mount instructions instead.
-  Set `GVF_ALLOW_LOCAL_CORPUS=1` to opt into plain local storage on a machine
-  with no external volume. This is the write-side companion to
+  `scripts/build_source_corpus.py` exits 2 instead: with mount instructions for
+  a dangling link, and with `GVF_ALLOW_LOCAL_CORPUS=1` named first for an absent
+  or local `corpus/`. That variable opts into plain local storage on a machine
+  with no external volume; `.env.example` ships it set for collaborators, so
+  keep it out of this workstation's `.env`. This is the write-side companion to
   `GVF_DISABLE_LOCAL_DATA`, which suppresses read-side discovery in the offline
   suite.
 - `gvf-run` doctor (Step 1) sorts `corpus/` into four states and blocks on two of
@@ -136,9 +138,10 @@ Live network/institutional checks are opt-in:
   should be — also blocks, because writing there builds a second corpus on the
   internal disk; set `GVF_ALLOW_LOCAL_CORPUS=1` to opt in on a machine that
   legitimately has no external volume (CI, a collaborator's laptop). *linked*
-  and *absent* do not block: an absent link is a legitimate fresh checkout, and
-  the write-side guard in `require_external_storage` catches it later with mount
-  instructions. `GVF_CORPUS_DIR` bypasses the check entirely, and `--skip doctor`
+  and *absent* do not block: an absent link is a legitimate fresh checkout. With
+  `GVF_ALLOW_LOCAL_CORPUS` unset the doctor logs a note that corpus sync will
+  keep no cache, and the write-side guard in `require_external_storage` refuses
+  the write later. `GVF_CORPUS_DIR` bypasses the check entirely, and `--skip doctor`
   overrides it. The logic lives in `_apply_local_storage_checks`, split out of
   `doctor` so it is testable without doctor's network probes.
 - When `corpus/` is unreachable but the run proceeds (`--skip doctor`), corpus

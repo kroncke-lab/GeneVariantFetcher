@@ -12,8 +12,13 @@ import zipfile
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from harvesting.format_converters import FormatConverter, read_delimited_keeping_rows
+
+# A quote opened in a cell and never closed: pandas fails on it, but no row
+# has more fields than the header.
+BROKEN_QUOTE_TSV = 'variant\tcarriers\tnote\np.G604S\t5\t"proband\np.A561V\t3\tok\n'
 
 
 def test_ragged_tsv_keeps_the_long_row_and_its_extra_field(tmp_path: Path, caplog):
@@ -70,3 +75,35 @@ def test_nested_csv_in_a_zip_keeps_long_rows(tmp_path: Path):
 
     for value in ("p.G604S", "p.A561V", "de novo", "p.R1047L"):
         assert value in markdown
+
+
+def test_broken_quote_tsv_falls_back_to_raw_text_unshifted(tmp_path: Path, caplog):
+    path = tmp_path / "broken.tsv"
+    path.write_text(BROKEN_QUOTE_TSV, encoding="utf-8")
+
+    with pytest.raises(pd.errors.ParserError):
+        read_delimited_keeping_rows(path, "\t")
+    markdown = FormatConverter().tsv_to_markdown(path)
+
+    # The caller's fallback: the file's own lines, columns where they were.
+    assert markdown == BROKEN_QUOTE_TSV + "\n\n"
+    assert "have more fields than" not in caplog.text
+
+
+def test_parse_error_without_long_rows_is_not_re_read(tmp_path: Path, monkeypatch):
+    path = tmp_path / "even.tsv"
+    path.write_text("variant\tcarriers\np.G604S\t5\n", encoding="utf-8")
+    calls: list = []
+    error = pd.errors.ParserError("tokenizer failure")
+
+    def failing_read_csv(*args, **kwargs):
+        calls.append(kwargs)
+        raise error
+
+    monkeypatch.setattr(pd, "read_csv", failing_read_csv)
+
+    with pytest.raises(pd.errors.ParserError) as raised:
+        read_delimited_keeping_rows(path, "\t")
+
+    assert raised.value is error
+    assert len(calls) == 1  # no widened re-read without a long row

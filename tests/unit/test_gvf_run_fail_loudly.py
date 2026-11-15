@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -344,6 +345,48 @@ def test_import_record_follows_the_db_a_refresh_rebuilt(tmp_path):
     assert message and "1 of 9 extraction file(s) failed" in message
 
 
+def test_a_crashed_full_coverage_batch_import_fails_the_run(tmp_path, monkeypatch):
+    """A batch import that crashed records 0 failed files and an error."""
+    workflow_extract = _extract_writing(
+        {
+            "statistics": {"papers_extracted": 2},
+            "database_migration": {"successful": 2, "failed": 0, "total_files": 2},
+        }
+    )
+
+    def extract_then_crashed_batch(**kwargs):
+        run_dir = workflow_extract(**kwargs)
+        priority = run_dir / "extraction_priority" / "priority_extraction_summary.json"
+        priority.parent.mkdir()
+        priority.write_text(
+            json.dumps(
+                {
+                    "stats": {
+                        "migration_successful": 0,
+                        "migration_failed": 0,
+                        "migration_error": "database is locked",
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        summary = run_dir / "TESTGENE_workflow_summary.json"
+        os.utime(summary, (1, 1))  # the batch import is the newer record
+        return run_dir
+
+    monkeypatch.setattr(gvf_run, "step_extract", extract_then_crashed_batch)
+
+    rc, run_dir = _run(tmp_path)
+
+    status = _status(run_dir)
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    assert any(
+        "SQLite import of a full-coverage batch failed (database is locked)" in f
+        for f in status["stage_failures"]
+    )
+    assert status["summary"]["papers"]["import_failed"] == 1
+
+
 # --- B14: extraction outcome and the end-of-run summary ----------------------
 
 
@@ -418,6 +461,72 @@ def test_summary_block_reports_stage_counts_and_where_to_look(
     assert str(run_dir / "RUN_STATUS.json") in logged
 
 
+def test_failed_discovery_queries_and_cap_removals_are_counted_warnings(
+    tmp_path, monkeypatch, caplog
+):
+    monkeypatch.setattr(
+        gvf_run,
+        "step_extract",
+        _extract_writing(
+            {
+                "statistics": {
+                    "pmids_discovered": 40,
+                    "discovery_queries_total": 9,
+                    "discovery_queries_failed": 2,
+                    "pmids_removed_by_cap": 5,
+                    "papers_extracted": 3,
+                }
+            }
+        ),
+    )
+
+    rc, run_dir = _run(tmp_path)
+
+    status = _status(run_dir)
+    papers = status["summary"]["papers"]
+    report = (run_dir / "RUN_REPORT.md").read_text(encoding="utf-8")
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    assert rc == 0  # recorded as warnings, not failures
+    assert status["stage_warnings"][:2] == [
+        "discovery incomplete: 2 of 9 queries failed and contributed no PMIDs "
+        "(see TESTGENE_workflow.log)",
+        "discovery cap removed 5 PMID(s), listed in TESTGENE_pmids_over_cap.txt",
+    ]
+    assert (
+        papers["discovery_queries_failed"],
+        papers["discovery_queries_total"],
+        papers["removed_by_cap"],
+    ) == (2, 9, 5)
+    assert "| Discovery queries that failed | 2 |" in report
+    assert "| PMIDs removed by the discovery cap | 5 |" in report
+    assert (
+        "Discovery: 2 of 9 discovery queries failed; 5 PMID(s) removed by the "
+        "discovery cap" in logged
+    )
+
+
+def test_a_run_without_discovery_adds_no_discovery_line(tmp_path):
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "GENE_workflow_summary.json").write_text(
+        json.dumps(
+            {
+                "statistics": {
+                    "discovery_queries_total": 0,
+                    "discovery_queries_failed": 0,
+                    "pmids_removed_by_cap": 0,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert gvf_run._discovery_issues(run_dir, "GENE") == []
+    assert gvf_run._discovery_text({"discovery_queries_total": 0}) is None
+    lines = gvf_run._summary_block("GENE", {"papers": {}}, 0, [], [])
+    assert not any("Discovery:" in line for line in lines)
+
+
 def test_failed_publish_is_a_warning(tmp_path, monkeypatch):
     monkeypatch.setattr(gvf_run, "step_extract", _extract_writing(None))
     monkeypatch.setattr(gvf_run, "step_publish_review", lambda **kw: False)
@@ -447,6 +556,65 @@ def test_refused_publish_is_a_warning(tmp_path, monkeypatch):
     assert any(
         "publish-review refused" in w for w in _status(run_dir)["stage_warnings"]
     )
+
+
+def _layers_failing_with_truncated_progression(**kwargs):
+    outdir = kwargs["outdir"]
+    outdir.mkdir(parents=True, exist_ok=True)
+    (outdir / "progression.json").write_text('{"progression": [{"lay', "utf-8")
+    kwargs["stage_failures"].append("recovery layers: clinvar layer: exited 1")
+    return outdir / "progression.csv"
+
+
+def test_unreadable_report_input_is_a_warning_not_a_lost_status(tmp_path, monkeypatch):
+    monkeypatch.setattr(gvf_run, "step_extract", _extract_writing(None))
+    monkeypatch.setattr(
+        gvf_run, "step_layers", _layers_failing_with_truncated_progression
+    )
+
+    rc, run_dir = _run(
+        tmp_path, skip=["source-qc", "paper-final-check", "metadata-backfill"]
+    )
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert status["exit_code"] == gvf_run.EXIT_STAGE_WARNINGS
+    assert status["stage_failures"] == ["recovery layers: clinvar layer: exited 1"]
+    progression = run_dir / "layers" / "progression.json"
+    assert any(
+        str(progression) in warning and "could not read" in warning
+        for warning in status["stage_warnings"]
+    )
+    # The report is still written with what could be read.
+    report = (run_dir / "RUN_REPORT.md").read_text(encoding="utf-8")
+    assert "## Stage Failures" in report
+    assert f"`{progression}` could not be read" in report
+
+
+def test_report_crash_keeps_the_status_and_exit_code(tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(gvf_run, "step_extract", _extract_writing(None))
+    monkeypatch.setattr(
+        gvf_run, "step_layers", _layers_failing_with_truncated_progression
+    )
+
+    def broken_report(**kwargs):
+        raise ValueError("unrenderable")
+
+    monkeypatch.setattr(gvf_run, "step_report", broken_report)
+
+    rc, run_dir = _run(
+        tmp_path, skip=["source-qc", "paper-final-check", "metadata-backfill"]
+    )
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert status["stage_failures"] == ["recovery layers: clinvar layer: exited 1"]
+    assert (
+        "RUN_REPORT.md could not be written: unrenderable" in (status["stage_warnings"])
+    )
+    assert str(run_dir / "RUN_REPORT.md") not in status["summary"]["look_at"]
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    assert "GVF RUN SUMMARY — TESTGENE: INCOMPLETE" in logged
 
 
 # --- B7: no institutional access is a first-class mode -----------------------
