@@ -23,8 +23,9 @@ Two classifiers live here, with different jobs:
   whole paper. ``somatic`` requires a sentence that states the variant is
   somatic ("somatic mutation", "was somatic", "tumour-specific variant"), or
   that it was found in tumour material and not in the same patient's matched
-  normal or germline sample — in a sentence with no negation, hedge or
-  question anywhere in it — and no germline, constitutional, familial,
+  normal or germline sample — with no negation, hedge or question in that
+  statement, none elsewhere in the sentence that concerns the origin, and no
+  stated aim before it — and no germline, constitutional, familial,
   blood/saliva or segregation signal in the same evidence. Detection in tumour
   material or ctDNA alone, tumour-only testing, absence from population
   controls, database or literature reports and a statement about another
@@ -264,7 +265,7 @@ _EXPLICIT_SOMATIC_RE = re.compile(
     r"(?<!non-)\bsomatic(?:ally)?[\s-]+(?:acquired\s+|arising\s+|derived\s+)?"
     r"(?:(?!(?:mosaic\w*|and|or|nor|cells?|tissues?)\b)[\w/-]+\s+)?"
     rf"(?:{_VARIANT_NOUNS})\b"
-    r"(?![\s-]+(?:analys|test|screen|call|detect|profil|sequenc|panels?\b|"
+    r"(?![\s-]+(?:analys|test|screen|call|detection\b|profil|sequenc|panels?\b|"
     r"assays?\b|rates?\b|burden|load|signature|frequenc|spectr|pattern|status|"
     r"search))"
     r"|(?<!non-)\bsomatically\s+(?:acquired|arising|derived|mutated)\b"
@@ -360,23 +361,46 @@ _ABSENT_FROM_NORMAL_RE = re.compile(
     r"(?![\s-]+(?:test|analys|sequenc|DNA|samples?|variants?|mutations?|carriers?))",
     re.IGNORECASE,
 )
-# A negation, hedge, question or stated aim anywhere in a sentence (once the
-# absences above are set aside) withholds every somatic phrase in it: "There
-# was no evidence to suggest that the variant was somatic", "The variant was
-# not detected upon extensive sequencing of tumour tissue", "may be somatic",
-# "To confirm the somatic origin, ...", "We searched for somatic mutations".
-_UNCERTAINTY_RE = re.compile(
+# A negation, hedge or question (once the absences above are set aside)
+# withholds the somatic phrases of its own clause: "There was no evidence to
+# suggest that the variant was somatic", "The somatic mutation was
+# undetectable in the tumour", "may be somatic". In another clause it withholds
+# them only when that clause is about the origin or refers back to the
+# statement ("but no matched normal was available", "however, this could not
+# be confirmed"), not when it is about something else ("; no additional
+# variants were identified", ", with no evidence of metastasis").
+_DOUBT_RE = re.compile(
     r"\b(?:no|not|nor|neither|never|none|nothing|without|absent|absence|lack\w*|"
     r"undetect\w*|exclud\w*|unlikely|cannot|unable|fail\w*|rather\s+than|instead\s+of|"
     r"ruled\s+out|may|might|could|possibl[ey]|possibility|potential(?:ly)?|"
     r"suspect\w*|suggest\w*|whether|if|unclear|unknown|uncertain|undetermined|"
-    r"question\w*|hypothes\w*|speculat\w*|putative(?:ly)?|consistent\s+with|"
-    r"aim(?:s|ed)?|sought)\b"
+    r"question\w*|hypothes\w*|speculat\w*|putative(?:ly)?|consistent\s+with)\b"
+    r"|n't\b|(?<![\w-])negative\b|\?",
+    re.IGNORECASE,
+)
+# A stated aim is not a finding. It withholds the somatic phrases that follow
+# it in its clause ("To confirm the somatic origin, ...", "We searched for
+# somatic mutations"), not one stated before it ("This somatic mutation was
+# validated to confirm pathogenicity").
+_AIM_RE = re.compile(
+    r"\b(?:aim(?:s|ed)?|sought)\b"
     r"|\bto\s+(?:test|investigate|assess|examine|explore|evaluate|determine|"
     r"establish|clarify|confirm|verify|check|distinguish|identify|detect|search|"
     r"screen|look)\b"
-    r"|\b(?:search|screen|look)(?:ed|ing|s)?\s+for\b"
-    r"|n't\b|(?<![\w-])negative\b|\?",
+    r"|\b(?:search|screen|look)(?:ed|ing|s)?\s+for\b",
+    re.IGNORECASE,
+)
+# Where one statement ends and another begins inside a sentence.
+_STATEMENT_SPLIT_RE = re.compile(
+    r";+|,?\s+(?i:but|whereas|while|however|although)\s+|,\s+(?=(?i:with|without)\b)"
+)
+# Words that make another clause's doubt a doubt about this variant's origin:
+# the comparison material, the origin itself, its confirmation, or a reference
+# back to the statement.
+_ORIGIN_OR_BACK_REFERENCE_RE = re.compile(
+    r"\b(?:normal|germ[\s-]?line|constitutional|matched|blood|saliva|"
+    r"leu[ck]ocytes?|somatic\w*|origin|tumou?rs?|confirm\w*|validat\w*|verif\w*|"
+    r"sequenc\w*|test\w*|this|that|these|those|it|its|which)\b",
     re.IGNORECASE,
 )
 # Qualifiers of a variant's pathogenicity, not its origin ("somatic variant of
@@ -487,6 +511,33 @@ def _with_lead_in(text: str, match: re.Match[str]) -> str:
     return " ".join(re.findall(r"\S+", text[: match.start()])[-3:] + [match.group(0)])
 
 
+def _withheld(text: str, start: int) -> bool:
+    """Whether a doubt or a stated aim withholds the phrase at ``start``.
+
+    A doubt in the phrase's own statement always does, and so does an aim that
+    comes before the phrase there. A doubt in another statement of the sentence
+    does only when that statement concerns the origin or refers back."""
+    spans: list[tuple[int, int]] = []
+    begin = 0
+    for split in _STATEMENT_SPLIT_RE.finditer(text):
+        spans.append((begin, split.start()))
+        begin = split.end()
+    spans.append((begin, len(text)))
+    own = max((span for span in spans if span[0] <= start), default=spans[0])
+    for span in spans:
+        statement = text[span[0] : span[1]]
+        if span == own:
+            if _DOUBT_RE.search(statement) or any(
+                span[0] + aim.start() < start for aim in _AIM_RE.finditer(statement)
+            ):
+                return True
+        elif _DOUBT_RE.search(statement) and _ORIGIN_OR_BACK_REFERENCE_RE.search(
+            statement
+        ):
+            return True
+    return False
+
+
 def _somatic_phrases(
     sentence: str, masked: str, absences: list[str], gene: Optional[str]
 ) -> list[str]:
@@ -497,21 +548,23 @@ def _somatic_phrases(
     the sentence. With the observation's ``gene`` known, a sentence that names
     only other genes asserts nothing about this variant, and neither does a
     phrase whose own words name another gene ("a somatic TP53 mutation")."""
-    qualifiers = (m.span() for m in _PATHOGENICITY_QUALIFIER_RE.finditer(masked))
-    if (
-        _NOT_THIS_OBSERVATION_RE.search(sentence)
-        or _UNCERTAINTY_RE.search(_blank(masked, qualifiers))
-        or _about_another_gene(sentence, gene)
-    ):
+    if _NOT_THIS_OBSERVATION_RE.search(sentence) or _about_another_gene(sentence, gene):
         return []
+    qualifiers = (m.span() for m in _PATHOGENICITY_QUALIFIER_RE.finditer(masked))
+    judged = _blank(masked, qualifiers)
     found = [
         m.group(0)
         for pattern in (_EXPLICIT_SOMATIC_RE, _TUMOUR_RESTRICTED_RE)
         for m in pattern.finditer(masked)
-        if not _about_another_gene(_with_lead_in(masked, m), gene)
+        if not _withheld(judged, m.start())
+        and not _about_another_gene(_with_lead_in(masked, m), gene)
     ]
     if absences and _OBSERVATION_CUE_RE.search(masked):
-        tumour = [m.group(0) for m in _TUMOUR_SPECIMEN_RE.finditer(masked)]
+        tumour = [
+            m.group(0)
+            for m in _TUMOUR_SPECIMEN_RE.finditer(masked)
+            if not _withheld(judged, m.start())
+        ]
         if tumour:
             found += tumour + absences
     return found
@@ -524,9 +577,9 @@ def classify_observation(
 
     ``somatic`` needs at least one sentence that states the variant is somatic,
     or that it was found in tumour material and not in the same patient's
-    matched normal or germline sample, with no negation, hedge or question
-    anywhere in that sentence; and no non-negated germline signal in the
-    evidence. Both present is ``ambiguous``; a germline signal alone is
+    matched normal or germline sample, and that no negation, hedge, question
+    or stated aim withholds (``_withheld``); and no non-negated germline signal
+    in the evidence. Both present is ``ambiguous``; a germline signal alone is
     ``germline``; neither is ``unknown``. ``gene``, the observation's gene
     symbol, keeps statements about other genes' variants from counting. The
     matched phrases are returned for the audit record.

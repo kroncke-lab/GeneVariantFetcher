@@ -178,6 +178,17 @@ def test_apply_paper_context_pulls_abstract_from_source_dir(tmp_path):
         "somatic mutation in the tumour specimen",
         "Table 4. Somatic mutations identified in tumour samples",
         "The somatic BRCA2 mutation c.5946delT was found in the tumour.",
+        # "detected" reports a finding; only "detection" names a method.
+        "Somatic mutations detected in the tumour samples.",
+        "A somatic mutation detected in two tumour samples was confirmed by "
+        "sequencing.",
+        # A doubt about something else, or an aim stated after the finding,
+        # does not withhold it.
+        "We detected a somatic mutation in the tumour; no additional variants "
+        "were identified.",
+        "The somatic mutation was detected in tumour tissue, with no evidence of "
+        "metastasis.",
+        "This somatic mutation was validated to confirm pathogenicity.",
         # A pathogenicity qualifier does not hedge the origin.
         "The tumour carried a potentially deleterious somatic variant of unknown "
         "significance.",
@@ -252,9 +263,14 @@ def test_absence_from_population_controls_or_relatives_is_not_somatic(text):
         # A stated aim is not a finding.
         "To confirm the somatic origin of the variant, tumour DNA was sequenced.",
         "We searched for somatic mutations in the p.K897T tumours.",
+        "Sanger sequencing was used to confirm the somatic mutation.",
+        # A doubt in another statement that refers back or concerns the origin.
+        "The variant was somatic; however, this could not be confirmed.",
+        "A somatic mutation was found in the tumour, although germline DNA was "
+        "not tested.",
     ],
 )
-def test_negation_or_hedge_anywhere_in_the_sentence_withholds_somatic(text):
+def test_a_doubt_or_aim_about_the_origin_withholds_somatic(text):
     assert classify_observation([text]).label == UNKNOWN
 
 
@@ -273,6 +289,7 @@ def test_negation_or_hedge_anywhere_in_the_sentence_withholds_somatic(text):
         "Fibroblasts are somatic cells.",
         "The c.123A>G change is a non-somatic mutation.",
         "Somatic mutation analysis was performed on tumour DNA.",
+        "Somatic mutation detection was performed on tumour DNA.",
     ],
 )
 def test_tumour_detection_alone_or_external_report_is_not_somatic(text):

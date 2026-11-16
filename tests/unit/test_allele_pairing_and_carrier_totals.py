@@ -177,3 +177,75 @@ def test_vertical_cell_with_other_words_gives_only_its_first_change(extractor):
     assert _vertical_alleles(extractor, "BRCA1", "300T>G", "Cys61Gly, founder") == [
         (None, None, "Cys61Gly")
     ]
+
+
+def test_vertical_equivalent_spellings_are_one_record(extractor):
+    """KCNQ1 PMID 34531279 writes each change twice in one cell."""
+    assert _vertical_alleles(extractor, "KCNQ1", "p.Arg366Trp , R366W") == [
+        (None, None, "p.Arg366Trp")
+    ]
+    assert _vertical_alleles(extractor, "KCNH2", "p.Ser428fs, S428fs") == [
+        (None, None, "p.Ser428fs")
+    ]
+
+
+def test_vertical_legacy_label_is_not_also_read_as_a_protein(extractor):
+    """BRCA1 PMID 12677558 lists three founder mutations in one cell.
+
+    ``4158delA`` is a nucleotide deletion: it is neither the protein deletion
+    ``A4158del`` nor the nucleotide change of the cell's first entry.
+    """
+    assert _vertical_alleles(extractor, "BRCA1", "T300G, 4158delA, 5382insC") == [
+        (None, "4158delA", None),
+        (None, "5382insC", None),
+        (None, None, "T300G"),
+    ]
+    # After the record's coding change, the same shape is its protein change.
+    assert _vertical_alleles(extractor, "BRCA1", "c.981_982del", "C328DEL") == [
+        ("c.981_982del", None, "C328DEL")
+    ]
+
+
+def test_numeric_tail_is_not_read_from_an_excluded_count_column(extractor):
+    assert _markdown_counts(
+        extractor,
+        "KCNH2",
+        ["Variant", "Carriers in literature"],
+        ["p.Ala561Val", "25"],
+    ) == [(None, None, None)]
+
+
+def test_case_columns_beside_family_cohorts_stay_in_the_carrier_total(extractor):
+    """BRCA1 PMID 23372765: one column per cohort, families and cases alike."""
+    assert _markdown_counts(
+        extractor,
+        "BRCA1",
+        [
+            "Nucleotide change",
+            "Protein change",
+            "BC families (n = 741)",
+            "OC families (n = 16)",
+            "Unselected ovarian cases (n = 245)",
+            "Controls (n = 466)",
+        ],
+        ["c.556C>T", "p.(Arg186*)", "-", "-", "1", "-"],
+        ["c.47T>C", "p.(Met16Thr)", "1", "-", "-", "-"],
+    ) == [(1, 1, None), (1, None, None)]
+
+
+def test_count_cell_of_several_numbers_is_not_one_carrier(extractor):
+    """BRCA2 PMID 19476645: "1/2/12" is cases / all found / tested."""
+    assert _markdown_counts(
+        extractor,
+        "BRCA2",
+        [
+            "Exon/Intron",
+            "Nucleotide change",
+            "Amino Acid change",
+            "# found in prostate cases/total found/# with valid results",
+            "Pedigree segregation",
+            "Literature observing same variant in other prostate cancer cases",
+        ],
+        ["10", "1093A>C", "N289H", "2/3/123", "9434307", "11,19,21,22"],
+        ["10", "1342A>C", "N372H", "5/6/123", "9990205", "11,19,21,22"],
+    ) == [(None, None, None), (None, None, None)]

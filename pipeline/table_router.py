@@ -52,6 +52,7 @@ from utils.legacy_notation import (
     normalize_legacy_notation,
 )
 from utils.source_text import normalize_header_text, normalize_notation_token
+from utils.variant_normalizer import AA_MAP_REVERSE
 
 logger = logging.getLogger(__name__)
 
@@ -2060,6 +2061,107 @@ def _changes_of_kind(cell_parts: Sequence[CellPart], kind: int) -> List[Any]:
     return [part[kind] for part in cell_parts if part[kind] or not part[1 - kind]]
 
 
+_SUBSTITUTION_CHANGE_RE = re.compile(r"^(?:c\.)?\d+([ACGT]>[ACGT])$", re.IGNORECASE)
+_INDEL_CHANGE_RE = re.compile(
+    r"^(?:c\.)?(\d+)(?:_(\d+))?(del|ins|dup)([ACGT]+|\d+)?$", re.IGNORECASE
+)
+_THREE_LETTER_RESIDUE_RE = re.compile(
+    "|".join(sorted(AA_MAP_REVERSE, key=len, reverse=True)), re.IGNORECASE
+)
+
+
+def _identity_text(identity: Dict[str, Any]) -> str:
+    text = identity.get("cdna") or identity.get("legacy") or ""
+    return re.sub(r"^c\.", "", re.sub(r"\s+", "", text), flags=re.IGNORECASE).lower()
+
+
+def _writes_coding_prefix(identity: Dict[str, Any]) -> bool:
+    return bool(identity.get("cdna")) and not identity.get("coding_prefix_assumed")
+
+
+def _same_written_change(first: Dict[str, Any], second: Dict[str, Any]) -> bool:
+    """Whether two parts of a cell write one change at one position.
+
+    "c.4712del" and "c.4712delT" differ only in spelling out the bases,
+    "c.1535_1536insATGA" and "1535_1536insATGA" only in the prefix, and
+    "c.66dup", "c.66dupA" and "c.66_67insA" only in how they name one base
+    added after position 66.
+    """
+    short, long = sorted((_identity_text(first), _identity_text(second)), key=len)
+    if not short:
+        return False
+    if long.startswith(short) and re.fullmatch(r"[acgt]*", long[len(short) :]):
+        return True
+    added = [_INDEL_CHANGE_RE.match(text) for text in (short, long)]
+    if not all(match and match.group(3).lower() != "del" for match in added):
+        return False
+    bases = {match.group(4).upper() for match in added if match.group(4)}
+    return added[0].group(1) == added[1].group(1) and len(bases) <= 1
+
+
+def _change_signature(identity: Dict[str, Any]) -> Optional[Tuple[str, Any]]:
+    """What a change does apart from where: the bases substituted, the number
+    deleted, the bases inserted. ``None`` when the notation does not say.
+
+    "c.4065_4068del" and "4184delTCAA" both delete four bases; a duplicated
+    base is that base inserted ("c.5266dupC", "5382insC").
+    """
+    text = _identity_text(identity)
+    substitution = _SUBSTITUTION_CHANGE_RE.match(text)
+    if substitution:
+        return ("substitution", substitution.group(1).upper())
+    indel = _INDEL_CHANGE_RE.match(text)
+    if not indel:
+        return None
+    start, end, kind, what = indel.groups()
+    if kind.lower() != "del":
+        return ("insertion", what.upper()) if what and not what.isdigit() else None
+    if what:
+        return ("deletion", int(what) if what.isdigit() else len(what))
+    return ("deletion", int(end) - int(start) + 1 if end else 1)
+
+
+def _protein_spelling_key(protein: str) -> str:
+    """One key for "p.Arg366Trp", "p.(Arg366Trp)" and "R366W"."""
+    body = re.sub(r"^p\.", "", protein.strip(), flags=re.IGNORECASE).strip("()")
+    body = _THREE_LETTER_RESIDUE_RE.sub(
+        lambda match: AA_MAP_REVERSE[match.group(0).title()], body
+    )
+    return re.sub(r"(?<=\d)X$", "*", body.upper())
+
+
+def _written_once(cdna_parts: List[Any], protein_parts: List[Any]) -> Tuple[List, List]:
+    """Drop a part that repeats a change an earlier part of its cell wrote.
+
+    A cell may write one change twice (with and without its bases, with and
+    without ``c.``, as "p.Arg366Trp" and "R366W"); it is still one allele. The
+    spelling that writes ``c.`` is the one kept. Placeholders stay.
+    """
+    cdnas: List[Any] = []
+    for cdna in cdna_parts:
+        twin = next(
+            (
+                idx
+                for idx, kept in enumerate(cdnas)
+                if cdna and kept and _same_written_change(kept, cdna)
+            ),
+            None,
+        )
+        if twin is None:
+            cdnas.append(cdna)
+        elif _writes_coding_prefix(cdna) and not _writes_coding_prefix(cdnas[twin]):
+            cdnas[twin] = cdna
+    proteins: List[Any] = []
+    for protein in protein_parts:
+        if protein and any(
+            kept and _protein_spelling_key(kept) == _protein_spelling_key(protein)
+            for kept in proteins
+        ):
+            continue
+        proteins.append(protein)
+    return cdnas, proteins
+
+
 def _listed_in_another_order(
     cdna_parts: Sequence[Optional[Dict[str, Any]]],
     protein_parts: Sequence[Optional[str]],
@@ -2088,22 +2190,36 @@ def _pair_row_alleles(
     allele. ``codon_protein`` is the protein change `_implausible_cdna_reason`
     compares the coding-DNA change with, ``None`` when the row offers none.
 
-    Cells listing as many changes as each other pair by position, as parallel
-    cells do; a part that reads as neither notation holds its position only
-    while that keeps the two cells the same length. Otherwise a coding-DNA
-    change pairs only with the protein change at its codon, and every other
-    change stands alone: copying one side onto several alleles would give a
-    protein change a coding-DNA change that is not its own and count that
-    change more than once. Position also yields to codon agreement when a
-    positional pair disagrees and one of its changes agrees with another change
-    in the row (the same alleles listed in a different order).
+    A change a cell writes twice is one change (`_written_once`). Cells then
+    listing as many changes as each other pair by position, as parallel cells
+    do; a part that reads as neither notation holds its position only while
+    that keeps the two cells the same length. Position yields to codon
+    agreement when a positional pair disagrees and one of its changes agrees
+    with another change in the row (the same alleles in a different order).
 
-    A coding-DNA change left alone while a protein change of the row is left
-    alone too is compared with that protein: its number is at the codon of no
-    protein change the row could pair it with.
+    Otherwise the cells do not say which change belongs to which, and nothing
+    is copied onto several alleles:
+
+    * a coding-DNA change pairs with the protein change at its codon (an
+      insertion or deletion can leave that codon's residue as it was, so its
+      protein change may also be named at the next residue);
+    * a change not written with ``c.`` that does what a ``c.`` change of the
+      cell or a paired change does (the same bases substituted, as many
+      deleted, the same inserted) is that allele under another numbering
+      ("c.1465G>T, 1584G>T"; "c.3450delT, 3569delT") and is no allele of its
+      own; nor is a bare number in a cell that writes ``c.`` on another
+      change, since the cell marks its coding positions itself;
+    * one remaining change whose codon its notation does not fix (an
+      insertion, a deletion, a legacy label) and one remaining protein change
+      are the same allele;
+    * every other change stands alone, and a coding-DNA change left alone
+      while a protein change is left alone too is compared with that protein:
+      its number is at the codon of no protein change the row could pair it
+      with.
     """
-    cdna_parts = _changes_of_kind(cdna_cell, 0)
-    protein_parts = _changes_of_kind(protein_cell, 1)
+    cdna_parts, protein_parts = _written_once(
+        _changes_of_kind(cdna_cell, 0), _changes_of_kind(protein_cell, 1)
+    )
     if len(cdna_parts) != len(protein_parts):
         cdna_parts = [cdna for cdna in cdna_parts if cdna]
         protein_parts = [protein for protein in protein_parts if protein]
@@ -2119,52 +2235,93 @@ def _pair_row_alleles(
     protein_for: Dict[int, int] = {}
     for cdna_idx, cdna in enumerate(cdna_parts):
         codon = _cdna_codon(cdna)
+        codons = (
+            ()
+            if codon is None
+            else (codon,)
+            if _SUBSTITUTION_CHANGE_RE.match(_identity_text(cdna))
+            else (codon, codon + 1)
+        )
         protein_idx = next(
             (
                 idx
                 for idx, residue in enumerate(residues)
-                if codon is not None
-                and residue == codon
-                and idx not in protein_for.values()
+                if residue in codons and idx not in protein_for.values()
             ),
             None,
         )
         if protein_idx is not None:
             protein_for[cdna_idx] = protein_idx
+
+    named = [
+        _change_signature(cdna)
+        for idx, cdna in enumerate(cdna_parts)
+        if cdna and (idx in protein_for or _writes_coding_prefix(cdna))
+    ]
+    cell_writes_prefix = any(
+        cdna and _writes_coding_prefix(cdna) for cdna in cdna_parts
+    )
+    alone = [
+        idx
+        for idx, cdna in enumerate(cdna_parts)
+        if cdna
+        and idx not in protein_for
+        and (
+            _writes_coding_prefix(cdna)
+            or not (
+                (cell_writes_prefix and cdna.get("cdna"))
+                or (
+                    _change_signature(cdna) is not None
+                    and _change_signature(cdna) in named
+                )
+            )
+        )
+    ]
     unpaired_proteins = [
-        protein
+        idx
         for idx, protein in enumerate(protein_parts)
         if protein and idx not in protein_for.values()
     ]
+    codon_unfixed = [
+        idx
+        for idx in alone
+        if not _SUBSTITUTION_CHANGE_RE.match(_identity_text(cdna_parts[idx]))
+    ]
+    if len(alone) == len(codon_unfixed) == len(unpaired_proteins) == 1:
+        protein_for[alone.pop()] = unpaired_proteins.pop()
+
     unpaired_at_a_residue = next(
-        (
-            protein
-            for protein in unpaired_proteins
-            if _protein_residue(protein) is not None
-        ),
+        (protein_parts[idx] for idx in unpaired_proteins if residues[idx] is not None),
         None,
     )
     alleles: List[Tuple[Optional[Dict[str, Any]], Optional[str], Optional[str]]] = []
     for idx, cdna in enumerate(cdna_parts):
-        if not cdna:
-            continue
         if idx in protein_for:
             protein = protein_parts[protein_for[idx]]
             alleles.append((cdna, protein, protein))
-        else:
+        elif idx in alone:
             alleles.append((cdna, None, unpaired_at_a_residue))
-    alleles.extend((None, protein, None) for protein in unpaired_proteins)
+    alleles.extend((None, protein_parts[idx], None) for idx in unpaired_proteins)
     return alleles
 
 
 def _routed_cell_parts(
     value: Optional[str], gene_symbol: Optional[str]
 ) -> List[CellPart]:
-    """Read each comma/semicolon part of a routed cell as one `CellPart`."""
+    """Read each comma/semicolon part of a routed cell as one `CellPart`.
+
+    A part is read as a protein change beside its coding-DNA change only when
+    it holds more than one word ("c.5266dupC (p.Gln1756Profs)"): a lone
+    coding-DNA or legacy label is not also a protein change.
+    """
     parts: List[CellPart] = []
     for part in _split_variant_cell(value):
         identity = next(iter(_normalize_cdna_identities(part, gene_symbol)), None)
-        protein = next(iter(_normalize_protein_values(part)), None)
+        protein = (
+            next(iter(_normalize_protein_values(part)), None)
+            if not identity or re.search(r"[\s(]", part)
+            else None
+        )
         parts.append((identity, protein))
     return parts
 
@@ -3292,8 +3449,13 @@ def parse_routed_table(
     pheno_idx = mapping.get("phenotype")
     # The columns describing the carrier's own phenotype are chosen from the
     # headers by the rule the Markdown parser uses; the mapped phenotype column
-    # only keeps its cells out of the off-target gene guard below.
-    phenotype_indices = row_phenotype_columns(table.header_cells)
+    # only keeps its cells out of the off-target gene guard below. A column
+    # mapped to the variant, the gene or a count is read as that, never as the
+    # phenotype.
+    phenotype_indices = row_phenotype_columns(
+        table.header_cells,
+        taken=[idx for field, idx in mapping.items() if field != "phenotype"],
+    )
     clin_idx = mapping.get("clinical_significance")
     # Retain explicitly labelled alternative count columns (for example
     # training/final or two registry views) as source cells. They are not

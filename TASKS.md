@@ -74,6 +74,24 @@ the fixes landed 2026-11-16.
       written with a space ("AKT 1 E17K") is not excluded by the gene scope.
 - [ ] BRCA1 16455195-style cells ("E (1)", "F 4 (2)") are not parsed as
       counts; the row gets one carrier from the one-carrier-per-row rule.
+- [ ] Count cells that print several numbers ("1/2/12" cases / total found /
+      tested in BRCA2 19476645; "23/75") are not parsed; the row now abstains
+      on carriers instead of taking 1 (86 Markdown rows in 7 BRCA papers).
+      Parse the labelled parts when the header names them.
+- [ ] Somatic check: when two observations of one variant in one paper carry
+      identical counts, neither reads the count records, so a tumour-only one
+      stays unlabelled. Store the penetrance row id on each count fact at
+      insert and attach evidence by that id.
+- [ ] Pedigree legend entries that differ only after the shape word
+      ("half-filled square (upper half)" versus "(lower half)") collapse to one
+      symbol, so an exact match stays uncertain. Prefer an exact normalized
+      symbol match before reducing the description (lane is off by default).
+- [ ] Phenotype columns named for a condition ("Clinical lipoatrophy", LMNA
+      22938045, 13 patients) or headed only "Events" (MYBPC3 35004917) are not
+      read. A safe rule needs the run's disease phrase, not the header alone.
+- [ ] Vertical parser: BRCA1 21735045 emits nine cDNAs from a primer table
+      (null counts) and BRCA1 12677558 reads the legacy name "T300G" as a
+      protein change; confirm against the papers.
 - [ ] Expose `pipeline/steps.py::_resolve_corpus_dir` as a public helper with a
       quiet mode; the parked final check calls it per paper and warns each time
       the corpus is unreachable.
@@ -127,7 +145,16 @@ the fixes landed 2026-11-16.
       batch import that a later batch repairs stays a warning;
       (19) re-gating alone cannot turn figure promotion on for an existing
       database (Step 3.45 must be replayed), and the trust rule prefix stays
-      tg8 (bump it if tg8 hashes are stored in databases you keep).
+      tg8 (bump it if tg8 hashes are stored in databases you keep);
+      (20) a measurement beside "asymptomatic" reads null whatever its value
+      ("QTc 400 ms, asymptomatic" as well as "QTc 520 ms, asymptomatic"), and
+      a denial beside a negative in one clause ("No syncope - asymptomatic")
+      reads null: part of decision (1);
+      (21) any cancer in a "Personal history of cancer" column counts as
+      affected for the carrier ("Yes (colorectal)" in a BRCA1 carrier);
+      (22) the somatic label abstains when a doubt sits in the same statement
+      or in one about the origin, and when an aim precedes the phrase ("We
+      sought somatic mutations and identified ..." stays unlabelled).
 
 ## Recall/precision plan from the GCF brief — 2026-10-17
 

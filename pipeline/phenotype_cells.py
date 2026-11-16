@@ -69,10 +69,15 @@ _UNAFFECTED_STATEMENT_RE = re.compile(
     r"|\bG\s*\+\s*/?\s*P\s*[-−–](?![\w+])",
     re.IGNORECASE,
 )
-# A negator in front of a negative statement ("Not phenotype-negative", "no
-# longer asymptomatic", "not truly unaffected") leaves the status open.
+# A negator anywhere in front of a negative statement in the same clause ("Not
+# phenotype-negative", "no longer asymptomatic", "Not considered to be
+# phenotype-negative", "No evidence of being unaffected") leaves the status
+# open: how far the denial reaches cannot be read reliably. "No." before a
+# number is an ordinal.
 _NEGATOR_BEFORE_RE = re.compile(
-    r"\b(?:not|never|nor|no\s+longer|isn['’]?t|wasn['’]?t)\s+(?:\w+\s+)?$",
+    r"\b(?:not|never|nor|neither|no(?!\.\s*\d)|none|without|cannot|unlikely|"
+    r"doubt\w*|den(?:y|ies|ied)|exclud\w+|ruled?\s+out|lack\w*|absence|"
+    r"fail\w*)\b|n['’]t\b",
     re.IGNORECASE,
 )
 # Uncertainty about the status a cell states ("Unaffected?", "Probably
@@ -89,14 +94,22 @@ _HEDGE_RE = re.compile(
     re.IGNORECASE,
 )
 # An unaffected label is a clinical finding: one written beside an unknown, or
-# beside a note that the carrier was never examined ("Unaffected (not
-# examined)", "Unaffected (unknown)", "Asymptomatic (status uncertain)"), does
-# not establish one.
+# beside a note that the carrier was not or never examined or that the status
+# was not established ("Unaffected (not examined)", "Unaffected (never
+# examined)", "Unaffected (status not established)", "Unaffected (unknown)",
+# "Asymptomatic (status uncertain)", "Unaffected (no clinical data)"), does not
+# establish one.
 _UNEXAMINED_RE = re.compile(
     r"\b(?:unknown|uncertain|unclear|undetermined|unexamined|unevaluated|"
-    r"not\s+(?:(?:yet|clinically|fully|formally)\s+)?(?:examined|evaluated|"
-    r"assessed|investigated|studied|phenotyped|tested|determined|known|"
-    r"available|done|recorded|reported|specified))\b",
+    r"unestablished|unverified|undocumented|unassessed|untested|unscreened|"
+    r"(?:not|never)\s+(?:(?:yet|clinically|fully|formally|been|being)\s+)*"
+    r"(?:examined|evaluated|assessed|investigated|studied|phenotyped|tested|"
+    r"screened|seen|determined|established|verified|documented|ascertained|"
+    r"known|clear|available|done|recorded|reported|specified)|"
+    r"(?:status|phenotype|diagnosis)\s+(?:(?:is|was|has|had|been)\s+)*"
+    r"(?:not|never)|"
+    r"no\s+(?:clinical\s+)?(?:data|information|records?|examination|"
+    r"evaluation|assessment|follow[\s-]?up)|declined|refused|awaiting|pending)\b",
     re.IGNORECASE,
 )
 # "No symptoms", "No clinical phenotype", "No disease" state a status only as
@@ -151,7 +164,8 @@ _STATUS_HEADER_RE = re.compile(
 # Header words that name this carrier's phenotype: the phenotype, a diagnosis,
 # symptoms, the presentation or manifestations, the clinical features,
 # findings or signs, the carrier's own clinical or cancer history ("Clinical
-# history: Breast, Ovarian") or cardiac events ("Clinical events: Syncope").
+# history: Breast, Ovarian"; a "Medical history" lists other conditions and is
+# not read) or cardiac events ("Clinical events: Syncope").
 # A bare "clinical" does not ("Clinical course", "Clinical data", "Clinically
 # relevant", "Clinical significance"), and neither does an assessed test's
 # findings ("ECG findings"). A converter glues a superscript footnote letter
@@ -162,7 +176,7 @@ _PHENOTYPE_NAME_RE = re.compile(
     r"phenotyp|diagnos(?:is|es|ed)|symptom|presentation|manifestation"
     r"|\bclinical(?:ly)?\s+(?:features?|findings?|signs?|characteristics?|"
     rf"picture){_NAME_END}"
-    r"|\b(?:clinical|medical|personal|cancer|tumou?r|disease)\s+"
+    r"|\b(?:clinical|personal|cancer|tumou?r|disease)\s+"
     rf"histor(?:y|ies){_NAME_END}"
     r"|\b(?:clinical|cardiac|cardiovascular|arrhythmi\w*|syncopal)\s+"
     rf"events?{_NAME_END}",
@@ -180,16 +194,20 @@ _MAX_PHENOTYPE_HEADER_WORDS = 12
 # variant classification, the database it comes from ("Clinically relevant
 # (BIC)", "Clinical class (ACMG)", "Clinical designation") or a prediction,
 # testing criteria ("Clinical criteria: HBOC"), a prenatal or preimplantation
-# diagnosis (a test of the pregnancy), the family, the kindred, a spouse,
-# parents or other relatives.
+# diagnosis (a test of the pregnancy), what other reports or the literature
+# describe for the variant ("Other reported phenotypes"), the family, the
+# kindred, a spouse, parents or other relatives.
 _OTHER_SUBJECT_WORDS = (
     r"genetic|molecular|genotyp\w*|importance|relevan(?:ce|t)|interpretation|"
     r"(?:pre|ante)natal\s+diagnos\w+|pre[\s-]?implantation|"
+    r"other\s+reported|previously|literature|published|omim|"
     r"significance|pathogenicity|classif\w*|class|designation|criteri(?:a|on)|"
     r"clinvar|acmg|bic|hgmd|lovd|predict\w*|"
     r"famil(?:y|ies)|relatives?|parents?|parental|mothers?|fathers?|siblings?|"
     r"sisters?|brothers?|sons?|daughters?|child(?:ren)?|offspring|aunts?|"
-    r"uncles?|cousins?|grand\w+|nieces?|nephews?|twins?|kindreds?|spouses?|"
+    r"uncles?|cousins?|grand(?:ma|pa|mothers?|fathers?|parents?|sons?|daughters?|"
+    r"child(?:ren)?|nieces?|nephews?|uncles?|aunts?)|"
+    r"nieces?|nephews?|twins?|kindreds?|spouses?|"
     r"partners?|husbands?|wi(?:fe|ves)|screening"
 )
 _OTHER_SUBJECT_RE = re.compile(rf"\b(?:{_OTHER_SUBJECT_WORDS})\b", re.IGNORECASE)
@@ -203,15 +221,17 @@ _ANOTHER_PERSON_RE = re.compile(
 )
 # What a phenotype-named column reports when it is not the carrier's status:
 # the course, outcome or prognosis, a treatment, an evaluation or test, the
+# method of diagnosis ("Methods of diagnosis: Sanger sequencing"), the
 # availability of data, or free notes. A history counts only as the carrier's
-# own clinical, medical or cancer history (see ``_PHENOTYPE_NAME_RE``); the
-# family's history is another subject.
+# own clinical or cancer history (see ``_PHENOTYPE_NAME_RE``); the family's
+# history is another subject.
 _NON_PHENOTYPE_ASPECT_RE = re.compile(
     r"\b(?:course|outcomes?|prognosis|follow[\s-]?ups?|evolution|progression|"
     r"response|treat\w*|therap\w*|management|interventions?|surger\w*|"
     r"surgical|medications?|drugs?|devices?|icds?|implant\w*|evaluat\w*|"
     r"examinations?|exams?|assessments?|investigations?|work[\s-]?ups?|"
-    r"tests?|testing|tested|data|available|availability|notes?|comments?|"
+    r"tests?|testing|tested|methods?|techniques?|modalit(?:y|ies)|data|"
+    r"available|availability|notes?|comments?|"
     r"remarks?|references?|sources?|pre[\s-]?symptomatic|adverse)\b",
     re.IGNORECASE,
 )
@@ -334,6 +354,15 @@ _ROLE_NOUN_RE = re.compile(
     r"relatives?|members?|probands?|index|[gm]\+",
     re.IGNORECASE,
 )
+# A variant written where the phenotype should be, as in a row shifted under a
+# spanning "Phenotype" cell ("c.188 C > T", "p.Ala63Val", "R663C"), names no
+# condition. The one-letter protein form needs two digits, so "T2D" stays a
+# condition.
+_VARIANT_NOTATION_RE = re.compile(
+    r"^(?:[cgmnp]\.?|[cgmnp]\.\s*[\dA-Za-z(*?_+-].*|IVS\s*\d+\s*[+-]\s*\d+.*"
+    r"|(?:[A-Z][a-z]{2}|[A-Z])\d{2,5}"
+    r"(?:[A-Z][a-z]{2}|[A-Z*]|fs\S*|del|dup|ins\S*|ter|stop))$"
+)
 # A number, however it is written ("0.99999", "-6.23e-05"), names nothing.
 _NUMBER_RE = re.compile(r"^[-+−]?\d+(?:[.,]\d+)?(?:e[-+−]?\d+)?$", re.IGNORECASE)
 # A clause that reports how the carrier is doing or how they came to be tested,
@@ -397,7 +426,9 @@ _ASIDE_RE = re.compile(r"\(([^)]*)\)|\[([^\]]*)\]")
 # An aside about a relative ("mother unaffected") is not about this carrier.
 _RELATIVE_RE = re.compile(
     r"\b(?:mothers?|fathers?|parents?|sisters?|brothers?|siblings?|sons?|"
-    r"daughters?|child(?:ren)?|offspring|aunts?|uncles?|cousins?|grand\w+|"
+    r"daughters?|child(?:ren)?|offspring|aunts?|uncles?|cousins?|"
+    r"grand(?:ma|pa|mothers?|fathers?|parents?|sons?|daughters?|child(?:ren)?|"
+    r"nieces?|nephews?|uncles?|aunts?)|"
     r"nieces?|nephews?|twins?|relatives?|famil(?:y|ies))\b",
     re.IGNORECASE,
 )
@@ -569,14 +600,23 @@ def is_phenotype_header(header: Optional[str]) -> bool:
     return _is_phenotype_header(header or "")
 
 
-def row_phenotype_columns(headers: Sequence[Optional[str]]) -> list[int]:
+def row_phenotype_columns(
+    headers: Sequence[Optional[str]], taken: Iterable[object] = ()
+) -> list[int]:
     """Indices of the columns that describe this carrier's own phenotype.
 
     Both table parsers pass every one of these cells, and only these, to
-    ``row_phenotype_status``.
+    ``row_phenotype_status``. ``taken`` holds the columns the parser reads as
+    something else (the variant's notation, the gene, a count): whatever its
+    header says, such a column holds that in the rows the parser emits (a
+    "Phenotype" header over rows shifted under a spanning cell, or over a
+    transposed table), so it is never a phenotype column.
     """
+    used = {index for index in taken if isinstance(index, int)}
     return [
-        index for index, header in enumerate(headers) if is_phenotype_header(header)
+        index
+        for index, header in enumerate(headers)
+        if index not in used and is_phenotype_header(header)
     ]
 
 
@@ -590,7 +630,8 @@ def row_phenotype_status(cells: Iterable[tuple[str, str]]) -> Optional[str]:
     an age, and ``None`` when the cells hold only placeholders,
     classifications, genotype, role or relationship labels, a presymptomatic
     label, a course or vital-status word ("Stable", "Deceased"), denied
-    findings, normal findings, the sex, an age, or bare answers ("No", "N", "Neg") under
+    findings, normal findings, a variant's notation, the sex, an age, or bare
+    answers ("No", "N", "Neg") under
     a header that names neither the phenotype nor the diagnosis (a symptom or
     presentation column included), or any bare answer under a header that
     itself states the negative ("Asymptomatic (Y/N)").
@@ -681,6 +722,7 @@ def row_phenotype_status(cells: Iterable[tuple[str, str]]) -> Optional[str]:
                 or _SEX_RE.match(cleaned)
                 or _is_age(cleaned)
                 or _NUMBER_RE.match(cleaned)
+                or _VARIANT_NOTATION_RE.match(cleaned)
                 or _is_role_only(cleaned)
                 or _NOT_A_FINDING_RE.match(cleaned)
                 or _PRESYMPTOMATIC_RE.search(cleaned)

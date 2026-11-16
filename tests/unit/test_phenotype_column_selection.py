@@ -520,3 +520,112 @@ def test_a_prenatal_diagnosis_column_is_a_test_not_the_phenotype():
     assert row_phenotype_status([("Prenatal diagnosis", "Yes")]) is None
     assert not is_phenotype_header("Preimplantation genetic diagnosis")
     assert is_phenotype_header("Prenatal presentation")
+
+
+# --- Denials and qualifications that reach a negative statement ---------------------
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "Not considered to be phenotype-negative",
+        "No evidence of being unaffected",
+        "Cannot be called asymptomatic",
+        "Unaffected (never examined)",
+        "Unaffected (status not established)",
+        "Unaffected (no clinical data)",
+        "Asymptomatic (has never been evaluated)",
+    ],
+)
+def test_a_distant_denial_or_an_unexamined_note_leaves_a_negative_open(cell):
+    assert row_phenotype_status([("Phenotype", cell)]) is None
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "Unaffected",
+        "Clinically not affected",
+        "Asymptomatic, no cardiac events",
+        "Unaffected (no symptoms)",
+        "Asymptomatic (never fainted)",
+    ],
+)
+def test_a_plain_negative_is_still_read(cell):
+    assert row_phenotype_status([("Phenotype", cell)]) == "unaffected"
+
+
+def test_kinship_words_are_matched_whole():
+    assert row_phenotype_status([("Phenotype", "Grandiose delusions")]) == "affected"
+    assert (
+        row_phenotype_status([("Phenotype", "LQTS (grandmother unaffected)")]) is None
+    )
+    assert is_non_phenotype_subject_header("Phenotype of grandparents")
+    assert not is_non_phenotype_subject_header("Symptoms (grand mal)")
+
+
+# --- Columns and cells that hold something other than the phenotype ------------------
+
+
+@pytest.mark.parametrize(
+    ("header", "chosen"),
+    [
+        ("Other reported phenotypes", False),
+        ("Previously reported phenotype", False),
+        ("Phenotype in the literature", False),
+        ("Methods of diagnosis", False),
+        ("Medical history", False),
+        ("Clinical history", True),
+        ("Personal history of cancer", True),
+        ("Reported symptoms", True),
+    ],
+)
+def test_columns_about_other_reports_a_method_or_other_conditions(header, chosen):
+    assert is_phenotype_header(header) is chosen
+
+
+def test_a_column_the_parser_reads_as_something_else_is_never_a_phenotype_column():
+    headers = ["Phenotype", "Variant", "Symptoms"]
+
+    assert row_phenotype_columns(headers) == [0, 2]
+    assert row_phenotype_columns(headers, taken=[0, -1]) == [2]
+
+
+@pytest.mark.parametrize(
+    ("cell", "status"),
+    [
+        ("c.188 C > T", None),
+        ("p.Ala63Val", None),
+        ("p.(Glu23fs)", None),
+        ("R663C", None),
+        ("IVS17-14T>C", None),
+        ("R663C, HCM", "affected"),
+        ("T2D", "affected"),
+        ("LQT2", "affected"),
+    ],
+)
+def test_a_variant_written_in_the_phenotype_cell_names_no_condition(cell, status):
+    assert row_phenotype_status([("Phenotype", cell)]) == status
+
+
+def test_routed_rows_shifted_under_a_spanning_phenotype_cell_stay_unphenotyped():
+    # MYBPC3 PMID 20965760, Table 3: "HCM" spans the rows, so every later row
+    # starts one cell to the left and its variant sits under "Phenotype".
+    text = """Table 3. MYBPC3 variants reported in patients
+
+| Phenotype | Variant | Amino acid substitution | Exon | Reference |
+|---|---|---|---|---|
+| HCM | c.184 G > C | p.Glu62Gln | 2 | [26] |
+| c.188 C > T | p.Ala63Val | 2 | [27,28] |  |
+| c.209A > C | p.Lys70Thr | 2 | [28] |  |
+| c.284 T > C | p.Val95Ala | 3 | [29] |  |
+"""
+    (table,) = enumerate_markdown_tables(text)
+    mapping = _infer_column_mapping_from_headers(table, target_gene="MYBPC3")
+    routed = parse_routed_table(table, mapping, "MYBPC3")
+
+    assert mapping["cdna"] == 0
+    assert [v["cdna_notation"] for v in routed] == ["c.188C>T", "c.209A>C", "c.284T>C"]
+    for variant in routed:
+        assert _counts(variant) == (1, None, None)
+        assert variant["patients"]["phenotype"] is None

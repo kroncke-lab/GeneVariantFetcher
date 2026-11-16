@@ -5556,20 +5556,52 @@ class ExpertExtractor(BaseLLMCaller):
                     # only other counts, as beside "Affected families/patients
                     # (number)", the phenotype-named column is the table's
                     # people count and stays in the carrier total.
-                    phenotype_columns = set(header_multi["affected"]) | set(
+                    #
+                    # A count of families is a carrier count only for columns
+                    # that name carriers themselves ("Affected carriers"):
+                    # beside "BC families (n = 741)" a column of cases is one
+                    # more cohort of the same row, not a part of the families.
+                    def phenotype_columns_beside_a_plain_count(
+                        phenotype_columns: set, people_only: bool
+                    ) -> Optional[List[int]]:
+                        plain = [
+                            idx
+                            for idx in header_multi["count"]
+                            if idx not in phenotype_columns
+                        ]
+                        if phenotype_columns.intersection(
+                            header_multi["count"]
+                        ) and any(
+                            not _is_non_variant_count_header(
+                                normalized_active_headers[idx],
+                                normalized_active_headers,
+                            )
+                            and not (
+                                people_only
+                                and re.search(
+                                    r"famil|kindred|pedigree",
+                                    normalized_active_headers[idx],
+                                )
+                            )
+                            for idx in plain
+                        ):
+                            return plain
+                        return None
+
+                    phenotype_named = set(header_multi["affected"]) | set(
                         header_multi["unaffected"]
                     )
-                    plain_count_columns = [
-                        idx
-                        for idx in header_multi["count"]
-                        if idx not in phenotype_columns
-                    ]
-                    if phenotype_columns.intersection(header_multi["count"]) and any(
-                        not _is_non_variant_count_header(
-                            normalized_active_headers[idx], normalized_active_headers
-                        )
-                        for idx in plain_count_columns
-                    ):
+                    plain_count_columns = phenotype_columns_beside_a_plain_count(
+                        phenotype_named, people_only=True
+                    ) or phenotype_columns_beside_a_plain_count(
+                        {
+                            idx
+                            for idx in phenotype_named
+                            if "carrier" in normalized_active_headers[idx]
+                        },
+                        people_only=False,
+                    )
+                    if plain_count_columns:
                         header_multi["count"] = plain_count_columns
                         header_mapping["count"] = plain_count_columns[-1]
 
@@ -5837,14 +5869,31 @@ class ExpertExtractor(BaseLLMCaller):
                 and cells
             ):
                 tail = cells[-1]
-                if tail.isdigit():
+                tail_idx = len(cells) - 1
+                # Never a column the header rule refused as a carrier count
+                # (a population frequency, a count of earlier reports).
+                if tail.isdigit() and not (
+                    tail_idx < len(normalized_active_headers)
+                    and _is_non_variant_count_header(
+                        normalized_active_headers[tail_idx], normalized_active_headers
+                    )
+                ):
                     patient_count = int(tail)
 
+            # A count cell printing several numbers ("1/2/12": found in cases,
+            # found in all, tested) is a count this parser does not read; its
+            # row is not one carrier.
+            prints_unread_counts = any(
+                re.search(r"\d\s*/\s*\d", value)
+                for key in ("count", "affected", "unaffected")
+                for value in get_cols(key)
+            )
             if (
                 patient_count is None
                 and affected_count is None
                 and unaffected_count is None
                 and row_level_clinical_table
+                and not prints_unread_counts
             ):
                 patient_count = 1
                 inferred_one_carrier = True
@@ -5852,10 +5901,18 @@ class ExpertExtractor(BaseLLMCaller):
                 # the rule the routed-table parser uses: never a variant
                 # classification, a genetic test, the family, a course or
                 # outcome, or a bare age; an age column dating the diagnosis of
-                # a named condition is read as that diagnosis.
+                # a named condition is read as that diagnosis. A column mapped
+                # to the variant, the gene or a count is read as that.
                 phenotype_cells = [
                     (active_headers[idx], cells[idx])
-                    for idx in row_phenotype_columns(active_headers)
+                    for idx in row_phenotype_columns(
+                        active_headers,
+                        taken=[
+                            idx
+                            for field, idx in header_mapping.items()
+                            if field != "row_subject"
+                        ],
+                    )
                     if idx < len(cells)
                 ]
                 phenotype_status = row_phenotype_status(phenotype_cells)
@@ -6216,6 +6273,14 @@ class ExpertExtractor(BaseLLMCaller):
                         else None
                     )
                     protein = self._valid_table_protein(part)
+                    if identity and protein:
+                        # A label that reads both ways ("4158delA", "C328del")
+                        # is the record's nucleotide change until an earlier
+                        # cell has given one, and its protein change after.
+                        if cdna_cell is None:
+                            protein = None
+                        else:
+                            identity = None
                     if identity or protein or allele_placeholder.match(part):
                         parts.append((identity, protein))
                     else:

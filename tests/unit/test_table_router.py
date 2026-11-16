@@ -2307,9 +2307,63 @@ def test_a_lone_cdna_joins_only_the_protein_at_its_codon():
         (None, None, "R190W", 2),
     ]
     # A lone protein is not copied onto a second coding change either.
-    assert _row_alleles("KCNQ1", "569G>A, 1032G>A", "R190Q") == [
+    assert _row_alleles("KCNQ1", "569G>A, 1501C>T", "R190Q") == [
         ("c.569G>A", None, "R190Q", 2),
-        ("c.1032G>A", None, None, 2),
+        ("c.1501C>T", None, None, 2),
+    ]
+
+
+def test_several_names_of_one_variant_are_one_record():
+    """BRCA1 PMID 32566972: HGVS and BIC names of one variant in one cell.
+
+    The row has one protein change and one allele. A repeated spelling, the
+    same change under BIC numbering and a bare number beside a written ``c.``
+    add no record, and no bare number becomes a ``c.`` identity.
+    """
+    one_record = {
+        ("c.1465G>T, 1584G>T", "p.Glu489Ter"): "c.1465G>T",
+        ("c.1535_1536insATGA,1535_1536insATGA", "p.His513Ter"): ("c.1535_1536insATGA"),
+        ("c.4712del, c.4712del", "p.Phe1571Serfs"): "c.4712del",
+        ("c.3450delT, 3569delT", "p.Pro1150fs"): "c.3450delT",
+        ("3015delAT,c.2896_2897del", "p.Ile966Tyrfs*4"): "c.2896_2897del",
+        (
+            "c.5470_5477del, c.5470_5477delATTGGGCA, 5589del8",
+            "p.Ile1824Aspfs*3",
+        ): "c.5470_5477del",
+        ("2566T>C,41244982T>C,2685T>C", "p.Tyr856His"): "c.2566T>C",
+        ("c.66_67insA,c.66dupA, c.66dup", "p.Glu23Argfs"): "c.66_67insA",
+        ("1073insT,c.954dupT", "p.Asn319Ter"): "c.954dupT",
+        ("c.2248_2252del, 2367del", "p.Leu750Valfs"): "c.2248_2252del",
+        # Neither bare number is at codon 1718: the protein stands alone.
+        ("5273G>A, 5272G>A", "p.Trp1718Ter"): None,
+    }
+    for (cdna_cell, protein), cdna in one_record.items():
+        assert _row_alleles("BRCA1", cdna_cell, protein) == [
+            (cdna, None, protein, 2)
+        ], cdna_cell
+
+
+def test_a_different_change_in_the_cell_stays_its_own_allele():
+    # One base added and one base deleted at c.1961 are different changes.
+    assert _row_alleles(
+        "BRCA1", "c.1961dupA, c.1961delA, c.1961_1962insA", "p.Tyr655Valfs*18"
+    ) == [
+        ("c.1961dupA", None, "p.Tyr655Valfs*18", 2),
+        ("c.1961delA", None, None, 2),
+    ]
+    # A legacy label that does something else than the row's ``c.`` change.
+    assert _row_alleles("BRCA1", "c.68_69del, 5382insC", "p.Glu23Valfs") == [
+        ("c.68_69del", None, "p.Glu23Valfs", 2),
+        (None, "5382insC", None, 2),
+    ]
+
+
+def test_two_spellings_of_one_protein_change_are_one_record():
+    assert _row_alleles("KCNQ1", "c.1096C>T", "p.Arg366Trp, R366W") == [
+        ("c.1096C>T", None, "p.Arg366Trp", 2)
+    ]
+    assert _row_alleles("KCNH2", "c.1096C>T", "R366X, p.Arg366*") == [
+        ("c.1096C>T", None, "R366X", 2)
     ]
 
 

@@ -233,7 +233,9 @@ carriers") leaves the carrier total whenever the table prints a plain count of
 the study's own carriers; counts of earlier reports (other cohorts, literature,
 database, BIC/HGMD/LOVD entries) are never this study's carriers, in either
 parser, so a people count such as "Affected families/patients (number)" stays
-the carrier total beside them.
+the carrier total beside them. A count cell that prints several numbers
+("23/75", "1/2/12") gives no carrier count: the row abstains instead of taking
+one carrier.
 
 Row-level phenotype cells are read by one gold-free module,
 `pipeline/phenotype_cells.py`, which both this parser and the table router
@@ -242,9 +244,11 @@ the headers alone, and `row_phenotype_status` reads all of those cells together,
 so one row gets one status in both parsers. The explicit-unaffected header
 vocabulary is shared the same way with the phenotype count guard. A column
 counts only when it names this carrier's own phenotype, diagnosis, symptoms,
-presentation, clinical features or own clinical/cancer history. Not read: a
+presentation, clinical features or own clinical/personal/cancer history, and
+the parser has not mapped it to the variant, the gene or a count. Not read: a
 bare "clinical"; course, outcome, notes, evaluation and test-finding columns
-("ECG findings"); clinical significance or variant-classification columns (BIC,
+("ECG findings"); a "Medical history" of other conditions; what other reports
+describe ("Other reported phenotypes"); the method of diagnosis; clinical significance or variant-classification columns (BIC,
 ClinVar, ACMG, designation); testing criteria; genetic, molecular or prenatal
 tests; columns about relatives, the kindred, a spouse or screening; and columns
 wholly about age or sex. An explicit negative statement ("not affected",
@@ -279,7 +283,9 @@ row's coding-DNA and protein changes once: by position when the cells list
 equally many, otherwise by codon, so a lone cDNA joins only the protein at its
 codon, the other alleles are emitted without it, and a bare number at no listed
 codon is refused. One variant written in both notations in one cell is one
-allele.
+allele, and several names of one change in a cell (HGVS beside legacy BIC
+numbering, the same change written twice, equivalent spellings) are one record,
+so a row never yields more records than it has alleles.
 
 Variant-paper provenance separates origin from corroboration:
 `variant_papers.source_layer` is one primary enum, while
@@ -907,9 +913,13 @@ read only when the row is the variant's sole count observation in the paper.
 `somatic` requires a sentence that states the variant is somatic ("somatic
 mutation", "was somatic", "tumour-specific variant"), or that it was found in
 tumour material and not in the same patient's matched normal or germline
-sample, with no negation, hedge or question anywhere in that sentence, and no
-germline, constitutional, familial, blood/saliva or segregation signal in the
-same evidence. Detection in tumour material or ctDNA alone, tumour-only
+sample. A negation, hedge or question withholds the statement when it sits in
+the same statement, or in another statement of the sentence that concerns the
+origin or refers back ("but no matched normal was available"); a doubt about
+something else ("; no additional variants were identified") does not, and a
+stated aim withholds only what follows it ("To confirm the somatic origin,
+..."). The evidence must also carry no germline, constitutional, familial,
+blood/saliva or segregation signal. Detection in tumour material or ctDNA alone, tumour-only
 testing, absence from population controls ("absent from normal controls"),
 database or literature reports (COSMIC), a statement about another gene's
 variant, "endomyocardial biopsy", a cell line, "tumor necrosis factor" and loss
