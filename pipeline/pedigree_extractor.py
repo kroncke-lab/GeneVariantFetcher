@@ -10,11 +10,13 @@ drawn and printed: each person's symbol, the genotype evidence printed next to
 them, and the figure's own legend. Code then applies the counting rules:
 
 * only a person with their own genotype evidence that shows the variant is a
-  carrier; untested relatives, non-carriers, and obligate carriers count for
-  nothing;
+  carrier; untested relatives, non-carriers, and obligate, inferred or presumed
+  carriers count for nothing, whether a printed label or the legend says so;
 * a carrier is affected or unaffected only when the figure's legend (a key in
-  the image, or the caption) defines that symbol; with no usable legend every
-  status is uncertain, never guessed from fill conventions.
+  the image, or the caption) gives that status to that person's own symbol;
+  with no usable legend, a symbol the legend does not describe, or a legend
+  that describes it two ways, the status is uncertain, never guessed from fill
+  conventions.
 
 The read runs from the figure recovery layer
 (``scripts/extract_figure_variants.py --pedigrees``), behind the
@@ -294,11 +296,90 @@ _WS_RE = re.compile(r"\s+")
 _MAX_TEXT_CHARS = 1000
 #: Words marking a carrier that was inferred rather than genotyped. A legend
 #: marker that also covers such people ("genotyped or obligate carrier") cannot
-#: tell a tested relative from an untested one, so it defines no carrier.
+#: tell a tested relative from an untested one, so it defines no carrier, and a
+#: printed label that says so ("presumed carrier", "not genotyped") is not
+#: genotype evidence.
 _NOT_GENOTYPED_RE = re.compile(
-    r"obligate|inferred|presumed|untested|not tested|ungenotyped|not genotyped",
+    r"obligate|inferred|presumed|assumed|putative|probable|suspected|deduced|"
+    r"un-?tested|not[\s-]*tested|un-?genotyped|not[\s-]*genotyped",
     re.IGNORECASE,
 )
+#: Legend categories that say a person was not shown to carry the variant.
+_NOT_GENOTYPE_POSITIVE_CATEGORIES = frozenset(
+    {"non_carrier", "obligate_carrier", "not_tested"}
+)
+#: Legend categories describing a phenotype, as opposed to genotype or other
+#: annotations; two of them defining one symbol differently leave it uncertain.
+_PHENOTYPE_CATEGORIES = frozenset({"affected", "unaffected", "phenotype_unknown"})
+#: Words naming a pedigree symbol's shape. The words before the first of them
+#: describe how the symbol is filled ("filled", "open", "half-filled", "grey");
+#: markers drawn on it ("with central dot", "with slash") follow it.
+_SHAPE_WORDS = frozenset(
+    {
+        "square",
+        "squares",
+        "circle",
+        "circles",
+        "diamond",
+        "diamonds",
+        "triangle",
+        "triangles",
+        "rhombus",
+        "symbol",
+        "symbols",
+        "shape",
+        "shapes",
+    }
+)
+#: Words that describe nothing about a symbol's fill.
+_FILL_FILLER_WORDS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "of",
+        "in",
+        "with",
+        "male",
+        "males",
+        "female",
+        "females",
+        "individual",
+        "individuals",
+        "person",
+        "persons",
+        "people",
+    }
+)
+_NOT_FILL_WORDS = _SHAPE_WORDS | _FILL_FILLER_WORDS
+#: Words for the same fill, so a legend's "solid symbols" describes a person's
+#: "filled square". Shades ("grey", "shaded", "hatched") stay distinct fills.
+_FILL_SYNONYMS = {
+    "solid": "filled",
+    "black": "filled",
+    "blackened": "filled",
+    "darkened": "filled",
+    "unfilled": "open",
+    "empty": "open",
+    "white": "open",
+    "clear": "open",
+    "hollow": "open",
+    "blank": "open",
+}
+#: Glyphs a legend or transcription may use for a whole symbol.
+_SYMBOL_GLYPHS = {
+    "■": " filled ",
+    "●": " filled ",
+    "▲": " filled ",
+    "◆": " filled ",
+    "□": " open ",
+    "○": " open ",
+    "△": " open ",
+    "◇": " open ",
+}
+_QUESTION_MARK_RE = re.compile(r"\?|question[\s-]*mark", re.IGNORECASE)
 
 
 def _clean_text(value: Any, limit: int = _MAX_TEXT_CHARS) -> Optional[str]:
@@ -375,6 +456,20 @@ def normalize_legend(raw: Any, caption: Optional[str]) -> Dict[str, Any]:
     }
 
 
+def _legend_says_not_genotyped(label_key: str, legend: Dict[str, Any]) -> bool:
+    """Whether the legend defines this printed label as untested, inferred or negative."""
+    return any(
+        _genotype_label_key(entry.get("symbol") or "") == label_key
+        and (
+            entry.get("category") in _NOT_GENOTYPE_POSITIVE_CATEGORIES
+            or _NOT_GENOTYPED_RE.search(
+                f"{entry.get('symbol') or ''} {entry.get('meaning') or ''}"
+            )
+        )
+        for entry in legend.get("entries") or []
+    )
+
+
 def _carrier_call(person: Dict[str, Any], legend: Dict[str, Any]) -> Tuple[bool, str]:
     """Whether this person is genotype-positive, and the reason in plain words."""
     genotype = _token(person.get("genotype"))
@@ -385,8 +480,10 @@ def _carrier_call(person: Dict[str, Any], legend: Dict[str, Any]) -> Tuple[bool,
     if not evidence:
         return False, "no genotype evidence shown for this person"
     key = _genotype_label_key(evidence)
-    if key in NEGATIVE_GENOTYPE_LABELS or "obligate" in key:
+    if key in NEGATIVE_GENOTYPE_LABELS or _NOT_GENOTYPED_RE.search(evidence):
         return False, "genotype evidence is negative, untested or inferred"
+    if _legend_says_not_genotyped(key, legend):
+        return False, "the legend defines this label as untested, inferred or negative"
     if source == "printed_label":
         return True, "printed genotype label"
     if legend["carrier_marker_defined"]:
@@ -394,11 +491,50 @@ def _carrier_call(person: Dict[str, Any], legend: Dict[str, Any]) -> Tuple[bool,
     return False, "genotype marker without a legend definition"
 
 
+def _fill_words(symbol: Any) -> frozenset:
+    """The words describing how a symbol is filled, without its shape or markers.
+
+    "filled square with diagonal line" -> {"filled"}; "half-filled circle" ->
+    {"half", "filled"}; a legend's "Solid symbols" -> {"filled"}. A description
+    that names no shape is read whole ("open", "circle, open" -> {"open"}).
+    """
+    text = _clean_text(symbol, 200) or ""
+    for glyph, words in _SYMBOL_GLYPHS.items():
+        text = text.replace(glyph, words)
+    words = re.findall(r"[a-z0-9]+", _fold(text))
+    shape_at = next(
+        (index for index, word in enumerate(words) if word in _SHAPE_WORDS), None
+    )
+    if shape_at:
+        words = words[:shape_at]
+    return frozenset(
+        _FILL_SYNONYMS.get(word, word) for word in words if word not in _NOT_FILL_WORDS
+    )
+
+
 def _status_call(person: Dict[str, Any], legend: Dict[str, Any]) -> str:
+    """The status the legend gives this person's own symbol, else "uncertain".
+
+    The reported status stands only when the words describing the person's
+    fill equal those of the legend's phenotype entries for exactly that status.
+    A symbol no phenotype entry describes, one that two entries define
+    differently, a status that disagrees with the legend's for the symbol, and
+    a symbol carrying a question mark all stay uncertain.
+    """
     status = _token(person.get("status"))
-    if status in legend["status_categories"]:
-        return status
-    return "uncertain"
+    symbol = person.get("symbol")
+    if status not in legend["status_categories"] or _QUESTION_MARK_RE.search(
+        str(symbol or "")
+    ):
+        return "uncertain"
+    fill = _fill_words(symbol)
+    defined = {
+        entry.get("category")
+        for entry in legend.get("entries") or []
+        if entry.get("category") in _PHENOTYPE_CATEGORIES
+        and _fill_words(entry.get("symbol")) == fill
+    }
+    return status if fill and defined == {status} else "uncertain"
 
 
 def normalize_individuals(

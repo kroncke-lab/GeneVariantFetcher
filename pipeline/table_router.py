@@ -37,8 +37,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from pipeline.phenotype_cells import (
     EXPLICIT_UNAFFECTED_HEADER_KEYS,
-    is_diagnosis_age_header,
-    is_non_phenotype_subject_header,
+    names_genotype_positive_phenotype_negative,
+    row_phenotype_columns,
     row_phenotype_status,
 )
 from utils.gene_metadata import (
@@ -387,6 +387,10 @@ _HEADER_FIELD_KEYWORDS = {
         )
     ),
     "uncertain": ("uncertain", "unknown", "equivocal", "borderline", "ambiguous"),
+    # The mapped phenotype column keeps its cells out of the off-target gene
+    # guard. The cells read as the carrier's phenotype are chosen separately,
+    # by ``phenotype_cells.row_phenotype_columns``, where a bare "clinical"
+    # names no phenotype.
     "phenotype": ("phenotype", "diagnosis", "clinical", "symptom"),
     "clinical_significance": (
         "pathogenic",
@@ -883,6 +887,30 @@ def _is_denominator_header_when_carrier_present(
     return any(token in header for token in _DENOMINATOR_HEADERS_WHEN_CARRIER_PRESENT)
 
 
+# Counts of earlier reports of a variant: other cohorts, the literature and
+# variant databases. "Other reports in Korean patients (number)", "Previously
+# reported" and "BIC entries" count observations made outside this study, never
+# its own carriers. ClinVar and dbSNP are population sources already.
+_EXTERNAL_REPORT_COUNT_TOKENS = (
+    "otherreport",
+    "otherstud",
+    "previousreport",
+    "previouslyreported",
+    "reportedpreviously",
+    "previouslypublished",
+    "literature",
+    "database",
+    "entries",
+    "bicentry",
+    "hgmd",
+    "lovd",
+)
+
+
+def _is_external_report_count_header(header: str) -> bool:
+    return any(token in header for token in _EXTERNAL_REPORT_COUNT_TOKENS)
+
+
 def _is_non_variant_count_header(
     header: str,
     normalized_headers: List[str],
@@ -939,6 +967,7 @@ def _is_non_variant_count_header(
         or "normaliz" in header
         or "normalis" in header
         or _is_population_frequency_header(header)
+        or _is_external_report_count_header(header)
         or _is_denominator_header_when_carrier_present(header, normalized_headers)
         or clinical_measure
     )
@@ -1032,14 +1061,19 @@ def _infer_column_mapping_from_headers(
             if _column_values_look_like_genes(values):
                 mapping["gene"] = idx
 
+        # "G+/P-" keeps only "gp" once normalized, so the signed header is read
+        # from the printed cell.
         if (
             not non_variant_count_header
             and "unaffected" not in mapping
-            and _field_header_match(
-                header,
-                "unaffected",
-                strict_cohort_labels=strict_cohort_labels,
-                has_assay_or_gwas_cue=has_assay_or_gwas_cue,
+            and (
+                _field_header_match(
+                    header,
+                    "unaffected",
+                    strict_cohort_labels=strict_cohort_labels,
+                    has_assay_or_gwas_cue=has_assay_or_gwas_cue,
+                )
+                or names_genotype_positive_phenotype_negative(table.header_cells[idx])
             )
         ):
             mapping["unaffected"] = idx
@@ -1977,8 +2011,8 @@ def _implausible_cdna_reason(
       ``V110I``). A ``c.`` the paper wrote itself is left to the bound: its
       coordinate system is the source's claim, not this parser's guess.
 
-    Pass ``protein`` only when it is this allele's own change (the cells pair
-    one-to-one); with ``None`` only the bound applies.
+    Pass as ``protein`` the change `_pair_row_alleles` names for the
+    comparison; with ``None`` only the bound applies.
     """
     bases = [int(value) for value in _CDNA_BASE_POSITION_RE.findall(cdna)]
     if max_position and bases and max(bases) > max_position:
@@ -1993,6 +2027,146 @@ def _implausible_cdna_reason(
         ):
             return "codon_disagrees_with_protein"
     return None
+
+
+# One comma/semicolon part of a cell read both ways: (coding-DNA identity,
+# protein change). "c.5266dupC (p.Gln1756Profs)" reads as both.
+CellPart = Tuple[Optional[Dict[str, Any]], Optional[str]]
+
+# The first base of a coding-DNA change places it at a codon. An intronic
+# offset ("c.1588+1G>A") or an untranslated position ("c.-5G>A", "c.*5G>A")
+# places it at none.
+_CDNA_FIRST_EXONIC_BASE_RE = re.compile(r"^c\.(\d+)(?![\d+-])", re.IGNORECASE)
+
+
+def _cdna_codon(identity: Optional[Dict[str, Any]]) -> Optional[int]:
+    match = _CDNA_FIRST_EXONIC_BASE_RE.match((identity or {}).get("cdna") or "")
+    return (int(match.group(1)) + 2) // 3 if match else None
+
+
+def _protein_residue(protein: Optional[str]) -> Optional[int]:
+    match = _PROTEIN_FIRST_POSITION_RE.match(protein or "")
+    return int(match.group(1)) if match else None
+
+
+def _changes_of_kind(cell_parts: Sequence[CellPart], kind: int) -> List[Any]:
+    """One kind of change in a cell (0 coding DNA, 1 protein), one per part.
+
+    A part written only in the other notation is not an allele of this kind
+    and is left out, so "c.569G>A, p.R190Q" lists one allele in each notation.
+    A part that reads as neither (a placeholder such as "-") keeps its position
+    as ``None``, so parallel cells still line up.
+    """
+    return [part[kind] for part in cell_parts if part[kind] or not part[1 - kind]]
+
+
+def _listed_in_another_order(
+    cdna_parts: Sequence[Optional[Dict[str, Any]]],
+    protein_parts: Sequence[Optional[str]],
+) -> bool:
+    """Whether a positional pair disagrees on codon and codon agreement pairs
+    one of its two changes with another change in the row."""
+    codons = [_cdna_codon(cdna) for cdna in cdna_parts]
+    residues = [_protein_residue(protein) for protein in protein_parts]
+    for idx, (codon, residue) in enumerate(zip(codons, residues)):
+        if codon is None or residue is None or codon == residue:
+            continue
+        if codon in residues[:idx] + residues[idx + 1 :]:
+            return True
+        if residue in codons[:idx] + codons[idx + 1 :]:
+            return True
+    return False
+
+
+def _pair_row_alleles(
+    cdna_cell: Sequence[CellPart], protein_cell: Sequence[CellPart]
+) -> List[Tuple[Optional[Dict[str, Any]], Optional[str], Optional[str]]]:
+    """Pair a row's coding-DNA changes with its protein changes, each once.
+
+    Each cell is given as one `CellPart` per comma/semicolon part; the two may
+    be the same cell. Returns ``(cdna_identity, protein, codon_protein)`` per
+    allele. ``codon_protein`` is the protein change `_implausible_cdna_reason`
+    compares the coding-DNA change with, ``None`` when the row offers none.
+
+    Cells listing as many changes as each other pair by position, as parallel
+    cells do; a part that reads as neither notation holds its position only
+    while that keeps the two cells the same length. Otherwise a coding-DNA
+    change pairs only with the protein change at its codon, and every other
+    change stands alone: copying one side onto several alleles would give a
+    protein change a coding-DNA change that is not its own and count that
+    change more than once. Position also yields to codon agreement when a
+    positional pair disagrees and one of its changes agrees with another change
+    in the row (the same alleles listed in a different order).
+
+    A coding-DNA change left alone while a protein change of the row is left
+    alone too is compared with that protein: its number is at the codon of no
+    protein change the row could pair it with.
+    """
+    cdna_parts = _changes_of_kind(cdna_cell, 0)
+    protein_parts = _changes_of_kind(protein_cell, 1)
+    if len(cdna_parts) != len(protein_parts):
+        cdna_parts = [cdna for cdna in cdna_parts if cdna]
+        protein_parts = [protein for protein in protein_parts if protein]
+    if len(cdna_parts) == len(protein_parts) and not _listed_in_another_order(
+        cdna_parts, protein_parts
+    ):
+        return [
+            (cdna, protein, protein)
+            for cdna, protein in zip(cdna_parts, protein_parts)
+            if cdna or protein
+        ]
+    residues = [_protein_residue(protein) for protein in protein_parts]
+    protein_for: Dict[int, int] = {}
+    for cdna_idx, cdna in enumerate(cdna_parts):
+        codon = _cdna_codon(cdna)
+        protein_idx = next(
+            (
+                idx
+                for idx, residue in enumerate(residues)
+                if codon is not None
+                and residue == codon
+                and idx not in protein_for.values()
+            ),
+            None,
+        )
+        if protein_idx is not None:
+            protein_for[cdna_idx] = protein_idx
+    unpaired_proteins = [
+        protein
+        for idx, protein in enumerate(protein_parts)
+        if protein and idx not in protein_for.values()
+    ]
+    unpaired_at_a_residue = next(
+        (
+            protein
+            for protein in unpaired_proteins
+            if _protein_residue(protein) is not None
+        ),
+        None,
+    )
+    alleles: List[Tuple[Optional[Dict[str, Any]], Optional[str], Optional[str]]] = []
+    for idx, cdna in enumerate(cdna_parts):
+        if not cdna:
+            continue
+        if idx in protein_for:
+            protein = protein_parts[protein_for[idx]]
+            alleles.append((cdna, protein, protein))
+        else:
+            alleles.append((cdna, None, unpaired_at_a_residue))
+    alleles.extend((None, protein, None) for protein in unpaired_proteins)
+    return alleles
+
+
+def _routed_cell_parts(
+    value: Optional[str], gene_symbol: Optional[str]
+) -> List[CellPart]:
+    """Read each comma/semicolon part of a routed cell as one `CellPart`."""
+    parts: List[CellPart] = []
+    for part in _split_variant_cell(value):
+        identity = next(iter(_normalize_cdna_identities(part, gene_symbol)), None)
+        protein = next(iter(_normalize_protein_values(part)), None)
+        parts.append((identity, protein))
+    return parts
 
 
 def _normalize_protein_values(value: Optional[str]) -> List[str]:
@@ -3090,57 +3264,6 @@ def _read_count_cell(
     return value
 
 
-# Header words that name the carrier's phenotype itself. A bare "clinical"
-# does not: "Clinically relevant", "Clinical course" and "Clinical criteria"
-# are not this carrier's phenotype, so they never stand in for a skipped column.
-_PHENOTYPE_NAMING_KEYWORDS = (
-    "phenotyp",
-    "diagnos",
-    "symptom",
-    "presentation",
-    "manifestation",
-    "feature",
-    "finding",
-)
-
-
-def _phenotype_reading_column(
-    table: MarkdownTable, mapped_idx: Optional[int]
-) -> Optional[int]:
-    """The column whose cells phenotype a one-carrier row, or None.
-
-    The mapped phenotype column when it is about this carrier. When it is about
-    someone or something else (a parent's phenotype, a genetic test, a variant
-    classification, a bare age), the first other column that names the
-    phenotype, a diagnosis, symptoms, the presentation, manifestations, features
-    or findings and is about this carrier; failing that, a column dating the
-    carrier's diagnosis of a named condition; failing that, None rather than a
-    column chosen for a bare "clinical". No mapped column means no reading.
-    """
-    headers = table.header_cells
-    if mapped_idx is None or not 0 <= mapped_idx < len(headers):
-        return None
-    mapped = headers[mapped_idx]
-    if not is_non_phenotype_subject_header(mapped) and not is_diagnosis_age_header(
-        mapped
-    ):
-        return mapped_idx
-    for idx, header in enumerate(headers):
-        if (
-            any(
-                keyword in _normalize_header(header)
-                for keyword in _PHENOTYPE_NAMING_KEYWORDS
-            )
-            and not is_non_phenotype_subject_header(header)
-            and not is_diagnosis_age_header(header)
-        ):
-            return idx
-    return next(
-        (idx for idx, header in enumerate(headers) if is_diagnosis_age_header(header)),
-        None,
-    )
-
-
 def parse_routed_table(
     table: MarkdownTable, mapping: Dict[str, int], gene_symbol: str
 ) -> List[Dict[str, Any]]:
@@ -3167,10 +3290,10 @@ def parse_routed_table(
     )
     unc_idx = _usable_count_index(table, mapping.get("uncertain"), normalized_headers)
     pheno_idx = mapping.get("phenotype")
-    phenotype_idx = _phenotype_reading_column(table, pheno_idx)
-    phenotype_header = (
-        table.header_cells[phenotype_idx] if phenotype_idx is not None else ""
-    )
+    # The columns describing the carrier's own phenotype are chosen from the
+    # headers by the rule the Markdown parser uses; the mapped phenotype column
+    # only keeps its cells out of the off-target gene guard below.
+    phenotype_indices = row_phenotype_columns(table.header_cells)
     clin_idx = mapping.get("clinical_significance")
     # Retain explicitly labelled alternative count columns (for example
     # training/final or two registry views) as source cells. They are not
@@ -3361,15 +3484,20 @@ def parse_routed_table(
         affected = _read_count_cell(table, aff_idx, cell)
         unaffected = _read_count_cell(table, unaff_idx, cell)
         uncertain = _read_count_cell(table, unc_idx, cell)
-        phenotype = cell(phenotype_idx)
+        phenotype_cells = [
+            (table.header_cells[idx], cell(idx) or "") for idx in phenotype_indices
+        ]
+        phenotype = "; ".join(
+            value.strip() for _, value in phenotype_cells if value.strip()
+        )
         clinical = cell(clin_idx)
 
         # A carrier/patient total does not establish either phenotype partition.
-        # Only the row's phenotype cell (``_phenotype_reading_column``) can
-        # populate one. Reading clinical status out of the whole row let an
-        # unrelated functional-effect cell ("normal trafficking", "control-like
-        # kinetics") record a symptomatic proband as a confirmed unaffected
-        # carrier. `clinical` is deliberately not consulted:
+        # Only the row's phenotype cells (``row_phenotype_columns``), read
+        # together, can populate one. Reading clinical status out of the whole
+        # row let an unrelated functional-effect cell ("normal trafficking",
+        # "control-like kinetics") record a symptomatic proband as a confirmed
+        # unaffected carrier. `clinical` is deliberately not consulted:
         # `clinical_significance` is the variant's pathogenicity call, not the
         # carrier's phenotype.
         if (
@@ -3378,7 +3506,7 @@ def parse_routed_table(
             and affected is None
             and unaffected is None
         ):
-            status = row_phenotype_status([(phenotype_header, phenotype or "")])
+            status = row_phenotype_status(phenotype_cells)
             if status == "unaffected":
                 affected = 0
                 unaffected = total
@@ -3410,38 +3538,17 @@ def parse_routed_table(
             carrier_idx = aff_idx
             case_series = True
 
-        # The codon check below may only compare an allele with its own protein.
-        # Parallel cells pair by position only when every part of both cells
-        # parsed: one protein broadcast across several nucleotide changes, or a
-        # placeholder ("-") dropped from the protein cell, leaves the pairing
-        # unknown, and an unknown pairing must never delete a nucleotide change.
-        alleles_pair_one_to_one = (
-            len(cdna_identities)
-            == len(protein_values)
-            == len(_split_variant_cell(cell(cdna_idx)))
-            == len(_split_variant_cell(cell(protein_idx)))
-        )
-
-        n_variants = max(len(cdna_identities), len(protein_values), 1)
-        for variant_idx in range(n_variants):
-            cdna_identity = (
-                cdna_identities[variant_idx]
-                if variant_idx < len(cdna_identities)
-                else cdna_identities[0]
-                if len(cdna_identities) == 1
-                else None
-            )
+        # Each part of the two cells is read where it stands, so a placeholder
+        # ("-") keeps its position, and `_pair_row_alleles` pairs the parts
+        # without copying either side onto several alleles.
+        for cdna_identity, protein, codon_protein in _pair_row_alleles(
+            _routed_cell_parts(cell(cdna_idx), gene_symbol),
+            _routed_cell_parts(cell(protein_idx), gene_symbol),
+        ):
             cdna = cdna_identity.get("cdna") if cdna_identity else None
             legacy = cdna_identity.get("legacy") if cdna_identity else None
             source_notation = (
                 cdna_identity.get("source_notation") if cdna_identity else None
-            )
-            protein = (
-                protein_values[variant_idx]
-                if variant_idx < len(protein_values)
-                else protein_values[0]
-                if len(protein_values) == 1
-                else None
             )
 
             # A coding-DNA label the row cannot support is dropped the way an
@@ -3449,7 +3556,7 @@ def parse_routed_table(
             # Never convert the number into another coordinate system.
             if cdna and _implausible_cdna_reason(
                 cdna,
-                protein if alleles_pair_one_to_one else None,
+                codon_protein,
                 coding_prefix_assumed=bool(cdna_identity.get("coding_prefix_assumed")),
                 max_position=max_coding_position,
             ):

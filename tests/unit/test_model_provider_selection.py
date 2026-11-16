@@ -10,11 +10,16 @@ previous resolver returned for the same configuration).
 from __future__ import annotations
 
 import logging
+import os
+import re
+from pathlib import Path
 
 import pytest
 
-from config.settings import Settings, model_provider_for
+from config.settings import Settings, get_settings, model_provider_for
+from utils import bootstrap
 
+REPO = Path(__file__).resolve().parents[2]
 PROVIDER_ENV = (
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
@@ -59,6 +64,22 @@ def test_a_sole_key_selects_its_provider_for_every_stage(monkeypatch, env, provi
     assert settings.model_provider == provider
     assert settings.model_provider_reason == "sole_credential"
     assert settings.missing_provider_credentials(provider) == []
+    for model in _stage_models(settings):
+        assert model_provider_for(model) == provider, model
+
+
+SINGLE_KEY = {
+    "anthropic": {"ANTHROPIC_API_KEY": "a-key"},
+    "openai": {"OPENAI_API_KEY": "o-key"},
+    "azure": {"AZURE_AI_API_KEY": "z-key", "AZURE_AI_API_BASE": AZURE_BASE},
+}
+
+
+@pytest.mark.parametrize("provider", sorted(SINGLE_KEY))
+def test_a_single_key_named_by_model_provider_serves_every_stage(monkeypatch, provider):
+    settings = _settings(monkeypatch, MODEL_PROVIDER=provider, **SINGLE_KEY[provider])
+
+    assert settings.model_provider_reason == "explicit"
     for model in _stage_models(settings):
         assert model_provider_for(model) == provider, model
 
@@ -183,6 +204,99 @@ def test_the_full_coverage_walk_keeps_its_azure_deployment(monkeypatch):
     assert anthropic.get_full_coverage_model() == "anthropic/claude-sonnet-4-6"
 
 
+@pytest.mark.parametrize("provider", ["azure", ""])
+def test_the_walk_and_vision_use_the_gpt54_deployment_tier2_names(
+    monkeypatch, provider
+):
+    settings = _settings(
+        monkeypatch,
+        MODEL_PROVIDER=provider,
+        AZURE_AI_API_KEY="z",
+        AZURE_AI_API_BASE=AZURE_BASE,
+        AZURE_DEPLOYMENT_GPT54="my-gpt54",
+    )
+
+    assert settings.get_tier2_model() == "azure_ai/my-gpt54"
+    assert settings.get_full_coverage_model() == settings.get_tier2_model()
+    if not provider:  # a sole Azure key: no earlier vision default to keep
+        assert settings.get_vision_model() == "azure_ai/my-gpt54"
+
+
+def test_an_azure_key_without_its_endpoint_is_not_a_configured_provider(
+    monkeypatch,
+):
+    both = _settings(monkeypatch, OPENAI_API_KEY="o-key", AZURE_AI_API_KEY="z-key")
+    assert both.configured_model_providers() == ["openai"]
+    assert (both.model_provider, both.model_provider_reason) == (
+        "openai",
+        "sole_credential",
+    )
+
+    # Alone, the key still selects Azure, so the doctor names the endpoint.
+    alone = _settings(monkeypatch, AZURE_AI_API_KEY="z-key")
+    assert alone.configured_model_providers() == []
+    assert alone.model_provider == "azure"
+    assert alone.missing_provider_credentials("azure") == ["AZURE_AI_API_BASE"]
+
+
+def test_the_documented_azure_endpoint_example_is_a_placeholder(monkeypatch):
+    for base in (
+        "https://your-resource.services.ai.azure.com",
+        "https://your-resource.services.ai.azure.com/openai/v1",
+    ):
+        settings = _settings(monkeypatch, AZURE_AI_API_KEY="z", AZURE_AI_API_BASE=base)
+        assert settings.missing_provider_credentials("azure") == ["AZURE_AI_API_BASE"]
+        assert settings.configured_model_providers() == []
+
+
+# Example values the setup docs show for these variables, wherever they appear.
+DOCUMENTED_EXAMPLES = (".env.example", "docs/QUICKSTART.md", "docs/API_KEYS.md")
+EXAMPLE_ASSIGNMENT = re.compile(
+    r"\b(NCBI_EMAIL|ANTHROPIC_API_KEY|OPENAI_API_KEY|AZURE_AI_API_KEY"
+    r"|AZURE_AI_API_BASE)=([^\s`'\"]+)"
+)
+
+
+@pytest.mark.parametrize("relative", DOCUMENTED_EXAMPLES)
+def test_every_documented_credential_example_counts_as_unset(relative):
+    text = (REPO / relative).read_text(encoding="utf-8")
+    examples = EXAMPLE_ASSIGNMENT.findall(text)
+
+    assert examples, relative
+    for name, value in examples:
+        assert Settings._is_placeholder(value), (relative, name, value)
+
+
+def test_every_documented_email_flag_example_counts_as_unset():
+    for relative in ("README.md", "docs/QUICKSTART.md", "docs/API_KEYS.md"):
+        text = (REPO / relative).read_text(encoding="utf-8")
+        for value in re.findall(r"--email ([^\s`'\"]+@[^\s`'\"]+)", text):
+            assert Settings._is_placeholder(value), (relative, value)
+
+
+def test_get_settings_sees_the_extra_env_file_like_every_entry_point(
+    monkeypatch, tmp_path
+):
+    """A standalone script and gvf-run select the same provider."""
+    extra = tmp_path / "extra.env"
+    extra.write_text("ANTHROPIC_API_KEY=extra-file-key\n", encoding="utf-8")
+    for name in PROVIDER_ENV:
+        monkeypatch.setenv(name, "")  # restored at teardown, whatever is loaded
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("OPENAI_API_KEY", "o-key")
+    monkeypatch.setenv("GVF_EXTRA_ENV_FILE", str(extra))
+    monkeypatch.setattr(bootstrap, "_BOOTSTRAPPED", False)
+    get_settings.cache_clear()
+
+    settings = get_settings()
+
+    assert (settings.model_provider, settings.model_provider_reason) == (
+        "anthropic",
+        "default",
+    )
+    assert os.environ["ANTHROPIC_API_KEY"] == "extra-file-key"  # LiteLLM sees it
+
+
 def test_the_retired_azure_api_version_setting_is_reported(monkeypatch, caplog):
     monkeypatch.setenv("AZURE_AI_API_VERSION", "2024-08-01-preview")
 
@@ -222,6 +336,8 @@ _OWNER_ROUTING = {
     "FINAL_ARBITER_MODEL": "anthropic/claude-opus-4-8",
 }
 _DEBATE = ["azure_ai/gpt-5.4", "azure_ai/DeepSeek-V4-Pro", "azure_ai/Kimi-K2.6-1"]
+# The full-coverage walk's default was azure_ai/gpt-5.4 for every provider.
+_WALK = {"get_full_coverage_model": "azure_ai/gpt-5.4"}
 _ANTHROPIC_DEFAULTS = {
     "get_tier2_model": "anthropic/claude-haiku-4-5-20251001",
     "get_tier3_models": ["anthropic/claude-sonnet-4-6", "anthropic/claude-opus-4-7"],
@@ -235,6 +351,22 @@ _ANTHROPIC_DEFAULTS = {
     "get_early_debate_models": _DEBATE,
     "get_requests_per_minute": 1000,
     "get_max_workers": 20,
+    **_WALK,
+}
+_OPENAI_WITH_EVERY_KEY = {
+    "get_tier2_model": "gpt-4o-mini",
+    "get_tier3_models": ["gpt-4o-mini", "gpt-4o"],
+    "get_tier3_adjudicator_models": ["anthropic/claude-sonnet-4-6"],
+    "get_table_router_model": "azure_ai/Kimi-K2.6-1",
+    "get_vision_model": "azure_ai/gpt-5.3-codex-1",
+    "get_count_recovery_model": "azure_ai/gpt-5.6-sol",
+    "get_paper_final_check_model": "azure_ai/gpt-5.6-sol",
+    "get_final_adjudicator_models": ["anthropic/claude-sonnet-5"],
+    "get_final_arbiter_model": "anthropic/claude-opus-4-8",
+    "get_early_debate_models": _DEBATE,
+    "get_requests_per_minute": 50,
+    "get_max_workers": 3,
+    **_WALK,
 }
 OWNER_STYLE_CONFIGS = {
     "azure_with_every_stage_named": (
@@ -252,6 +384,7 @@ OWNER_STYLE_CONFIGS = {
             "get_early_debate_models": _DEBATE,
             "get_requests_per_minute": 50,
             "get_max_workers": 3,
+            **_WALK,
         },
     ),
     "azure_with_deployments_only": (
@@ -276,6 +409,7 @@ OWNER_STYLE_CONFIGS = {
             "get_early_debate_models": _DEBATE,
             "get_requests_per_minute": 50,
             "get_max_workers": 3,
+            **_WALK,
         },
     ),
     "explicit_anthropic": (
@@ -283,6 +417,10 @@ OWNER_STYLE_CONFIGS = {
         _ANTHROPIC_DEFAULTS,
     ),
     "provider_unset_with_two_keys": (dict(_KEYS), _ANTHROPIC_DEFAULTS),
+    "explicit_openai_with_every_key": (
+        {**_KEYS, "OPENAI_API_KEY": "o-key", "MODEL_PROVIDER": "openai"},
+        _OPENAI_WITH_EVERY_KEY,
+    ),
 }
 
 

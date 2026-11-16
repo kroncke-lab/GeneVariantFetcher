@@ -36,7 +36,10 @@ from pipeline.count_provenance import (
     TABLE_COHORT_PHENOTYPE_SOURCE,
 )
 from pipeline.count_outlier_guard import COUNT_FIELDS, _clear_field, _read_field
-from pipeline.phenotype_cells import EXPLICIT_UNAFFECTED_HEADER_PHRASES
+from pipeline.phenotype_cells import (
+    EXPLICIT_UNAFFECTED_HEADER_PHRASES,
+    names_genotype_positive_phenotype_negative,
+)
 from utils.source_layers import source_layer_tokens
 
 # Copying a lone carrier onto affected is often a true one-proband case
@@ -130,6 +133,17 @@ def _label_looks_like(label: Any, markers: Iterable[str]) -> bool:
     return any(marker in text for marker in markers)
 
 
+def _label_names_phenotype(label: Any, field: str) -> bool:
+    """Whether a column label names the affected or the unaffected carriers."""
+    if field == "affected":
+        return _label_looks_like(label, _AFFECTED_LABEL_MARKERS)
+    # The signed "G+/P-" is read by the routed-table parser's rule, however it
+    # is spaced or typeset.
+    return _label_looks_like(
+        label, _UNAFFECTED_LABEL_MARKERS
+    ) or names_genotype_positive_phenotype_negative(str(label or ""))
+
+
 def _count_type(provenance: dict[str, Any], field: str) -> str:
     key = {
         "affected": "affected_count_type",
@@ -174,10 +188,7 @@ def _phenotype_is_sourced(variant: dict[str, Any], field: str) -> bool:
     provenance = _provenance(variant)
     label = _column_label(provenance, field)
     carrier_label = _column_label(provenance, "carriers")
-    markers = (
-        _AFFECTED_LABEL_MARKERS if field == "affected" else _UNAFFECTED_LABEL_MARKERS
-    )
-    if label and label != carrier_label and _label_looks_like(label, markers):
+    if label and label != carrier_label and _label_names_phenotype(label, field):
         return True
     verification = variant.get("claim_verification")
     if isinstance(verification, dict):
@@ -225,10 +236,7 @@ def _zero_has_closed_source(variant: dict[str, Any], field: str) -> bool:
     provenance = _provenance(variant)
     label = _column_label(provenance, field)
     carrier_label = _column_label(provenance, "carriers")
-    markers = (
-        _AFFECTED_LABEL_MARKERS if field == "affected" else _UNAFFECTED_LABEL_MARKERS
-    )
-    if label and label != carrier_label and _label_looks_like(label, markers):
+    if label and label != carrier_label and _label_names_phenotype(label, field):
         return True
     verified = variant.get("source_verified_claims")
     if isinstance(verified, dict) and isinstance(verified.get(field), dict):

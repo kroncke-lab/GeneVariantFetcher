@@ -44,25 +44,63 @@ def _distinct_variants(db: Path) -> int:
         con.close()
 
 
-def _batch_import_was_partial(run_dir: Path) -> bool:
-    """True when a batch finished but some extraction files failed to import.
+def _priority_summary(run_dir: Path) -> dict[str, Any]:
+    """The summary the latest priority-extraction batch wrote, or ``{}``."""
+    path = run_dir / "extraction_priority" / "priority_extraction_summary.json"
+    try:
+        summary = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return summary if isinstance(summary, dict) else {}
+
+
+def _own_batch_stats(
+    run_dir: Path, offset: int, before: dict[str, Any]
+) -> dict[str, Any]:
+    """The stats of the summary the batch at ``offset`` wrote, or ``{}``.
+
+    ``run_priority_extraction.py`` writes its summary (stamped
+    ``completed_at``) only once it reaches the import, so a batch that stops
+    earlier leaves the previous batch's summary on disk. Only a summary this
+    batch wrote counts: one for this offset that differs from ``before``, the
+    summary on disk when the batch started.
+    """
+    summary = _priority_summary(run_dir)
+    if not summary or summary == before:
+        return {}
+    if summary.get("priority_offset") != offset:
+        return {}
+    stats = summary.get("stats")
+    return stats if isinstance(stats, dict) else {}
+
+
+def _batch_import_was_partial(
+    run_dir: Path, offset: int, before: dict[str, Any]
+) -> bool:
+    """True when the batch at ``offset`` finished but some extraction files
+    failed to import.
 
     ``run_priority_extraction.py`` exits nonzero for a partial import, for a
-    crashed import and for a failed extraction. Only the first leaves a
-    database that further batches can extend.
+    crashed import, for a failed extraction and when it stops before starting.
+    Only the first leaves a database that further batches can extend, and only
+    a batch that reached its import has stats of its own (see
+    ``_own_batch_stats``).
     """
+    stats = _own_batch_stats(run_dir, offset, before)
+    if not stats or stats.get("migration_error"):
+        return False
     try:
-        manifest = json.loads(
-            (run_dir / "run_manifest.json").read_text(encoding="utf-8")
-        )
-    except (OSError, ValueError):
+        return int(stats.get("migration_failed") or 0) > 0
+    except (TypeError, ValueError):
         return False
-    if not isinstance(manifest, dict):
-        return False
-    if manifest.get("status") != "priority_extraction_incomplete":
-        return False
-    stats = manifest.get("statistics")
-    return not (isinstance(stats, dict) and stats.get("migration_error"))
+
+
+def _paper_count(stats: dict[str, Any], key: str) -> Optional[int]:
+    """``stats[key]`` as a paper count, or None when absent or unreadable."""
+    try:
+        return int(stats[key])
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def run_walk_to_taper(
@@ -123,8 +161,14 @@ def run_walk_to_taper(
             "--triage-mode",
             triage_mode,
         ]
+        before = _priority_summary(run_dir)
         rc = subprocess.run(cmd, cwd=str(ROOT), env=env).returncode
-        import_incomplete = rc != 0 and _batch_import_was_partial(run_dir)
+        import_incomplete = rc != 0 and _batch_import_was_partial(
+            run_dir, offset, before
+        )
+        # Per-paper extraction failures do not change the batch's exit code, so
+        # the batch's own counts are the only record of them.
+        own_stats = _own_batch_stats(run_dir, offset, before)
         batches += 1
         now = _distinct_variants(db)
         dv = now - prev
@@ -134,6 +178,10 @@ def run_walk_to_taper(
                 "top_n": step,
                 "returncode": rc,
                 "import_incomplete": import_incomplete,
+                "papers_extracted": _paper_count(own_stats, "papers_extracted"),
+                "papers_extraction_failed": _paper_count(
+                    own_stats, "papers_extraction_failed"
+                ),
                 "new_distinct_variants": dv,
                 "distinct_variants": now,
             }
@@ -151,6 +199,15 @@ def run_walk_to_taper(
                 "full-coverage walk: batch at offset %d imported incompletely; "
                 "continuing with the next batch",
                 offset,
+            )
+        failed_papers = batch_results[-1]["papers_extraction_failed"]
+        if failed_papers and logger:
+            logger.warning(
+                "full-coverage walk: extraction failed for %d paper(s) in the "
+                "batch at offset %d (%s extracted)",
+                failed_papers,
+                offset,
+                batch_results[-1]["papers_extracted"],
             )
         if rc != 0 and not import_incomplete:
             if logger:

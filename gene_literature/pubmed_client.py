@@ -20,11 +20,15 @@ USER_AGENT = "GeneLiteratureCollector/0.1 (+https://github.com/openai)"
 ESEARCH_MAX_RECORDS = 9_999
 # PMID bounds for splitting a larger query into ``low:high[uid]`` ranges.
 PMID_RANGE = (1, 999_999_999)
-# The two halves of a split PMID range may differ from the parent's hit count
-# by this many records (citations indexed or withdrawn between requests). A
-# larger gap means PubMed is not applying the range, so the split stops.
-RANGE_SPLIT_TOLERANCE = 10
-# ESearch requests one search may spend on pages, range counts and retries.
+# Citations indexed or withdrawn while a query is read may move its hit count
+# by this many records, and no more. The PMIDs read for a whole query may fall
+# this far short of the count in its first reply; a range read may fall this
+# far short of the count its split measured; the two halves of a split may
+# differ from the parent's count by this much (a larger gap means PubMed is
+# not applying the range, so the split stops).
+HIT_COUNT_TOLERANCE = 10
+# HTTP requests one search may send: pages, range counts and every retry,
+# transport retries included.
 MAX_REQUESTS_PER_SEARCH = 1_000
 # NCBI allows 3 requests per second without an API key and 10 with one.
 MIN_REQUEST_INTERVAL = 0.34
@@ -73,10 +77,14 @@ class PubMedClient:
         A query with at most 9,999 hits is read page by page with ``retstart``.
         A larger one is split into PMID ranges until each range fits; both
         halves of a split are counted first, and their counts must add up to
-        the parent's. Every range must yield as many PMIDs as ESearch reported
-        in the reply that started the read: a short read is repeated, then the
-        query fails. Failures raise ``PubMedError``, as does a query that needs
-        more than ``max_requests`` ESearch requests; a partial list is never
+        the parent's. Each read must hold every PMID its reply reports and come
+        within ``HIT_COUNT_TOLERANCE`` of the count measured before it (the
+        first reply's for one window, the split's for a range): a short read is
+        repeated, a repeat whose reply reports fewer hits does not lower that
+        bar, and a read still short fails the query. The unique PMIDs of the
+        whole query must then come within the same tolerance of the count in
+        its first reply. Failures raise ``PubMedError``, as does a query that
+        needs more than ``max_requests`` HTTP requests; a partial list is never
         returned.
         """
 
@@ -84,20 +92,30 @@ class PubMedClient:
         self._requests_left = self.max_requests
         count, first_page = self._esearch(query, retstart=0)
         if count <= ESEARCH_MAX_RECORDS:
-            return self._read_all(query, count, first_page)
-        logger.info(
-            "PubMed reports %d hits, more than the %d one ESearch returns; "
-            "reading them in PMID ranges",
-            count,
-            ESEARCH_MAX_RECORDS,
-        )
-        pmids = self._search_pmid_range(query, *PMID_RANGE, count)
-        if len(pmids) != count:
-            # Each range was read in full; the totals differ only by citations
-            # indexed or withdrawn after the first reply.
+            pmids = self._read_all(query, count, first_reply=(count, first_page))
+        else:
             logger.info(
-                "PubMed reported %d hits when the query started and %d across "
-                "its PMID ranges: %s",
+                "PubMed reports %d hits, more than the %d one ESearch returns; "
+                "reading them in PMID ranges",
+                count,
+                ESEARCH_MAX_RECORDS,
+            )
+            pmids = list(
+                dict.fromkeys(self._search_pmid_range(query, *PMID_RANGE, count))
+            )
+        if count - len(pmids) > HIT_COUNT_TOLERANCE:
+            raise PubMedError(
+                f"PubMed reported {count:,} hits for the query and returned "
+                f"{len(pmids):,} PMIDs, more than {HIT_COUNT_TOLERANCE} short: "
+                f"{query}"
+            )
+        if len(pmids) != count:
+            # Within the tolerance: citations indexed or withdrawn while the
+            # query was read.
+            logger.log(
+                logging.WARNING if len(pmids) < count else logging.INFO,
+                "PubMed reported %d hits when the query started and returned "
+                "%d PMIDs: %s",
                 count,
                 len(pmids),
                 query,
@@ -113,11 +131,11 @@ class PubMedClient:
         """Read the ``count`` hits of ``query`` with PMIDs in ``low..high``.
 
         A range larger than one ESearch window is halved, and both halves are
-        counted (``retmax=0``) before any PMID is fetched.
+        counted (``retmax=0``) before any PMID is fetched. A range that fits
+        one window is read and must reach the ``count`` its split measured.
         """
         if count <= ESEARCH_MAX_RECORDS:
-            term = _pmid_range_term(query, low, high)
-            return self._read_all(term, *self._esearch(term, retstart=0))
+            return self._read_all(_pmid_range_term(query, low, high), count)
         if low >= high:
             raise PubMedError(
                 f"PubMed reports {count:,} hits for the single PMID {low}; the "
@@ -126,7 +144,7 @@ class PubMedClient:
         middle = (low + high) // 2
         left = self._count(_pmid_range_term(query, low, middle))
         right = self._count(_pmid_range_term(query, middle + 1, high))
-        if abs(left + right - count) > RANGE_SPLIT_TOLERANCE:
+        if abs(left + right - count) > HIT_COUNT_TOLERANCE:
             raise PubMedError(
                 f"PubMed counts {left:,} hits in PMIDs {low}-{middle} and {right:,} "
                 f"in {middle + 1}-{high}, which do not add up to the {count:,} of "
@@ -136,18 +154,31 @@ class PubMedClient:
             query, low, middle, left
         ) + self._search_pmid_range(query, middle + 1, high, right)
 
-    def _read_all(self, term: str, count: int, first_page: List[str]) -> List[str]:
+    def _read_all(
+        self,
+        term: str,
+        expected: int,
+        first_reply: Optional[Tuple[int, List[str]]] = None,
+    ) -> List[str]:
         """Every PMID of ``term``, a query of at most one ESearch window.
 
-        Pages are read with ``retstart`` until ``count`` (reported in the reply
-        that carried ``first_page``) is reached. A read that ends short, on an
-        empty or truncated page, starts again from a fresh first page; one
-        still short after ``max_retries`` attempts raises ``PubMedError``.
+        ``expected`` is the hit count measured before the read. Each attempt
+        starts from a first page (``first_reply`` on the first attempt when
+        given, a fresh ESearch otherwise) and pages with ``retstart`` until
+        the count in that page's reply is reached. The read is complete when it
+        holds that many PMIDs and at least ``expected`` less
+        ``HIT_COUNT_TOLERANCE``, so a reply that reports fewer hits than were
+        measured cannot shorten the read. A read that ends short starts again;
+        one still short after ``max_retries`` attempts raises ``PubMedError``.
         """
+        floor = expected - HIT_COUNT_TOLERANCE
         attempts = max(1, self.max_retries)
         for attempt in range(1, attempts + 1):
             if attempt > 1:
                 time.sleep(min(5, 2 ** (attempt - 2)))
+            if attempt == 1 and first_reply is not None:
+                count, first_page = first_reply
+            else:
                 count, first_page = self._esearch(term, retstart=0)
             pmids = list(first_page)
             while len(pmids) < min(count, ESEARCH_MAX_RECORDS):
@@ -156,19 +187,21 @@ class PubMedClient:
                     break
                 pmids.extend(page)
             unique = list(dict.fromkeys(pmids))
-            if len(unique) >= count:
+            if len(unique) >= max(count, floor):
                 return unique
             logger.warning(
-                "PubMed returned %d of %d PMIDs (attempt %d/%d) for query: %s",
+                "PubMed returned %d PMIDs for a query counted at %d hits; its "
+                "reply reported %d (attempt %d/%d): %s",
                 len(unique),
+                expected,
                 count,
                 attempt,
                 attempts,
                 term,
             )
         raise PubMedError(
-            f"PubMed returned {len(unique):,} of the {count:,} PMIDs it reported "
-            f"for query: {term}"
+            f"PubMed returned {len(unique):,} PMIDs for a query counted at "
+            f"{expected:,} hits; its last reply reported {count:,}: {term}"
         )
 
     def _count(self, term: str) -> int:
@@ -195,12 +228,6 @@ class PubMedClient:
         }
         attempts = max(1, self.max_retries)
         for attempt in range(1, attempts + 1):
-            if self._requests_left <= 0:
-                raise PubMedError(
-                    f"PubMed query needs more than {self.max_requests:,} ESearch "
-                    f"requests; narrow it: {term}"
-                )
-            self._requests_left -= 1
             result = (
                 json.loads(self._request("esearch.fcgi", params)).get("esearchresult")
                 or {}
@@ -231,6 +258,12 @@ class PubMedClient:
         self._last_request = time.monotonic()
 
     def _request(self, endpoint: str, params: dict) -> str:
+        """GET one E-utilities endpoint, retrying transport failures.
+
+        Every HTTP attempt, retries included, spends one request of the
+        search's ``max_requests``; an attempt beyond them raises
+        ``PubMedError`` instead of being sent.
+        """
         payload = {**params}
         if self.api_key:
             payload["api_key"] = self.api_key
@@ -242,10 +275,16 @@ class PubMedClient:
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         last_error: Optional[Exception] = None
         for attempt in range(1, self.max_retries + 1):
+            if self._requests_left <= 0:
+                raise PubMedError(
+                    f"PubMed query needs more than {self.max_requests:,} HTTP "
+                    f"requests (pages, range counts and retries): "
+                    f"{params.get('term', '')}"
+                ) from last_error
+            self._requests_left -= 1
             self._throttle()
             try:
-                with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                    return response.read().decode("utf-8")
+                return self._open(request)
             except (OSError, http.client.HTTPException) as exc:
                 last_error = exc
                 logger.warning(
@@ -261,3 +300,8 @@ class PubMedClient:
                 time.sleep(sleep_for)
 
         raise PubMedError("Failed to communicate with PubMed") from last_error
+
+    def _open(self, request: urllib.request.Request) -> str:
+        """Send one HTTP request and return the reply body as text."""
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            return response.read().decode("utf-8")

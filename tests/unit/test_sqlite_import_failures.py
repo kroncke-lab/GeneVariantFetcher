@@ -298,3 +298,83 @@ def test_priority_batch_with_a_clean_import_completes(tmp_path, monkeypatch):
 
     assert rc == 0
     assert manifest["status"] == "priority_extraction_complete"
+
+
+def _priority_batch_with_real_import(run_dir, monkeypatch, offset: int) -> int:
+    """One full-coverage batch: extraction stubbed, the SQLite import real."""
+    module = run_priority_extraction
+    monkeypatch.setattr(module, "initialize_runtime", lambda: None)
+    monkeypatch.setattr(module, "setup_logging", lambda **kw: None)
+    monkeypatch.setattr(
+        module,
+        "extract_variants",
+        lambda **kw: SimpleNamespace(
+            success=True, stats={"papers_extracted": 1}, data={}, error=None
+        ),
+    )
+    monkeypatch.setattr(
+        module, "aggregate_data", lambda **kw: SimpleNamespace(stats={})
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "run_priority_extraction.py",
+            "--gene",
+            "KCNQ1",
+            "--run-dir",
+            str(run_dir),
+            "--top-n",
+            "1",
+            "--priority-offset",
+            str(offset),
+            "--skip-preprocess",
+        ],
+    )
+    return module.main()
+
+
+def test_each_full_coverage_batch_imports_every_extraction_file(tmp_path, monkeypatch):
+    """gvf-run checks only the newest batch's import. That is the import of
+    record because each batch imports the whole extraction directory: a file
+    that still fails is counted again, and one that now imports is stored."""
+    import cli.gvf_run as gvf_run
+
+    run_dir = tmp_path / "run"
+    extractions = run_dir / "extractions"
+    extractions.mkdir(parents=True)
+    (run_dir / "pmc_fulltext").mkdir()
+    (run_dir / "run_manifest.json").write_text(json.dumps({"status": "extracting"}))
+    db = run_dir / "KCNQ1.db"
+
+    def papers():
+        return sorted(
+            row[0] for row in sqlite3.connect(db).execute("SELECT pmid FROM papers")
+        )
+
+    (extractions / "KCNQ1_PMID_1000001.json").write_text(
+        json.dumps(_extraction("1000001"))
+    )
+    (extractions / "KCNQ1_PMID_1000002.json").write_text("{not json")
+    assert (
+        _priority_batch_with_real_import(run_dir, monkeypatch, 0) == INCOMPLETE_IMPORT
+    )
+
+    # The next batch adds a paper; the broken file fails again and is counted.
+    (extractions / "KCNQ1_PMID_1000003.json").write_text(
+        json.dumps(_extraction("1000003"))
+    )
+    assert (
+        _priority_batch_with_real_import(run_dir, monkeypatch, 1) == INCOMPLETE_IMPORT
+    )
+    assert papers() == ["1000001", "1000003"]
+    failure = gvf_run._db_import_failure(run_dir, "KCNQ1", db)
+    assert failure and "1 of 3 extraction file(s) failed" in failure
+
+    # Once the file imports, a clean batch import means no paper is missing.
+    (extractions / "KCNQ1_PMID_1000002.json").write_text(
+        json.dumps(_extraction("1000002"))
+    )
+    assert _priority_batch_with_real_import(run_dir, monkeypatch, 2) == 0
+    assert papers() == ["1000001", "1000002", "1000003"]
+    assert gvf_run._db_import_failure(run_dir, "KCNQ1", db) is None

@@ -29,9 +29,10 @@ source .venv/bin/activate
 
 Required for any run:
 
-- One LLM provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Azure AI/OpenAI
-  credentials; with one key set, its provider is selected; `MODEL_PROVIDER`
-  chooses among several): table/figure extraction and Tier 2 triage.
+- One LLM provider's credentials (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or
+  Azure's `AZURE_AI_API_KEY` with `AZURE_AI_API_BASE`; with one provider
+  configured, it is selected; `MODEL_PROVIDER` chooses among several):
+  table/figure extraction and Tier 2 triage.
 - An NCBI email, passed as `--email` (it sets `NCBI_EMAIL` for the run).
 
 Optional, each widening which papers arrive as full text:

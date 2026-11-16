@@ -22,9 +22,11 @@ console script is missing.
 Check dependency compatibility with `.venv/bin/python -m pip check`, or
 `uv pip check --python .venv/bin/python` in a uv environment without pip.
 Do not print API keys while checking configuration. An explicit
-`MODEL_PROVIDER` wins; unset, the only configured key selects its provider,
-else Anthropic. Set `MODEL_PROVIDER=azure` with the Azure credentials for this
-workstation's preferred route. Explicit per-stage model overrides still win.
+`MODEL_PROVIDER` wins; unset, the only configured provider is selected (Azure
+needs its key and endpoint), else Anthropic. Set `MODEL_PROVIDER=azure` with
+the Azure credentials for this workstation's preferred route. Explicit
+per-stage model overrides still win, and a stage left at its default keeps its
+earlier model while that model's provider has credentials.
 
 Compile only tracked Python files, avoiding virtual environments and paper data:
 
@@ -57,7 +59,9 @@ These are the CI suites; no paid extraction is needed:
 
 The bounded end-to-end fixture exercises SQLite, scoring and recovery-driver
 wiring. The unit suite also exercises the full orchestrator with network and
-model boundaries replaced by fixtures. Report actual test counts and failures;
+model boundaries replaced by fixtures. It reads no `.env` (the repo's, an
+exported `GVF_EXTRA_ENV_FILE`, or LiteLLM's), clears the provider and routing
+variables a shell exports, and replaces an exported example `NCBI_EMAIL`. Report actual test counts and failures;
 there is no fixed historical count to treat as the current target.
 
 The mixed-gold cost checks read tracked predictions and SHA-pinned usage-only

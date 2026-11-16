@@ -202,26 +202,232 @@ def offline_doctor(monkeypatch):
     monkeypatch.setenv("NCBI_EMAIL", "doctor@lab.test")
 
 
+def _findings(status: dict, **invocation):
+    invocation.setdefault("full_coverage", False)
+    invocation.setdefault("extraction_model", None)
+    invocation.setdefault("vf_enrich", False)
+    return gvf_run._doctor_findings(status, **invocation)
+
+
+def _shown(status: dict, prefix: str) -> dict:
+    """A stage row as the last _doctor_findings call judged and logged it."""
+    rows = status["model_plan"]["shown"]
+    return next(row for row in rows if row["stage"].startswith(prefix))
+
+
 def test_doctor_fails_an_openai_key_under_an_explicit_anthropic_provider(
     monkeypatch, offline_doctor
 ):
     _env(monkeypatch, MODEL_PROVIDER="anthropic", OPENAI_API_KEY="o-key")
 
     status = gvf_run.doctor()
+    problems, _ = _findings(status)
 
-    assert status["ok"] is False
     assert status["required"]["LLM provider credentials (anthropic)"] is False
-    assert any("needs ANTHROPIC_API_KEY" in p for p in status["model_plan"]["problems"])
+    assert any("needs ANTHROPIC_API_KEY" in p for p in problems)
 
 
 def test_doctor_passes_a_sole_openai_key(monkeypatch, offline_doctor):
     _env(monkeypatch, OPENAI_API_KEY="o-key")
 
     status = gvf_run.doctor()
+    problems, _ = _findings(status)
 
-    assert status["model_plan"]["problems"] == []
+    assert status["ok"] is True
+    assert problems == []
     assert status["required"]["LLM provider credentials (openai)"] is True
     assert status["required"]["NCBI_EMAIL"] is True
+
+
+# ---------------------------------------------------------------------------
+# Stages judged for the invocation, not the settings alone
+# ---------------------------------------------------------------------------
+
+
+def test_a_skipped_count_recovery_needs_no_credentials(monkeypatch):
+    _env(
+        monkeypatch,
+        OPENAI_API_KEY="o-key",
+        COUNT_RECOVERY_ENABLED="true",
+        COUNT_RECOVERY_MODEL="azure_ai/gpt-5.6-sol",
+    )
+    status = {"model_plan": gvf_run.model_plan()}
+
+    assert _findings(status)[0]  # a plain run would call it
+    for token in ("count-recovery", "trust-gate"):
+        problems, _ = _findings(status, skip=frozenset({token}))
+        assert problems == [], token
+        row = _shown(status, "Count recovery")
+        assert (row["state"], row["switch"]) == ("off", f"--skip {token}")
+
+
+def test_a_rerun_that_calls_no_model_needs_no_provider_key(monkeypatch):
+    _env(monkeypatch, MODEL_PROVIDER="anthropic", OPENAI_API_KEY="o-key")
+    status = {"required": {}, "model_plan": gvf_run.model_plan()}
+
+    problems, _ = _findings(
+        status, skip=frozenset({"extract", "layers", "source-qc", "source-recovery"})
+    )
+
+    assert problems == []
+    assert "LLM provider credentials (anthropic)" not in status["required"]
+    assert {row["state"] for row in status["model_plan"]["shown"]} <= {"off", "opt-in"}
+
+
+def test_explicit_pmids_skip_the_tier2_model(monkeypatch):
+    _env(monkeypatch, OPENAI_API_KEY="o-key", TIER2_MODEL="azure_ai/gpt-5.4")
+    status = {"model_plan": gvf_run.model_plan()}
+
+    [problem] = _findings(status)[0]
+    assert problem.startswith("Tier 2 relevance filter would fail")
+    assert _findings(status, pmid_file=True)[0] == []
+
+
+def test_skipped_layers_skip_the_vision_model_unless_figure_ocr_runs(monkeypatch):
+    _env(monkeypatch, OPENAI_API_KEY="o-key", VISION_MODEL="azure_ai/gpt-5.4")
+    status = {"model_plan": gvf_run.model_plan()}
+
+    assert _findings(status, skip=frozenset({"layers"}))[0] == []
+    monkeypatch.setenv("GVF_EXTRACT_FIGURE_TEXT", "1")
+    [problem] = _findings(status, skip=frozenset({"layers"}))[0]
+    assert problem.startswith("Figure and pedigree vision would fail")
+    assert _findings(status, skip=frozenset({"layers"}), source_recovery=False)[0] == []
+
+
+def test_source_recovery_re_extracts_even_when_extraction_is_skipped(monkeypatch):
+    _env(monkeypatch, OPENAI_API_KEY="o-key", TIER3_MODELS="azure_ai/grok-4.3")
+    status = {"model_plan": gvf_run.model_plan()}
+
+    [problem] = _findings(status, skip=frozenset({"extract"}))[0]
+    assert problem.startswith("Tier 3 extraction would fail")
+    assert (
+        _findings(status, skip=frozenset({"extract"}), source_recovery=False)[0] == []
+    )
+
+
+def test_a_skipped_stage_is_not_reported_as_not_run(monkeypatch):
+    _env(monkeypatch, ANTHROPIC_API_KEY="a-key", PAPER_FINAL_CHECK_ENABLED="true")
+    status = {"model_plan": gvf_run.model_plan()}
+
+    assert len(_findings(status)[1]) == 1
+    assert _findings(status, skip=frozenset({"paper-final-check"})) == ([], [])
+
+
+# ---------------------------------------------------------------------------
+# Extraction triage
+# ---------------------------------------------------------------------------
+
+
+def test_llm_triage_checks_its_model(monkeypatch):
+    _env(monkeypatch, OPENAI_API_KEY="o-key")
+    status = {"model_plan": gvf_run.model_plan()}
+    triage = {
+        "extraction_top_n": 10,
+        "extraction_triage_mode": "llm",
+        "extraction_triage_model": "azure_ai/gpt-5.4",
+    }
+
+    [problem] = _findings(status, **triage)[0]
+    assert problem.startswith("Extraction triage (priority pass) would fail")
+    assert "--extraction-triage-model" in problem
+    assert "AZURE_AI_API_KEY" in problem
+    # No priority pass, deterministic triage, no LLM calls allowed, or the
+    # extraction skipped: no triage call is made.
+    for change in (
+        {"extraction_top_n": None},
+        {"extraction_triage_mode": "deterministic"},
+        {"extraction_triage_max_llm": 0},
+        {"skip": frozenset({"extract"})},
+    ):
+        assert _findings(status, **(triage | change))[0] == [], change
+    # A full-coverage run seeds the priority pass without --extraction-top-n.
+    seeded = triage | {"extraction_top_n": None, "full_coverage": True}
+    assert len(_findings(status, **seeded)[0]) == 1
+
+
+def test_llm_triage_reads_the_workflow_variables(monkeypatch):
+    _env(
+        monkeypatch,
+        OPENAI_API_KEY="o-key",
+        GVF_EXTRACTION_TOP_N="10",
+        GVF_EXTRACTION_TRIAGE_MODE="hybrid",
+        GVF_EXTRACTION_TRIAGE_MODEL="azure_ai/gpt-5.4",
+    )
+    status = {"model_plan": gvf_run.model_plan()}
+
+    [problem] = _findings(status)[0]
+    assert problem.startswith("Extraction triage")
+    # The CLI value wins over the variable, as in the workflow.
+    assert _findings(status, extraction_triage_model="gpt-4o-mini")[0] == []
+
+
+def test_llm_triage_defaults_to_the_tier2_model(monkeypatch, caplog):
+    _env(monkeypatch, OPENAI_API_KEY="o-key")
+    status = {"model_plan": gvf_run.model_plan()}
+
+    with caplog.at_level("INFO", logger=gvf_run.logger.name):
+        problems, _ = _findings(
+            status, extraction_top_n=5, extraction_triage_mode="hybrid"
+        )
+
+    assert problems == []
+    row = _shown(status, "Extraction triage")
+    assert (row["state"], row["models"]) == ("runs", ["gpt-4o-mini"])
+    assert "Extraction triage (priority pass)" in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Azure deployment names
+# ---------------------------------------------------------------------------
+
+
+def test_a_default_azure_deployment_the_docs_never_ask_for_is_flagged(monkeypatch):
+    _env(
+        monkeypatch,
+        MODEL_PROVIDER="azure",
+        AZURE_AI_API_KEY="z-key",
+        AZURE_AI_API_BASE=AZURE_BASE,
+    )
+    status = {"model_plan": gvf_run.model_plan()}
+
+    problems, warnings = _findings(status)
+
+    assert problems == []
+    [warning] = warnings
+    assert warning.startswith("Figure and pedigree vision calls the Azure deployment")
+    assert "gpt-5.3-codex-1" in warning and "VISION_MODEL" in warning
+    # Named explicitly, or skipped, it is not flagged.
+    assert _findings(status, skip=frozenset({"layers"}))[1] == []
+    monkeypatch.setenv("VISION_MODEL", "azure_ai/gpt-5.3-codex-1")
+    assert _findings({"model_plan": gvf_run.model_plan()})[1] == []
+
+
+def test_a_renamed_deployment_flags_the_stage_still_on_the_old_name(monkeypatch):
+    _env(
+        monkeypatch,
+        MODEL_PROVIDER="azure",
+        AZURE_AI_API_KEY="z-key",
+        AZURE_AI_API_BASE=AZURE_BASE,
+        VISION_MODEL="azure_ai/my-vision",
+        AZURE_DEPLOYMENT_GPT56_SOL="my-sol",
+        COUNT_RECOVERY_ENABLED="true",
+    )
+    status = {"model_plan": gvf_run.model_plan()}
+
+    [warning] = _findings(status)[1]
+    assert warning.startswith("Count recovery (Step 3.55) calls the Azure deployment")
+    assert "gpt-5.6-sol" in warning and "COUNT_RECOVERY_MODEL" in warning
+
+
+def test_a_sole_azure_key_runs_every_default_stage_on_documented_deployments(
+    monkeypatch,
+):
+    _env(monkeypatch, AZURE_AI_API_KEY="z-key", AZURE_AI_API_BASE=AZURE_BASE)
+    status = {"model_plan": gvf_run.model_plan()}
+
+    assert _findings(status, full_coverage=True) == ([], [])
+    vision = _stage(status["model_plan"], "Figure and pedigree vision")
+    assert vision["models"] == ["azure_ai/gpt-5.4"]
 
 
 def test_findings_log_the_provider_and_the_stage_table(monkeypatch, caplog):
@@ -344,23 +550,18 @@ def quiet_pipeline(monkeypatch):
     return [token for token in QUIET if token in gvf_run.SKIP_TOKENS]
 
 
-def _plan_doctor(problems: list[str], not_run: list[str]):
+def _plan_doctor():
+    """The real model plan without the doctor's network and browser probes."""
+
     def doctor() -> dict:
         return {
             "ok": True,
             "required": {"NCBI_EMAIL": True},
             "recommended": {},
-            "llm_providers": {"ANTHROPIC_API_KEY": True},
+            "llm_providers": {},
             "unlocks": {},
             "ncbi_reachable": True,
-            "model_plan": {
-                "provider": "anthropic",
-                "summary": "anthropic (set by MODEL_PROVIDER)",
-                "stages": [],
-                "problems": problems,
-                "not_run": not_run,
-                "missing_by_provider": {},
-            },
+            "model_plan": gvf_run.model_plan(),
         }
 
     return doctor
@@ -369,8 +570,8 @@ def _plan_doctor(problems: list[str], not_run: list[str]):
 def test_a_stage_the_doctor_found_unrunnable_is_in_the_run_summary(
     tmp_path, monkeypatch, quiet_pipeline
 ):
-    note = "Per-paper final check (Step 3.8) did not run: needs AZURE_AI_API_KEY"
-    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor([], [note]))
+    _env(monkeypatch, ANTHROPIC_API_KEY="a-key", PAPER_FINAL_CHECK_ENABLED="true")
+    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor())
 
     rc = gvf_run.run_gvf_pipeline(
         gene="TESTGENE",
@@ -378,21 +579,26 @@ def test_a_stage_the_doctor_found_unrunnable_is_in_the_run_summary(
         output=tmp_path / "out",
         source_recovery=False,
         corpus_sync=False,
-        skip=quiet_pipeline,
+        skip=[token for token in quiet_pipeline if token != "paper-final-check"],
     )
 
     status = json.loads(
         (tmp_path / "out" / "TESTGENE" / "run1" / "RUN_STATUS.json").read_text()
     )
     assert rc == 0
-    assert note in status["stage_warnings"]
+    [note] = [w for w in status["stage_warnings"] if "Per-paper final check" in w]
+    assert note.startswith("Per-paper final check (Step 3.8) did not run")
+    assert "AZURE_AI_API_KEY" in note
+
+
+ROUTER_ON_AZURE = {"OPENAI_API_KEY": "o-key", "TABLE_ROUTER_MODEL": "azure_ai/Kimi"}
 
 
 def test_a_doctor_problem_stops_the_run_before_extraction(
     tmp_path, monkeypatch, quiet_pipeline, caplog
 ):
-    problem = "Table router would fail at its first call: needs AZURE_AI_API_KEY"
-    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor([problem], []))
+    _env(monkeypatch, **ROUTER_ON_AZURE)
+    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor())
     monkeypatch.setattr(
         gvf_run,
         "step_extract",
@@ -409,14 +615,14 @@ def test_a_doctor_problem_stops_the_run_before_extraction(
     )
 
     assert rc == 2
-    assert problem in caplog.text
+    assert "Table router would fail at its first call" in caplog.text
 
 
 def test_a_doctor_check_overridden_by_skip_doctor_stays_in_the_status(
     tmp_path, monkeypatch, quiet_pipeline
 ):
-    problem = "Table router would fail at its first call: needs AZURE_AI_API_KEY"
-    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor([problem], []))
+    _env(monkeypatch, **ROUTER_ON_AZURE)
+    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor())
 
     rc = gvf_run.run_gvf_pipeline(
         gene="TESTGENE",
@@ -430,9 +636,58 @@ def test_a_doctor_check_overridden_by_skip_doctor_stays_in_the_status(
     status = json.loads(
         (tmp_path / "out" / "TESTGENE" / "run1" / "RUN_STATUS.json").read_text()
     )
-    overridden = f"doctor check overridden by --skip doctor: {problem}"
     assert rc == 0
-    assert overridden in status["stage_warnings"]
+    assert any(
+        warning.startswith("doctor check overridden by --skip doctor: Table router")
+        for warning in status["stage_warnings"]
+    )
+
+
+def test_the_run_passes_the_doctor_when_its_skips_drop_the_unservable_stages(
+    tmp_path, monkeypatch, quiet_pipeline
+):
+    _env(
+        monkeypatch,
+        OPENAI_API_KEY="o-key",
+        COUNT_RECOVERY_ENABLED="true",
+        COUNT_RECOVERY_MODEL="azure_ai/gpt-5.6-sol",
+        TIER2_MODEL="azure_ai/gpt-5.4",
+    )
+    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor())
+    pmid_file = tmp_path / "pmids.txt"
+    pmid_file.write_text("12345\n", encoding="utf-8")
+
+    rc = gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@lab.test",
+        output=tmp_path / "out",
+        pmid_file=pmid_file,
+        source_recovery=False,
+        corpus_sync=False,
+        skip=[*quiet_pipeline, "count-recovery"],
+    )
+
+    assert rc == 0
+
+
+def test_a_post_extraction_rerun_runs_without_the_providers_key(
+    tmp_path, monkeypatch, quiet_pipeline
+):
+    _env(monkeypatch, MODEL_PROVIDER="anthropic", OPENAI_API_KEY="o-key")
+    monkeypatch.setattr(gvf_run, "doctor", _plan_doctor())
+    run_dir = tmp_path / "out" / "TESTGENE" / "run1"
+    run_dir.mkdir(parents=True)
+    _make_db(run_dir / "TESTGENE.db")
+
+    rc = gvf_run.run_gvf_pipeline(
+        gene="TESTGENE",
+        email="x@lab.test",
+        output=tmp_path / "out",
+        corpus_sync=False,
+        skip=[*quiet_pipeline, "extract", "source-recovery"],
+    )
+
+    assert rc == 0
 
 
 @pytest.mark.parametrize(

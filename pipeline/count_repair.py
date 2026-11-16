@@ -68,15 +68,18 @@ reads that agree corroborate nothing. A statement binds to the variant only
 when its variant scan completed and names no other variant: a scan that timed
 out or failed cannot show that, so the statement corroborates nothing, and each
 record counts the scan statuses of the statements it examined
-(``variant_scans``).
+(``variant_scans``). A notation the stored variant does not carry names it only
+when its change gives the variant's amino-acid change at the same codon, never
+by codon number alone.
 
 The audit runs on every fill and its outcome (rule, quote, locator, or the
 reason it failed) is always stored as ``{field}_corroboration``, so the
 corroborated fills can be measured against a reference before anything relies
 on them. Promotion is separate and opt-in (``FIGURE_COUNT_PROMOTION_ENABLED``,
 default off): only then is a corroborated field stamped
-``figure_count_corroborated``, which the trust gate lets into the trusted
-projection.
+``figure_count_corroborated``, and the trust gate lets it into the trusted
+projection only while the setting is also on when the gate runs and the record
+comes from the current audit version.
 
 **This pass writes values and provenance, never trust.** It runs at Step 3.45,
 ahead of the guards and the trust gate, so they judge the adopted numbers. It
@@ -110,7 +113,6 @@ from pipeline.count_recovery import (
     _normalize,
     _notation_matches_target,
     _number_occurrences,
-    _variant_position,
     corpus_root,
     default_source_roots,
     make_source_resolver,
@@ -120,8 +122,13 @@ from pipeline.count_recovery import (
 # The trust gate owns the reason vocabulary, and this source tag is the half of
 # it that this module writes. Imported rather than re-spelled so the producer and
 # the consumer cannot drift apart — which is exactly how the previous quarantine
-# came to be silently discarded.
-from pipeline.trust_gate import FIGURE_REPAIR_SOURCE
+# came to be silently discarded. The audit version the gate requires and the
+# promotion setting it applies are imported for the same reason.
+from pipeline.trust_gate import (
+    FIGURE_CORROBORATION_VERSION,
+    FIGURE_REPAIR_SOURCE,
+    figure_count_promotion_enabled,
+)
 from utils.env_utils import local_data_discovery_disabled
 from utils.source_layers import source_layer_tokens
 
@@ -136,11 +143,10 @@ COUNT_REPAIR_VERSION = "count-repair-v4"
 #: Source stamped on an adopted figure field whose corroboration audit passed,
 #: when promotion is on. ``FIGURE_REPAIR_SOURCE`` stays on every other fill.
 FIGURE_CORROBORATED_SOURCE = "figure_count_corroborated"
-CORROBORATION_VERSION = "figure-corroboration-v2"
+#: Stored on every audit record; the trust gate honours only the current one.
+CORROBORATION_VERSION = FIGURE_CORROBORATION_VERSION
 #: Source label on the variant scans the corroboration audit runs.
 AUDIT_SCAN_SOURCE = "count_repair_audit"
-#: Raw switch read when settings cannot be constructed; default off.
-FIGURE_COUNT_PROMOTION_ENV = "FIGURE_COUNT_PROMOTION_ENABLED"
 #: Rule (a): the same per-variant count stated in non-figure text.
 RULE_SAME_COUNT_IN_TEXT = "same_count_in_text"
 #: Rule (b): a closed pedigree partition whose carrier total the text states.
@@ -150,6 +156,11 @@ READER_LANE = "figure_reader"
 PEDIGREE_LANE = "pedigree_roster"
 #: Key of the pedigree lane's roster inside ``variant_papers.additional_notes``.
 PEDIGREE_NOTE_KEY = "pedigree"
+#: Version of the rules that count and bind a pedigree roster: who is a
+#: carrier, which status a carrier's own symbol carries, which variant a family
+#: is named by. The figure pass stamps it on each roster; a roster counted
+#: under other rules is not adopted.
+PEDIGREE_ROSTER_VERSION = "pedigree-roster-v2"
 
 #: Per-variant role stamped on each adopted field, in the vocabulary
 #: ``pipeline.trust_gate`` reads. Kept in sync with its ``_RECOVERY_ROLE_BY_FIELD``.
@@ -232,10 +243,16 @@ def adopt_figure_counts(
 
 
 def pedigree_roster(additional_notes: Optional[str]) -> Optional[dict]:
-    """The pedigree lane's roster stored for this variant, or None."""
+    """The pedigree lane's roster stored for this variant, or None.
+
+    A roster stamped with another ``PEDIGREE_ROSTER_VERSION`` is None: its
+    people were counted under other carrier and status rules.
+    """
     blob = _json_value(additional_notes, dict, {})
     roster = blob.get(PEDIGREE_NOTE_KEY)
-    return roster if isinstance(roster, dict) else None
+    if not isinstance(roster, dict):
+        return None
+    return roster if roster.get("version") == PEDIGREE_ROSTER_VERSION else None
 
 
 def roster_counts(roster: dict) -> Optional[dict]:
@@ -478,19 +495,105 @@ def _notation_kind(*tokens: Optional[str]) -> str:
     )
 
 
-def _scan_names_only_target(variants: list, target: VariantGap, gene: str) -> bool:
-    """Whether every variant a complete scan found denotes ``target``.
+#: The standard genetic code, codons in TCAG order.
+_CODON_TABLE = dict(
+    zip(
+        (
+            first + second + third
+            for first in "TCAG"
+            for second in "TCAG"
+            for third in "TCAG"
+        ),
+        "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    )
+)
+_CODING_SUBSTITUTION_RE = re.compile(r"c\.\(?(\d+)([ACGT])>([ACGT])\)?", re.IGNORECASE)
+_PROTEIN_SUBSTITUTION_RE = re.compile(r"([A-Z])(\d+)([A-Z*])")
+#: What may separate two notations a statement writes for one allele:
+#: "p.G604S (c.1810G>A)", "c.1810G>A p.(Gly604Ser)", "c.1810G>A/p.G604S".
+_ALIAS_GAP = r"[\s()\[\]/]{0,4}"
+
+
+def _coding_substitution(notation: Optional[str]) -> Optional[tuple[int, str, str]]:
+    """``(position, ref, alt)`` of an exonic single-base ``c.`` substitution."""
+    match = _CODING_SUBSTITUTION_RE.fullmatch(re.sub(r"\s+", "", notation or ""))
+    if match is None:
+        return None
+    return int(match.group(1)), match.group(2).upper(), match.group(3).upper()
+
+
+def _protein_substitution(
+    notation: Optional[str], gene: str
+) -> Optional[tuple[str, int, str]]:
+    """``(ref, residue, alt)`` of a single amino-acid substitution or stop gain."""
+    from utils.variant_normalizer import normalize_variant
+
+    try:
+        short = normalize_variant(notation or "", gene) or ""
+    except Exception:  # noqa: BLE001 - an unparseable notation bridges nothing
+        return None
+    match = _PROTEIN_SUBSTITUTION_RE.fullmatch(short.strip())
+    if match is None or match.group(1) == "X":
+        return None
+    alt = "*" if match.group(3) == "X" else match.group(3)
+    return match.group(1), int(match.group(2)), alt
+
+
+def _codon_relation(cdna: str, protein: str, gene: str) -> Optional[str]:
+    """Whether a ``c.`` substitution gives a protein substitution.
+
+    ``"encodes"`` when, at the protein's codon, every codon of its reference
+    residue that has the ``c.`` reference base at that position turns into the
+    alternate residue under the ``c.`` change; ``"may_encode"`` when only some
+    do, so the answer rests on a base neither notation states (``c.1810G>A``
+    gives p.G604S from GGT or GGC, p.G604R from GGA or GGG); None when none
+    does, the codons differ, or either is not a single substitution.
+    """
+    substitution = _coding_substitution(cdna)
+    change = _protein_substitution(protein, gene)
+    if substitution is None or change is None:
+        return None
+    position, ref_base, alt_base = substitution
+    ref_residue, residue, alt_residue = change
+    if (position + 2) // 3 != residue:
+        return None
+    offset = (position - 1) % 3
+    outcomes = {
+        _CODON_TABLE[codon[:offset] + alt_base + codon[offset + 1 :]]
+        for codon, amino_acid in _CODON_TABLE.items()
+        if amino_acid == ref_residue and codon[offset] == ref_base
+    }
+    if alt_residue not in outcomes:
+        return None
+    return "encodes" if outcomes == {alt_residue} else "may_encode"
+
+
+def _written_as_alias(text: str, first: str, second: str) -> bool:
+    """Whether ``text`` writes the two notations side by side as one allele."""
+    return any(
+        re.search(re.escape(left) + _ALIAS_GAP + re.escape(right), text)
+        for left, right in ((first, second), (second, first))
+    )
+
+
+def scan_names_only_target(
+    variants: list, target: VariantGap, gene: str, text: str = ""
+) -> bool:
+    """Whether every variant a complete scan of ``text`` found denotes ``target``.
 
     A token denotes the target when it matches one of the target's notations.
-    Failing that, the statement still names only the target when every token's
-    residue is one of the target's and each unmatched token is written in a
-    notation the target does not carry, so its notation cannot decide it: an
-    unmatched ``c.1810G>A`` beside a target stored only as ``p.G604S``. An
-    unmatched ``p.G604D`` beside a stored ``p.G604S`` is another variant at the
-    same residue. This is never looser than ``count_recovery.quote_binds_variant``
-    on a complete scan, so that validator's binding on the exact notation, used
-    when its own re-scan does not complete, accepts nothing a complete scan
-    would refuse.
+    A token written in a notation the target does not carry (``c.1810G>A``
+    beside a target stored only as ``p.G604S``) denotes it only when its change
+    gives the target's amino-acid change at the target's codon
+    (``_codon_relation``). When that rests on a base the notations leave
+    unstated, the statement must also write the token as the target's alias,
+    directly beside a notation that matches ("p.G604S (c.1810G>A)"). Any other
+    token is another variant: ``c.1810G>T`` (p.G604C) or the intronic
+    ``c.1810+1G>A`` beside ``p.G604S``, or ``p.G604D`` beside a stored
+    ``p.G604S``. This is never looser than
+    ``count_recovery.quote_binds_variant`` on a complete scan, so that
+    validator's binding on the exact notation, used when its own re-scan does
+    not complete, accepts nothing a complete scan would refuse.
     """
     matched = [
         any(
@@ -504,18 +607,35 @@ def _scan_names_only_target(variants: list, target: VariantGap, gene: str) -> bo
         return True
     parts = target.parts or (target.notation,)
     target_kinds = {_notation_kind(part) for part in parts}
-    target_positions = {
-        position for part in parts if (position := _variant_position(part)) is not None
-    }
-    return bool(target_positions) and all(
-        (_variant_position(variant.raw_text) or _variant_position(variant.normalized))
-        in target_positions
-        and (
-            is_match
-            or _notation_kind(variant.raw_text, variant.normalized) not in target_kinds
-        )
+    named = [
+        variant.raw_text
         for variant, is_match in zip(variants, matched)
-    )
+        if is_match and variant.raw_text
+    ]
+    for variant, is_match in zip(variants, matched):
+        if is_match:
+            continue
+        tokens = [token for token in (variant.raw_text, variant.normalized) if token]
+        kind = _notation_kind(*tokens)
+        if kind in target_kinds:
+            return False
+        relations = {
+            _codon_relation(token, part, gene)
+            if kind == "cdna"
+            else _codon_relation(part, token, gene)
+            for token in tokens
+            for part in parts
+        }
+        if "encodes" in relations:
+            continue
+        if (
+            "may_encode" in relations
+            and variant.raw_text
+            and any(_written_as_alias(text, variant.raw_text, other) for other in named)
+        ):
+            continue
+        return False
+    return True
 
 
 def find_text_support(
@@ -532,7 +652,7 @@ def find_text_support(
     Returns ``(support, scan_statuses)``: ``support`` is None when no unit
     does, and ``scan_statuses`` counts the variant-scan status of every
     candidate unit examined. A unit binds only when its variant scan completed
-    and every variant it found denotes ``target`` (``_scan_names_only_target``);
+    and every variant it found denotes ``target`` (``scan_names_only_target``);
     a scan that timed out, failed or was skipped cannot show that, so the unit
     corroborates nothing. ``scans`` caches each unit's scan across calls.
     """
@@ -550,8 +670,8 @@ def find_text_support(
             continue
         scanned = _scan_unit(unit, gene, scans)
         statuses[scanned.status] = statuses.get(scanned.status, 0) + 1
-        if scanned.status != "complete" or not _scan_names_only_target(
-            scanned.variants, target, gene
+        if scanned.status != "complete" or not scan_names_only_target(
+            scanned.variants, target, gene, unit
         ):
             continue
         evidence = _count_evidence(unit, target, gene, field, value)
@@ -791,23 +911,6 @@ def _stamp_figure_provenance(
         "UPDATE variant_papers SET count_provenance=? WHERE variant_id=? AND pmid=?",
         (json.dumps(provenance, sort_keys=True), variant_id, pmid),
     )
-
-
-def figure_count_promotion_enabled() -> bool:
-    """Whether corroborated figure fills may enter the trusted projection.
-
-    Reads ``Settings.figure_count_promotion_enabled`` (off when the field is
-    absent), falling back to the raw ``FIGURE_COUNT_PROMOTION_ENABLED``
-    variable, default off, only when settings cannot be constructed.
-    """
-    try:
-        from config.settings import get_settings
-
-        return bool(getattr(get_settings(), "figure_count_promotion_enabled", False))
-    except Exception:  # noqa: BLE001 - fall back to the raw flag
-        from utils.env_utils import get_env_bool
-
-        return get_env_bool(FIGURE_COUNT_PROMOTION_ENV, False)
 
 
 def _default_source_roots(db: Path) -> list[Path]:

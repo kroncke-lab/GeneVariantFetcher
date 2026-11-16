@@ -13,6 +13,7 @@ from pipeline.table_router import (
     _gene_symbol_tokens,
     _implausible_cdna_reason,
     _infer_column_mapping_from_headers,
+    _is_non_variant_count_header,
     _normalize_header,
     _normalize_protein,
     _row_has_off_target_gene_without_target,
@@ -2246,13 +2247,14 @@ def test_gene_symbol_in_the_protein_slot_does_not_veto_a_coding_change():
 
 
 def test_codon_check_only_compares_an_allele_with_its_own_protein():
-    """Multi-allele cells veto a coding change only when they pair one-to-one.
+    """Each allele of a multi-allele row keeps its own partner, or none.
 
-    Row 1 lists two alleles beside one protein: broadcasting ``M344I`` onto
-    ``1501C>T`` (codon 501) must not delete that second allele. Row 2 lists a
-    placeholder protein that normalization drops, so ``V110I`` would shift onto
-    ``253G>A`` (codon 85). Row 3 pairs two alleles with two proteins, so the
-    fused-looking ``1328G>A`` beside ``V110I`` is still refused.
+    Row 1 lists two coding changes beside one protein: ``M344I`` belongs to
+    ``1032G>A`` (codon 344) and is neither copied onto ``1501C>T`` (codon 501)
+    nor a reason to delete it. Row 2 holds a placeholder where the first
+    allele's protein would be, so ``V110I`` stays with ``328G>A`` instead of
+    shifting onto ``253G>A`` (codon 85). Row 3 pairs two alleles with two
+    proteins, so the fused-looking ``1328G>A`` beside ``V110I`` is refused.
     """
     text = """Table 1. KCNQ1 variants
 
@@ -2263,14 +2265,159 @@ def test_codon_check_only_compares_an_allele_with_its_own_protein():
 | 1328G>A; 760G>A | V110I; V254M | 4 |
 """
     variants = _parse_single_table(text, "KCNQ1")
-    cdna_by_row = {}
+    pairs_by_row = {}
     for variant in variants:
         row = variant["source_location"].rsplit("row ", 1)[1].split()[0]
-        cdna_by_row.setdefault(row, set()).add(variant["cdna_notation"])
+        pairs_by_row.setdefault(row, set()).add(
+            (variant["cdna_notation"], variant["protein_notation"])
+        )
 
-    assert cdna_by_row["1"] == {"c.1032G>A", "c.1501C>T"}
-    assert cdna_by_row["2"] == {"c.253G>A", "c.328G>A"}
-    assert cdna_by_row["3"] == {None, "c.760G>A"}
+    assert pairs_by_row["1"] == {("c.1032G>A", "M344I"), ("c.1501C>T", None)}
+    assert pairs_by_row["2"] == {("c.253G>A", None), ("c.328G>A", "V110I")}
+    assert pairs_by_row["3"] == {(None, "V110I"), ("c.760G>A", "V254M")}
+
+
+def _row_alleles(gene: str, cdna_cell: str, protein_cell: str) -> list[tuple]:
+    """The alleles of one nucleotide/protein row that reports two carriers."""
+    text = f"""Table 1. {gene} variants
+
+| Nucleotide change | Amino acid change | Carriers |
+| --- | --- | --- |
+| {cdna_cell} | {protein_cell} | 2 |
+"""
+    return [
+        (
+            v["cdna_notation"],
+            v["legacy_notation"],
+            v["protein_notation"],
+            v["patients"]["count"],
+        )
+        for v in _parse_single_table(text, gene)
+    ]
+
+
+def test_a_lone_cdna_joins_only_the_protein_at_its_codon():
+    """KCNQ1 ``1588C>T`` is Q530X's change; R190W is listed without one.
+
+    Copying the lone coding change onto both proteins would store R190W with
+    another allele's nucleotide change and count that change in two records.
+    """
+    assert _row_alleles("KCNQ1", "1588C>T", "R190W, Q530X") == [
+        ("c.1588C>T", None, "Q530X", 2),
+        (None, None, "R190W", 2),
+    ]
+    # A lone protein is not copied onto a second coding change either.
+    assert _row_alleles("KCNQ1", "569G>A, 1032G>A", "R190Q") == [
+        ("c.569G>A", None, "R190Q", 2),
+        ("c.1032G>A", None, None, 2),
+    ]
+
+
+def test_alleles_listed_in_another_order_pair_by_codon():
+    assert _row_alleles("KCNQ1", "1588C>T, 569G>A", "R190Q, Q530X") == [
+        ("c.1588C>T", None, "Q530X", 2),
+        ("c.569G>A", None, "R190Q", 2),
+    ]
+
+
+def test_a_placeholder_keeps_its_place_in_a_parallel_cell():
+    assert _row_alleles("KCNQ1", "-, 1588C>T", "R190W, Q530X") == [
+        (None, None, "R190W", 2),
+        ("c.1588C>T", None, "Q530X", 2),
+    ]
+    assert _row_alleles("KCNQ1", "569G>A, 1588C>T", "R190Q, -") == [
+        ("c.569G>A", None, "R190Q", 2),
+        ("c.1588C>T", None, None, 2),
+    ]
+
+
+def test_a_bare_number_at_no_listed_codon_is_not_kept_as_cdna():
+    """BRCA1 BIC ``300T>G`` would be codon 100; the row lists codons 61 and 1250."""
+    assert _row_alleles("BRCA1", "300T>G", "Cys61Gly, Glu1250Ter") == [
+        (None, None, "Cys61Gly", 2),
+        (None, None, "Glu1250Ter", 2),
+    ]
+    # A note after the protein is not a second allele: the row is still one
+    # pair, compared and kept as one record.
+    assert _row_alleles("BRCA1", "300T>G", "Cys61Gly, founder") == [
+        (None, None, "Cys61Gly", 2)
+    ]
+    assert _row_alleles("BRCA1", "185delAG", "Glu23Valfs, founder") == [
+        (None, "185delAG", "Glu23Valfs", 2)
+    ]
+    # A ``c.`` the paper wrote itself stands, without a protein not its own.
+    assert _row_alleles("KCNQ1", "c.1588C>T", "R190W, G314S") == [
+        ("c.1588C>T", None, None, 2),
+        (None, None, "R190W", 2),
+        (None, None, "G314S", 2),
+    ]
+
+
+def test_one_cell_holding_both_notations_lists_each_allele_once():
+    def alleles(gene: str, cell: str) -> list[tuple]:
+        (table,) = enumerate_markdown_tables(
+            f"Table 1. {gene} variants\n\n"
+            f"| Mutation | Carriers |\n| --- | --- |\n| {cell} | 2 |\n"
+        )
+        mapping = {"cdna": 0, "protein": 0, "patient_count": 1}
+        return [
+            (v["cdna_notation"], v["protein_notation"], v["patients"]["count"])
+            for v in parse_routed_table(table, mapping, gene)
+        ]
+
+    assert alleles("KCNQ1", "c.569G>A, p.R190Q") == [("c.569G>A", "p.R190Q", 2)]
+    assert alleles("KCNQ1", "c.569G>A (p.R190Q)") == [("c.569G>A", "p.R190Q", 2)]
+    assert alleles("KCNQ1", "569G>A, R190Q; 1588C>T, Q530X") == [
+        ("c.569G>A", "R190Q", 2),
+        ("c.1588C>T", "Q530X", 2),
+    ]
+    # BIC numbering beside its protein is refused in one cell as it is in two.
+    assert alleles("BRCA1", "300T>G, Cys61Gly") == [(None, "Cys61Gly", 2)]
+
+
+def test_a_cell_written_in_both_notations_is_read_for_its_own_column():
+    """BRCA1 PMID 27425403: a BIC column beside an HGVS "c. (p.)" column."""
+    text = """Table 2. BRCA1 mutations identified in Brazilian patients
+
+| Mutation (BIC) | Mutation (HGVS) | Carriers |
+| --- | --- | --- |
+| 3450del4 | c.3331_3334delCAAG (p.Gln1111Asnfs) | 2 |
+"""
+    (variant,) = _parse_single_table(text, "BRCA1")
+
+    assert variant["legacy_notation"] == "3450del4"
+    assert variant["protein_notation"] == "p.Gln1111Asnfs"
+
+
+def test_counts_of_earlier_reports_are_not_this_studys_carriers():
+    """BRCA1 PMID 16455195, Table 1, with plain integers in the count cells."""
+    text = """Table 1. BRCA1 germline mutations
+
+| Sequence variant | Effect on amino acids | Affected families/patients (number) | Other reports in Korean patients (number) | BIC entries |
+| --- | --- | --- | --- | --- |
+| c.1961delA | p.K654SfsX47 | 2 | 3 | 25 |
+"""
+    (table,) = enumerate_markdown_tables(text)
+    mapping = _infer_column_mapping_from_headers(table, target_gene="BRCA1")
+    (variant,) = parse_routed_table(table, mapping, "BRCA1")
+
+    assert "patient_count" not in mapping
+    assert variant["penetrance_data"]["total_carriers_observed"] is None
+    assert variant["penetrance_data"]["affected_count"] == 2
+    for header in (
+        "Other reports in Korean patients (number)",
+        "BIC entries",
+        "Previously reported (n)",
+        "Carriers in literature",
+        "HGMD entries",
+    ):
+        assert _is_non_variant_count_header(_normalize_header(header), [])
+    for header in (
+        "No. of carriers",
+        "No. of patients",
+        "Affected families/patients (number)",
+    ):
+        assert not _is_non_variant_count_header(_normalize_header(header), [])
 
 
 def test_cdna_past_the_coding_sequence_is_refused_only_when_length_is_known():

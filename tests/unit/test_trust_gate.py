@@ -638,42 +638,56 @@ def _figure_provenance(**corroboration):
 _FIGURE_COUNTS = {"carriers": 4, "affected": 2, "unaffected": 1}
 
 
+def _audit(rule="same_count_in_text", quote="Four carriers of p.Arg835Gln.", **extra):
+    """A corroborated audit record of the current audit version."""
+    return {
+        "status": "corroborated",
+        "rule": rule,
+        "quote": quote,
+        "version": trust_gate.FIGURE_CORROBORATION_VERSION,
+        **extra,
+    }
+
+
 def test_corroborated_figure_fill_is_trusted_field_by_field():
+    provenance = _figure_provenance(
+        carriers=_audit(),
+        affected=_audit(rule="pedigree_partition_text_carriers"),
+    )
+
     reasons = evaluate_fact(
-        _FIGURE_COUNTS,
-        provenance=_figure_provenance(
-            carriers={
-                "status": "corroborated",
-                "rule": "same_count_in_text",
-                "quote": "Four carriers of p.Arg835Gln were identified.",
-            },
-            affected={
-                "status": "corroborated",
-                "rule": "pedigree_partition_text_carriers",
-                "quote": "Four carriers of p.Arg835Gln were identified.",
-            },
-        ),
+        _FIGURE_COUNTS, provenance=provenance, figure_promotion=True
     )
 
     assert reasons == ["figure_count_unverified:unaffected"]
+
+
+def test_a_corroborated_fill_is_masked_while_promotion_is_off():
+    """The gate applies promotion itself; the stamp alone never unmasks."""
+    provenance = _figure_provenance(
+        carriers=_audit(),
+        affected=_audit(rule="pedigree_partition_text_carriers"),
+    )
+
+    reasons = evaluate_fact(_FIGURE_COUNTS, provenance=provenance)
+
+    assert reasons == [
+        "figure_count_unverified:affected",
+        "figure_count_unverified:total_carriers",
+        "figure_count_unverified:unaffected",
+    ]
 
 
 @pytest.mark.parametrize(
     "record",
     [
         None,
-        {"status": "corroborated", "rule": "same_count_in_text", "quote": "  "},
-        {
-            "status": "corroborated",
-            "rule": "pedigree_partition_text_carriers",
-            "quote": "Four carriers were identified.",
-        },
-        {
-            "status": "uncorroborated",
-            "rule": "same_count_in_text",
-            "quote": "Four carriers were identified.",
-        },
-        {"status": "corroborated", "rule": "made_up", "quote": "Four carriers."},
+        _audit(quote="  "),
+        _audit(rule="pedigree_partition_text_carriers"),
+        {**_audit(), "status": "uncorroborated"},
+        _audit(rule="made_up"),
+        {**_audit(), "version": "figure-corroboration-v2"},
+        {key: value for key, value in _audit().items() if key != "version"},
     ],
     ids=[
         "no-record",
@@ -681,6 +695,8 @@ def test_corroborated_figure_fill_is_trusted_field_by_field():
         "partition-rule-on-carriers",
         "uncorroborated",
         "unknown-rule",
+        "older-audit-version",
+        "no-audit-version",
     ],
 )
 def test_corroborated_label_without_a_valid_audit_stays_masked(record):
@@ -689,13 +705,30 @@ def test_corroborated_label_without_a_valid_audit_stays_masked(record):
     if record is not None:
         provenance["carriers_corroboration"] = record
 
-    reasons = evaluate_fact(_FIGURE_COUNTS, provenance=provenance)
+    reasons = evaluate_fact(
+        _FIGURE_COUNTS, provenance=provenance, figure_promotion=True
+    )
 
     assert "figure_count_unverified:total_carriers" in reasons
 
 
+def test_rule_version_pins_the_versions_of_the_code_it_reads(monkeypatch):
+    """A new somatic rule, a new audit, or the promotion setting re-versions tg8."""
+    base = trust_gate.rule_version()
+
+    assert trust_gate.rule_version(figure_promotion=True) != base
+    monkeypatch.setattr(trust_gate, "OBSERVATION_RULE_VERSION", "somatic_next")
+    assert trust_gate.rule_version() != base
+    monkeypatch.undo()
+    monkeypatch.setattr(trust_gate, "FIGURE_CORROBORATION_VERSION", "audit-next")
+    assert trust_gate.rule_version() != base
+    monkeypatch.undo()
+    assert trust_gate.rule_version() == base
+
+
 def test_figure_corroboration_constants_match_count_repair():
     from pipeline import count_repair
+    from pipeline import somatic_germline_qc
 
     assert (
         trust_gate.FIGURE_CORROBORATED_SOURCE == count_repair.FIGURE_CORROBORATED_SOURCE
@@ -704,3 +737,8 @@ def test_figure_corroboration_constants_match_count_repair():
         count_repair.RULE_SAME_COUNT_IN_TEXT,
         count_repair.RULE_PEDIGREE_PARTITION,
     }
+    assert trust_gate.FIGURE_CORROBORATION_VERSION == count_repair.CORROBORATION_VERSION
+    assert (
+        trust_gate.OBSERVATION_RULE_VERSION
+        == somatic_germline_qc.OBSERVATION_RULE_VERSION
+    )

@@ -698,7 +698,7 @@ def _read_variantfeatures_metadata(
     ensembl_id: str | None = None
     ncbi_id: str | None = None
     protein_length: int | None = known_protein_length
-    transcript_lengths: list[int] = []
+    transcript_protein_length: int | None = None
 
     if _has_table(conn, "genes"):
         row = _first_gene_row(
@@ -736,10 +736,20 @@ def _read_variantfeatures_metadata(
             if protein_id:
                 protein_ids.append(str(protein_id))
             derived = _protein_length_from_cds(cds_length)
-            if derived:
-                transcript_lengths.append(derived)
             if derived and not protein_length:
                 protein_length = derived
+        # The identifiers above come from at most 20 transcripts in annotation
+        # order; the longest coding sequence is taken over all of them.
+        row = _first_gene_row(
+            conn,
+            "SELECT MAX(CAST(cds_length AS INTEGER)) FROM transcripts "
+            "WHERE {gene_predicate}",
+            "transcripts",
+            "gene_symbol",
+            gene,
+        )
+        if row:
+            transcript_protein_length = _protein_length_from_cds(row[0])
 
     if _has_table(conn, "variant_consequences"):
         if known_protein_length is None:
@@ -810,7 +820,7 @@ def _read_variantfeatures_metadata(
         protein_ids=_dedupe(protein_ids),
         sources=("variantfeatures",),
         variantfeatures_db=str(db_path),
-        transcript_protein_length=max(transcript_lengths, default=None),
+        transcript_protein_length=transcript_protein_length,
     )
 
 

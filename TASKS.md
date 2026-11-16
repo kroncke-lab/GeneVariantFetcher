@@ -1,11 +1,12 @@
 # GVF Handoff Tasks
 
-Last reviewed: 2026-11-15.
+Last reviewed: 2026-11-16.
 
 ## Turnkey literature phenotype/genotype pipeline, second round — 2026-11-15
 
 Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
-`main`); GPT-6 Astra and Grok 4.7 review it before it moves to `main`.
+`main`). GPT-6 Astra, Grok 4.7 and Opus 5.5 reviewed the round (54 findings);
+the fixes landed 2026-11-16.
 
 - [x] Row-level phenotype cells: one gold-free reader
       (`pipeline/phenotype_cells.py`) for the Markdown parser and the table
@@ -17,6 +18,15 @@ Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
       before any work; configuration errors never echo credential values
       (`Settings` hides its input in errors); abstracts fetched 200 PMIDs per
       EFetch; tests isolated from the developer's `.env`.
+- [x] Review fixes (2026-11-16): both parsers choose and read phenotype columns
+      through one rule; negated, hedged and contradicted negatives are null;
+      allele pairing by position or codon; carrier totals exclude
+      phenotype-named and earlier-report counts; the somatic label needs an
+      explicit somatic statement or a same-patient normal comparison, with
+      evidence attached by record; figure promotion decided at gate time;
+      stage defaults keep every earlier configuration; the doctor judges the
+      stages the invocation runs; PubMed reads held to the count measured
+      before them; a walk whose papers all fail extraction fails the run.
 - [ ] Off-target gene guard false positive: `table_router._gene_symbol_tokens`
       upper-cases every 3-12-letter word, so ordinary words (Syncope, Trio,
       Maternal) read as other genes' symbols and a clinical table with no gene
@@ -39,12 +49,31 @@ Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
 - [ ] Paired `EXTRACT_PEDIGREES` run on gold-118 to measure the pedigree lane.
 - [ ] Step 3.55 count recovery (default off) still binds a quote on the exact
       notation when its variant scan is incomplete and accepts another change at
-      the same residue; Step 3.45 no longer does. Apply the same gate in
-      `pipeline/count_recovery.py`.
+      the same residue; Step 3.45 no longer does. In
+      `pipeline/count_recovery.py::quote_binds_variant` replace the
+      residue-number test with `count_repair.scan_names_only_target` (import
+      inside the function; probe `tmp/fix_C/probe_recovery_binding.py`).
 - [ ] One live 3-PMID check that batched abstracts match single-PMID replies.
-- [ ] Unify `_paper_check_reachable` (cli/gvf_run.py) with
-      `config/settings.py::model_provider_for`; they disagree on bare `gpt-5*`
-      names and on `openai/` models with only an Azure key.
+- [ ] `_paper_check_reachable` (cli/gvf_run.py) now uses the
+      `config/settings.py` credential helpers, but still counts an `openai/`
+      model as reachable with an Azure key alone, which `utils/llm_utils.py`
+      does not route to Azure. Decide and fix.
+- [ ] One live PubMed search of a query over 9,999 hits (SCN5A with its NCBI
+      aliases, about 39,825) to confirm the whole-query tolerance of 10 causes
+      no spurious failed queries; decide whether a shortfall within tolerance
+      should surface in RUN_STATUS.
+- [ ] `scripts/run_priority_extraction.py` exits 0 when every selected paper
+      fails extraction, so a full-coverage walk runs to its cap before gvf-run
+      reports the stage failure; RUN_STATUS `summary.papers` counts Step 2
+      only. Stop early and fold walk counts into the summary.
+- [ ] Figure pass: a per-PMID report cached with the pedigree lane on is
+      re-read in full when `EXTRACT_PEDIGREES` flips and the paper has a
+      pedigree-captioned image (one vision call per figure). Rebuild
+      per-figure results from the cached JSON instead.
+- [ ] Somatic check: a somatic statement about another gene whose symbol is
+      written with a space ("AKT 1 E17K") is not excluded by the gene scope.
+- [ ] BRCA1 16455195-style cells ("E (1)", "F 4 (2)") are not parsed as
+      counts; the row gets one carrier from the one-carrier-per-row rule.
 - [ ] Expose `pipeline/steps.py::_resolve_corpus_dir` as a public helper with a
       quiet mode; the parked final check calls it per paper and warns each time
       the corpus is unreachable.
@@ -68,12 +97,37 @@ Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
       PAH patients now null);
       (7) pedigree rule (b): may the stored text-extraction carrier count serve
       as the roster's carrier total (recommendation: no);
-      (8) a failed trust gate is a warning but now also leaves tumour-only
-      counts unmasked — make it a stage failure when Step 3.65 found any;
+      (8) done: a trust-gate failure is a stage failure when Step 3.65
+      labelled any tumour-only observation in this run; open: whether labels a
+      skipped check left from an earlier run should count too;
       (9) whether RUN_REPORT shows count-recovery status;
       (10) LiteLLM's import-time `.env` walk-up makes a run started in a
       worktree load the main checkout's `.env` (`LITELLM_MODE=PRODUCTION`
-      would stop it).
+      would stop it);
+      (11) history columns — the carrier's own clinical/personal/cancer
+      history is read as phenotype (BRCA1 26681312, 28495237, 31076742); a
+      bare "None" there stays null as in (4): say if history columns should be
+      excluded outright;
+      (12) a dated-diagnosis header with " or " is accepted only when every
+      alternative names a disease;
+      (13) a Markdown table with a family count beside affected/unaffected
+      people columns now gives the family count as carriers (2,5,3) where the
+      router gives the people sum (8,5,3);
+      (14) earlier-report count tokens (`literature`, `database`, `entries`)
+      are broad: a study's own "patients in our database" column would lose
+      its count;
+      (15) with `MODEL_PROVIDER=azure` and `VISION_MODEL` unset, figure vision
+      stays on `gpt-5.3-codex-1` with a run warning, rather than moving to the
+      GPT-5.4 deployment as a sole Azure key does;
+      (16) an explicit provider keeps the long-standing cross-provider stage
+      defaults while their keys are present, instead of owning every stage;
+      (17) `get_settings()` now initializes the runtime, so every script loads
+      the repo `.env` and `GVF_EXTRA_ENV_FILE`;
+      (18) a full-coverage walk that raises is a stage failure, and a partial
+      batch import that a later batch repairs stays a warning;
+      (19) re-gating alone cannot turn figure promotion on for an existing
+      database (Step 3.45 must be replayed), and the trust rule prefix stays
+      tg8 (bump it if tg8 hashes are stored in databases you keep).
 
 ## Recall/precision plan from the GCF brief — 2026-10-17
 
@@ -148,6 +202,9 @@ Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
       `gvf-run` resolves, then replace the cut with paging through all hits and
       re-measure. Do not switch to a relevance sort (worse on SCN5A) and do not
       add Europe PMC as wired (+1 PMID).
+      Review round 2 (2026-11-16): each PubMed read is held to the count
+      measured before it, and the whole query to its first count within 10; the
+      request ceiling counts transport retries.
       Done 2026-11-14: every query is read to its last hit and the string-sorted
       cuts are gone; one ceiling (`MAX_PAPERS_PER_SOURCE`, default 10,000)
       applies to the merged set and warns when it removes PMIDs. Gold PMIDs

@@ -634,3 +634,37 @@ def test_missing_variant_papers_table_is_still_named_plainly(tmp_path):
 
     assert summary["rows_examined"] == 0
     assert "no variant_papers table" in summary["skipped_reason"]
+
+
+# ------------------------------------------------- cDNA/protein codon bridge
+
+
+@pytest.mark.parametrize(
+    "cdna,protein,relation",
+    [
+        # GCN -> GTN is valine from every alanine codon.
+        ("c.1841C>T", "p.A614V", "encodes"),
+        ("c.1841C>T", "p.Ala614Val", "encodes"),
+        # GGN -> AGN is serine from GGT/GGC and arginine from GGA/GGG.
+        ("c.1810G>A", "p.G604S", "may_encode"),
+        ("c.1810G>A", "p.Gly604Arg", "may_encode"),
+        ("c.2587C>T", "p.R863X", "may_encode"),
+        ("c.2587C>T", "p.Arg863*", "may_encode"),
+        # Another allele at the same codon.
+        ("c.1810G>T", "p.G604S", None),
+        ("c.1810G>A", "p.G604A", None),
+        # A reference base no codon of the residue has there.
+        ("c.1810C>T", "p.G604S", None),
+        # Another codon, an intronic offset, or not a substitution.
+        ("c.1813G>A", "p.G604S", None),
+        ("c.1810+1G>A", "p.G604S", None),
+        ("c.1810delG", "p.G604S", None),
+        ("c.1810G>A", "p.G604fs", None),
+    ],
+)
+def test_a_cdna_names_a_protein_change_only_when_its_codon_gives_it(
+    cdna, protein, relation
+):
+    from pipeline.count_repair import _codon_relation
+
+    assert _codon_relation(cdna, protein, "KCNH2") == relation

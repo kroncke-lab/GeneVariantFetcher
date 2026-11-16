@@ -176,12 +176,27 @@ def test_apply_paper_context_pulls_abstract_from_source_dir(tmp_path):
     "text",
     [
         "somatic mutation in the tumour specimen",
-        "Tumor specimen sequencing revealed the variant.",
+        "Table 4. Somatic mutations identified in tumour samples",
+        "The somatic BRCA2 mutation c.5946delT was found in the tumour.",
+        # A pathogenicity qualifier does not hedge the origin.
+        "The tumour carried a potentially deleterious somatic variant of unknown "
+        "significance.",
         "The variant was likely somatic.",
+        "No germline variant was found; the variant was somatic.",
+        "The variant was somatic rather than germline.",
+        "Sequencing of tumour DNA revealed a tumour-specific mutation.",
+        "The variant was detected only in the tumour.",
+        # Found in tumour material and not in the same patient's normal sample.
+        "Tumor specimen sequencing revealed the variant, which was absent from "
+        "the matched normal sample.",
         "The variant was absent from matched normal blood DNA and present in "
         "the tumour.",
         "Germline testing was negative, but the tumour harboured the deletion.",
-        "The c.5946delT variant was identified in ctDNA.",
+        "The c.5946delT variant was identified in ctDNA but not in matched "
+        "germline DNA.",
+        "The tumour harboured c.123A>G, which was not present in the patient's blood.",
+        "Matched normal tissue showed only the wild-type sequence, whereas the "
+        "tumour carried the deletion.",
     ],
 )
 def test_explicit_tumour_only_statement_is_somatic(text):
@@ -208,11 +223,105 @@ def test_incidental_or_negated_tumour_wording_is_not_somatic(text):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "The KCNH2 p.Ala561Val variant was absent from normal controls.",
+        "The variant was not found in normal individuals.",
+        "The mutation was not observed in normal subjects.",
+        "It was absent in the normal population.",
+        "The variant was not detected in blood donors.",
+        "The variant was found in the tumour but not in normal control DNA.",
+        "The mutation was found in the tumour and was absent from normal controls.",
+        "The mutation was found in the tumour but not in the parents' blood.",
+    ],
+)
+def test_absence_from_population_controls_or_relatives_is_not_somatic(text):
+    assert classify_observation([text]).label == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "There was no evidence to suggest that the variant was somatic.",
+        "The variant was not detected upon extensive sequencing of tumour tissue.",
+        "We could not determine whether the variant was somatic.",
+        "The variant was presumed somatic, but no matched normal was available.",
+        "The variant may be somatic.",
+        "The somatic mutation was undetectable in the tumour.",
+        "Was the variant somatic?",
+        # A stated aim is not a finding.
+        "To confirm the somatic origin of the variant, tumour DNA was sequenced.",
+        "We searched for somatic mutations in the p.K897T tumours.",
+    ],
+)
+def test_negation_or_hedge_anywhere_in_the_sentence_withholds_somatic(text):
+    assert classify_observation([text]).label == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Tumour or ctDNA testing detects germline variants too.
+        "Tumor specimen sequencing revealed the variant.",
+        "The c.5946delT variant was identified in ctDNA.",
+        "Tumour-only sequencing identified the c.5946delT variant.",
+        # A report about other patients, not this observation.
+        "This variant has previously been reported as a somatic mutation in "
+        "colorectal cancer.",
+        "| ASPSCR1 | Alveolar soft part sarcoma; Somatic mutation [MIM:606236] |",
+        # "Somatic" that does not say this variant is somatic.
+        "Fibroblasts are somatic cells.",
+        "The c.123A>G change is a non-somatic mutation.",
+        "Somatic mutation analysis was performed on tumour DNA.",
+    ],
+)
+def test_tumour_detection_alone_or_external_report_is_not_somatic(text):
+    assert classify_observation([text]).label == UNKNOWN
+
+
+def test_somatic_named_as_one_of_two_categories_is_not_somatic():
+    hit = classify_observation(["Germline and somatic BRCA2 variants"])
+    assert hit.label == GERMLINE
+    assert hit.somatic_terms == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The AKT1 E17K somatic mutation was found in both tumours.",
+        "BRCA1 c.68_69delAG and a somatic TP53 mutation were found in the tumour.",
+        "A somatic mutation was found in TP53.",
+        "Tumour DNA harboured TP53 c.524G>A, which was absent from matched normal DNA.",
+    ],
+)
+def test_somatic_statement_about_another_gene_is_not_this_variants(text):
+    assert classify_observation([text], gene="BRCA1").label == UNKNOWN
+    # Without the observation's gene the statement is read as before.
+    assert classify_observation([text]).label == SOMATIC
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The somatic BRCA1 mutation c.68_69delAG was found in the tumour.",
+        "A somatic BRCA1/2 mutation was found in the tumour.",
+        "Somatic mutations are listed in Table S2.",
+        "The somatic E23fs mutation was found in the tumour.",
+    ],
+)
+def test_somatic_statement_naming_this_gene_or_no_gene_counts(text):
+    assert classify_observation([text], gene="BRCA1").label == SOMATIC
+
+
+@pytest.mark.parametrize(
     "texts",
     [
         ["somatic mutation in the tumour specimen", "confirmed in peripheral blood"],
-        ["The variant was identified in the tumour; her mother also carried it."],
-        ["Tumor specimen sequencing revealed the variant in the proband."],
+        ["The somatic mutation was found in the tumour; her mother also carried it."],
+        [
+            "Tumor specimen sequencing revealed the variant in the proband; it "
+            "was absent from the matched normal sample."
+        ],
     ],
 )
 def test_tumour_and_germline_signals_together_are_ambiguous(texts):
@@ -431,7 +540,10 @@ def test_mixed_records_mask_only_the_tumour_only_observation(tmp_path):
                     "BRCA2",
                     "p.Arg2659Lys",
                     (2, 2, 0),
-                    ["The variant was identified in the tumour specimen only."],
+                    [
+                        "The variant was identified in the tumour specimen and "
+                        "was absent from matched normal tissue."
+                    ],
                 ),
                 _record(
                     "BRCA2",
@@ -447,7 +559,10 @@ def test_mixed_records_mask_only_the_tumour_only_observation(tmp_path):
                     "BRCA2",
                     "p.Asp2723His",
                     (1, 1, None),
-                    ["The variant was detected in tumour DNA."],
+                    [
+                        "The variant was detected in tumour DNA but not in matched "
+                        "normal DNA."
+                    ],
                 )
             ],
             "3003": [
@@ -478,6 +593,262 @@ def test_mixed_records_mask_only_the_tumour_only_observation(tmp_path):
     ]
 
 
+_TUMOUR_QUOTE = "Somatic mutation in the tumour specimen."
+
+
+def test_shared_count_value_does_not_carry_evidence_to_another_observation(
+    tmp_path,
+):
+    # A tumour-only observation (2, 2, 0) and a clinical one (3, 3, 0) of the
+    # same variant in one paper share unaffected = 0. The tumour record must
+    # not label the clinical row.
+    db = _build(
+        tmp_path,
+        {
+            "5001": [
+                _record(
+                    "BRCA2",
+                    "p.Arg2659Lys",
+                    (2, 2, 0),
+                    [_TUMOUR_QUOTE],
+                    location="Table 4",
+                ),
+                _record(
+                    "BRCA2",
+                    "p.Arg2659Lys",
+                    (3, 3, 0),
+                    ["Clinical features of the index patients."],
+                    location="Table 2",
+                ),
+            ]
+        },
+    )
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [("5001", 2, SOMATIC), ("5001", 3, UNKNOWN)]
+    assert _projection(db) == [
+        ("5001", "p.Arg2659Lys", None, None, None),
+        ("5001", "p.Arg2659Lys", 3, 3, 0),
+    ]
+
+
+def test_tumour_record_is_not_copied_onto_a_row_with_the_same_carrier_count(
+    tmp_path,
+):
+    db = _build(
+        tmp_path,
+        {
+            "5002": [
+                _record(
+                    "BRCA2",
+                    "p.Asp2723His",
+                    (1, 1, None),
+                    [_TUMOUR_QUOTE],
+                    location="Table 4",
+                ),
+                _record(
+                    "BRCA2",
+                    "p.Asp2723His",
+                    (1, 0, 1),
+                    ["Clinical details are given in Table 2."],
+                    location="Table 2",
+                ),
+            ]
+        },
+    )
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [("5002", 1, SOMATIC), ("5002", 1, UNKNOWN)]
+    assert _projection(db) == [
+        ("5002", "p.Asp2723His", None, None, None),
+        ("5002", "p.Asp2723His", 1, 0, 1),
+    ]
+
+
+def test_record_belongs_to_the_row_holding_exactly_its_counts(tmp_path):
+    # Three rows share carriers = 1. The somatic-table record (1, -, -) is
+    # consistent with all three but holds exactly the counts of the row it
+    # created, so it labels that row and no other.
+    db = _build(
+        tmp_path,
+        {
+            "5003": [
+                _record(
+                    "BRCA1",
+                    "p.Glu23fs",
+                    (1, 1, None),
+                    ["Pathogenic BRCA1 variants in ovarian cancer patients."],
+                    location="Table 2",
+                ),
+                _record(
+                    "BRCA1",
+                    "p.Glu23fs",
+                    (1, 0, 1),
+                    ["Clinical details are given in Table 3."],
+                    location="Table 3",
+                ),
+                _record(
+                    "BRCA1",
+                    "p.Glu23fs",
+                    (1, None, None),
+                    ["Somatic mutations identified in tumour samples."],
+                    location="Table 4",
+                ),
+            ]
+        },
+    )
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [
+        ("5003", 1, UNKNOWN),
+        ("5003", 1, UNKNOWN),
+        ("5003", 1, SOMATIC),
+    ]
+    assert _projection(db) == [
+        ("5003", "p.Glu23fs", None, None, None),
+        ("5003", "p.Glu23fs", 1, 0, 1),
+        ("5003", "p.Glu23fs", 1, 1, None),
+    ]
+
+
+def test_record_consistent_with_several_rows_labels_none_of_them(tmp_path):
+    # The tumour record's carriers = 2 was merged into the first row, and the
+    # second row also holds carriers = 2: nothing in the database says which
+    # row the record belongs to, so it is read for neither.
+    db = _build(
+        tmp_path,
+        {
+            "5004": [
+                _record(
+                    "BRCA2",
+                    "p.Lys3326Ter",
+                    (2, None, None),
+                    [_TUMOUR_QUOTE],
+                    location="Table 4",
+                ),
+                _record(
+                    "BRCA2",
+                    "p.Lys3326Ter",
+                    (2, 2, 0),
+                    ["Clinical features of the index patients."],
+                    location="Table 2",
+                ),
+                _record(
+                    "BRCA2",
+                    "p.Lys3326Ter",
+                    (2, 1, 1),
+                    ["Clinical details are given in Table 3."],
+                    location="Table 3",
+                ),
+            ]
+        },
+    )
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [("5004", 2, UNKNOWN), ("5004", 2, UNKNOWN)]
+    conn = sqlite3.connect(db)
+    try:
+        evidence = [
+            json.loads(text)
+            for (text,) in conn.execute(
+                "SELECT origin_evidence FROM penetrance_data ORDER BY penetrance_id"
+            )
+        ]
+    finally:
+        conn.close()
+    assert [item["shared_records_unread"] for item in evidence] == [1, 1]
+    assert _projection(db) == [
+        ("5004", "p.Lys3326Ter", 2, 1, 1),
+        ("5004", "p.Lys3326Ter", 2, 2, 0),
+    ]
+
+
+def test_per_row_facts_of_a_summed_table_record_stay_with_that_record(tmp_path):
+    # The table router sums a variant's two rows of the somatic table into one
+    # record (2, 2) and keeps each row's facts with that row's count (1, 1).
+    # Those per-row facts equal the clinical observation's counts exactly and
+    # must not label it.
+    caption = "Table 4. Somatic mutations identified in tumour samples"
+
+    def cell(fact_type, row):
+        return {
+            "fact_type": fact_type,
+            "fact_value": 1,
+            "source_table": caption,
+            "source_row": str(row),
+            "evidence_quote": "| c.68_69delAG | 1 | 1 |",
+            "source_location": f"{caption}, row {row} (router+deterministic)",
+        }
+
+    summed = _record(
+        "BRCA1",
+        "p.Glu23fs",
+        (2, 2, None),
+        [],
+        location=f"{caption}, row 1 (router+deterministic)",
+    )
+    summed.update(
+        source_kind="table",
+        source_ref=caption,
+        fact_provenance=[
+            cell(fact_type, row)
+            for row in (1, 2)
+            for fact_type in ("total_carriers_observed", "affected_count")
+        ],
+    )
+    clinical = _record(
+        "BRCA1",
+        "p.Glu23fs",
+        (1, 1, None),
+        ["Clinical features of the index patients."],
+        location="Table 2, row 3",
+    )
+    db = _build(tmp_path, {"5005": [summed, clinical]})
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [("5005", 2, SOMATIC), ("5005", 1, UNKNOWN)]
+    assert _projection(db) == [
+        ("5005", "p.Glu23fs", None, None, None),
+        ("5005", "p.Glu23fs", 1, 1, None),
+    ]
+
+
+def test_somatic_statement_about_another_gene_keeps_this_observations_counts(
+    tmp_path,
+):
+    # A BRCA1 observation whose quote names a somatic AKT1 hotspot: the
+    # statement is about another gene's variant, so the counts stay trusted.
+    db = _build(
+        tmp_path,
+        {
+            "5006": [
+                _record(
+                    "BRCA1",
+                    "p.Glu23fs",
+                    (2, 2, 0),
+                    ["Both tumours had the AKT1 E17K somatic mutation."],
+                )
+            ]
+        },
+    )
+
+    apply_somatic_germline_check(db)
+    apply_trust_gate(db)
+
+    assert _labels(db) == [("5006", 2, UNKNOWN)]
+    assert _projection(db) == [("5006", "p.Glu23fs", 2, 2, 0)]
+
+
 def test_failed_check_leaves_no_label_for_the_gate(tmp_path, monkeypatch):
     db = _build(
         tmp_path,
@@ -494,7 +865,7 @@ def test_failed_check_leaves_no_label_for_the_gate(tmp_path, monkeypatch):
     )
     apply_somatic_germline_check(db)
 
-    def broken(_texts):
+    def broken(_texts, **_kwargs):
         raise RuntimeError("classifier exploded")
 
     monkeypatch.setattr(somatic_germline_qc, "classify_observation", broken)

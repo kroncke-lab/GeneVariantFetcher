@@ -37,6 +37,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import shutil
 import sys
 from collections import Counter, defaultdict
@@ -50,6 +51,7 @@ from pipeline.source_quality import (  # noqa: E402
     is_reusable_fulltext_source,
     is_usable_fulltext_source,
 )
+from utils.bootstrap import initialize_runtime  # noqa: E402
 from utils.local_storage import (  # noqa: E402
     LocalStorageError,
     require_external_storage,
@@ -258,6 +260,10 @@ def file_stats(paths: list[Path]) -> tuple[int, int]:
 
 
 def main() -> int:
+    # The repo .env (GVF_ALLOW_LOCAL_CORPUS, GVF_CORPUS_DIR) applies to a
+    # standalone run as it does to gvf-run's corpus sync, which passes its
+    # already-loaded environment on.
+    initialize_runtime()
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -274,8 +280,8 @@ def main() -> int:
     )
     ap.add_argument(
         "--out",
-        default=str(REPO / "corpus"),
-        help="Corpus dir (default: <repo>/corpus).",
+        default=os.environ.get("GVF_CORPUS_DIR", "").strip() or str(REPO / "corpus"),
+        help="Corpus dir (default: GVF_CORPUS_DIR, else <repo>/corpus).",
     )
     ap.add_argument(
         "--roots",

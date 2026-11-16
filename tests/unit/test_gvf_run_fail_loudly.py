@@ -387,6 +387,316 @@ def test_a_crashed_full_coverage_batch_import_fails_the_run(tmp_path, monkeypatc
     assert status["summary"]["papers"]["import_failed"] == 1
 
 
+# --- Full-coverage walk: stops and batch imports -----------------------------
+
+
+def _full_coverage_run(tmp_path, monkeypatch, walk, extract=None):
+    monkeypatch.setattr(gvf_run, "step_extract", extract or _extract_writing(None))
+    monkeypatch.setattr(gvf_run, "step_full_coverage_walk", walk)
+    return _run(
+        tmp_path,
+        full_coverage=True,
+        extraction_model="azure_ai/gpt-5.4",
+        carrier_guard=False,
+        vf_enrich=False,
+    )
+
+
+def _walk_leaving(batch_results, newest_import, stopped="taper"):
+    """A walk stand-in whose newest batch left ``newest_import`` as its import
+    stats, as scripts/run_priority_extraction.py records them."""
+
+    def fake_walk(*, gene, run_dir, **_kwargs):
+        priority = run_dir / "extraction_priority" / "priority_extraction_summary.json"
+        priority.parent.mkdir(exist_ok=True)
+        priority.write_text(json.dumps({"stats": newest_import}), encoding="utf-8")
+        os.utime(run_dir / f"{gene}_workflow_summary.json", (1, 1))
+        return {"walked": True, "stopped": stopped, "batch_results": batch_results}
+
+    return fake_walk
+
+
+_SEED = {
+    "statistics": {"papers_extracted": 2},
+    "database_migration": {"successful": 2, "failed": 0, "total_files": 2},
+}
+
+
+def test_a_walk_stopped_by_a_failed_batch_fails_the_run(tmp_path, monkeypatch):
+    rc, run_dir = _full_coverage_run(
+        tmp_path,
+        monkeypatch,
+        lambda **_kwargs: {
+            "walked": True,
+            "stopped": "error",
+            "batch_results": [{"offset": 1000, "returncode": 3}],
+        },
+    )
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert any(
+        "full-coverage walk stopped on a failed priority-extraction batch "
+        "(offset 1000): that batch's papers were not extracted or not imported, "
+        "and the papers ranked after it were not extracted" in f
+        for f in status["stage_failures"]
+    )
+    assert not any("full-coverage walk" in w for w in status["stage_warnings"])
+
+
+def test_a_walk_that_raised_fails_the_run(tmp_path, monkeypatch):
+    def broken_walk(**_kwargs):
+        raise OSError("No space left on device")
+
+    rc, run_dir = _full_coverage_run(tmp_path, monkeypatch, broken_walk)
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    assert any(
+        "full-coverage walk failed: No space left on device" in f
+        for f in _status(run_dir)["stage_failures"]
+    )
+
+
+def test_a_walk_with_no_candidates_stays_a_warning(tmp_path, monkeypatch):
+    rc, run_dir = _full_coverage_run(
+        tmp_path,
+        monkeypatch,
+        lambda **_kwargs: {"walked": False, "reason": "no_candidates"},
+    )
+
+    assert rc == 0
+    status = _status(run_dir)
+    assert status["stage_failures"] == []
+    assert "full-coverage walk did not run (no_candidates)" in status["stage_warnings"]
+
+
+def test_a_partial_import_in_the_walks_newest_batch_fails_the_run(
+    tmp_path, monkeypatch
+):
+    """Every batch re-imports the whole extraction directory, so a file that
+    keeps failing is counted in the newest batch's import too."""
+    walk = _walk_leaving(
+        [
+            {"offset": 1000, "returncode": 3, "import_incomplete": True},
+            {"offset": 2000, "returncode": 3, "import_incomplete": True},
+        ],
+        {"migration_successful": 9, "migration_failed": 1},
+    )
+
+    rc, run_dir = _full_coverage_run(
+        tmp_path, monkeypatch, walk, extract=_extract_writing(_SEED)
+    )
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert any(
+        "SQLite import: 1 of 10 extraction file(s) failed" in f
+        for f in status["stage_failures"]
+    )
+    assert status["summary"]["papers"]["import_failed"] == 1
+
+
+def test_a_partial_batch_import_a_later_batch_reimported_is_a_warning(
+    tmp_path, monkeypatch
+):
+    """A later batch's import of every extraction file succeeded, so the
+    database holds the papers; the earlier partial import stays on record."""
+    walk = _walk_leaving(
+        [
+            {"offset": 1000, "returncode": 3, "import_incomplete": True},
+            {"offset": 2000, "returncode": 0, "import_incomplete": False},
+        ],
+        {"migration_successful": 10, "migration_failed": 0},
+    )
+
+    rc, run_dir = _full_coverage_run(
+        tmp_path, monkeypatch, walk, extract=_extract_writing(_SEED)
+    )
+
+    assert rc == 0
+    status = _status(run_dir)
+    assert status["stage_failures"] == []
+    assert status["summary"]["papers"]["import_failed"] == 0
+    assert any(
+        "partial in 1 batch(es) (offset 1000)" in w for w in status["stage_warnings"]
+    )
+
+
+def _walk_with_counts(*counts, stopped="candidate_cap"):
+    """A walk stand-in whose batches all exited 0 and recorded ``(papers
+    extracted, papers whose extraction failed)``."""
+    return lambda **_kwargs: {
+        "walked": True,
+        "stopped": stopped,
+        "batch_results": [
+            {
+                "offset": 1000 * index,
+                "returncode": 0,
+                "import_incomplete": False,
+                "papers_extracted": extracted,
+                "papers_extraction_failed": failed,
+            }
+            for index, (extracted, failed) in enumerate(counts, start=1)
+        ],
+    }
+
+
+def test_a_walk_whose_every_paper_failed_extraction_fails_the_run(
+    tmp_path, monkeypatch
+):
+    """Papers that fail one by one leave every batch exiting 0 and the walk
+    running to its cap, so only the batches' counts carry the failure."""
+    rc, run_dir = _full_coverage_run(
+        tmp_path, monkeypatch, _walk_with_counts((0, 4), (0, 3))
+    )
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert any(
+        "full-coverage walk: extraction failed for all 7 paper(s)" in f
+        and "TESTGENE_priority_extraction.log" in f
+        for f in status["stage_failures"]
+    )
+
+
+def test_some_walk_papers_failing_extraction_is_a_counted_warning(
+    tmp_path, monkeypatch
+):
+    rc, run_dir = _full_coverage_run(
+        tmp_path, monkeypatch, _walk_with_counts((9, 1), (10, 0), (None, None))
+    )
+
+    assert rc == 0
+    status = _status(run_dir)
+    assert status["stage_failures"] == []
+    assert any(
+        "full-coverage walk: extraction failed for 1 of 20 paper(s)" in w
+        for w in status["stage_warnings"]
+    )
+
+
+def test_a_walk_with_no_failed_papers_adds_no_extraction_line(tmp_path, monkeypatch):
+    rc, run_dir = _full_coverage_run(
+        tmp_path, monkeypatch, _walk_with_counts((10, 0), (None, None))
+    )
+
+    assert rc == 0
+    status = _status(run_dir)
+    assert not any(
+        "full-coverage walk" in line
+        for line in status["stage_failures"] + status["stage_warnings"]
+    )
+
+
+_BATCH_SCRIPT = """
+import json, sys
+from pathlib import Path
+
+run_dir = Path(sys.argv[sys.argv.index("--run-dir") + 1])
+offset = int(sys.argv[sys.argv.index("--priority-offset") + 1])
+stats = {"papers_extracted": 0, "papers_extraction_failed": 4,
+         "migration_successful": 2, "migration_failed": 0}
+(run_dir / "extraction_priority" / "priority_extraction_summary.json").write_text(
+    json.dumps({"priority_offset": offset, "stats": stats, "completed_at": "now"})
+)
+"""
+
+
+def test_walk_batches_exiting_zero_with_every_paper_failed_fail_the_run(
+    tmp_path, monkeypatch
+):
+    """The real Step 2.5 and walk over a batch script that, like
+    scripts/run_priority_extraction.py when every model call fails, exits 0 and
+    leaves only its summary's counts."""
+    import pipeline.full_coverage as full_coverage
+
+    script = tmp_path / "batch_script.py"
+    script.write_text(_BATCH_SCRIPT, encoding="utf-8")
+    monkeypatch.setattr(full_coverage, "PRIORITY", script)
+
+    def extract(*, gene, output_dir, **_kwargs):
+        run_dir = _extract_writing(None)(gene=gene, output_dir=output_dir)
+        priority = run_dir / "extraction_priority"
+        priority.mkdir()
+        (priority / "priority_candidates.tsv").write_text(
+            "pmid\tscore\n" + "".join(f"{pmid}\t1\n" for pmid in range(6)),
+            encoding="utf-8",
+        )
+        return run_dir
+
+    monkeypatch.setattr(gvf_run, "step_extract", extract)
+    rc, run_dir = _run(
+        tmp_path,
+        full_coverage=True,
+        extraction_model="azure_ai/gpt-5.4",
+        extraction_top_n=2,
+        carrier_guard=False,
+        vf_enrich=False,
+    )
+
+    walk = json.loads(
+        (run_dir / "extraction_priority" / "full_coverage_walk_summary.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert walk["stopped"] == "candidate_cap"
+    assert [batch["returncode"] for batch in walk["batch_results"]] == [0]
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    assert any(
+        "full-coverage walk: extraction failed for all 4 paper(s)" in f
+        for f in _status(run_dir)["stage_failures"]
+    )
+
+
+# --- Trust gate after the somatic check -------------------------------------
+
+
+def _somatic_then_failed_gate(monkeypatch, labels: dict):
+    monkeypatch.setattr(gvf_run, "step_extract", _extract_writing(None))
+    monkeypatch.setattr(
+        gvf_run,
+        "step_somatic_check",
+        lambda db: {"observations": 12, "germline": 4, "unknown": 3, **labels},
+    )
+
+    def broken_gate(db):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(gvf_run, "step_trust_gate", broken_gate)
+
+
+def test_trust_gate_failure_after_tumour_only_labels_fails_the_run(
+    tmp_path, monkeypatch
+):
+    _somatic_then_failed_gate(monkeypatch, {"somatic": 2, "ambiguous": 3})
+
+    rc, run_dir = _run(tmp_path)
+
+    assert rc == gvf_run.EXIT_STAGE_WARNINGS
+    status = _status(run_dir)
+    assert any(
+        f.startswith("trust gate failed: database is locked")
+        and "2 tumour-only count observation(s)" in f
+        for f in status["stage_failures"]
+    )
+    assert not any("trust gate failed" in w for w in status["stage_warnings"])
+    assert "masked" not in status["summary"]["somatic_check"]
+
+
+def test_trust_gate_failure_without_tumour_only_labels_stays_a_warning(
+    tmp_path, monkeypatch
+):
+    # Ambiguous labels are flags; the gate masks nothing for them.
+    _somatic_then_failed_gate(monkeypatch, {"somatic": 0, "ambiguous": 3})
+
+    rc, run_dir = _run(tmp_path)
+
+    assert rc == 0
+    status = _status(run_dir)
+    assert status["stage_failures"] == []
+    assert "trust gate failed: database is locked" in status["stage_warnings"]
+
+
 # --- B14: extraction outcome and the end-of-run summary ----------------------
 
 

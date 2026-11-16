@@ -60,7 +60,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 from pipeline.count_provenance import PATIENT_ROW_PHENOTYPE_SOURCE
-from pipeline.somatic_germline_qc import ORIGIN_LABEL_COLUMN, SOMATIC
+from pipeline.somatic_germline_qc import (
+    OBSERVATION_RULE_VERSION,
+    ORIGIN_LABEL_COLUMN,
+    SOMATIC,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +175,29 @@ FIGURE_CORROBORATION_RULES = {
     "same_count_in_text": ("carriers", "affected", "unaffected"),
     "pedigree_partition_text_carriers": ("affected", "unaffected"),
 }
+#: Version of ``pipeline.count_repair``'s corroboration audit. A record written
+#: by any other version never unmasks a field: its rules are not these.
+FIGURE_CORROBORATION_VERSION = "figure-corroboration-v3"
+#: Raw switch read when settings cannot be constructed; default off.
+FIGURE_COUNT_PROMOTION_ENV = "FIGURE_COUNT_PROMOTION_ENABLED"
+
+
+def figure_count_promotion_enabled() -> bool:
+    """Whether corroborated figure fills may enter the trusted projection.
+
+    Reads ``Settings.figure_count_promotion_enabled`` (off when the field is
+    absent), falling back to the raw ``FIGURE_COUNT_PROMOTION_ENABLED``
+    variable, default off, only when settings cannot be constructed.
+    """
+    try:
+        from config.settings import get_settings
+
+        return bool(getattr(get_settings(), "figure_count_promotion_enabled", False))
+    except Exception:  # noqa: BLE001 - fall back to the raw flag
+        from utils.env_utils import get_env_bool
+
+        return get_env_bool(FIGURE_COUNT_PROMOTION_ENV, False)
+
 
 COUNT_TRUST_FIELDS = ("total_carriers", "affected", "unaffected", "uncertain")
 
@@ -204,9 +231,13 @@ def _fields_masked_by(reason: str) -> tuple[str, ...]:
     return REASON_FIELDS.get(reason, COUNT_TRUST_FIELDS)
 
 
-def rule_version() -> str:
+def rule_version(*, figure_promotion: bool = False) -> str:
     """Short content hash of the rule set + thresholds, so a stored fact's
-    ``trust_rule_version`` pins the exact generation of rules that tiered it."""
+    ``trust_rule_version`` pins the exact generation of rules that tiered it.
+
+    It also pins the versions of the code whose output the rules read (the
+    somatic-versus-germline label, the figure corroboration audit) and whether
+    corroborated figure fills were let into the trusted projection."""
     payload = json.dumps(
         {
             "rules": RULE_IDS,
@@ -228,11 +259,14 @@ def rule_version() -> str:
             "recovery_source": RECOVERY_SOURCE,
             "per_variant_recovery_roles": sorted(PER_VARIANT_RECOVERY_ROLES),
             "somatic_origin_label": SOMATIC,
+            "somatic_observation_rule_version": OBSERVATION_RULE_VERSION,
             "figure_corroborated_source": FIGURE_CORROBORATED_SOURCE,
             "figure_corroboration_rules": {
                 rule: list(fields)
                 for rule, fields in sorted(FIGURE_CORROBORATION_RULES.items())
             },
+            "figure_corroboration_version": FIGURE_CORROBORATION_VERSION,
+            "figure_count_promotion": bool(figure_promotion),
         },
         sort_keys=True,
     )
@@ -241,8 +275,9 @@ def rule_version() -> str:
     # prose, model-authored tables, and unlabelled/ambiguous count columns.
     # tg7: an observation the somatic-versus-germline check labelled
     # tumour-only has every count field masked.
-    # tg8: a figure fill stamped corroborated is trusted only with a valid
-    # audit record (rule allowed for that field, supporting quote present).
+    # tg8: a figure fill stamped corroborated is trusted only while promotion
+    # is on for this gate run, and only with a valid audit record of the
+    # current audit version (rule allowed for that field, supporting quote).
     return "tg8-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
@@ -311,9 +346,17 @@ def _source_supported_table_carrier(provenance: dict[str, Any]) -> bool:
 
 
 def _figure_fill_corroborated(provenance: dict[str, Any], count_field: str) -> bool:
-    """True when the stored audit record supports a corroborated figure fill."""
+    """True when the stored audit record supports a corroborated figure fill.
+
+    The record must come from the current audit version: one written under
+    other identity or count rules is not evidence under these.
+    """
     record = provenance.get(f"{count_field}_corroboration")
-    if not isinstance(record, dict) or record.get("status") != "corroborated":
+    if (
+        not isinstance(record, dict)
+        or record.get("status") != "corroborated"
+        or record.get("version") != FIGURE_CORROBORATION_VERSION
+    ):
         return False
     allowed = FIGURE_CORROBORATION_RULES.get(str(record.get("rule") or ""), ())
     return count_field in allowed and bool(str(record.get("quote") or "").strip())
@@ -326,6 +369,7 @@ def evaluate_fact(
     study_context: Optional[dict[str, Any]] = None,
     *,
     origin_label: Optional[str] = None,
+    figure_promotion: bool = False,
 ) -> list[str]:
     """Return the sorted reason codes a single count fact trips (empty = clean).
 
@@ -336,6 +380,9 @@ def evaluate_fact(
     ``study_context``: optional paper-level fields from extraction_metadata
     (``study_design``, ``ascertainment``, ``study_type``). ``origin_label``:
     the observation's somatic-versus-germline label, when the check ran.
+    ``figure_promotion``: whether corroborated figure fills may be trusted in
+    this evaluation (``FIGURE_COUNT_PROMOTION_ENABLED`` at gate time); off,
+    every figure fill is masked whatever its stamp.
     """
     provenance = provenance or {}
     paper_stats = paper_stats or {}
@@ -424,7 +471,10 @@ def evaluate_fact(
     # layer with the weakest identity precision on gold PMIDs. It is masked from
     # the trusted projection until a non-figure source or a curator agrees: a
     # fill stamped corroborated passes only with a valid audit record, so the
-    # label alone never unmasks a field.
+    # label alone never unmasks a field. Promotion is checked here, at gate
+    # time, not only when Step 3.45 stamped the fill: the stamp outlives the
+    # run that wrote it (count repair never revisits a filled field), so a
+    # database re-gated with promotion off must mask it again.
     #
     # Deliberately NOT routed through the recovery rule above: that rule only
     # fires when the stamped *role* is wrong, so a well-formed figure fill would
@@ -433,8 +483,10 @@ def evaluate_fact(
     # kind of claim and must not share a rule.
     for count_field, trust_field in _TRUST_FIELD_BY_COUNT.items():
         source = str(provenance.get(f"{count_field}_source") or "").strip().lower()
-        if source == FIGURE_CORROBORATED_SOURCE and _figure_fill_corroborated(
-            provenance, count_field
+        if (
+            figure_promotion
+            and source == FIGURE_CORROBORATED_SOURCE
+            and _figure_fill_corroborated(provenance, count_field)
         ):
             continue
         if source in (FIGURE_REPAIR_SOURCE, FIGURE_CORROBORATED_SOURCE):
@@ -521,16 +573,26 @@ def _paper_carrier_stats(
     return stats
 
 
-def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
+def apply_trust_gate(
+    db_path: str | Path, *, figure_promotion: Optional[bool] = None
+) -> dict[str, Any]:
     """Tier every ``penetrance_data`` fact in the DB. Soft-quarantine only: sets
     ``trust_tier`` / ``trust_reasons`` / ``trust_rule_version``; never NULLs a
     count or deletes a row. Idempotent — re-running re-tiers against current
     structural rules while retaining already-composed paper-level field masks.
     The paper gate must still run afterward to validate their payload hash.
-    Returns ``{trusted, quarantine, by_reason, rule_version}``.
+    ``figure_promotion`` (None = the ``FIGURE_COUNT_PROMOTION_ENABLED``
+    setting, default off) decides whether corroborated figure fills may be
+    trusted in this run. Returns ``{trusted, quarantine, by_reason,
+    rule_version, figure_count_promotion}``.
     """
     db_path = str(db_path)
-    version = rule_version()
+    promote = (
+        figure_count_promotion_enabled()
+        if figure_promotion is None
+        else bool(figure_promotion)
+    )
+    version = rule_version(figure_promotion=promote)
     conn = sqlite3.connect(db_path)
     try:
         conn.row_factory = sqlite3.Row
@@ -672,6 +734,7 @@ def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
             "by_reason": {},
             "paper_outlier_source_supported": 0,
             "rule_version": version,
+            "figure_count_promotion": promote,
         }
         updates: list[tuple[str, str, str, str, str, int]] = []
         for r in rows:
@@ -730,6 +793,7 @@ def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
                 pmid_stats,
                 study_context=study_context,
                 origin_label=r.get("origin_label"),
+                figure_promotion=promote,
             )
             existing_reasons: list[str] = []
             try:
@@ -808,11 +872,13 @@ def apply_trust_gate(db_path: str | Path) -> dict[str, Any]:
         conn.commit()
         logger.info(
             "trust gate: %d trusted, %d quarantined (%s), "
-            "%d source-supported table outlier(s) retained [%s]",
+            "%d source-supported table outlier(s) retained, figure count "
+            "promotion %s [%s]",
             stats["trusted"],
             stats["quarantine"],
             stats["by_reason"],
             stats["paper_outlier_source_supported"],
+            "on" if promote else "off",
             version,
         )
         return stats

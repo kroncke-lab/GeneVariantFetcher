@@ -34,14 +34,31 @@ stage's default model follows one selected provider:
 - `MODEL_PROVIDER` set (`anthropic`, `openai` or `azure`): that provider, as
   given, even if its key is missing — `gvf-run` then stops at Step 1 and names
   the variable to set.
-- `MODEL_PROVIDER` unset and exactly one provider key set: that key's provider.
-- `MODEL_PROVIDER` unset and none or several keys set: `anthropic`.
+- `MODEL_PROVIDER` unset and exactly one provider configured: that provider.
+  Azure counts only with both `AZURE_AI_API_KEY` and `AZURE_AI_API_BASE`; a
+  documented example value counts as unset.
+- `MODEL_PROVIDER` unset and none or several providers configured: `anthropic`.
 
 A per-stage model variable (`TIER2_MODEL`, `TIER3_MODELS`,
 `TIER3_ADJUDICATOR_MODELS`, `TABLE_ROUTER_MODEL`, `VISION_MODEL`,
-`COUNT_RECOVERY_MODEL`, ...) always wins over the provider default. `gvf-run`
-logs the selected provider and every stage's model at Step 1, and stops there
-when a stage that will run points at a provider with no credentials.
+`COUNT_RECOVERY_MODEL`, ...) always wins over the provider default. A stage
+left at its default keeps the model earlier releases gave it while that
+model's provider has credentials, so a configuration that already ran resolves
+as before: for example `MODEL_PROVIDER=openai` with Anthropic and Azure keys
+still adjudicates with `anthropic/claude-sonnet-4-6` and routes tables with
+`azure_ai/Kimi-K2.6-1`, and the full-coverage walk stays on the Azure GPT-5.4
+deployment whenever Azure is configured. Only a stage whose earlier model has
+no credentials takes the selected provider's default below, which is what lets
+a single key run every stage.
+
+`gvf-run` logs the selected provider and every stage's model at Step 1, and
+stops there when a stage that this invocation runs points at a provider with
+no credentials. Stages the invocation leaves out (`--skip` tokens,
+`--pmid-file` for Tier 2, `--no-source-recovery` with `--skip extract`) are
+not checked, and a missing key for the selected provider stops the run only
+when a stage that runs uses that provider. `gvf extract` applies the same
+check to the stages it runs (Tier 2 unless PMIDs are given, LLM triage of a
+priority pass, extraction).
 
 ### Common Options
 
@@ -56,7 +73,7 @@ when a stage that will run points at a provider with no credentials.
 ANTHROPIC_API_KEY=your-anthropic-key
 # or:
 # OPENAI_API_KEY=sk-your-key-here
-# or (Azure needs both):
+# or (Azure needs both; replace the example endpoint with yours):
 # AZURE_AI_API_KEY=your-azure-ai-key
 # AZURE_AI_API_BASE=https://your-resource.services.ai.azure.com
 # Only needed to choose between several configured keys:
@@ -74,16 +91,23 @@ Default models per provider (any per-stage variable overrides):
 | Tier 3 extraction | `anthropic/claude-sonnet-4-6`, `anthropic/claude-opus-4-7` | `gpt-4o-mini`, `gpt-4o` | `azure_ai/grok-4.3` |
 | Tier 3 adjudication / claim verification | `anthropic/claude-sonnet-4-6` | `gpt-4o` | `azure_ai/gpt-5.4` |
 | Table router | `anthropic/claude-haiku-4-5-20251001` | `gpt-4o-mini` | `azure_ai/Kimi-K2.6-1` |
-| Figure vision (recovery-layer figure reader; pedigree reader only with `EXTRACT_PEDIGREES`) | `anthropic/claude-sonnet-4-6` | `gpt-4o` | `azure_ai/gpt-5.3-codex-1` |
+| Figure vision (recovery-layer figure reader; pedigree reader only with `EXTRACT_PEDIGREES`) | `anthropic/claude-sonnet-4-6` | `gpt-4o` | `azure_ai/gpt-5.4`; `azure_ai/gpt-5.3-codex-1` when `MODEL_PROVIDER=azure` is set |
+| Extraction triage (`--extraction-triage-mode llm` or `hybrid` with a priority pass) | Tier 2 model | Tier 2 model | Tier 2 model |
 | Count recovery (off by default) | `anthropic/claude-opus-4-8` | `gpt-4o` | `azure_ai/gpt-5.6-sol` |
-| Full-coverage walk (`--full-coverage`) | first Tier 3 model | first Tier 3 model | `azure_ai/gpt-5.4` |
+| Full-coverage walk (`--full-coverage`) | `azure_ai/gpt-5.4` when Azure is configured, else the first Tier 3 model | same | `azure_ai/gpt-5.4` |
 | Per-paper final check (parked, off) | `azure_ai/gpt-5.6-sol` | `azure_ai/gpt-5.6-sol` | `azure_ai/gpt-5.6-sol` |
 
 The parked per-paper final check is an Azure-hosted independent reviewer for
 every provider; enabled without Azure credentials it is reported as not run.
 Azure names are deployments on the project's own AI Foundry resource: point
-`AZURE_DEPLOYMENT_GPT54`, `AZURE_DEPLOYMENT_KIMI`, `AZURE_DEPLOYMENT_GROK` or
-the stage variables at deployments on yours.
+`AZURE_DEPLOYMENT_GPT54` (Tier 2, adjudication, the walk and, unless
+`MODEL_PROVIDER=azure` is set, figure vision), `AZURE_DEPLOYMENT_KIMI`,
+`AZURE_DEPLOYMENT_GROK`, `AZURE_DEPLOYMENT_GPT56_SOL` or the stage variables at
+deployments on yours. A set `MODEL_PROVIDER=azure` keeps figure vision on
+`gpt-5.3-codex-1`, the deployment earlier releases used; set `VISION_MODEL` to
+a vision-capable deployment of yours. At Step 1, a stage that runs on a default
+Azure deployment no `AZURE_DEPLOYMENT_*` variable names is listed as a run
+warning.
 
 To use deployments on multiple Azure resources, export `AZURE_AI_MODEL_ROUTES`
 as a JSON object in the process environment. For example:
@@ -123,8 +147,8 @@ This is just your email address, not an API key. NCBI uses it to contact you if 
 ### Configuration
 
 ```bash
-# Provided via command line
-gvf extract KCNH2 --email you@institution.edu --output ./results
+# Provided via command line (use your own address)
+gvf extract KCNH2 --email you@example.org --output ./results
 ```
 
 `gvf gvf-run --email` sets `NCBI_EMAIL` for the whole run. `ENTREZ_EMAIL` and

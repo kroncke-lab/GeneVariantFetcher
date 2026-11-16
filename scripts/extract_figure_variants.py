@@ -29,9 +29,9 @@ reader. Its roster (every person, their genotype evidence, their legend-defined
 status) is saved under ``pedigree_lane`` in the per-PMID report, and the
 genotype-positive counts of each family are stored, under the ``pedigree`` key
 of ``variant_papers.additional_notes``, only on a variant that the caption or
-the pedigree names and that the paper's text or tables already carry. A
-pedigree never creates a variant. ``pipeline.count_repair`` adopts and audits
-those counts at gvf-run Step 3.45.
+the pedigree names, with no other variant beside it, and that the paper's text
+or tables already carry. A pedigree never creates a variant.
+``pipeline.count_repair`` adopts and audits those counts at gvf-run Step 3.45.
 
 An empty workload (no PMID with figure images on disk, or no pedigree-captioned
 image) is a successful pass that reads nothing.
@@ -62,7 +62,12 @@ from harvesting.figure_variant_reader import (  # noqa: E402
     read_figures_for_pmid,
     read_images,
 )
-from pipeline.count_repair import PEDIGREE_NOTE_KEY  # noqa: E402
+from pipeline.count_recovery import VariantGap  # noqa: E402
+from pipeline.count_repair import (  # noqa: E402
+    PEDIGREE_NOTE_KEY,
+    PEDIGREE_ROSTER_VERSION,
+    scan_names_only_target,
+)
 from pipeline.pedigree_extractor import (  # noqa: E402
     PedigreeExtractor,
     combine_family_counts,
@@ -592,7 +597,6 @@ PEDIGREE_ROUTE_KEYWORDS = tuple(
 #: Layers meaning the paper's own text or tables name the variant. A pedigree
 #: may attach counts only to such a variant; it never creates one.
 TEXT_OR_TABLE_LAYERS = frozenset({"llm_text", "llm_table", "regex_text", "regex_table"})
-PEDIGREE_ROSTER_VERSION = "pedigree-roster-v1"
 _FAMILY_PREFIX_RE = re.compile(r"^(?:family|fam|kindred|pedigree)")
 
 
@@ -656,8 +660,12 @@ def read_pedigree_images(
     return records
 
 
-def _scanned_variant_labels(text: Optional[str], gene: str) -> List[str]:
-    """Variant notations a caption or label names, as written and as normalized."""
+def _scanned_variants(text: Optional[str], gene: str) -> list:
+    """The variants a caption or a family's printed labels name.
+
+    Only a scan that completed counts: one that failed or ran out of time
+    cannot show which variants the text names, so it names none.
+    """
     if not text:
         return []
     from utils.variant_scanner import scan_document_for_variants
@@ -667,12 +675,17 @@ def _scanned_variant_labels(text: Optional[str], gene: str) -> List[str]:
     except Exception as exc:  # noqa: BLE001 - unreadable text names nothing
         logger.debug("figure variant-label scan failed: %s", exc)
         return []
-    labels: List[str] = []
-    for variant in scan.variants:
+    return list(scan.variants) if scan.status == "complete" else []
+
+
+def _variant_tokens(variants: list) -> List[str]:
+    """Scanned variant notations, as written and as normalized."""
+    tokens: List[str] = []
+    for variant in variants:
         for token in (variant.raw_text, variant.normalized):
-            if token and token not in labels:
-                labels.append(token)
-    return labels
+            if token and token not in tokens:
+                tokens.append(token)
+    return tokens
 
 
 def _notation_matches(label: str, notation: str, gene: str) -> bool:
@@ -710,13 +723,27 @@ def _text_or_table_variants(con: sqlite3.Connection, pmid: str) -> List[dict]:
 
 
 def _bind_variant(
-    labels: List[str], candidates: List[dict], gene: str
+    printed: List[str],
+    scanned: list,
+    text: str,
+    candidates: List[dict],
+    gene: str,
 ) -> Tuple[Optional[int], str]:
-    """``(variant_id, outcome)``: the one existing variant ``labels`` name."""
+    """``(variant_id, outcome)``: the one existing variant a family is named by.
+
+    ``printed`` are the family's own printed variant labels (empty when the
+    caption names it), ``scanned`` the variants a complete scan of the naming
+    ``text`` found. The names must match exactly one variant from the paper's
+    text or tables, and every variant named must denote that one
+    (``count_repair.scan_names_only_target``): a caption or label that also
+    names another variant leaves the family unbound whether or not the paper's
+    text carries it, and so does a printed label that names nothing readable.
+    """
+    labels = list(dict.fromkeys([*printed, *_variant_tokens(scanned)]))
     if not labels:
         return None, "no_variant_named"
     matched = {
-        candidate["variant_id"]
+        candidate["variant_id"]: candidate["notations"]
         for candidate in candidates
         if any(
             _notation_matches(label, notation, gene)
@@ -728,7 +755,18 @@ def _bind_variant(
         return None, "variant_not_in_text_or_tables"
     if len(matched) > 1:
         return None, "ambiguous_variant"
-    return matched.pop(), "bound"
+    (variant_id, notations), *_ = matched.items()
+    target = VariantGap(variant_id, " ".join(notations), [], parts=tuple(notations))
+    if not scan_names_only_target(scanned, target, gene, text):
+        return None, "another_variant_named"
+    for label in printed:
+        if not any(
+            _notation_matches(label, notation, gene) for notation in notations
+        ) and not any(
+            variant.raw_text and variant.raw_text in label for variant in scanned
+        ):
+            return None, "another_variant_named"
+    return variant_id, "bound"
 
 
 def _family_key(variant_id: int, family: dict) -> tuple:
@@ -785,11 +823,12 @@ def bind_pedigree_families(
 
     A family is named by its own printed variant labels, or else by the
     variants its figure's caption names. It binds only when those names match
-    exactly one variant from the paper's text or tables. A family seen again
-    (same printed label, or same panel and roster) for the same variant counts
-    once; a read with no genotype-positive person counts for nothing. Returns
-    the per-family outcomes and ``{variant_id: roster}`` for every variant with
-    at least one genotype-positive person.
+    exactly one variant from the paper's text or tables and name no other
+    variant (``_bind_variant``). A family seen again (same printed label, or
+    same panel and roster) for the same variant counts once; a read with no
+    genotype-positive person counts for nothing. Returns the per-family
+    outcomes and ``{variant_id: roster}`` for every variant with at least one
+    genotype-positive person.
     """
     bindings: List[dict] = []
     first_seen: dict = {}
@@ -797,20 +836,17 @@ def bind_pedigree_families(
     for record in records:
         if record.get("error") or record.get("duplicate_of"):
             continue
-        caption_labels = _scanned_variant_labels(record.get("caption"), gene)
+        caption = record.get("caption") or ""
+        caption_variants = _scanned_variants(caption, gene)
         for family in record.get("families") or []:
             printed = list(family.get("variant_labels") or [])
             named_by = "family_labels" if printed else "caption"
-            labels = (
-                list(
-                    dict.fromkeys(
-                        printed + _scanned_variant_labels("; ".join(printed), gene)
-                    )
-                )
-                if printed
-                else caption_labels
+            text = "; ".join(printed) if printed else caption
+            scanned = _scanned_variants(text, gene) if printed else caption_variants
+            labels = list(dict.fromkeys([*printed, *_variant_tokens(scanned)]))
+            variant_id, outcome = _bind_variant(
+                printed, scanned, text, candidates, gene
             )
-            variant_id, outcome = _bind_variant(labels, candidates, gene)
             binding = {
                 "image": record["image"],
                 "family_label": family.get("family_label"),
@@ -938,6 +974,25 @@ def _pedigree_outcome(pmid: str, args: argparse.Namespace, records: List[dict]) 
     return outcome
 
 
+def _lane_changes_report(
+    cached: dict, pmc_dir: Path, pmid: str, images: List[Path]
+) -> bool:
+    """Whether a report written with the pedigree lane in the other state differs.
+
+    The lane changes only which reader sees a pedigree-captioned image. A
+    report written with the lane on that routed no image, or one written with
+    it off for a paper none of whose images the lane routes, holds the same
+    variant reads either way, so it is reused. Any other report is re-read in
+    full.
+    """
+    if "pedigree_lane" in cached:
+        return bool((cached.get("pedigree_lane") or {}).get("images"))
+    captions = load_figure_captions(pmc_dir, pmid)
+    return any(
+        pedigree_route_keyword(captions.get(image.name.lower())) for image in images
+    )
+
+
 def run(args: argparse.Namespace) -> int:
     pmc_dir = Path(args.pmc_dir).expanduser()
     pmids = _load_pmid_list(args, pmc_dir)
@@ -1008,12 +1063,26 @@ def run(args: argparse.Namespace) -> int:
         if report_file.exists() and not args.force:
             try:
                 cached = json.loads(report_file.read_text())
-                if ("pedigree_lane" in cached) != bool(args.pedigrees):
+                if ("pedigree_lane" in cached) != bool(
+                    args.pedigrees
+                ) and _lane_changes_report(cached, pmc_dir, pmid, images):
                     # Which images the variant reader saw depends on the lane,
                     # so a report written under the other setting is stale.
                     raise ValueError(
                         "report was written with the pedigree lane "
                         + ("on" if "pedigree_lane" in cached else "off")
+                    )
+                lane = cached.get("pedigree_lane") or {}
+                if (
+                    args.pedigrees
+                    and lane.get("images")
+                    and lane.get("roster_version") != PEDIGREE_ROSTER_VERSION
+                ):
+                    # Its rosters were counted under other carrier and status
+                    # rules, and the cached people cannot be recounted.
+                    raise ValueError(
+                        "pedigree rosters were counted under "
+                        f"{lane.get('roster_version') or 'an earlier roster version'}"
                     )
                 logger.info(
                     "PMID %s: cached report at %s, skipping (use --force to re-run)",
@@ -1050,7 +1119,11 @@ def run(args: argparse.Namespace) -> int:
                 }
                 if args.pedigrees:
                     entry.update(
-                        _pedigree_outcome(pmid, args, cached["pedigree_lane"]["images"])
+                        _pedigree_outcome(
+                            pmid,
+                            args,
+                            (cached.get("pedigree_lane") or {}).get("images") or [],
+                        )
                     )
                     total_pedigree_written += entry["pedigree_variants_written"]
                 summary["pmids"].append(entry)
@@ -1077,7 +1150,10 @@ def run(args: argparse.Namespace) -> int:
 
         report_payload = report.to_dict()
         if args.pedigrees:
-            report_payload["pedigree_lane"] = {"images": pedigree_records}
+            report_payload["pedigree_lane"] = {
+                "images": pedigree_records,
+                "roster_version": PEDIGREE_ROSTER_VERSION,
+            }
         report_file.write_text(json.dumps(report_payload, indent=2))
         variants = report.distinct_variants
         total_variants += len(variants)

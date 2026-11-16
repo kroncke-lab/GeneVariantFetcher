@@ -453,14 +453,116 @@ def _apply_local_storage_checks(status: dict) -> None:
             )
 
 
+@dataclass(frozen=True)
+class StageInvocation:
+    """What one invocation runs, as far as the stages that call a model care.
+
+    The defaults describe a plain ``gvf gvf-run <GENE>``. ``None`` for a
+    priority or triage option means the CLI left it to its ``GVF_EXTRACTION_*``
+    variable, as the extraction workflow does.
+    """
+
+    skip: frozenset = frozenset()
+    pmid_file: bool = False
+    source_recovery: bool = True
+    full_coverage: bool = False
+    extraction_model: Optional[str] = None
+    extraction_top_n: Optional[int] = None
+    triage_mode: Optional[str] = None
+    triage_model: Optional[str] = None
+    triage_max_llm: Optional[int] = None
+
+
+_LLM_TRIAGE_MODES = frozenset({"llm", "hybrid"})
+
+
+def _env_int(name: str) -> Optional[int]:
+    raw = os.environ.get(name, "").strip()
+    try:
+        return int(raw) if raw else None
+    except ValueError:
+        return None
+
+
+def _llm_triage_blockers(invocation: StageInvocation) -> list[str]:
+    """Why priority extraction makes no LLM triage call, or [] when it does.
+
+    Each option is the CLI value, else its GVF_EXTRACTION_* variable, as the
+    extraction workflow resolves them. A full-coverage run seeds the priority
+    pass even without --extraction-top-n.
+    """
+    mode = (
+        invocation.triage_mode or os.environ.get("GVF_EXTRACTION_TRIAGE_MODE", "") or ""
+    ).strip()
+    if mode.lower() not in _LLM_TRIAGE_MODES:
+        return ["--extraction-triage-mode llm or hybrid"]
+    max_llm = invocation.triage_max_llm
+    if max_llm is None:
+        max_llm = _env_int("GVF_EXTRACTION_TRIAGE_MAX_LLM")
+    if max_llm is not None and max_llm <= 0:
+        return [f"--extraction-triage-max-llm {max_llm}"]
+    top_n = invocation.extraction_top_n
+    if top_n is None:
+        top_n = _env_int("GVF_EXTRACTION_TOP_N")
+    if not invocation.full_coverage and not (top_n and top_n > 0):
+        return ["--extraction-top-n"]
+    return []
+
+
+def _figure_text_enabled() -> bool:
+    return os.environ.get("GVF_EXTRACT_FIGURE_TEXT", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
+def _step_blockers(invocation: StageInvocation) -> dict[str, list[str]]:
+    """Each gvf-run step that calls a model, with what keeps it from running.
+
+    An empty list means the step runs under ``invocation``. Steps:
+    ``filter`` (Tier 2 inside extraction), ``extract``, ``re-extract`` (source
+    recovery re-extracts the papers it recovered), ``walk``, ``layers`` (the
+    recovery layers' figure reader), ``figure-text`` (source recovery's figure
+    OCR), ``triage`` (LLM triage of the priority-ranked papers),
+    ``count-recovery`` and ``paper-final-check``. A reason that starts with
+    ``--`` is a flag this invocation passed; the others are defaults.
+    """
+    skip = invocation.skip
+
+    def flags(*tokens: str) -> list[str]:
+        return [f"--skip {token}" for token in tokens if token in skip]
+
+    recovery = flags("source-qc", "source-recovery")
+    if not invocation.source_recovery:
+        recovery.insert(0, "--no-source-recovery")
+    extract = flags("extract")
+    return {
+        "extract": extract,
+        "filter": extract + (["--pmid-file"] if invocation.pmid_file else []),
+        "re-extract": recovery,
+        "walk": flags("walk") if invocation.full_coverage else ["no --full-coverage"],
+        "layers": flags("layers"),
+        "figure-text": recovery
+        + ([] if _figure_text_enabled() else ["GVF_EXTRACT_FIGURE_TEXT unset"]),
+        "triage": extract + _llm_triage_blockers(invocation),
+        "count-recovery": flags("count-recovery", "trust-gate"),
+        "paper-final-check": flags("paper-final-check"),
+    }
+
+
 def _stage_model_rows(settings) -> list[dict]:
     """Every gvf-run stage that calls a model, with the model it resolves to.
 
-    ``runs`` is True when the stage runs under this configuration, False when a
-    setting switches it off, and None for the full-coverage walk, which only
-    the --full-coverage flag turns on. ``self_skips`` marks the stage that
-    skips itself when its model is unreachable instead of failing.
+    ``runs`` is False when a setting switches the stage off. ``steps`` names
+    the gvf-run steps that call the stage's model (``_step_blockers``); a stage
+    runs when one of them runs. ``opt_in`` marks a stage that runs only when
+    the invocation asks for it (``switch`` says how). ``self_skips`` marks the
+    stage that skips itself when its model is unreachable instead of failing.
+    ``default`` is True when the model is a default, not the stage's own
+    variable.
     """
+    triage_model = os.environ.get("GVF_EXTRACTION_TRIAGE_MODEL", "").strip()
     return [
         {
             "stage": "Tier 2 relevance filter",
@@ -468,6 +570,8 @@ def _stage_model_rows(settings) -> list[dict]:
             "models": [settings.get_tier2_model()],
             "runs": bool(settings.enable_tier2),
             "switch": "ENABLE_TIER2",
+            "steps": ("filter",),
+            "default": not settings.stage_model_set("tier2_model"),
         },
         {
             "stage": "Tier 3 extraction",
@@ -475,13 +579,19 @@ def _stage_model_rows(settings) -> list[dict]:
             "models": settings.get_tier3_models(),
             "runs": True,
             "switch": "",
+            "steps": ("extract", "re-extract"),
+            "default": not settings.stage_model_set("tier3_models"),
         },
         {
+            # The walk's extraction batches call the adjudicator and the table
+            # router too; the walk replaces only the Tier 3 models.
             "stage": "Tier 3 adjudication and claim verification",
             "setting": "TIER3_ADJUDICATOR_MODELS",
             "models": settings.get_tier3_adjudicator_models(),
             "runs": bool(settings.enable_tier3_ensemble_qa),
             "switch": "ENABLE_TIER3_ENSEMBLE_QA",
+            "steps": ("extract", "re-extract", "walk"),
+            "default": not settings.stage_model_set("tier3_adjudicator_models"),
         },
         {
             "stage": "Table router",
@@ -489,16 +599,20 @@ def _stage_model_rows(settings) -> list[dict]:
             "models": [settings.get_table_router_model()],
             "runs": bool(settings.enable_table_router),
             "switch": "ENABLE_TABLE_ROUTER",
+            "steps": ("extract", "re-extract", "walk"),
+            "default": not settings.stage_model_set("table_router_model"),
         },
         {
             # The recovery layers' figure reader (and, with EXTRACT_PEDIGREES,
-            # its pedigree reader) runs on every gvf-run; figure-text OCR in
-            # source recovery (GVF_EXTRACT_FIGURE_TEXT) uses the same model.
+            # its pedigree reader); figure-text OCR in source recovery
+            # (GVF_EXTRACT_FIGURE_TEXT) uses the same model.
             "stage": "Figure and pedigree vision",
             "setting": "VISION_MODEL",
             "models": [settings.get_vision_model()],
             "runs": True,
             "switch": "",
+            "steps": ("layers", "figure-text"),
+            "default": not settings.stage_model_set("vision_model"),
         },
         {
             "stage": "Count recovery (Step 3.55)",
@@ -506,6 +620,8 @@ def _stage_model_rows(settings) -> list[dict]:
             "models": [settings.get_count_recovery_model()],
             "runs": bool(settings.count_recovery_enabled),
             "switch": "COUNT_RECOVERY_ENABLED",
+            "steps": ("count-recovery",),
+            "default": not settings.stage_model_set("count_recovery_model"),
         },
         {
             "stage": "Per-paper final check (Step 3.8)",
@@ -513,14 +629,31 @@ def _stage_model_rows(settings) -> list[dict]:
             "models": [settings.get_paper_final_check_model()],
             "runs": bool(settings.paper_final_check_enabled),
             "switch": "PAPER_FINAL_CHECK_ENABLED",
+            "steps": ("paper-final-check",),
+            "default": not settings.stage_model_set("paper_final_check_model"),
             "self_skips": True,
         },
         {
             "stage": "Full-coverage walk (Step 2.5)",
             "setting": "--extraction-model",
             "models": [settings.get_full_coverage_model()],
-            "runs": None,
+            "runs": True,
             "switch": "--full-coverage",
+            "steps": ("walk",),
+            "default": True,
+            "opt_in": "full_coverage",
+        },
+        {
+            "stage": "Extraction triage (priority pass)",
+            "setting": "--extraction-triage-model",
+            "models": [triage_model or settings.get_tier2_model()],
+            "runs": True,
+            "switch": (
+                "--extraction-triage-mode llm or hybrid with --extraction-top-n"
+            ),
+            "steps": ("triage",),
+            "default": not triage_model and not settings.stage_model_set("tier2_model"),
+            "opt_in": "triage",
         },
     ]
 
@@ -547,16 +680,15 @@ def _provider_summary(settings, provider: str, configured: list[str]) -> str:
     return f"{provider} (the default: no provider API key is set)"
 
 
-def model_plan() -> dict:
+def model_plan(invocation: Optional[StageInvocation] = None) -> dict:
     """Resolve the model provider and every stage's model before work starts.
 
-    The provider is MODEL_PROVIDER when set; otherwise the provider of the only
-    configured API key, else Anthropic (``Settings.select_model_provider``).
-    Every stage that runs must resolve to a model whose provider has
-    credentials, or the run would fail at that stage's first call: each such
-    stage is a ``problem`` naming the variables to set. The parked per-paper
-    final check skips itself when its model is unreachable, so it is listed
-    under ``not_run`` instead, which gvf-run records as a run warning.
+    The provider is MODEL_PROVIDER when set; otherwise the only configured
+    provider, else Anthropic (``Settings.select_model_provider``). ``rows``
+    holds every stage as the configuration resolves it; ``stages``,
+    ``problems`` and ``not_run`` are those rows evaluated for ``invocation``
+    (a plain gvf-run when None; ``evaluate_model_plan``). ``config_problems``
+    are the problems no invocation avoids.
     """
     from config.settings import (
         MODEL_PROVIDER_ALIASES,
@@ -565,86 +697,224 @@ def model_plan() -> dict:
         model_provider_for,
     )
 
-    plan: dict = {"stages": [], "problems": [], "not_run": []}
+    plan: dict = {
+        "rows": [],
+        "stages": [],
+        "problems": [],
+        "not_run": [],
+        "config_problems": [],
+    }
     try:
         settings = Settings()
     except Exception as exc:  # noqa: BLE001 - the doctor reports, never raises
         plan["error"] = _settings_error_text(exc)
-        plan["problems"].append(f"configuration does not load: {plan['error']}")
+        plan["config_problems"].append(f"configuration does not load: {plan['error']}")
+        plan["problems"] = list(plan["config_problems"])
         return plan
 
     provider = settings.selected_model_provider()
     configured = settings.configured_model_providers()
     plan["provider"] = provider
     plan["reason"] = settings.model_provider_reason
+    plan["configured"] = configured
     plan["summary"] = _provider_summary(settings, provider, configured)
     plan["missing_by_provider"] = {
         name: settings.missing_provider_credentials(name)
         for name in PROVIDER_CREDENTIAL_ENV
     }
-
     if provider not in PROVIDER_CREDENTIAL_ENV:
-        plan["problems"].append(
+        plan["config_problems"].append(
             f"MODEL_PROVIDER={settings.model_provider!r} is not one of "
             f"{', '.join(sorted(MODEL_PROVIDER_ALIASES))}"
-        )
-    elif plan["missing_by_provider"][provider]:
-        missing = " and ".join(plan["missing_by_provider"][provider])
-        others = [p for p in configured if p != provider]
-        hint = (
-            f", or set MODEL_PROVIDER to {' or '.join(others)} (key already set)"
-            if others and settings.model_provider_reason != "explicit"
-            else ""
-        )
-        plan["problems"].append(
-            f"model provider {plan['summary']} needs {missing}: set it{hint}"
         )
 
     try:
         rows = _stage_model_rows(settings)
+        documented = settings.documented_azure_models()
     except Exception as exc:  # noqa: BLE001 - the doctor reports, never raises
-        plan["problems"].append(
+        plan["config_problems"].append(
             f"stage models do not resolve: {type(exc).__name__}: {error_text(exc)}"
         )
+        plan["problems"] = list(plan["config_problems"])
         return plan
     for row in rows:
-        row["needs"] = _credential_gaps(plan, row["models"])
-        models = ", ".join(row["models"]) or "(none)"
-        if row["runs"] is None:
-            row["state"] = "opt-in"
-        elif not row["runs"]:
+        # A default model naming an Azure deployment that no AZURE_DEPLOYMENT_*
+        # variable or .env.example names exists only on the project's own
+        # resource.
+        row["undocumented"] = [
+            model
+            for model in row["models"]
+            if row["default"]
+            and model_provider_for(model) == "azure"
+            and model not in documented
+        ]
+        if row.get("self_skips"):
+            row["reachable"] = bool(row["models"]) and _paper_check_reachable(
+                row["models"][0]
+            )
+    plan["rows"] = rows
+    plan.update(evaluate_model_plan(plan, invocation or StageInvocation()))
+    return plan
+
+
+def _opt_in_requested(row: dict, invocation: StageInvocation) -> bool:
+    if row.get("opt_in") == "full_coverage":
+        return invocation.full_coverage
+    if row.get("opt_in") == "triage":
+        return not _llm_triage_blockers(invocation)
+    return True
+
+
+def _stage_problem(row: dict, models: list[str], needs: list[str], provider) -> str:
+    """The problem text for a stage whose model's provider lacks credentials."""
+    head = (
+        f"{row['stage']} would fail at its first call: {', '.join(models)} needs "
+        f"{' and '.join(needs)}."
+    )
+    if row.get("opt_in") == "full_coverage":
+        return (
+            f"{head} Pass {row['setting']} with a model {provider} serves, or drop "
+            f"{row['switch']}"
+        )
+    if row.get("opt_in") == "triage":
+        return (
+            f"{head} Pass {row['setting']} with a model {provider} serves, or use "
+            "--extraction-triage-mode deterministic"
+        )
+    switch = f" (or turn it off with {row['switch']})" if row["switch"] else ""
+    return (
+        f"{head} Set them, or set {row['setting']} to a model {provider} serves{switch}"
+    )
+
+
+def evaluate_model_plan(
+    plan: dict,
+    invocation: StageInvocation,
+    *,
+    choose_provider: str = "set MODEL_PROVIDER to",
+) -> dict:
+    """The plan's stages, ``problems`` and ``not_run`` lines for one invocation.
+
+    A stage runs when no setting switches it off and one of its steps runs
+    under ``invocation``. Each stage that runs must resolve to a model whose
+    provider has credentials, or the run would fail at its first call: a stage
+    pointed at another provider is a problem naming the variables to set, and
+    a gap in the selected provider's own credentials is one problem, raised
+    only when a stage that runs uses that provider (``provider_needed``).
+    ``not_run`` lines are kept as run warnings: the parked per-paper final
+    check skipping itself because its model is unreachable, and a stage whose
+    default model is an Azure deployment name .env.example never asked for.
+    ``choose_provider`` words the hint for picking another configured provider.
+    """
+    from config.settings import model_provider_for
+
+    provider = plan.get("provider")
+    problems = list(plan.get("config_problems", []))
+    not_run: list[str] = []
+    stages: list[dict] = []
+    blockers = _step_blockers(invocation)
+    provider_needed = False
+    for raw in plan.get("rows", []):
+        row = dict(raw)
+        models = list(raw["models"])
+        if row.get("opt_in") == "full_coverage" and invocation.extraction_model:
+            models = [invocation.extraction_model]
+        elif row.get("opt_in") == "triage" and invocation.triage_model:
+            models = [invocation.triage_model]
+        if models != raw["models"]:
+            row["default"], row["undocumented"] = False, []
+        row["models"] = models
+        row["needs"] = _credential_gaps(plan, models)
+        listed = ", ".join(models) or "(none)"
+        if not row["runs"]:
             row["state"] = "off"
-        elif row.get("self_skips") and not _paper_check_reachable(row["models"][0]):
+        elif not _opt_in_requested(row, invocation):
+            row["state"] = "opt-in"
+        elif all(blockers[step] for step in row["steps"]):
+            reasons = list(
+                dict.fromkeys(flag for step in row["steps"] for flag in blockers[step])
+            )
+            row["state"] = "off"
+            row["switch"] = ", ".join(
+                [reason for reason in reasons if reason.startswith("--")] or reasons
+            )
+        elif row.get("self_skips") and not row.get("reachable", True):
             row["state"] = "skipped"
-            plan["not_run"].append(
-                f"{row['stage']} did not run: {models} needs "
+            not_run.append(
+                f"{row['stage']} did not run: {listed} needs "
                 f"{' and '.join(row['needs']) or 'its provider credentials'}; set "
                 f"them, or set {row['setting']} to a model {provider} serves"
             )
-        elif row["needs"]:
-            row["state"] = "blocked"
-            # A gap in the selected provider's own credentials is reported once,
-            # above; a stage pointed at another provider is reported here.
+        else:
+            row["state"] = "blocked" if row["needs"] else "runs"
+            provider_needed = provider_needed or any(
+                model_provider_for(model) == provider for model in models
+            )
             other = [
                 model
-                for model in row["models"]
+                for model in models
                 if model_provider_for(model) not in (None, provider)
             ]
             other_needs = _credential_gaps(plan, other)
             if other_needs:
-                switch = (
-                    f" (or turn it off with {row['switch']})" if row["switch"] else ""
+                problems.append(_stage_problem(row, other, other_needs, provider))
+            for model in row.get("undocumented", []):
+                not_run.append(
+                    f"{row['stage']} calls the Azure deployment "
+                    f"{model.split('/', 1)[-1]}, which .env.example does not ask "
+                    f"you to create: create it on your resource, or set "
+                    f"{row['setting']} to a deployment you have"
                 )
-                plan["problems"].append(
-                    f"{row['stage']} would fail at its first call: "
-                    f"{', '.join(other)} needs {' and '.join(other_needs)}. Set "
-                    f"them, or set {row['setting']} to a model {provider} "
-                    f"serves{switch}"
-                )
-        else:
-            row["state"] = "runs"
-        plan["stages"].append(row)
-    return plan
+        stages.append(row)
+
+    missing = (plan.get("missing_by_provider") or {}).get(provider) or []
+    if provider_needed and missing:
+        others = [p for p in plan.get("configured", []) if p != provider]
+        hint = (
+            f", or {choose_provider} {' or '.join(others)} (key already set)"
+            if others and plan.get("reason") != "explicit"
+            else ""
+        )
+        problems.insert(
+            len(plan.get("config_problems", [])),
+            f"model provider {plan.get('summary', provider)} needs "
+            f"{' and '.join(missing)}: set it{hint}",
+        )
+    return {
+        "stages": stages,
+        "problems": problems,
+        "not_run": not_run,
+        "provider_needed": provider_needed,
+    }
+
+
+def extract_model_problems(
+    *,
+    explicit_pmids: bool,
+    extraction_top_n: Optional[int] = None,
+    triage_mode: Optional[str] = None,
+    triage_model: Optional[str] = None,
+    triage_max_llm: Optional[int] = None,
+) -> list[str]:
+    """What would stop ``gvf extract`` at its first model call.
+
+    The provider and every stage's model resolve as for the gvf-run doctor,
+    limited to the stages ``gvf extract`` runs: Tier 2 filtering (not with
+    explicit PMIDs), LLM triage of the priority pass, and extraction. Source
+    recovery, the recovery layers and the later steps belong to gvf-run.
+    """
+    invocation = StageInvocation(
+        skip=frozenset({"layers", "count-recovery", "paper-final-check"}),
+        pmid_file=explicit_pmids,
+        source_recovery=False,
+        extraction_top_n=extraction_top_n,
+        triage_mode=triage_mode,
+        triage_model=triage_model,
+        triage_max_llm=triage_max_llm,
+    )
+    return evaluate_model_plan(
+        model_plan(), invocation, choose_provider="pass --model-provider"
+    )["problems"]
 
 
 def _credential_gaps(plan: dict, models: list[str]) -> list[str]:
@@ -704,14 +974,12 @@ def doctor() -> dict:
             status["ok"] = False
     status["llm_providers"] = llm_provider_key_status()
     # The provider and every stage's model must be callable with the configured
-    # credentials; a key for some other provider does not count.
+    # credentials; a key for some other provider does not count. Which stages
+    # run depends on the invocation, so _doctor_findings judges the stages; a
+    # configuration that does not load fails here already.
     plan = model_plan()
     status["model_plan"] = plan
-    if plan.get("provider"):
-        status["required"][f"LLM provider credentials ({plan['provider']})"] = not (
-            plan["missing_by_provider"].get(plan["provider"])
-        )
-    if plan["problems"]:
+    if plan["config_problems"]:
         status["ok"] = False
     status["variantfeatures"] = _variantfeatures_status()
     for k in RECOMMENDED_ENV + CREDENTIAL_UNLOCKS:
@@ -767,48 +1035,66 @@ def _doctor_findings(
     full_coverage: bool,
     extraction_model: Optional[str],
     vf_enrich: bool,
+    skip: frozenset = frozenset(),
+    pmid_file: bool = False,
+    source_recovery: bool = True,
+    extraction_top_n: Optional[int] = None,
+    extraction_triage_mode: Optional[str] = None,
+    extraction_triage_model: Optional[str] = None,
+    extraction_triage_max_llm: Optional[int] = None,
 ) -> tuple[list[str], list[str]]:
     """Log the doctor's provider, stage-to-model and local-data findings.
 
-    Returns ``(problems, not_run)``. A problem stops the run before any work
-    starts; a ``not_run`` line names a stage this run will skip and is kept as
-    a run warning. A status without a model plan (a stubbed doctor) yields
-    neither. The rows as logged, a requested full-coverage walk with the model
-    this run uses, are kept under the plan's ``shown`` key for RUN_REPORT.md.
+    The stages are judged for this invocation (``evaluate_model_plan``): its
+    --skip tokens, --pmid-file, source recovery, --full-coverage with its
+    --extraction-model, and the priority pass's triage options. Returns
+    ``(problems, not_run)``. A problem stops the run before any work starts; a
+    ``not_run`` line is kept as a run warning. A status without a model plan
+    (a stubbed doctor) yields neither. The rows as logged are kept under the
+    plan's ``shown`` key for RUN_REPORT.md, and the selected provider's
+    credentials become a required check when a stage that runs uses them.
     """
     plan = status.get("model_plan") or {}
-    problems = list(plan.get("problems", []))
-    not_run = list(plan.get("not_run", []))
+    if not plan:
+        problems: list[str] = []
+        not_run: list[str] = []
+    else:
+        evaluated = evaluate_model_plan(
+            plan,
+            StageInvocation(
+                skip=frozenset(skip),
+                pmid_file=pmid_file,
+                source_recovery=source_recovery,
+                full_coverage=full_coverage,
+                extraction_model=extraction_model,
+                extraction_top_n=extraction_top_n,
+                triage_mode=extraction_triage_mode,
+                triage_model=extraction_triage_model,
+                triage_max_llm=extraction_triage_max_llm,
+            ),
+        )
+        problems, not_run = evaluated["problems"], evaluated["not_run"]
     provider = plan.get("provider")
     if provider:
         logger.info("🧠 model provider: %s", plan.get("summary", provider))
         logger.info("   stage -> model:")
-        shown: list[dict] = []
-        for row in plan.get("stages", []):
-            models = list(row["models"])
-            state = row["state"]
-            if row["runs"] is None and full_coverage:
-                if extraction_model:
-                    models = [extraction_model]
-                needs = _credential_gaps(plan, models)
-                state = "blocked" if needs else "runs"
-                if needs:
-                    problems.append(
-                        f"{row['stage']} would fail at its first call: "
-                        f"{', '.join(models)} needs {' and '.join(needs)}. Pass "
-                        f"{row['setting']} with a model {provider} serves, or "
-                        f"drop {row['switch']}"
-                    )
-            else:
-                needs = row.get("needs", [])
-            suffix = _STAGE_STATE_TEXT.get(state, "").format(
-                switch=row["switch"], needs=" and ".join(needs)
+        for row in evaluated["stages"]:
+            suffix = _STAGE_STATE_TEXT.get(row["state"], "").format(
+                switch=row["switch"], needs=" and ".join(row["needs"])
             )
             logger.info(
-                "     %-44s %s%s", row["stage"], ", ".join(models) or "(none)", suffix
+                "     %-44s %s%s",
+                row["stage"],
+                ", ".join(row["models"]) or "(none)",
+                suffix,
             )
-            shown.append({**row, "models": models, "needs": needs, "state": state})
-        plan["shown"] = shown
+        plan["shown"] = evaluated["stages"]
+        if evaluated["provider_needed"]:
+            status.setdefault("required", {})[
+                f"LLM provider credentials ({provider})"
+            ] = not (plan.get("missing_by_provider") or {}).get(provider)
+        for line in not_run:
+            logger.warning("   %s", line)
         if provider == "azure":
             logger.info(
                 "   Azure model names are deployment names on your AI Foundry "
@@ -1054,6 +1340,38 @@ def _extraction_issues(run_dir: Path, gene: str) -> tuple[list[str], list[str]]:
     return [], [
         f"extraction failed for {failed} of {failed + extracted} paper(s) "
         f"(see {gene}_workflow.log)"
+    ]
+
+
+def _walk_extraction_issues(walk: dict, gene: str) -> tuple[list[str], list[str]]:
+    """``(failures, warnings)`` for the per-paper extraction failures the
+    full-coverage walk's batches recorded, by the rule ``_extraction_issues``
+    applies to Step 2: every attempted paper failing is a run failure, some
+    failing is a counted warning.
+
+    A batch exits 0 when its papers fail one by one, so the walk neither stops
+    nor reports them; the counts each batch left in ``batch_results`` do.
+    """
+    failed = extracted = 0
+    try:
+        for batch in walk.get("batch_results") or []:
+            if isinstance(batch, dict):
+                failed += int(batch.get("papers_extraction_failed") or 0)
+                extracted += int(batch.get("papers_extracted") or 0)
+    except (TypeError, ValueError):
+        return [], ["full-coverage walk summary has unreadable extraction counts"]
+    if failed <= 0:
+        return [], []
+    if extracted <= 0:
+        return [
+            f"full-coverage walk: extraction failed for all {failed} paper(s) its "
+            "batches attempted, so the walk added no extracted evidence (see "
+            f"{gene}_priority_extraction.log)"
+        ], []
+    return [], [
+        f"full-coverage walk: extraction failed for {failed} of "
+        f"{failed + extracted} paper(s) its batches attempted (see "
+        f"{gene}_priority_extraction.log)"
     ]
 
 
@@ -2599,26 +2917,29 @@ def step_paper_final_check_gate(db: Path) -> dict:
 
 
 def _paper_check_reachable(model: str) -> bool:
-    """True when credentials for the final-check model's provider are present, so
-    the step skips cleanly on a keyless clone instead of erroring every paper."""
-    m = (model or "").lower()
-    if m.startswith(("azure_ai/", "azure/")):
-        return bool(
-            os.environ.get("AZURE_AI_API_KEY") and os.environ.get("AZURE_AI_API_BASE")
-        )
-    if m.startswith("anthropic/"):
-        return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    """True when the final-check model's provider has usable credentials (set,
+    and not an example value such as the documented ``your-resource`` endpoint),
+    so the step skips cleanly on a keyless clone instead of erroring every
+    paper."""
+    from config.settings import get_settings, model_provider_for
+
+    try:
+        missing = get_settings().missing_provider_credentials
+    except Exception:  # noqa: BLE001 - settings that do not load hold no credentials
+        return False
+    m = (model or "").strip().lower()
     if m.startswith("openai/"):
-        return bool(
-            os.environ.get("OPENAI_API_KEY") or os.environ.get("AZURE_AI_API_KEY")
-        )
-    # Bare (unprefixed) Azure deployment names still need Azure credentials.
-    base = m.rsplit("/", 1)[-1]
-    if base.startswith(("gpt-5", "gpt5", "kimi", "grok", "deepseek")):
-        return bool(
-            os.environ.get("AZURE_AI_API_KEY") and os.environ.get("AZURE_AI_API_BASE")
-        )
-    return True  # unknown provider: attempt, let it warn per-paper if misconfigured
+        # An Azure key alone also counts for an openai/ model.
+        return not missing("openai") or "AZURE_AI_API_KEY" not in missing("azure")
+    if not m.startswith(("azure_ai/", "azure/", "anthropic/")):
+        # Bare (unprefixed) Azure deployment names still need Azure credentials.
+        base = m.rsplit("/", 1)[-1]
+        if base.startswith(("gpt-5", "gpt5", "kimi", "grok", "deepseek")):
+            return not missing("azure")
+    provider = model_provider_for(m)
+    if provider is None:
+        return True  # unknown provider: attempt, let it warn per-paper
+    return not missing(provider)
 
 
 def _paper_final_check_error_warning(result: object) -> Optional[str]:
@@ -3214,9 +3535,16 @@ def _run_gvf_pipeline(
     status = doctor()
     doctor_problems, doctor_not_run = _doctor_findings(
         status,
-        full_coverage=full_coverage and "walk" not in skip,
+        full_coverage=full_coverage,
         extraction_model=extraction_model,
         vf_enrich=vf_enrich and "vf-enrich" not in skip,
+        skip=frozenset(skip),
+        pmid_file=pmid_file is not None,
+        source_recovery=source_recovery,
+        extraction_top_n=extraction_top_n,
+        extraction_triage_mode=extraction_triage_mode,
+        extraction_triage_model=extraction_triage_model,
+        extraction_triage_max_llm=extraction_triage_max_llm,
     )
     if doctor_problems:
         status["ok"] = False
@@ -3463,7 +3791,11 @@ def _run_gvf_pipeline(
 
     # Step 2.5: full-coverage walk-to-taper extraction (opt-in via --full-coverage).
     # Continues priority extraction in offset batches until variant yield tapers,
-    # on a high-TPM model — vs the single bounded top-N pass above.
+    # on a high-TPM model — vs the single bounded top-N pass above. A walk that
+    # stops on a failed batch, or raises, never extracts the papers ranked after
+    # that point: the run keeps what was extracted and records a stage failure.
+    # Papers that fail one by one inside a batch do not stop the walk; they
+    # follow the Step 2 rule (all failing is a stage failure, some a warning).
     if full_coverage and "walk" not in skip:
         logger.info("🚶 Step 2.5: full-coverage walk-to-taper extraction")
         try:
@@ -3480,24 +3812,64 @@ def _run_gvf_pipeline(
                 min_new_variants=taper_min_variants,
             )
             logger.info("full-coverage walk: %s", stats)
-            walk_issue = None
-            if isinstance(stats, dict) and stats.get("stopped") == "error":
-                walk_issue = (
-                    "full-coverage walk stopped on a failed priority-extraction "
-                    "batch; see extraction_priority/full_coverage_walk_summary.json"
+            stats = stats if isinstance(stats, dict) else {}
+            if stats.get("stopped") == "error":
+                walk_batches = stats.get("batch_results") or []
+                stopped_at = (
+                    walk_batches[-1].get("offset")
+                    if walk_batches and isinstance(walk_batches[-1], dict)
+                    else None
                 )
-            elif isinstance(stats, dict) and stats.get("walked") is False:
+                walk_failure = (
+                    "full-coverage walk stopped on a failed priority-extraction "
+                    "batch"
+                    + (f" (offset {stopped_at})" if stopped_at is not None else "")
+                    + ": that batch's papers were not extracted or not imported, "
+                    "and the papers ranked after it were not extracted; see "
+                    "extraction_priority/full_coverage_walk_summary.json"
+                )
+                logger.error("%s", walk_failure)
+                stage_failures.append(walk_failure)
+            elif stats.get("walked") is False:
                 walk_issue = (
                     "full-coverage walk did not run "
                     f"({stats.get('reason') or 'unknown reason'})"
                 )
-            if walk_issue:
                 logger.warning("%s", walk_issue)
                 stage_warnings.append(walk_issue)
+            # Every batch re-imports the whole extraction directory, so the
+            # newest import, which the run's SQLite import check reads, decides
+            # which papers are missing. An earlier partial import stays on
+            # record as a warning.
+            partial_offsets = [
+                str(batch.get("offset"))
+                for batch in stats.get("batch_results") or []
+                if isinstance(batch, dict) and batch.get("import_incomplete")
+            ]
+            if partial_offsets:
+                walk_issue = (
+                    "full-coverage walk: the SQLite import was partial in "
+                    f"{len(partial_offsets)} batch(es) (offset "
+                    f"{', '.join(partial_offsets)}); each batch re-imports every "
+                    "extraction file, so the newest import decides which papers "
+                    "are missing"
+                )
+                logger.warning("%s", walk_issue)
+                stage_warnings.append(walk_issue)
+            walk_failures, walk_warnings = _walk_extraction_issues(stats, gene)
+            for issue in walk_failures:
+                logger.error("%s", issue)
+            for issue in walk_warnings:
+                logger.warning("%s", issue)
+            stage_failures.extend(walk_failures)
+            stage_warnings.extend(walk_warnings)
             db = _find_db(run_dir, gene) or db
-        except Exception as e:  # noqa: BLE001 - best-effort; keep the bounded extraction
+        except Exception as e:  # noqa: BLE001 - the run keeps what was extracted
             logger.exception("full-coverage walk failed (%s); continuing", e)
-            stage_warnings.append(f"full-coverage walk failed: {error_text(e)}")
+            stage_failures.append(
+                f"full-coverage walk failed: {error_text(e)}; the papers it had "
+                "not reached were not extracted"
+            )
     elif full_coverage and "walk" in skip:
         logger.info("⏭️  Step 2.5: full-coverage walk — SKIPPED")
 
@@ -3754,6 +4126,9 @@ def _run_gvf_pipeline(
     # primary automated quality control for unattended operation. It only sets
     # trust_tier (never NULLs/deletes), so a failure degrades to the DDL default
     # ('trusted') rather than losing data — hence a warning, not a hard failure.
+    # The exception is a run whose Step 3.65 labelled tumour-only observations:
+    # the gate is what masks their counts, so a failure leaves those counts in
+    # the trusted projection, and that is a stage failure.
     if "trust-gate" not in skip:
         logger.info("🚦 Step 3.7: per-fact trust gate")
         try:
@@ -3770,7 +4145,20 @@ def _run_gvf_pipeline(
                 )
         except Exception as e:  # noqa: BLE001
             logger.exception("trust gate failed (%s); continuing", e)
-            stage_warnings.append(f"trust gate failed: {error_text(e)}")
+            gate_failure = f"trust gate failed: {error_text(e)}"
+            tumour_only = (
+                somatic_check_status.get("somatic")
+                if somatic_check_status["status"] == "ran"
+                else None
+            )
+            if isinstance(tumour_only, int) and tumour_only > 0:
+                stage_failures.append(
+                    f"{gate_failure}; the counts of {tumour_only} tumour-only "
+                    "count observation(s) labelled by the somatic check were not "
+                    "masked"
+                )
+            else:
+                stage_warnings.append(gate_failure)
     else:
         logger.info("⏭️  Step 3.7: trust gate — SKIPPED")
 

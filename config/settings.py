@@ -36,6 +36,7 @@ AZURE_TIER2_DEFAULT = "gpt-5.4"
 AZURE_TABLE_ROUTER_DEFAULT = "Kimi-K2.6-1"
 AZURE_TIER3_DEFAULT = "grok-4.3"
 AZURE_PAPER_FINAL_CHECK_DEFAULT = "gpt-5.6-sol"
+AZURE_DEEPSEEK_DEFAULT = "DeepSeek-V4-Pro"
 
 # OpenAI defaults for the stages whose generic field default names another
 # provider. They reuse the OpenAI models the Tier 2/Tier 3 fields already ship
@@ -1223,6 +1224,7 @@ class Settings(BaseSettings):
         "your_api_key",
         "your_email@example.com",
         "you@example.org",
+        "your-email@example.org",
         "changeme",
         "change_me",
         "your-openai-api-key",
@@ -1232,11 +1234,16 @@ class Settings(BaseSettings):
         "sk-your-openai-key",
         "sk-your-key-here",
     }
+    # Fragments only an example value contains: the documented Azure endpoint
+    # is https://your-resource.services.ai.azure.com[/openai/v1].
+    _PLACEHOLDER_FRAGMENTS: ClassVar[tuple[str, ...]] = ("example.com", "your-resource")
 
     @staticmethod
     def _is_placeholder(value: str) -> bool:
         normalized = value.strip().lower()
-        return normalized in Settings._PLACEHOLDER_VALUES or "example.com" in normalized
+        return normalized in Settings._PLACEHOLDER_VALUES or any(
+            fragment in normalized for fragment in Settings._PLACEHOLDER_FRAGMENTS
+        )
 
     @model_validator(mode="after")
     def validate_required_settings(self):
@@ -1306,15 +1313,18 @@ class Settings(BaseSettings):
         An explicit, non-empty MODEL_PROVIDER is kept exactly as given, even
         when its credential is missing: nothing is switched behind the user's
         back, and the gvf-run doctor names the variable to set instead. Unset,
-        the provider whose API key is the only one configured is selected; with
-        none or several, the default (Anthropic) applies.
-        ``model_provider_reason`` records which rule decided.
+        the only provider whose credentials are all set is selected; with none
+        or several, the default (Anthropic) applies. When no provider is
+        complete but one has its API key (an Azure key without its endpoint),
+        that provider is selected, so the doctor names the missing variable
+        rather than an unrelated key. ``model_provider_reason`` records which
+        rule decided.
         """
         explicit = (self.model_provider or "").strip()
         if "model_provider" in self.model_fields_set and explicit:
             self._model_provider_reason = "explicit"
             return self
-        configured = self.configured_model_providers()
+        configured = self.configured_model_providers() or self._providers_with_a_key()
         if len(configured) == 1:
             self.model_provider = configured[0]
             self._model_provider_reason = "sole_credential"
@@ -1393,21 +1403,30 @@ class Settings(BaseSettings):
     # The pipeline asks "which model should this tier use?" via these
     # helpers. Explicit stage-model overrides win, followed by provider-specific
     # defaults: Anthropic, Azure deployments with azure_ai/ routing, or OpenAI.
-    # The provider is MODEL_PROVIDER, or with it unset the provider of the only
-    # configured API key (select_model_provider). Each stage remains
-    # independently configurable while the provider switches the defaults.
+    # The provider is MODEL_PROVIDER, or with it unset the only configured
+    # provider (select_model_provider). Each stage remains independently
+    # configurable while the provider switches the defaults. A stage left at
+    # its default keeps the model earlier releases used while that model's
+    # provider has credentials (_stage_default), so a configuration that
+    # already ran resolves as before.
 
     def configured_model_providers(self) -> List[str]:
-        """Providers whose API key is set to a real value, in a fixed order."""
-        keys = {
-            "anthropic": self.anthropic_api_key,
-            "openai": self.openai_api_key,
-            "azure": self.azure_ai_api_key,
-        }
+        """Providers whose credentials are all set to real values, in a fixed order.
+
+        Azure counts only with its endpoint as well as its key.
+        """
         return [
             provider
-            for provider, value in keys.items()
-            if value and str(value).strip() and not self._is_placeholder(str(value))
+            for provider in PROVIDER_CREDENTIAL_ENV
+            if not self.missing_provider_credentials(provider)
+        ]
+
+    def _providers_with_a_key(self) -> List[str]:
+        """Providers whose API key is set to a real value, complete or not."""
+        return [
+            provider
+            for provider, env_vars in PROVIDER_CREDENTIAL_ENV.items()
+            if env_vars[0] not in self.missing_provider_credentials(provider)
         ]
 
     @property
@@ -1415,7 +1434,8 @@ class Settings(BaseSettings):
         """Why ``model_provider`` holds its value.
 
         ``explicit`` (MODEL_PROVIDER was set), ``sole_credential`` (the only
-        configured API key chose it) or ``default`` (none or several keys).
+        configured provider, or the only API key, chose it) or ``default``
+        (none or several providers).
         """
         return self._model_provider_reason
 
@@ -1442,12 +1462,6 @@ class Settings(BaseSettings):
     def _is_anthropic(self) -> bool:
         return self.selected_model_provider() == "anthropic"
 
-    def _is_azure(self) -> bool:
-        return self.selected_model_provider() == "azure"
-
-    def _is_openai(self) -> bool:
-        return self.selected_model_provider() == "openai"
-
     def _tier_env_set(self, field_name: str) -> bool:
         env_var = _TIER_ENV_VARS.get(field_name)
         if not env_var:
@@ -1464,73 +1478,163 @@ class Settings(BaseSettings):
             return configured is not None
         return False
 
+    def stage_model_set(self, field_name: str) -> bool:
+        """True when the stage's own model variable (TIER2_MODEL, ...) is set."""
+        return self._tier_env_set(field_name)
+
+    def documented_azure_models(self) -> set[str]:
+        """``azure_ai/`` models of the deployments .env.example asks for.
+
+        Each ``AZURE_DEPLOYMENT_*`` variable's value, or the deployment name
+        .env.example gives for it when unset.
+        """
+        names = (
+            self.azure_deployment_gpt54 or AZURE_TIER2_DEFAULT,
+            self.azure_deployment_kimi or AZURE_TABLE_ROUTER_DEFAULT,
+            self.azure_deployment_grok or AZURE_TIER3_DEFAULT,
+            self.azure_deployment_deepseek or AZURE_DEEPSEEK_DEFAULT,
+            self.azure_deployment_gpt56_sol or AZURE_PAPER_FINAL_CHECK_DEFAULT,
+        )
+        return {model for name in names if (model := self._azure_model_string(name))}
+
+    def _shipped_provider(self) -> str:
+        """The provider earlier releases resolved stage defaults for.
+
+        MODEL_PROVIDER when set, else Anthropic: an unset MODEL_PROVIDER meant
+        Anthropic before a sole provider could select itself.
+        """
+        if self._model_provider_reason == "sole_credential":
+            return DEFAULT_MODEL_PROVIDER
+        return self.selected_model_provider()
+
+    def _servable(self, models: List[str]) -> bool:
+        """True when every model's provider has its credentials.
+
+        A model whose provider cannot be told from its name passes.
+        """
+        for model in models:
+            provider = model_provider_for(model)
+            if provider and self.missing_provider_credentials(provider):
+                return False
+        return True
+
+    def _stage_default(self, default):
+        """A stage's model(s) when the stage's own variable is unset.
+
+        ``default(provider, shipped)`` gives the stage's default for a
+        provider; ``shipped=True`` asks for the model earlier releases used.
+        That model is kept while its provider has credentials, so an explicit
+        or several-key configuration resolves as it did. Otherwise the selected
+        provider's own default applies, which is what lets a single key run
+        every stage.
+        """
+        shipped = default(self._shipped_provider(), True)
+        if self._servable(shipped if isinstance(shipped, list) else [shipped]):
+            return shipped
+        return default(self.selected_model_provider(), False)
+
+    @staticmethod
+    def _model_list(models: Union[str, List[str]]) -> List[str]:
+        if isinstance(models, str):
+            return [m.strip() for m in models.split(",") if m.strip()]
+        return list(models)
+
+    def _azure_gpt54_model(self) -> str:
+        """The GPT-5.4 deployment: AZURE_DEPLOYMENT_GPT54, else gpt-5.4."""
+        return (
+            self._azure_model_string(self.azure_deployment_gpt54 or AZURE_TIER2_DEFAULT)
+            or f"azure_ai/{AZURE_TIER2_DEFAULT}"
+        )
+
     def get_tier2_model(self) -> str:
-        if self._is_anthropic() and not self._tier_env_set("tier2_model"):
+        if self._tier_env_set("tier2_model"):
+            return self.tier2_model
+        return self._stage_default(self._tier2_default)
+
+    def _tier2_default(self, provider: str, shipped: bool) -> str:
+        if provider == "anthropic":
             return self.anthropic_tier2_model
-        if self._is_azure() and not self._tier_env_set("tier2_model"):
-            return (
-                self._azure_model_string(
-                    self.azure_deployment_gpt54 or AZURE_TIER2_DEFAULT
-                )
-                or f"azure_ai/{AZURE_TIER2_DEFAULT}"
-            )
+        if provider == "azure":
+            return self._azure_gpt54_model()
         return self.tier2_model
 
     def get_tier3_models(self) -> List[str]:
-        if self._is_anthropic() and not self._tier_env_set("tier3_models"):
-            value = self.anthropic_tier3_models
-            return [m.strip() for m in value.split(",") if m.strip()]
-        if self._is_azure() and not self._tier_env_set("tier3_models"):
+        if self._tier_env_set("tier3_models"):
+            return self._model_list(self.tier3_models)
+        return self._stage_default(self._tier3_default)
+
+    def _tier3_default(self, provider: str, shipped: bool) -> List[str]:
+        if provider == "anthropic":
+            return self._model_list(self.anthropic_tier3_models)
+        if provider == "azure":
             model = self._azure_model_string(
                 self.azure_deployment_grok or AZURE_TIER3_DEFAULT
             )
             return [model] if model else []
-        models = self.tier3_models
-        if isinstance(models, str):
-            return [m.strip() for m in models.split(",") if m.strip()]
-        return list(models)
+        return self._model_list(self.tier3_models)
 
     def get_tier3_adjudicator_models(self) -> List[str]:
-        if self._is_azure() and not self._tier_env_set("tier3_adjudicator_models"):
+        if self._tier_env_set("tier3_adjudicator_models"):
+            return self._model_list(self.tier3_adjudicator_models)
+        return self._stage_default(self._adjudicator_default)
+
+    def _adjudicator_default(self, provider: str, shipped: bool) -> List[str]:
+        if provider == "azure":
             model = self._azure_model_string(self.azure_deployment_gpt54 or "gpt-5.4")
             return [model] if model else []
-        if self._is_openai() and not self._tier_env_set("tier3_adjudicator_models"):
+        if provider == "openai" and not shipped:
             return [OPENAI_ADJUDICATOR_DEFAULT]
-        models = self.tier3_adjudicator_models
-        if isinstance(models, str):
-            return [m.strip() for m in models.split(",") if m.strip()]
-        return list(models)
+        return self._model_list(self.tier3_adjudicator_models)
 
     def get_table_router_model(self) -> str:
-        if self._is_anthropic() and not self._tier_env_set("table_router_model"):
+        if self._tier_env_set("table_router_model"):
+            return self.table_router_model
+        return self._stage_default(self._table_router_default)
+
+    def _table_router_default(self, provider: str, shipped: bool) -> str:
+        if provider == "anthropic":
             return self.anthropic_table_router_model
-        if self._is_azure() and not self._tier_env_set("table_router_model"):
+        if provider == "azure":
             return (
                 self._azure_model_string(
                     self.azure_deployment_kimi or AZURE_TABLE_ROUTER_DEFAULT
                 )
                 or f"azure_ai/{AZURE_TABLE_ROUTER_DEFAULT}"
             )
-        if self._is_openai() and not self._tier_env_set("table_router_model"):
+        if provider == "openai" and not shipped:
             return OPENAI_TABLE_ROUTER_DEFAULT
         return self.table_router_model
 
     def get_vision_model(self) -> str:
-        if self._is_anthropic() and not self._tier_env_set("vision_model"):
+        if self._tier_env_set("vision_model"):
+            return self.vision_model
+        return self._stage_default(self._vision_default)
+
+    def _vision_default(self, provider: str, shipped: bool) -> str:
+        if provider == "anthropic":
             return self.anthropic_vision_model
-        if self._is_openai() and not self._tier_env_set("vision_model"):
+        if not shipped and provider == "openai":
             return OPENAI_VISION_DEFAULT
+        if not shipped and provider == "azure":
+            # Figures are read with the GPT-5.4 deployment, which .env.example
+            # asks Azure users to create; the shipped VISION_MODEL default
+            # names a deployment on the project's own resource.
+            return self._azure_gpt54_model()
         return self.vision_model
 
     def get_full_coverage_model(self) -> str:
         """Extraction model for the opt-in full-coverage walk (--full-coverage).
 
-        ``--extraction-model`` overrides it. Azure walks with its
-        high-throughput gpt-5.4 deployment; every other provider walks with its
-        primary Tier 3 extraction model.
+        ``--extraction-model`` overrides it. The walk runs on the Azure GPT-5.4
+        deployment (``AZURE_DEPLOYMENT_GPT54``, as Tier 2 resolves it) whenever
+        Azure is configured; without Azure credentials it runs on the selected
+        provider's primary Tier 3 extraction model.
         """
-        if self._is_azure():
-            return f"azure_ai/{AZURE_TIER2_DEFAULT}"
+        return self._stage_default(self._full_coverage_default)
+
+    def _full_coverage_default(self, provider: str, shipped: bool) -> str:
+        if shipped or provider == "azure":
+            return self._azure_gpt54_model()
         models = self.get_tier3_models()
         return models[0] if models else ""
 
@@ -1597,9 +1701,12 @@ class Settings(BaseSettings):
         """
         if self._tier_env_set("count_recovery_model"):
             return str(self.count_recovery_model).strip()
-        if self._is_anthropic():
+        return self._stage_default(self._count_recovery_default)
+
+    def _count_recovery_default(self, provider: str, shipped: bool) -> str:
+        if provider == "anthropic":
             return str(self.final_arbiter_model or FINAL_ARBITER_DEFAULT).strip()
-        if self._is_openai():
+        if provider == "openai" and not shipped:
             return OPENAI_COUNT_RECOVERY_DEFAULT
         return str(self.count_recovery_model or "").strip() or (
             f"azure_ai/{AZURE_PAPER_FINAL_CHECK_DEFAULT}"
@@ -1694,7 +1801,17 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Return a cached Settings instance so configuration is loaded once."""
+    """Return a cached Settings instance so configuration is loaded once.
+
+    The process runtime is initialized first, so the repo ``.env`` and the
+    optional ``GVF_EXTRA_ENV_FILE`` reach the environment before any stage
+    reads it: the provider a sole API key selects is then the same in every
+    process (gvf-run, its children and a standalone script), and LiteLLM sees
+    the keys Settings counted.
+    """
+    from utils.bootstrap import initialize_runtime
+
+    initialize_runtime()
     return Settings()
 
 

@@ -33,8 +33,10 @@ from pipeline.table_router import (
 )
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def extractor() -> ExpertExtractor:
+    # Function scope: the extractor reads Settings, which the autouse
+    # ``isolated_settings`` fixture provides per test.
     return ExpertExtractor(models=["gpt-4"])
 
 
@@ -230,13 +232,15 @@ def test_dated_diagnosis_and_a_symptom_free_note_contradict():
         ("Clinical course", "No disease-related events", None),
         ("Phenotype", "No disease", "unaffected"),
         ("Phenotype", "No clinical phenotype", "unaffected"),
-        ("Clinical features", "QTc 450 ms, no symptoms", "unaffected"),
+        # A measurement beside a symptom-free note contradicts it, as a named
+        # condition does: the reader cannot tell a normal QTc from a long one.
+        ("Clinical features", "QTc 450 ms, no symptoms", None),
         # A parenthetical negative beside a named condition contradicts it; a
         # parenthetical never adds a condition of its own.
         ("Phenotype", "LQTS (asymptomatic)", None),
         ("Phenotype", "LQTS (mother unaffected)", None),
         ("Phenotype", "Carrier (asymptomatic)", "unaffected"),
-        ("Phenotype", "Asymptomatic (QTc 440 ms)", "unaffected"),
+        ("Phenotype", "Asymptomatic (QTc 440 ms)", None),
         # A relative's negative aside says nothing about this carrier.
         ("Phenotype", "- (mother unaffected)", None),
         # A Y/N answer reads like the word it abbreviates.
@@ -905,9 +909,8 @@ c.1032G>A
 def test_vertical_parser_keeps_cdna_when_a_cell_lists_several_alleles(extractor):
     """c.1588C>T is the second protein allele's change (Q530X), not R190W's.
 
-    With two alleles in one cell the codon check cannot tell which protein
-    belongs to the cDNA, so only the coding-length bound applies and the
-    nucleotide change survives.
+    The nucleotide change survives beside the protein at its codon, and the
+    other protein allele is listed without a coding change.
     """
     text = """Table 4. KCNQ1 variants in the probands
 Gene
@@ -918,12 +921,14 @@ KCNQ1
 R190W, Q530X
 KCNQ1
 1588C>T
-R190W
+G314S
 """
     variants = extractor._parse_vertical_gene_table_variants(text, "KCNQ1")
 
     assert [(v["cdna_notation"], v["protein_notation"]) for v in variants] == [
-        ("c.1588C>T", "R190W"),
-        # The same disagreement between single-allele cells is still refused.
+        ("c.1588C>T", "Q530X"),
         (None, "R190W"),
+        # A lone coding change at another codon than its lone protein is
+        # still refused.
+        (None, "G314S"),
     ]

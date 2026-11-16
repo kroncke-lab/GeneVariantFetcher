@@ -32,8 +32,8 @@ from config.settings import get_settings
 from pipeline.count_provenance import strip_model_code_owned_phenotype_sources
 from pipeline.phenotype_cells import (
     EXPLICIT_UNAFFECTED_HEADER_PHRASES,
-    is_diagnosis_age_header,
-    is_non_phenotype_subject_header,
+    names_genotype_positive_phenotype_negative,
+    row_phenotype_columns,
     row_phenotype_status,
 )
 from pipeline.prompts import (
@@ -4145,6 +4145,7 @@ class ExpertExtractor(BaseLLMCaller):
         )
         has_unaffected_header = any(
             self._header_matches(part, self.VARIANT_UNAFFECTED_HEADERS)
+            or names_genotype_positive_phenotype_negative(part)
             for part in parts
         )
         has_affected_header = any(
@@ -5537,7 +5538,7 @@ class ExpertExtractor(BaseLLMCaller):
                             header_mapping["row_subject"] = idx
                         is_unaffected_header = self._header_matches(
                             name, self.VARIANT_UNAFFECTED_HEADERS
-                        )
+                        ) or names_genotype_positive_phenotype_negative(name)
                         if is_unaffected_header:
                             header_mapping["unaffected"] = idx
                             header_multi["unaffected"].append(idx)
@@ -5545,19 +5546,19 @@ class ExpertExtractor(BaseLLMCaller):
                             header_mapping["affected"] = idx
                             header_multi["affected"].append(idx)
 
-                    # A carrier count named for one phenotype ("Unaffected
-                    # carriers", "Affected carriers") is that phenotype's
+                    # A count column named for one phenotype ("Affected
+                    # patients", "Unaffected carriers") is that phenotype's
                     # count, not part of the carrier total, whenever the table
-                    # also prints a plain count column the rows can be read
-                    # from (an allele or gnomAD count is not one). A column
-                    # such as "Affected families/patients (number)" is the
-                    # table's people count and stays in the carrier total.
-                    phenotype_columns = {
-                        idx
-                        for idx in set(header_multi["affected"])
-                        | set(header_multi["unaffected"])
-                        if "carrier" in normalized_active_headers[idx]
-                    }
+                    # also prints a plain count of this study's carriers the
+                    # rows can be read from. An allele or gnomAD count is not
+                    # one, nor is a count of earlier reports (other cohorts,
+                    # the literature, BIC or LOVD entries). When those are the
+                    # only other counts, as beside "Affected families/patients
+                    # (number)", the phenotype-named column is the table's
+                    # people count and stays in the carrier total.
+                    phenotype_columns = set(header_multi["affected"]) | set(
+                        header_multi["unaffected"]
+                    )
                     plain_count_columns = [
                         idx
                         for idx in header_multi["count"]
@@ -5847,29 +5848,15 @@ class ExpertExtractor(BaseLLMCaller):
             ):
                 patient_count = 1
                 inferred_one_carrier = True
-                # A variant classification or assay annotation is not the
-                # patient's phenotype, even when it says "normal" or "clinical";
-                # neither is a genetic test, the family's screening or a bare
-                # age. An age column dating the diagnosis of a named condition
-                # is read as that diagnosis.
+                # Every column describing this carrier's own phenotype, chosen by
+                # the rule the routed-table parser uses: never a variant
+                # classification, a genetic test, the family, a course or
+                # outcome, or a bare age; an age column dating the diagnosis of
+                # a named condition is read as that diagnosis.
                 phenotype_cells = [
                     (active_headers[idx], cells[idx])
-                    for idx, header in enumerate(normalized_active_headers)
+                    for idx in row_phenotype_columns(active_headers)
                     if idx < len(cells)
-                    and not self._is_variant_annotation_header(active_headers[idx])
-                    and not is_non_phenotype_subject_header(active_headers[idx])
-                    and (
-                        any(
-                            token in header
-                            for token in (
-                                "phenotype",
-                                "diagnosis",
-                                "clinical",
-                                "symptom",
-                            )
-                        )
-                        or is_diagnosis_age_header(active_headers[idx])
-                    )
                 ]
                 phenotype_status = row_phenotype_status(phenotype_cells)
                 if phenotype_status == "unaffected":
@@ -6032,8 +6019,14 @@ class ExpertExtractor(BaseLLMCaller):
         from pipeline.table_router import (
             _WRITTEN_CDNA_PREFIX_RE,
             _implausible_cdna_reason,
+            _pair_row_alleles,
         )
         from utils.gene_metadata import max_cdna_position
+
+        # A part of a multi-allele cell that stands for "no change given".
+        allele_placeholder = re.compile(
+            r"^(?:[^A-Za-z0-9]+|n/?a|n\.?d\.?|none)$", re.IGNORECASE
+        )
 
         variants: List[dict] = []
         by_key: dict[tuple[str, str, str], dict] = {}
@@ -6191,63 +6184,82 @@ class ExpertExtractor(BaseLLMCaller):
                 if len(window) >= 6:
                     break
 
-            cdna = None
-            legacy = None
-            source_notation = None
-            protein = None
-            cdna_cell = ""
-            cdna_cell_alleles = protein_cell_alleles = 0
+            # The record's coding-DNA changes come from the first cell that
+            # lists one, its protein changes from the first cell that lists
+            # one (often the same cell), each cell read part by part between
+            # commas and semicolons. `_pair_row_alleles` pairs them as the
+            # routed-table parser does, so "300T>G, Cys61Gly" is one allele and
+            # a lone coding-DNA change joins only the protein at its codon.
+            # A cell lists alleles when every part is a change or a
+            # placeholder; from a cell with other words in it (a sentence, an
+            # annotated change) only the first change of each notation is read.
+            cdna_cell = protein_cell = None
             for value in window:
-                # Cells sometimes contain parallel nucleotide changes separated
-                # by commas; trying the whole cell and then pieces keeps the
-                # common simple cases while preserving at least the protein
-                # notation for complex multi-base substitutions.
-                parts = [part for part in re.split(r"\s*[,;]\s*", value) if part]
-                for piece in [value] + parts:
-                    if cdna is None and legacy is None:
-                        cdna, legacy, source_notation = self._valid_table_cdna_identity(
-                            piece, gene_symbol
-                        )
-                        if cdna or legacy:
-                            cdna_cell = piece
-                            cdna_cell_alleles = len(parts)
-                    if protein is None:
-                        protein = self._valid_table_protein(piece)
-                        if protein:
-                            protein_cell_alleles = len(parts)
-                if (cdna or legacy) and protein:
+                parts = []
+                lists_alleles = True
+                for part in re.split(r"\s*[,;]\s*", value):
+                    if not part:
+                        continue
+                    cdna, legacy, source_notation = self._valid_table_cdna_identity(
+                        part, gene_symbol
+                    )
+                    identity = (
+                        {
+                            "cdna": cdna,
+                            "legacy": legacy,
+                            "source_notation": source_notation,
+                            "coding_prefix_assumed": not _WRITTEN_CDNA_PREFIX_RE.search(
+                                part
+                            ),
+                        }
+                        if cdna or legacy
+                        else None
+                    )
+                    protein = self._valid_table_protein(part)
+                    if identity or protein or allele_placeholder.match(part):
+                        parts.append((identity, protein))
+                    else:
+                        lists_alleles = False
+                if not lists_alleles:
+                    first_cdna = next((part for part in parts if part[0]), None)
+                    first_protein = next((part for part in parts if part[1]), None)
+                    parts = [part for part in (first_cdna, first_protein) if part]
+                    if first_cdna is first_protein:
+                        parts = parts[:1]
+                if cdna_cell is None and any(identity for identity, _ in parts):
+                    cdna_cell = parts
+                if protein_cell is None and any(protein for _, protein in parts):
+                    protein_cell = parts
+                if cdna_cell is not None and protein_cell is not None:
                     break
 
-            # A coding-DNA label the row cannot support is dropped, as the
-            # routed-table parser drops it: an exon number fused onto the
-            # position ("1 153 C>G" read as c.1153C>G beside Y51X), a position
-            # past the coding sequence, or a codon the row's own protein change
-            # contradicts. The row keeps its protein identity. The codon check
-            # needs the cDNA and the protein to belong together, which only a
-            # pair of single-allele cells shows; when either cell lists several
-            # alleles, only the length bound applies.
-            paired_protein = (
-                protein
-                if cdna_cell_alleles <= 1 and protein_cell_alleles <= 1
-                else None
-            )
-            if cdna and _implausible_cdna_reason(
-                cdna,
-                paired_protein,
-                coding_prefix_assumed=not _WRITTEN_CDNA_PREFIX_RE.search(cdna_cell),
-                max_position=max_coding_position,
+            for identity, protein, codon_protein in _pair_row_alleles(
+                cdna_cell or [], protein_cell or []
             ):
-                cdna = None
-                source_notation = None
-
-            if cdna or legacy or protein:
-                add_variant(
+                cdna = identity.get("cdna") if identity else None
+                legacy = identity.get("legacy") if identity else None
+                source_notation = identity.get("source_notation") if identity else None
+                # A coding-DNA label the row cannot support is dropped, as the
+                # routed-table parser drops it: an exon number fused onto the
+                # position ("1 153 C>G" read as c.1153C>G beside Y51X), a
+                # position past the coding sequence, or a codon the allele's
+                # own protein change contradicts. The allele keeps its protein.
+                if cdna and _implausible_cdna_reason(
                     cdna,
-                    legacy,
-                    source_notation,
-                    protein,
-                    one_carrier_per_row=bool(current_table_has_patient_rows),
-                )
+                    codon_protein,
+                    coding_prefix_assumed=identity["coding_prefix_assumed"],
+                    max_position=max_coding_position,
+                ):
+                    cdna = None
+                    source_notation = None
+                if cdna or legacy or protein:
+                    add_variant(
+                        cdna,
+                        legacy,
+                        source_notation,
+                        protein,
+                        one_carrier_per_row=bool(current_table_has_patient_rows),
+                    )
 
         if variants:
             logger.info(

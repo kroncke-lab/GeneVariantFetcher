@@ -107,12 +107,16 @@ Publisher keys (`ELSEVIER_API_KEY`, `ELSEVIER_INSTTOKEN`, `SPRINGER_API_KEY`,
 have them. See [API_KEYS.md](API_KEYS.md) for how to obtain each key.
 
 **Azure:** the Azure model names GVF uses by default (`gpt-5.4`, `Kimi-K2.6-1`,
-`grok-4.3`, `gpt-5.3-codex-1`, `gpt-5.6-sol`) are deployment names on the
-project's own AI Foundry resource. Set `AZURE_DEPLOYMENT_GPT54`,
-`AZURE_DEPLOYMENT_KIMI`, `AZURE_DEPLOYMENT_GROK` or the stage variables
+`grok-4.3`, `gpt-5.6-sol`) are deployment names on the project's own AI
+Foundry resource. Set `AZURE_DEPLOYMENT_GPT54`, `AZURE_DEPLOYMENT_KIMI`,
+`AZURE_DEPLOYMENT_GROK`, `AZURE_DEPLOYMENT_GPT56_SOL` or the stage variables
 (`TIER2_MODEL`, `TIER3_MODELS`, `TIER3_ADJUDICATOR_MODELS`,
 `TABLE_ROUTER_MODEL`, `VISION_MODEL`) to deployments on your resource, and check
-them with `.venv/bin/python scripts/smoke_azure_models.py` (live calls).
+them with `.venv/bin/python scripts/smoke_azure_models.py` (live calls). The
+figure reader uses your GPT-5.4 deployment; with `MODEL_PROVIDER=azure` set it
+keeps the project's `gpt-5.3-codex-1` instead, so set `VISION_MODEL` as well.
+Step 1 lists any stage still pointed at a default deployment that no
+`AZURE_DEPLOYMENT_*` variable names.
 
 ## Local Source Cache
 
@@ -167,9 +171,11 @@ run (you do still need one LLM provider key).
 
 Step 1 (the doctor) logs the model provider it selected and why, and the model
 each stage will call. It stops the run before any work, naming the variable to
-set, when the provider or a stage that will run has no credentials (for
-example a `TABLE_ROUTER_MODEL` left pointing at another provider). An optional
-stage that cannot run is listed as not run in the closing run summary.
+set, when a stage this run will execute has no credentials for its model (for
+example a `TABLE_ROUTER_MODEL` left pointing at another provider). Stages the
+command line leaves out (`--skip` tokens, Tier 2 under `--pmid-file`) are not
+checked. An optional stage that cannot run is listed as not run in the closing
+run summary.
 
 Discovery reads every PubMed hit for the gene (capped at 10,000 PMIDs), so a
 well-studied gene can mean thousands of papers and a long, paid run. For a

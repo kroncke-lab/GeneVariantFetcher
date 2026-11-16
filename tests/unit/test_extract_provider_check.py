@@ -71,9 +71,61 @@ def test_an_explicit_provider_without_its_key_stops_naming_the_variable(
     outcome = _extract(tmp_path)
 
     assert outcome.exit_code == 1
-    assert "model provider openai needs OPENAI_API_KEY" in outcome.output
+    assert (
+        "model provider openai (set by MODEL_PROVIDER) needs OPENAI_API_KEY"
+        in outcome.output
+    )
     assert "--model-provider" not in outcome.output  # an explicit choice stands
     assert workflow_calls == []
+
+
+def test_a_stage_pointed_at_an_unconfigured_provider_stops_before_the_workflow(
+    tmp_path, monkeypatch, workflow_calls
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "o-key")
+    monkeypatch.setenv("TABLE_ROUTER_MODEL", "azure_ai/Kimi-K2.6-1")
+
+    outcome = _extract(tmp_path)
+
+    assert outcome.exit_code == 1
+    assert "Table router would fail at its first call" in outcome.output
+    assert "TABLE_ROUTER_MODEL" in outcome.output
+    assert workflow_calls == []
+
+
+def test_only_the_stages_gvf_extract_runs_are_checked(
+    tmp_path, monkeypatch, workflow_calls
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "o-key")
+    # The figure reader and count recovery belong to gvf-run, and explicit
+    # PMIDs skip Tier 2 filtering.
+    monkeypatch.setenv("VISION_MODEL", "azure_ai/gpt-5.4")
+    monkeypatch.setenv("COUNT_RECOVERY_ENABLED", "true")
+    monkeypatch.setenv("COUNT_RECOVERY_MODEL", "azure_ai/gpt-5.6-sol")
+    monkeypatch.setenv("TIER2_MODEL", "azure_ai/gpt-5.4")
+
+    outcome = _extract(tmp_path, "--pmids", "12345")
+
+    assert outcome.exit_code == 0, outcome.output
+    assert len(workflow_calls) == 1
+    refused = _extract(tmp_path)
+    assert refused.exit_code == 1
+    assert "Tier 2 relevance filter would fail" in refused.output
+
+
+def test_llm_triage_on_an_unconfigured_provider_stops_gvf_extract(
+    tmp_path, monkeypatch, workflow_calls
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "o-key")
+    triage = ["--extraction-top-n", "10", "--extraction-triage-mode", "llm"]
+
+    outcome = _extract(
+        tmp_path, *triage, "--extraction-triage-model", "azure_ai/gpt-5.4"
+    )
+
+    assert outcome.exit_code == 1
+    assert "Extraction triage (priority pass) would fail" in outcome.output
+    assert _extract(tmp_path, *triage).exit_code == 0
 
 
 def test_several_non_default_keys_are_told_how_to_choose(

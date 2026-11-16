@@ -227,34 +227,44 @@ that row grain; an unlabelled trailing numeric annotation cannot become a carrie
 count. Explicit carrier/phenotype count columns remain eligible, and patient rows
 can retain their carrier total alongside annotations. A per-variant column named
 for one phenotype ("Unaffected", "Not affected", "Non-affected", "Healthy
-carriers", "Phenotype-negative", "G+/P-", "Affected carriers") fills that field;
-a carrier column named that way ("Unaffected carriers", "Affected carriers") is
-not added to the carrier total when a plain count column exists, while a people
-count such as "Affected families/patients (number)" stays the carrier total.
+carriers", "Phenotype-negative", "G+/P-", "Affected carriers") fills that field.
+Any count column named for one phenotype ("Affected patients", "Unaffected
+carriers") leaves the carrier total whenever the table prints a plain count of
+the study's own carriers; counts of earlier reports (other cohorts, literature,
+database, BIC/HGMD/LOVD entries) are never this study's carriers, in either
+parser, so a people count such as "Affected families/patients (number)" stays
+the carrier total beside them.
 
-Row-level phenotype cells are read by one gold-free reader,
-`pipeline/phenotype_cells.py::row_phenotype_status`, which both this parser and
-the table router (`parse_routed_table`) call; the explicit-unaffected header
-vocabulary is shared the same way with the phenotype count guard. Only patient
-phenotype columns can supply an implicit affected/unaffected partition: clinical
-significance or variant-classification columns (BIC, ClinVar, ACMG, designation),
-testing criteria, somatic impact, genetic or molecular tests, family, parents or
-screening columns, and columns wholly about age or sex do not phenotype the
-person, and the router falls back from such a column only to one naming the
-phenotype, a diagnosis, symptoms, the presentation, manifestations, features or
-findings. An explicit negative statement ("not affected", "phenotype-negative",
-"asymptomatic") makes the carrier unaffected, and so does a bare
-"no"/"none"/"neg"/"negative"/"absent" under a header that names the phenotype,
-the diagnosis or the affection status; under "Symptoms" or "Clinical features" a
-bare negative is null, because a symptom-free patient can still carry the
-diagnosis. A classification, genotype label, missing-data placeholder (`nan`,
-"n.d.", "VUS", "carrier"), denied single finding ("no syncope"), course note
-("no disease progression") or the sex leaves both fields null; a named condition
-stays affected; and a negative statement beside a named condition in the same row
-(several relatives in one cell, "LQTS (asymptomatic)") abstains. A column dating
-this carrier's diagnosis or onset of a named condition ("Age at diagnosis of
-LQTS", "Age of onset of breast cancer") counts as affected only when the cell
-holds an age; blank, NA or anything else there is no information.
+Row-level phenotype cells are read by one gold-free module,
+`pipeline/phenotype_cells.py`, which both this parser and the table router
+(`parse_routed_table`) call: `row_phenotype_columns` chooses the columns from
+the headers alone, and `row_phenotype_status` reads all of those cells together,
+so one row gets one status in both parsers. The explicit-unaffected header
+vocabulary is shared the same way with the phenotype count guard. A column
+counts only when it names this carrier's own phenotype, diagnosis, symptoms,
+presentation, clinical features or own clinical/cancer history. Not read: a
+bare "clinical"; course, outcome, notes, evaluation and test-finding columns
+("ECG findings"); clinical significance or variant-classification columns (BIC,
+ClinVar, ACMG, designation); testing criteria; genetic, molecular or prenatal
+tests; columns about relatives, the kindred, a spouse or screening; and columns
+wholly about age or sex. An explicit negative statement ("not affected",
+"phenotype-negative", "asymptomatic") makes the carrier unaffected, and so does
+a bare "no"/"none"/"neg"/"negative"/"absent" or "normal" under a header that
+names the phenotype, the diagnosis or the affection status; under "Symptoms" or
+"Clinical features" a bare negative is null, because a symptom-free patient can
+still carry the diagnosis. Null as well: a negated, hedged or unexamined
+negative ("not phenotype-negative", "presumed unaffected", "unaffected (not
+examined)"); a negative beside a named condition or a measurement in any chosen
+cell ("LQTS (asymptomatic)", "QTc 520 ms, asymptomatic"); classifications,
+genotype, role and vital-status labels ("VUS", "obligate carrier",
+"presymptomatic", "deceased"); missing-data placeholders (`nan`, "n.d.");
+denied single findings ("no syncope"); course notes; the sex; and a Y/N answer
+under a negatively worded header ("Asymptomatic (Y/N)"). A named condition
+stays affected. A column dating this carrier's diagnosis or onset of a named
+disease ("Age at diagnosis of LQTS", "Age of onset of breast cancer") counts as
+affected only when the cell holds an age; a header that adds a censoring age
+("or last contact"), a relative, a treatment or a life event is not such a
+column, and blank, NA or anything else in the cell is no information.
 Recognized classification columns preserve their source value (including conflicting
 classifications); missing or misaligned classification cells remain uncertain.
 This guard changes future regex extraction only; archived observations require
@@ -262,10 +272,14 @@ separate source-reviewed refresh and are not silently rewritten.
 
 The vertical PDF-table parser applies the routed-table parser's cDNA
 plausibility check (`table_router._implausible_cdna_reason`): a `c.` label past
-the gene's coding sequence, or a bare position the parser prefixed itself whose
-codon disagrees with the row's protein change, is dropped and the row keeps its
-protein. The codon comparison runs only when the nucleotide and protein cells
-each hold a single allele; otherwise only the length bound applies.
+the gene's coding sequence (the longest CDS over all of the gene's transcripts),
+or a bare position the parser prefixed itself whose codon disagrees with its
+protein change, is dropped and the row keeps its protein. Both parsers pair a
+row's coding-DNA and protein changes once: by position when the cells list
+equally many, otherwise by codon, so a lone cDNA joins only the protein at its
+codon, the other alleles are emitted without it, and a bare number at no listed
+codon is refused. One variant written in both notations in one cell is one
+allele.
 
 Variant-paper provenance separates origin from corroboration:
 `variant_papers.source_layer` is one primary enum, while
@@ -299,7 +313,7 @@ auditability. Runtime alias and reference assets are loaded from the owned
 |--------|----------|----------------|
 | **Discovery** | `gene_literature/discovery.py` | PMID collection from multiple sources |
 | **PubMind Fetcher** | `gene_literature/pubmind_fetcher.py` | PubMind gene search (parses the HTML results page) |
-| **PubMed Client** | `gene_literature/pubmed_client.py` | NCBI E-Utilities interface |
+| **PubMed Client** | `gene_literature/pubmed_client.py` | NCBI ESearch client: reads every hit (`retstart` paging; splits into PMID ranges past 9,999). Each read is held to the count measured before it, and the whole query to its first reply's count within 10. At most 1,000 HTTP attempts per query, retries included. A short read fails the query (`failed_queries`) instead of returning part of it. |
 | **Synonym Finder** | `gene_literature/synonym_finder.py` | NCBI Gene synonym lookup |
 | **Filters** | `pipeline/filters.py` | Keyword + LLM paper filtering |
 
@@ -497,19 +511,31 @@ source policy, recovery, or scoring acceptance.
 
 ### Model Provider And Reasoning Effort
 
-`config/settings.py` resolves the effective model for each stage, and every
-stage's default follows one provider (`Settings.select_model_provider`): an
-explicit `MODEL_PROVIDER` as given; otherwise the provider whose API key is the
-only one configured; otherwise Anthropic. OpenAI defaults reuse the shipped
-OpenAI tier models (`gpt-4o-mini` for Tier 2 and the table router, `gpt-4o`
-for adjudication, vision and count recovery). Set `MODEL_PROVIDER=azure` to use
-the measured Azure staging route below; explicit per-tier model environment
-variables always win. The `gvf-run` doctor (Step 1) logs the provider, the
-reason it was selected and every stage's model, and stops the run when a stage
-that will run has no credentials for its model's provider; the parked per-paper
-final check, which skips itself when unreachable, is recorded as not run
-instead. The lower-level `gvf extract` applies the same provider rule and
-credential check; `--model-provider` chooses explicitly.
+`config/settings.py` resolves the effective model for each stage. The selected
+provider (`Settings.select_model_provider`) is an explicit `MODEL_PROVIDER` as
+given; otherwise the provider whose credentials are the only complete set
+configured (Azure needs its key and its endpoint; documented example values
+count as unset); otherwise Anthropic. For each stage (`Settings._stage_default`)
+the stage's own model variable wins; otherwise the stage keeps its long-standing
+default while that default's provider has credentials; otherwise the selected
+provider's default applies. A configuration with several keys therefore
+resolves as it always has, and a single key, explicit or not, serves every
+stage: OpenAI defaults are `gpt-4o-mini` for Tier 2 and the table router and
+`gpt-4o` for adjudication, vision and count recovery, and with Azure alone the
+full-coverage walk and figure vision use the GPT-5.4 deployment
+(`AZURE_DEPLOYMENT_GPT54`) as Tier 2 does. `get_settings()` initializes the
+runtime first, so the repo `.env` and `GVF_EXTRA_ENV_FILE` select the same
+provider in every process. Set `MODEL_PROVIDER=azure` to use the measured Azure
+staging route below. The `gvf-run` doctor (Step 1) logs the provider, the
+reason it was selected and every stage's model, judges the stages this
+invocation actually runs (`--skip` tokens, `--pmid-file`, source recovery,
+`--full-coverage`, LLM or hybrid extraction triage), and stops the run when a
+stage that will run has no credentials for its model's provider; it records a
+run warning for a running stage whose default Azure deployment no
+`AZURE_DEPLOYMENT_*` variable names, and the parked per-paper final check,
+which skips itself when unreachable, is recorded as not run instead. The
+lower-level `gvf extract` checks the model of each stage it runs the same way;
+`--model-provider` chooses explicitly.
 A separate final per-paper sniff test with GPT-5.6 Sol at `xhigh` (Step 3.8) is
 retained but parked/default-off. When enabled, it records exact fact/field findings and does not
 replace routine Tier 2 or mutate extracted counts. Step 3.9 deterministically
@@ -708,13 +734,21 @@ tree or segregation goes to `pipeline/pedigree_extractor.py` instead of the
 variant reader. The model transcribes each person (symbol, printed genotype
 evidence) and the figure's own legend; code decides what counts. Only a person
 whose own genotype evidence shows the variant is a carrier: non-carriers,
-untested and obligate carriers count for nothing. A carrier is affected or
+untested relatives and obligate, inferred or presumed carriers count for
+nothing, whether a printed label or the legend says so. A carrier is affected or
 unaffected only where the legend (a key drawn in the image, or text found
-verbatim in the caption) defines that symbol, and a status count of zero is
-kept only when no carrier's status is uncertain. A family's counts attach, under
-the `pedigree` key of `additional_notes`, only to a variant that the caption or
-pedigree names and the paper's text or tables already carry; a pedigree never
-creates a variant, and an image or family read twice counts once.
+verbatim in the caption) gives that status to that person's own symbol; a symbol
+the legend does not describe, one it defines two ways, or one carrying a question
+mark stays uncertain, and a status count of zero is kept only when no carrier's
+status is uncertain. A family's counts attach, under the `pedigree` key of
+`additional_notes`, only to a variant that the caption or pedigree names with no
+other variant beside it and that the paper's text or tables already carry; a
+pedigree never creates a variant, and an image or family read twice counts once.
+Each stored roster carries `PEDIGREE_ROSTER_VERSION`: Step 3.45 adopts none
+counted under another version, and the figure pass re-reads a cached report
+whose rosters carry one. A cached per-PMID report is otherwise reused across an
+`EXTRACT_PEDIGREES` change when the lane routes none of the paper's images, and
+re-read in full when it routes any.
 
 Step 3.45 (`pipeline/count_repair.py`) adopts figure counts into NULL fields
 only. A pedigree roster is recounted from its people and adopted only when every
@@ -728,17 +762,26 @@ unaffected count, `pedigree_partition_text_carriers` when the roster's carriers
 split exactly under a legend that defines both statuses and the text states the
 roster's carrier total. A carrier total alone corroborates carriers only; two
 model reads that agree corroborate nothing. A statement binds to the variant
-only when its variant scan completed and every variant it names is this one (an
+only when its variant scan completed and every variant it names is this one: an
 unmatched notation of the kind the variant itself carries, such as another
-change at the same residue, rejects it); a scan that timed out or failed binds
+change at the same residue, rejects it, and a notation of the other kind (a `c.`
+change beside a variant stored only as protein, or the reverse) names the
+variant only when its change gives the variant's amino-acid change at that
+codon, written directly beside the variant's own notation when that depends on a
+base neither states. A scan that timed out or failed binds
 nothing, and each record counts its statements' scan statuses in
 `variant_scans`. The audit runs on every fill and its
 record (rule, quote and locator, or the reason it failed) is always stored in
 `count_provenance` as `{field}_corroboration`. Promotion is opt-in:
 `FIGURE_COUNT_PROMOTION_ENABLED` (default off). Only when it is on is a
-corroborated field stamped `figure_count_corroborated`, which the trust gate lets
-into the trusted projection; otherwise every figure fill keeps
-`figure_count_repair` and stays masked, as before the audit existed. Step 3.45
+corroborated field stamped `figure_count_corroborated`, and the trust gate
+(Step 3.7) reads the setting again: it lets a stamped field into the trusted
+projection only while promotion is on for that gate run and the field's audit
+record is of the current audit version (`figure-corroboration-v3`), so a
+database stamped by an earlier run is masked again when re-gated with promotion
+off. Otherwise every figure fill stays masked, as before the audit existed.
+`trust_rule_version` records the audit version, the somatic-label rule version
+and whether promotion was on. Step 3.45
 logs whether promotion was on and how many fills it audited, corroborated and
 promoted.
 
@@ -761,7 +804,8 @@ directory (`cp -RL <lock> <copy>`; `production_runs` is a symlink), `off` and
    from pipeline.trust_gate import apply_trust_gate; db = Path(sys.argv[1]);
    print(apply_count_repair(db, promote_corroborated=sys.argv[3] == 'on',
    source_for_pmid=make_source_resolver(sys.argv[2], [db.parent /
-   'pmc_fulltext']))); apply_trust_gate(db)" <GENE>.db <GENE> on|off`. Fills
+   'pmc_fulltext']))); apply_trust_gate(db, figure_promotion=sys.argv[3] ==
+   'on')" <GENE>.db <GENE> on|off`. Fills
    whose `variant_scans` holds a status other than `complete` were not fully
    audited: check `figure_fields_scan_incomplete` in the printed summary and
    rerun those copies before comparing.
@@ -840,7 +884,7 @@ transfer from cardiac missense to BRCA case-control:
 | `implied_unaffected_zero` | a *derived* unaffected=0 (affected=total, zero not sourced) in an affirmatively cohort/biobank/case-control/family-cascade study — masks **only** the unaffected field; dormant on proband/unknown-design papers |
 | `recovered_count_unverified` | a count written by Step 3.55 whose provenance does not name the per-variant role for the field it filled — recovery lands rows as `quarantine` on purpose, so this gate is what *promotes* them |
 | `figure_count_unverified:<field>` | Step 3.45 filled that field from a figure reading (the figure reader or a pedigree roster) and did not promote it: promotion is off (the default) or the corroboration audit found no non-figure text supporting it (`{field}_source = figure_count_repair`) — masks **only** the named field |
-| `somatic_observation` | Step 3.65 labelled the observation tumour-only: its own evidence explicitly says the variant was somatic or seen in tumour material, and carries no germline, familial, blood/saliva or segregation signal — masks every count field |
+| `somatic_observation` | Step 3.65 labelled the observation tumour-only: its own evidence explicitly says the variant was somatic, or found in tumour material and not in the same patient's normal sample, and carries no germline, familial, blood/saliva or segregation signal — masks every count field |
 
 Each reason maps to the count fields it masks (`REASON_FIELDS`); most mask the
 whole fact, `implied_unaffected_zero` masks only `unaffected`,
@@ -853,16 +897,28 @@ to the row-level `trust_tier` when field masks are absent.
 labels every `penetrance_data` row `somatic`, `ambiguous`, `germline` or
 `unknown` and stores the label and matched phrases in `origin_label` /
 `origin_evidence`. It runs for every gene and reads only that observation's own
-evidence: the quotes and table captions of the count facts whose value equals
-one of the row's counts, plus the variant-paper key quotes and the individual
-records when the row is the variant's only count observation in the paper. A
-negated statement ("no somatic mutation", "not found in tumour") does not count,
-and incidental wording does not either: "endomyocardial biopsy", a cell line,
-"tumor necrosis factor", a tumour elsewhere in a sentence about a relative, loss
-of heterozygosity and a COSMIC annotation never make an observation somatic.
-Only `somatic` is masked; `ambiguous` (tumour and germline evidence together)
-and `unknown` keep their counts. A failure clears earlier labels first, so the
-gate masks nothing for it, and is recorded as a stage failure; `--skip
+evidence. A count fact belongs to the extracted record that wrote it, and that
+record's quote, location and table caption are read for a row only when the
+record belongs to that row alone: a value shared with another observation of
+the same variant in the same paper never carries a record to it, and a record
+consistent with several observations is read for none of them. The
+variant-paper key quotes, the per-cell facts and the individual records are
+read only when the row is the variant's sole count observation in the paper.
+`somatic` requires a sentence that states the variant is somatic ("somatic
+mutation", "was somatic", "tumour-specific variant"), or that it was found in
+tumour material and not in the same patient's matched normal or germline
+sample, with no negation, hedge or question anywhere in that sentence, and no
+germline, constitutional, familial, blood/saliva or segregation signal in the
+same evidence. Detection in tumour material or ctDNA alone, tumour-only
+testing, absence from population controls ("absent from normal controls"),
+database or literature reports (COSMIC), a statement about another gene's
+variant, "endomyocardial biopsy", a cell line, "tumor necrosis factor" and loss
+of heterozygosity never make an observation somatic. Only `somatic` is masked;
+`ambiguous` (somatic and germline evidence together) and `unknown` keep their
+counts. A failure clears earlier labels first, so the gate masks nothing for
+it, and is recorded as a stage failure; a trust-gate failure after the check
+labelled any observation `somatic` is also a stage failure, because the gate is
+what masks those counts (any other trust-gate failure is a warning). `--skip
 somatic-check` leaves earlier labels in place. The run summary reports how many
 observations were masked and how many flagged ambiguous. The term-presence
 classifier behind `scripts/apply_somatic_germline_qc.py` remains a screening

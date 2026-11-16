@@ -24,7 +24,12 @@ from cli.automated_workflow import (
 from cli.audit_paywalls import run_paywall_audit
 from cli.discover import discover_command, run_discover
 from cli.extract import run_extraction
-from cli.gvf_run import SKIP_TOKENS, error_text, hide_validation_input
+from cli.gvf_run import (
+    SKIP_TOKENS,
+    error_text,
+    extract_model_problems,
+    hide_validation_input,
+)
 from cli.reharvest import reharvest_command
 from cli.scout import run_scout
 from utils.bootstrap import initialize_runtime
@@ -323,47 +328,26 @@ def extract_command(
 
         reset_settings_cache()
 
-    # The provider resolves as it does for gvf-run: MODEL_PROVIDER (or
-    # --model-provider), else the provider of the only configured API key, else
-    # Anthropic; its credentials must be set. --email is this run's NCBI_EMAIL,
-    # as in gvf-run, so the configuration validates with the address given here.
+    # The provider and each stage's model resolve as they do for the gvf-run
+    # doctor: MODEL_PROVIDER (or --model-provider), else the only configured
+    # provider, else Anthropic. Every stage this command runs (Tier 2 filtering
+    # unless PMIDs are given, LLM triage of a priority pass, extraction) must
+    # have its provider's credentials. --email is this run's NCBI_EMAIL, as in
+    # gvf-run, so the configuration validates with the address given here.
     os.environ["NCBI_EMAIL"] = email
-    from config.settings import (
-        MODEL_PROVIDER_ALIASES,
-        PROVIDER_CREDENTIAL_ENV,
-        get_settings,
-        reset_settings_cache,
-    )
+    from config.settings import reset_settings_cache
 
     reset_settings_cache()
-    try:
-        settings = get_settings()
-    except Exception as exc:
-        typer.echo(
-            f"⚠️  ERROR: configuration does not load: {error_text(exc)}", err=True
-        )
-        raise typer.Exit(1)
-    provider = settings.selected_model_provider()
-    if provider not in PROVIDER_CREDENTIAL_ENV:
-        typer.echo(
-            f"⚠️  ERROR: MODEL_PROVIDER={settings.model_provider!r} is not one of "
-            f"{', '.join(sorted(MODEL_PROVIDER_ALIASES))}",
-            err=True,
-        )
-        raise typer.Exit(1)
-    missing = settings.missing_provider_credentials(provider)
-    if missing:
-        others = [p for p in settings.configured_model_providers() if p != provider]
-        hint = (
-            f", or pass --model-provider {' or '.join(others)} (key already set)"
-            if others and settings.model_provider_reason != "explicit"
-            else ""
-        )
-        typer.echo(
-            f"⚠️  ERROR: model provider {provider} needs {' and '.join(missing)}: "
-            f"set it in your .env file{hint}",
-            err=True,
-        )
+    problems = extract_model_problems(
+        explicit_pmids=bool(pmids or pmid_file),
+        extraction_top_n=extraction_top_n,
+        triage_mode=extraction_triage_mode,
+        triage_model=extraction_triage_model,
+        triage_max_llm=extraction_triage_max_llm,
+    )
+    for problem in problems:
+        typer.echo(f"⚠️  ERROR: {problem}", err=True)
+    if problems:
         raise typer.Exit(1)
 
     explicit_pmids: list[str] | None = None

@@ -66,10 +66,15 @@ def in_process_variant_scanner(monkeypatch):
     return scan
 
 
-def _person(person_id, status, genotype, evidence, source="printed_label"):
+#: The symbol drawn for each reported status under ``LEGEND``; "grey" is a
+#: fill the legend does not define.
+SYMBOL_FOR_STATUS = {"affected": "filled square", "unaffected": "open square"}
+
+
+def _person(person_id, status, genotype, evidence, source="printed_label", symbol=None):
     return {
         "id": person_id,
-        "symbol": "square",
+        "symbol": symbol or SYMBOL_FOR_STATUS.get(status, "grey square"),
         "status": status,
         "genotype": genotype,
         "genotype_evidence": evidence,
@@ -239,6 +244,171 @@ def test_obligate_carriers_and_repeated_ids_count_once_or_not_at_all():
         "counts"
     ]
     assert counts["carriers"] == 1
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        "inferred carrier",
+        "presumed carrier",
+        "Assumed carrier",
+        "not genotyped",
+        "Not-tested",
+        "untested",
+        "obligate carrier",
+    ],
+)
+def test_a_printed_label_for_an_untested_carrier_is_not_genotype_evidence(evidence):
+    """The label itself says nobody tested this person, whatever the model's call."""
+    people = [
+        _person("II-1", "affected", "carrier", "+"),
+        _person("II-2", "affected", "carrier", evidence),
+    ]
+    family = normalize_pedigree_read(_raw_read(people=people), CAPTION)["families"][0]
+
+    by_id = {p["id"]: p for p in family["individuals"]}
+    assert by_id["II-1"]["carrier"] is True
+    assert by_id["II-2"]["carrier"] is False
+    assert by_id["II-2"]["carrier_basis"] == (
+        "genotype evidence is negative, untested or inferred"
+    )
+    assert family["counts"]["carriers"] == 1
+
+
+def test_a_printed_label_the_legend_defines_as_inferred_counts_for_nothing():
+    """This legend marks "+" for an obligate carrier, not for a test result."""
+    legend = {
+        **LEGEND,
+        "entries": [
+            *(e for e in LEGEND["entries"] if e["symbol"] != "+"),
+            {"symbol": "+", "meaning": "obligate carrier", "category": "carrier"},
+            {"symbol": "M", "meaning": "untested", "category": "not_tested"},
+        ],
+    }
+    people = [
+        _person("II-1", "affected", "carrier", "+"),
+        _person("II-2", "affected", "carrier", "M"),
+        _person("II-3", "affected", "carrier", "G604S/N"),
+    ]
+
+    family = normalize_pedigree_read(_raw_read(legend=legend, people=people), CAPTION)[
+        "families"
+    ][0]
+
+    assert [p["carrier"] for p in family["individuals"]] == [False, False, True]
+    assert family["counts"]["carriers"] == 1
+
+
+@pytest.mark.parametrize(
+    "symbol,reported,expected",
+    [
+        ("filled square", "affected", "affected"),
+        ("open circle with central dot", "unaffected", "unaffected"),
+        ("filled square with diagonal line", "affected", "affected"),
+        # The model's status disagrees with the legend's for the drawn symbol.
+        ("open circle", "affected", "uncertain"),
+        ("filled square", "unaffected", "uncertain"),
+        # A symbol the legend does not describe.
+        ("square with question mark", "unaffected", "uncertain"),
+        ("open square with question mark", "unaffected", "uncertain"),
+        ("half-filled circle", "affected", "uncertain"),
+        ("half filled circle", "affected", "uncertain"),
+        ("grey square", "affected", "uncertain"),
+        ("square", "affected", "uncertain"),
+        (None, "affected", "uncertain"),
+    ],
+)
+def test_a_status_comes_from_the_legend_entry_for_the_persons_own_symbol(
+    symbol, reported, expected
+):
+    people = [{**_person("II-1", reported, "carrier", "+"), "symbol": symbol}]
+
+    family = normalize_pedigree_read(_raw_read(people=people), CAPTION)["families"][0]
+
+    assert family["individuals"][0]["status"] == expected
+    assert family["individuals"][0]["reported_status"] == reported
+
+
+def test_a_symbol_the_legend_defines_two_ways_stays_uncertain():
+    legend = {
+        **LEGEND,
+        "entries": [
+            *LEGEND["entries"],
+            {
+                "symbol": "Filled symbols",
+                "meaning": "phenotype not assessed",
+                "category": "phenotype_unknown",
+            },
+        ],
+    }
+    people = [
+        _person("II-1", "affected", "carrier", "+"),
+        _person("II-2", "unaffected", "carrier", "+"),
+    ]
+
+    family = normalize_pedigree_read(_raw_read(legend=legend, people=people), CAPTION)[
+        "families"
+    ][0]
+
+    assert [p["status"] for p in family["individuals"]] == ["uncertain", "unaffected"]
+    assert family["counts"]["affected"] is None
+
+
+def test_a_caption_legend_in_words_and_a_glyph_key_describe_the_same_fill():
+    caption_legend = {
+        "source": "caption",
+        "text": "Filled squares and circles indicate affected individuals",
+        "entries": [
+            {
+                "symbol": "Filled squares and circles",
+                "meaning": "affected individuals",
+                "category": "affected",
+            },
+            {"symbol": "□", "meaning": "unaffected", "category": "unaffected"},
+        ],
+    }
+    people = [
+        _person("II-1", "affected", "carrier", "+", symbol="filled circle"),
+        _person("II-2", "unaffected", "carrier", "+", symbol="open square"),
+    ]
+
+    read = normalize_pedigree_read(
+        _raw_read(legend=caption_legend, people=people),
+        CAPTION + " Filled squares and circles indicate affected individuals.",
+    )
+
+    assert [p["status"] for p in read["families"][0]["individuals"]] == [
+        "affected",
+        "unaffected",
+    ]
+
+
+def test_words_for_the_same_fill_match_but_shades_do_not():
+    legend = {
+        **LEGEND,
+        "entries": [
+            {"symbol": "Solid symbols", "meaning": "LQTS", "category": "affected"},
+            {"symbol": "White symbols", "meaning": "healthy", "category": "unaffected"},
+            {"symbol": "Shaded symbols", "meaning": "borderline", "category": "other"},
+        ],
+    }
+    people = [
+        _person("II-1", "affected", "carrier", "+", symbol="filled square"),
+        _person("II-2", "unaffected", "carrier", "+", symbol="open circle"),
+        _person("II-3", "affected", "carrier", "+", symbol="shaded square"),
+        _person("II-4", "unaffected", "carrier", "+", symbol="open square, black dot"),
+    ]
+
+    family = normalize_pedigree_read(_raw_read(legend=legend, people=people), CAPTION)[
+        "families"
+    ][0]
+
+    assert [p["status"] for p in family["individuals"]] == [
+        "affected",
+        "unaffected",
+        "uncertain",
+        "unaffected",
+    ]
 
 
 def test_the_scout_chain_no_longer_runs_pedigrees():
@@ -584,6 +754,142 @@ def test_no_pedigree_captioned_figure_is_zero_work(tmp_path, monkeypatch):
     assert calls == []
 
 
+def _pedigree_record(caption, labels=()):
+    """One read pedigree image whose single family prints ``labels``."""
+    return {
+        "image": "fig1.png",
+        "caption": caption,
+        "sha256": "x",
+        "error": None,
+        "duplicate_of": None,
+        **normalize_pedigree_read(_raw_read(labels=labels), caption),
+    }
+
+
+#: The paper's text or tables carry only p.G604S, with or without its cDNA.
+PROTEIN_ONLY = [{"variant_id": 1, "notations": ["p.G604S"]}]
+BOTH_NOTATIONS = [{"variant_id": 1, "notations": ["p.G604S", "c.1810G>A"]}]
+
+
+@pytest.mark.parametrize(
+    "caption,labels,candidates,outcome",
+    [
+        # Another variant named beside p.G604S, absent from the text and tables.
+        ("Figure 1. Pedigrees carrying G604S and A614V.", (), PROTEIN_ONLY, "another"),
+        ("Figure 1. Pedigree.", ("G604S", "A614V"), PROTEIN_ONLY, "another"),
+        # Another allele at the same codon.
+        ("Figure 1. Pedigree: p.G604S and c.1810G>T.", (), PROTEIN_ONLY, "another"),
+        # A printed label that names nothing readable.
+        ("Figure 1. Pedigree.", ("G604S", "mutation 2"), PROTEIN_ONLY, "another"),
+        # A cDNA the stored variant lacks binds only when written as its alias.
+        ("Figure 1. Pedigree.", ("G604S", "c.1810G>A"), PROTEIN_ONLY, "another"),
+        ("Figure 1. Family 1, c.1810G>A (p.G604S).", (), PROTEIN_ONLY, "bound"),
+        ("Figure 1. Pedigree.", ("G604S", "c.1810G>A"), BOTH_NOTATIONS, "bound"),
+        (
+            "Figure 1. Pedigree of family 1 carrying KCNH2 p.G604S.",
+            (),
+            PROTEIN_ONLY,
+            "bound",
+        ),
+        ("Figure 1. Pedigree.", ("G604S/+",), PROTEIN_ONLY, "bound"),
+    ],
+)
+def test_a_family_binds_only_when_every_variant_named_is_that_variant(
+    caption, labels, candidates, outcome
+):
+    bindings, rosters = figure_pass.bind_pedigree_families(
+        [_pedigree_record(caption, labels)], candidates, GENE
+    )
+
+    expected = "bound" if outcome == "bound" else "another_variant_named"
+    assert [binding["outcome"] for binding in bindings] == [expected]
+    assert bool(rosters) is (outcome == "bound")
+
+
+def test_a_caption_scan_that_does_not_complete_binds_nothing(monkeypatch):
+    from utils import variant_scanner
+
+    monkeypatch.setattr(variant_scanner, "_scan_in_subprocess", _scan_times_out)
+
+    bindings, rosters = figure_pass.bind_pedigree_families(
+        [_pedigree_record(CAPTION)], PROTEIN_ONLY, GENE
+    )
+
+    assert [binding["outcome"] for binding in bindings] == ["no_variant_named"]
+    assert rosters == {}
+
+
+@pytest.mark.parametrize("first,second", [(True, False), (False, True)])
+def test_a_cached_report_is_reused_when_the_lane_routes_no_image(
+    tmp_path, monkeypatch, first, second
+):
+    """Flipping the lane re-reads nothing for a paper with no pedigree figure."""
+    harvest = _make_harvest(tmp_path / "pmc", {"fig2.png": (b"topo", TOPOLOGY)})
+    reader = _FakeReader()
+    monkeypatch.setattr(figure_reader, "_read_one", reader)
+    calls = _fake_pedigree_extractor(monkeypatch, {})
+    out = tmp_path / "out"
+
+    figure_pass.run(_args(harvest, out, None, pedigrees=first))
+    figure_pass.run(_args(harvest, out, None, pedigrees=second))
+
+    assert reader.read == ["fig2.png"]
+    assert calls == []
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["cached_pmids"] == 1
+    assert summary["pmids"][0]["cached"] is True
+
+
+@pytest.mark.parametrize("first,second", [(True, False), (False, True)])
+def test_a_cached_report_is_re_read_when_the_lane_routes_an_image(
+    tmp_path, monkeypatch, first, second
+):
+    harvest = _make_harvest(
+        tmp_path / "pmc",
+        {"fig1.png": (b"ped", CAPTION), "fig2.png": (b"topo", TOPOLOGY)},
+    )
+    reader = _FakeReader()
+    monkeypatch.setattr(figure_reader, "_read_one", reader)
+    _fake_pedigree_extractor(monkeypatch, {"fig1.png": _raw_read()})
+    out = tmp_path / "out"
+
+    figure_pass.run(_args(harvest, out, None, pedigrees=first))
+    reads_before = len(reader.read)
+    figure_pass.run(_args(harvest, out, None, pedigrees=second))
+
+    assert len(reader.read) > reads_before
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["cached_pmids"] == 0
+
+
+def test_rosters_cached_under_older_roster_rules_are_read_again(tmp_path, monkeypatch):
+    """Cached people carry the old carrier and status calls and cannot be recounted."""
+    db = _make_db(tmp_path / "run.db")
+    harvest = _make_harvest(tmp_path / "pmc", {"fig1.png": (b"ped", CAPTION)})
+    monkeypatch.setattr(figure_reader, "_read_one", _FakeReader())
+    calls = _fake_pedigree_extractor(monkeypatch, {"fig1.png": _raw_read()})
+    out = tmp_path / "out"
+
+    figure_pass.run(_args(harvest, out, db, pedigrees=True))
+    report_file = out / f"{PMID}.json"
+    report = json.loads(report_file.read_text())
+    assert report["pedigree_lane"]["roster_version"] == (
+        figure_pass.PEDIGREE_ROSTER_VERSION
+    )
+    figure_pass.run(_args(harvest, out, db, pedigrees=True))
+    reads = [call for call in calls if call[0] == "read"]
+    assert len(reads) == 1
+
+    del report["pedigree_lane"]["roster_version"]
+    report_file.write_text(json.dumps(report))
+    figure_pass.run(_args(harvest, out, db, pedigrees=True))
+
+    assert len([call for call in calls if call[0] == "read"]) == 2
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["cached_pmids"] == 0
+    assert summary["total_pedigree_variants_written"] == 1
+
+
 # ------------------------------------------------------- empty figure workload
 
 
@@ -802,7 +1108,7 @@ def test_rule_a_a_table_cell_corroborates_each_field(tmp_path):
     summary = apply_count_repair(
         db, source_for_pmid=lambda pmid: TABLE_TEXT, promote_corroborated=True
     )
-    apply_trust_gate(db)
+    apply_trust_gate(db, figure_promotion=True)
 
     (carriers, affected, unaffected, field_trust, _), provenance = _state(db)
     assert (carriers, affected, unaffected) == (4, 2, 1)
@@ -849,7 +1155,7 @@ def test_a_matching_carrier_total_alone_corroborates_carriers_only(tmp_path):
     apply_count_repair(
         db, source_for_pmid=lambda pmid: CARRIER_SENTENCE, promote_corroborated=True
     )
-    apply_trust_gate(db)
+    apply_trust_gate(db, figure_promotion=True)
 
     (_, _, _, field_trust, reasons), provenance = _state(db)
     assert provenance["carriers_source"] == FIGURE_CORROBORATED_SOURCE
@@ -877,7 +1183,7 @@ def test_promotion_is_opt_in_and_the_audit_is_always_recorded(tmp_path, make_db)
         summary = apply_count_repair(
             db, source_for_pmid=lambda pmid: TABLE_TEXT, promote_corroborated=promote
         )
-        apply_trust_gate(db)
+        apply_trust_gate(db, figure_promotion=promote)
         (_, _, _, field_trust, reasons), provenance = _state(db)
         states[promote] = (
             summary,
@@ -1112,6 +1418,25 @@ def test_a_roster_that_no_longer_adds_up_is_ignored(tmp_path):
     )
 
 
+def test_a_roster_counted_under_older_roster_rules_is_not_adopted(tmp_path):
+    """Its people's carrier and status calls predate the current rules."""
+    db = _roster_db(tmp_path)
+    con = sqlite3.connect(db)
+    notes = json.loads(
+        con.execute("SELECT additional_notes FROM variant_papers").fetchone()[0]
+    )
+    assert notes[PEDIGREE_NOTE_KEY]["version"] == figure_pass.PEDIGREE_ROSTER_VERSION
+    notes[PEDIGREE_NOTE_KEY]["version"] = "pedigree-roster-v1"
+    con.execute("UPDATE variant_papers SET additional_notes=?", (json.dumps(notes),))
+    con.commit()
+    con.close()
+
+    summary = apply_count_repair(db, source_for_pmid=lambda pmid: TABLE_TEXT)
+
+    assert summary["rows_changed"] == 0
+    assert summary["pedigree_fields_adopted"] == 0
+
+
 def test_a_malformed_roster_costs_only_its_own_row(tmp_path):
     """One unreadable roster never stops Step 3.45 adopting the other rows."""
     db = _roster_db(tmp_path)
@@ -1275,7 +1600,7 @@ def test_a_statement_naming_only_the_variant_corroborates_either_way(
 
 
 def test_a_cdna_beside_a_protein_only_variant_still_corroborates(tmp_path):
-    """The stored variant has no cDNA notation, so its cDNA can only match by residue."""
+    """The stored variant has no cDNA notation; the statement writes it as an alias."""
     db = _carrier_fill_db(tmp_path)
     con = sqlite3.connect(db)
     con.execute("UPDATE variants SET cdna_notation = NULL")
@@ -1288,6 +1613,112 @@ def test_a_cdna_beside_a_protein_only_variant_still_corroborates(tmp_path):
     record = _state(db)[1]["carriers_corroboration"]
     assert record["status"] == "corroborated"
     assert record["variant_scans"] == {"complete": 1}
+
+
+@pytest.mark.parametrize(
+    "protein,cdna,sentence,status",
+    [
+        # c.1810G>T gives p.G604C: another allele at the same codon.
+        ("p.G604S", None, "Unlike p.G604S, c.1810G>T was found in 4 carriers.", "un"),
+        # An intronic change at the codon's edge is not the missense.
+        ("p.G604S", None, "c.1810+1G>A was found in 4 carriers of p.G604S.", "un"),
+        # c.1810G>A gives p.G604R or p.G604S, depending on the unstated third
+        # base, and the statement does not write it as p.G604R's alias.
+        ("p.G604R", None, "Unlike p.G604R, c.1810G>A was found in 4 carriers.", "un"),
+        # c.1810G>A cannot give p.G604A.
+        (None, "c.1810G>A", "c.1810G>A and p.G604A were found in 4 carriers.", "un"),
+        (None, "c.1810G>A", "c.1810G>A (p.Gly604Ser) was found in 4 carriers.", "ok"),
+        # c.1841C>T gives p.A614V from every alanine codon: no alias needed.
+        ("p.A614V", None, "We found 4 carriers of p.A614V, c.1841C>T.", "ok"),
+    ],
+)
+def test_another_notation_names_the_variant_only_when_its_change_gives_it(
+    tmp_path, protein, cdna, sentence, status
+):
+    db = _carrier_fill_db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute(
+        "UPDATE variants SET protein_notation = ?, cdna_notation = ?", (protein, cdna)
+    )
+    con.commit()
+    con.close()
+
+    summary = apply_count_repair(
+        db,
+        source_for_pmid=lambda pmid: f"# Results\n\n{sentence}\n",
+        promote_corroborated=True,
+    )
+    apply_trust_gate(db, figure_promotion=True)
+
+    (_, _, _, field_trust, _), provenance = _state(db)
+    record = provenance["carriers_corroboration"]
+    assert record["variant_scans"] == {"complete": 1}
+    if status == "ok":
+        assert record["status"] == "corroborated"
+        assert json.loads(field_trust)["total_carriers"] == "trusted"
+    else:
+        assert record["status"] == "uncorroborated"
+        assert provenance["carriers_source"] == FIGURE_REPAIR_SOURCE
+        assert json.loads(field_trust)["total_carriers"] == "quarantine"
+        assert summary["figure_fields_promoted"] == 0
+
+
+def test_a_promoted_fill_is_masked_again_when_a_later_gate_runs_without_promotion(
+    tmp_path, monkeypatch
+):
+    """The stamp outlives the run that wrote it; the gate applies the setting."""
+    from config.settings import get_settings
+
+    db = _carrier_fill_db(tmp_path)
+    apply_count_repair(
+        db, source_for_pmid=lambda pmid: CARRIER_SENTENCE, promote_corroborated=True
+    )
+    assert _state(db)[1]["carriers_source"] == FIGURE_CORROBORATED_SOURCE
+
+    def gate(**kwargs):
+        stats = apply_trust_gate(db, **kwargs)
+        field_trust = json.loads(_state(db)[0][3])["total_carriers"]
+        return stats["figure_count_promotion"], field_trust, stats["rule_version"]
+
+    on = gate(figure_promotion=True)
+    off = gate(figure_promotion=False)
+    monkeypatch.delenv("FIGURE_COUNT_PROMOTION_ENABLED", raising=False)
+    get_settings.cache_clear()
+    default = gate()
+    monkeypatch.setenv("FIGURE_COUNT_PROMOTION_ENABLED", "true")
+    get_settings.cache_clear()
+    from_setting = gate()
+    get_settings.cache_clear()
+
+    assert on[:2] == (True, "trusted")
+    assert off[:2] == (False, "quarantine")
+    assert default[:2] == (False, "quarantine")
+    assert from_setting[:2] == (True, "trusted")
+    # The stored rule version records which way promotion was set.
+    assert on[2] == from_setting[2] != off[2] == default[2]
+
+
+def test_a_record_from_an_older_audit_never_unmasks_a_fill(tmp_path):
+    db = _carrier_fill_db(tmp_path)
+    apply_count_repair(
+        db, source_for_pmid=lambda pmid: CARRIER_SENTENCE, promote_corroborated=True
+    )
+    con = sqlite3.connect(db)
+    provenance = json.loads(
+        con.execute("SELECT count_provenance FROM variant_papers").fetchone()[0]
+    )
+    provenance["carriers_corroboration"]["version"] = "figure-corroboration-v2"
+    con.execute(
+        "UPDATE variant_papers SET count_provenance=?", (json.dumps(provenance),)
+    )
+    con.commit()
+    con.close()
+
+    apply_trust_gate(db, figure_promotion=True)
+
+    (_, _, _, field_trust, reasons), _ = _state(db)
+    assert json.loads(field_trust)["total_carriers"] == "quarantine"
+    assert "figure_count_unverified:total_carriers" in json.loads(reasons)
 
 
 def test_a_scanner_error_corroborates_nothing(tmp_path, monkeypatch):

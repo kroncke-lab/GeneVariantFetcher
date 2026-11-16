@@ -1117,3 +1117,52 @@ def test_max_cdna_position_never_falls_below_the_curated_stop_codon(
             is None
         )
     clear_gene_metadata_cache()
+
+
+def test_transcript_length_is_the_longest_over_every_transcript(tmp_path, monkeypatch):
+    """The longest coding sequence need not be among the first 20 transcripts.
+
+    Identifiers are read from 20 transcripts in annotation order. Bounding the
+    gene by those alone (303 nt) would refuse a real ``c.1000G>A`` that the
+    twenty-first transcript's 3,003-nt coding sequence carries.
+    """
+    from pipeline.table_router import _implausible_cdna_reason
+
+    db_path = tmp_path / "variants.db"
+    conn = sqlite3.connect(db_path)
+    conn.executescript(
+        """
+        CREATE TABLE transcripts (
+            transcript_id TEXT,
+            gene_symbol TEXT,
+            refseq_match TEXT,
+            protein_id TEXT,
+            cds_length INTEGER,
+            is_canonical INTEGER,
+            is_mane_select INTEGER
+        );
+        CREATE INDEX idx_transcripts_gene ON transcripts(gene_symbol);
+        """
+    )
+    conn.executemany(
+        "INSERT INTO transcripts VALUES (?, 'Manytx1', NULL, NULL, 303, 0, 0)",
+        [(f"ENST{number:05d}",) for number in range(20)],
+    )
+    conn.execute(
+        "INSERT INTO transcripts VALUES ('ENST99999', 'Manytx1', NULL, NULL, 3003, 0, 0)"
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setenv("VARIANTFEATURES_DB", str(db_path))
+    clear_gene_metadata_cache()
+
+    assert get_gene_metadata("MANYTX1").transcript_protein_length == 1000
+    bound = max_cdna_position("MANYTX1")
+    assert bound >= 3003
+    assert (
+        _implausible_cdna_reason(
+            "c.1000G>A", None, coding_prefix_assumed=False, max_position=bound
+        )
+        is None
+    )
+    clear_gene_metadata_cache()

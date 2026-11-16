@@ -7,9 +7,11 @@ This module provides:
 
 Offline tests never read a developer's ``.env``. LiteLLM's import-time
 ``.env`` load is switched off, ``Settings`` ignores the repo-root env file,
-``initialize_runtime()`` loads no project ``.env``, and the typed settings
-surface plus the provider-routing variables a shell may export are cleared,
-leaving one placeholder Anthropic key so ``Settings`` validates.
+``initialize_runtime()`` loads no project ``.env`` and no inherited
+``GVF_EXTRA_ENV_FILE``, and the typed settings surface plus the provider-routing
+and runtime variables a shell may export are cleared, leaving one placeholder
+Anthropic key so ``Settings`` validates. An exported ``NCBI_EMAIL`` that
+``Settings`` would reject as an example value is replaced with a test address.
 A test that needs a value sets it itself. Tests marked ``requires_network`` or
 ``requires_api`` (the opt-in live suites) instead read this checkout's own
 ``.env``, without overriding values already exported.
@@ -42,6 +44,10 @@ MODEL_ROUTING_ENV_VARS = (
     "GVF_EXTRACTION_TRIAGE_MODE",
 )
 
+# Direct environment reads that initialize_runtime() acts on: a second env file
+# to load into the process, and process-wide network settings.
+RUNTIME_ENV_VARS = ("GVF_EXTRA_ENV_FILE", "GVF_FORCE_IPV4", "GVF_SOCKET_TIMEOUT")
+
 # Credential the offline suite runs under: it makes Settings valid and selects
 # the shipped default provider, the same resolution a developer's own key set
 # used to give these tests.
@@ -72,12 +78,11 @@ def _is_live_test(request) -> bool:
 
 
 def _has_placeholder_ncbi_email() -> bool:
-    value = os.getenv("NCBI_EMAIL", "").strip().lower()
-    return (
-        not value
-        or value in {"your_email@example.com", "you@example.com"}
-        or "example.com" in value
-    )
+    """True when NCBI_EMAIL is unset or a value Settings rejects as an example."""
+    from config.settings import Settings
+
+    value = os.getenv("NCBI_EMAIL", "").strip()
+    return not value or Settings._is_placeholder(value)
 
 
 # =============================================================================
@@ -197,7 +202,9 @@ def isolated_settings(request, monkeypatch):
     else:
         monkeypatch.setitem(Settings.model_config, "env_file", None)
         monkeypatch.setattr(bootstrap, "PROJECT_ENV_FILE", None)
-        for name in _settings_env_names().union(MODEL_ROUTING_ENV_VARS):
+        for name in _settings_env_names().union(
+            MODEL_ROUTING_ENV_VARS, RUNTIME_ENV_VARS
+        ):
             if name != "NCBI_EMAIL":
                 monkeypatch.delenv(name, raising=False)
         monkeypatch.setenv(*OFFLINE_PROVIDER_KEY)
