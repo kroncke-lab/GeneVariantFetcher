@@ -135,9 +135,6 @@ class KeywordFilter:
     Checks for clinical/variant-related keywords to reduce obviously irrelevant papers.
     """
 
-    # Use centralized constant for keywords
-    DEFAULT_CLINICAL_KEYWORDS = FILTER_CLINICAL_KEYWORDS
-
     def __init__(
         self,
         keywords: Optional[List[str]] = None,
@@ -287,7 +284,9 @@ Output the JSON object FIRST, before any reasoning. Keep the response under 200 
         Initialize the Intern filter.
 
         Args:
-            model: LiteLLM model identifier. If None, uses config settings (TIER2_MODEL).
+            model: LiteLLM model identifier. If None, uses the configured Tier 2
+                model: ``TIER2_MODEL`` when set, otherwise the selected
+                provider's Tier 2 default.
             temperature: Model temperature (lower = more deterministic). If None, uses config.
             max_tokens: Maximum tokens for response. If None, uses config.
             confidence_threshold: Minimum confidence to pass (0.0-1.0). If None, uses config.

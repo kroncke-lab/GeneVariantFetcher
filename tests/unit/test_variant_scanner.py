@@ -53,40 +53,6 @@ Also found: c.526C>T (R176W), p.Thr613Met, and c.1234del.
 class TestScannedVariant:
     """Tests for the ScannedVariant dataclass."""
 
-    def test_to_dict_contains_expected_keys(self):
-        sv = ScannedVariant(
-            raw_text="p.Arg534Cys",
-            normalized="R534C",
-            variant_type="missense",
-            notation_type="protein",
-            position=534,
-            context="the p.Arg534Cys mutation",
-            confidence=0.95,
-            source="protein_hgvs_full",
-        )
-        d = sv.to_dict()
-        assert d["raw_text"] == "p.Arg534Cys"
-        assert d["normalized"] == "R534C"
-        assert d["variant_type"] == "missense"
-        assert d["notation_type"] == "protein"
-        assert d["position"] == 534
-        assert d["confidence"] == 0.95
-        assert d["source"] == "protein_hgvs_full"
-
-    def test_to_dict_excludes_context(self):
-        sv = ScannedVariant(
-            raw_text="R534C",
-            normalized="R534C",
-            variant_type="missense",
-            notation_type="protein",
-            position=534,
-            context="some context text here",
-            confidence=0.70,
-            source="protein_single_letter",
-        )
-        d = sv.to_dict()
-        assert "context" not in d
-
 
 # =============================================================================
 # TestScanResult
@@ -153,38 +119,6 @@ class TestScanResult:
         # After dedup, only 1 unique R534C should appear in the list
         assert "  1. R534C" in hints
         assert "  2. R534C" not in hints
-
-    def test_to_variant_dicts(self):
-        result = ScanResult()
-        result.variants = [
-            ScannedVariant(
-                "R534C", "R534C", "missense", "protein", 534, "", 0.95, "test"
-            ),
-            ScannedVariant(
-                "c.1600C>T", "c.1600C>T", "substitution", "cdna", 1600, "", 0.95, "test"
-            ),
-        ]
-        dicts = result.to_variant_dicts("KCNH2")
-        assert len(dicts) == 2
-        assert dicts[0]["gene_symbol"] == "KCNH2"
-        assert dicts[0]["protein_notation"] == "R534C"
-        assert dicts[0]["cdna_notation"] is None
-        assert dicts[1]["cdna_notation"] == "c.1600C>T"
-        assert dicts[1]["protein_notation"] is None
-        assert dicts[0]["evidence_level"] == "scanner"
-        assert dicts[0]["key_quotes"] == ["R534C"]
-        assert dicts[1]["key_quotes"] == ["c.1600C>T"]
-
-    def test_to_variant_dicts_dedup(self):
-        result = ScanResult()
-        result.variants = [
-            ScannedVariant("R534C", "R534C", "missense", "protein", 534, "", 0.95, "a"),
-            ScannedVariant(
-                "p.R534C", "R534C", "missense", "protein", 534, "", 0.90, "b"
-            ),
-        ]
-        dicts = result.to_variant_dicts("KCNH2")
-        assert len(dicts) == 1
 
 
 # =============================================================================
@@ -653,6 +587,56 @@ class TestMergeScannerResults:
         protein_notations = [v.get("protein_notation") for v in merged["variants"]]
         assert "A561V" in protein_notations
         assert len(merged["variants"]) == 2
+
+    def test_added_rows_carry_identity_by_notation_type(self):
+        scan_result = ScanResult()
+        scan_result.variants = [
+            ScannedVariant(
+                "R534C", "R534C", "missense", "protein", 534, "", 0.95, "test"
+            ),
+            ScannedVariant(
+                "c.1682C>T", "c.1682C>T", "substitution", "cdna", 1682, "", 0.95, "test"
+            ),
+        ]
+
+        merged = merge_scanner_results(
+            {"variants": []},
+            scan_result,
+            "KCNH2",
+            document_text=(
+                "In our KCNH2 cohort, R534C and c.1682C>T were identified in probands."
+            ),
+        )
+
+        protein_row, cdna_row = merged["variants"]
+        assert protein_row["gene_symbol"] == "KCNH2"
+        assert protein_row["protein_notation"] == "R534C"
+        assert protein_row["cdna_notation"] is None
+        assert cdna_row["cdna_notation"] == "c.1682C>T"
+        assert cdna_row["protein_notation"] is None
+        assert protein_row["evidence_level"] == "scanner"
+        assert protein_row["key_quotes"] == ["R534C"]
+        assert cdna_row["key_quotes"] == ["c.1682C>T"]
+
+    def test_two_spellings_of_one_variant_add_one_row(self):
+        scan_result = ScanResult()
+        scan_result.variants = [
+            ScannedVariant("R534C", "R534C", "missense", "protein", 534, "", 0.95, "a"),
+            ScannedVariant(
+                "p.R534C", "R534C", "missense", "protein", 534, "", 0.90, "b"
+            ),
+        ]
+
+        merged = merge_scanner_results(
+            {"variants": []},
+            scan_result,
+            "KCNH2",
+            document_text=(
+                "In our KCNH2 cohort, R534C (p.R534C) was identified in a proband."
+            ),
+        )
+
+        assert len(merged["variants"]) == 1
 
     def test_skips_existing_variants(self):
         extracted = {

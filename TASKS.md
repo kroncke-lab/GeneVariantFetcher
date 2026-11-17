@@ -1,12 +1,12 @@
 # GVF Handoff Tasks
 
-Last reviewed: 2026-11-16.
+Last reviewed: 2026-11-17.
 
 ## Turnkey literature phenotype/genotype pipeline, second round — 2026-11-15
 
-Landed on branch `claude/literature-phenotype-genotype-9c0089` (not yet on
-`main`). GPT-6 Astra, Grok 4.7 and Opus 5.5 reviewed the round (54 findings);
-the fixes landed 2026-11-16.
+On `main` since 2026-11-16 (not pushed to the remote). GPT-6 Astra, Grok 4.7
+and Opus 5.5 reviewed the round (54 findings); the fixes landed 2026-11-16. A
+second three-model debris audit and its cleanup landed 2026-11-17.
 
 - [x] Row-level phenotype cells: one gold-free reader
       (`pipeline/phenotype_cells.py`) for the Markdown parser and the table
@@ -27,6 +27,55 @@ the fixes landed 2026-11-16.
       stage defaults keep every earlier configuration; the doctor judges the
       stages the invocation runs; PubMed reads held to the count measured
       before them; a walk whose papers all fail extraction fails the run.
+- [x] Debris cleanup (2026-11-17) after a second Opus 5.5 / GPT-6 Astra /
+      Grok 4.7 audit: superseded entry points, an unreachable synonym-relevance
+      lane, the harvester's unused in-process scout, a write-only acquisition
+      queue, test-only compatibility wrappers and about 60 stale statements
+      removed or rewritten; the protocol fingerprint now covers the phenotype
+      reader and the other modules that decide identities or counts.
+- [ ] **Raise count supply (highest-yield open item).** Step 3.55 count
+      recovery is off by default while `docs/ARCHITECTURE.md` records carriers
+      NULL on 58.4% of correctly identified gold variants, and the held-out set
+      supplied unaffected counts for 20 of 348 variants. Fix the quote binding
+      (item below), dry-run it on opened locks, then decide the default.
+      `pipeline/table_phenotype_coverage.py` already lists clinical tables whose
+      affected/unaffected fields stayed empty, but only inside extraction JSON:
+      surface that list in RUN_STATUS and RUN_REPORT.
+- [ ] `pipeline/patient_row_phenotype.py` is a third reader of phenotype cells.
+      It runs on every extraction, never overwrites a value, but counts a bare
+      "no" / "none" / "normal" under a symptom header toward unaffected where
+      `pipeline/phenotype_cells.py` abstains, and the trust gate treats its
+      stamp as audited. Route it through the shared reader or record why it
+      differs (owner decision (1)).
+- [ ] Found by the 2026-11-17 audit (behaviour, not debris):
+      Europe PMC is read one page of at most 1,000 and an outage aborts
+      discovery instead of being listed (`utils/pubmed_utils.py::query_europepmc`,
+      `gene_literature/discovery.py`);
+      `gvf discover` and `python -m cli.automated_workflow` do not export
+      `--email` as `NCBI_EMAIL` the way `gvf extract` does;
+      `scripts/recover_counts.py` reads the raw `count_recovery_model` instead
+      of `get_count_recovery_model()`;
+      failed figure reads are cached and exit 0
+      (`scripts/extract_figure_variants.py`), and PubTator / ClinVar fetch
+      failures become skipped batches with exit 0;
+      a missing Chromium does not fail the doctor on a full-recovery run;
+      the supplement-gap warning always says "extraction found only 0"
+      (`harvesting/orchestrator.py` passes 0);
+      `scripts/discover_recall.py::find_default_filter_progress` guesses local
+      data paths without `local_data_discovery_disabled()`;
+      `pipeline/count_recovery.py::corpus_root` is a second corpus resolver
+      beside `pipeline/steps.py::_resolve_corpus_dir`;
+      the fingerprint still omits `tier3_verifier_reasoning_effort`, the
+      scanner limits, and the modules that choose what text extraction reads
+      (`pipeline/data_scout.py`, `preprocessor.py`, `source_quality.py`,
+      `harvesting/content_validation.py`);
+      `docs/RECALL_STATUS.md` line "Current local scored artifact" is the
+      default input of the recall-audit tools but sits under a historical
+      heading;
+      `gvf reharvest` (`harvesting/html_body_fetcher.py`) is registered,
+      undocumented and untested: document it or remove it;
+      `scripts/prepare_review_cohort.py` writes BMPR2 and a home-directory path
+      into every cohort README.
 - [ ] Off-target gene guard false positive: `table_router._gene_symbol_tokens`
       upper-cases every 3-12-letter word, so ordinary words (Syncope, Trio,
       Maternal) read as other genes' symbols and a clinical table with no gene

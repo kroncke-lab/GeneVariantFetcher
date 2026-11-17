@@ -155,16 +155,13 @@ def test_scan_truncated_report_serializes_with_flag():
     assert '"scan_truncated":true' in report.model_dump_json().replace(" ", "")
 
 
-def test_steps_runner_skips_data_zones_for_truncated_scan(tmp_path, monkeypatch):
-    # The pipeline step must not write a DATA_ZONES file from a truncated
+def test_scout_step_skips_data_zones_for_truncated_scan(tmp_path):
+    # The scout step must not write a DATA_ZONES file from a truncated
     # report — a partial condensation silently hides the unscanned tail.
-    import pipeline.data_scout as data_scout_module
-    from pipeline.steps import run_data_scout
+    from cli.scout import process_file
+    from utils.manifest import Status
 
     class _BudgetlessScout:
-        def __init__(self, *args, **kwargs):
-            pass
-
         def scan(self, text, pmid=None):
             return DataZoneReport(
                 pmid=pmid,
@@ -178,14 +175,15 @@ def test_steps_runner_skips_data_zones_for_truncated_scan(tmp_path, monkeypatch)
                 scan_truncated=True,
             )
 
-    monkeypatch.setattr(data_scout_module, "GeneticDataScout", _BudgetlessScout)
-    (tmp_path / "111_FULL_CONTEXT.md").write_text("some text", encoding="utf-8")
+    source = tmp_path / "111_FULL_CONTEXT.md"
+    source.write_text("some text", encoding="utf-8")
 
-    result = run_data_scout(tmp_path, "RYR2")
+    entry = process_file(source, tmp_path, _BudgetlessScout())
 
-    assert result.success is True
-    assert result.stats["errors"] == 1
+    assert entry.status == Status.FAILED
+    assert "scan budget exhausted" in entry.error_message
     assert not (tmp_path / "111_DATA_ZONES.md").exists()
+    assert not (tmp_path / "111_DATA_ZONES.json").exists()
 
 
 @pytest.mark.parametrize(

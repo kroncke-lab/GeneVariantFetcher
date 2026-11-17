@@ -532,7 +532,6 @@ def discover_synonyms(
             include_official=True,
             include_aliases=True,
             include_other_designations=False,
-            only_relevant=False,
         )
 
         # Merge with existing synonyms (avoid duplicates)
@@ -1473,7 +1472,7 @@ def download_fulltext(
 
 
 # =============================================================================
-# Step 5: Preprocess Papers and Run Data Scout
+# Step 5: Preprocess Papers
 # =============================================================================
 
 
@@ -1619,96 +1618,6 @@ def preprocess_papers(
             "token_savings_pct": token_savings_pct,
             "cleaned_files_written": written,
         },
-    )
-
-
-def run_data_scout(
-    harvest_dir: Path,
-    gene_symbol: str,
-    min_relevance: float = 0.3,
-) -> StepResult:
-    """
-    Run Data Scout to create DATA_ZONES files.
-
-    Args:
-        harvest_dir: Directory with FULL_CONTEXT.md files
-        gene_symbol: Gene symbol for context
-        min_relevance: Minimum relevance threshold
-
-    Returns:
-        StepResult with scouting stats
-    """
-    from config.settings import get_settings
-    from pipeline.data_scout import GeneticDataScout, select_scout_source_path
-
-    if not harvest_dir.exists():
-        return StepResult(
-            success=True,
-            stats={"skipped": True, "reason": "no_fulltext_dir"},
-        )
-
-    settings = get_settings()
-
-    # Find files needing scouting
-    full_context_files = list(harvest_dir.glob("*_FULL_CONTEXT.md"))
-    existing_zones = set(
-        f.name.replace("_DATA_ZONES.md", "")
-        for f in harvest_dir.glob("*_DATA_ZONES.md")
-    )
-
-    files_to_scout = [
-        f
-        for f in full_context_files
-        if f.name.replace("_FULL_CONTEXT.md", "") not in existing_zones
-    ]
-
-    if not files_to_scout:
-        return StepResult(
-            success=True,
-            stats={"skipped": True, "already_scouted": len(existing_zones)},
-        )
-
-    scout = GeneticDataScout(
-        gene_symbol=gene_symbol,
-        min_relevance_score=min_relevance,
-        max_zones=settings.scout_max_zones if settings else 30,
-    )
-
-    scouted = 0
-    errors = 0
-
-    for md_file in files_to_scout:
-        try:
-            source_file = select_scout_source_path(md_file)
-            content = source_file.read_text(encoding="utf-8")
-            # Extract PMID from filename (e.g., "12345678_FULL_CONTEXT.md" -> "12345678")
-            pmid = md_file.name.replace("_FULL_CONTEXT.md", "")
-            report = scout.scan(content, pmid=pmid)
-
-            if report.scan_truncated:
-                # Budget exhausted: writing a partial DATA_ZONES would
-                # silently hide the unscanned tail from extraction.
-                logger.warning(
-                    f"Scout budget exhausted for {md_file.name}; "
-                    "no DATA_ZONES written (extraction uses the full source)"
-                )
-                errors += 1
-                continue
-
-            if report.zones_kept > 0:
-                condensed = scout.format_markdown(report, content)
-                output_file = md_file.with_name(
-                    md_file.name.replace("_FULL_CONTEXT.md", "_DATA_ZONES.md")
-                )
-                output_file.write_text(condensed, encoding="utf-8")
-                scouted += 1
-        except Exception as e:
-            logger.warning(f"Error scouting {md_file.name}: {e}")
-            errors += 1
-
-    return StepResult(
-        success=True,
-        stats={"scouted": scouted, "errors": errors, "skipped": len(existing_zones)},
     )
 
 

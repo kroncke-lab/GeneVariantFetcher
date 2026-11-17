@@ -81,9 +81,9 @@ def promote_source_only_protein_identity(
     * a single-letter frameshift ``<Ref><pos>fs[X<n>]`` → ``protein_notation``
       is set to the canonical ``<Ref><pos>fsX`` the rest of the pipeline uses;
     * a residue-position amino-acid indel ``<pos>(ins|del)<AA>`` whose payload
-      is not spelled only in A/C/G/T → ``legacy_notation`` keeps the verbatim
-      token (a payload of only A/C/G/T letters is ambiguous with a nucleotide
-      indel and is left to the cDNA rules).
+      is not spelled only in A/C/G/T/N → ``legacy_notation`` keeps the verbatim
+      token (a payload of only those letters, N being the nucleotide wildcard,
+      is ambiguous with a nucleotide indel and is left to the cDNA rules).
 
     Returns the identity written, or ``None`` when nothing changed. Never
     invents coordinates or a transcript.

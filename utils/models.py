@@ -20,7 +20,6 @@ class FilterTier(Enum):
 
     TIER_1_KEYWORD = "Tier 1: Keyword Filter"
     TIER_2_INTERN = "Tier 2: Intern Filter (LLM)"
-    TIER_3_EXTRACTOR = "Tier 3: Expert Extractor"
 
 
 class Paper(BaseModel):

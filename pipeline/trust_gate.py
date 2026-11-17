@@ -22,6 +22,9 @@ missense to BRCA truncating/case-control without per-gene tuning:
   MAF / allele-frequency label, or a carrier count above a population ceiling).
 - ``paper_outlier``       the carrier count is a wild outlier vs the other
   variants in the same paper (median x k).
+- ``study_type_mismatch``  a clinical carrier/affected/unaffected count from a
+  review, pure functional or GWAS paper, where a per-variant count is not a
+  carrier observation.
 - ``negative_count``      any carrier/affected/unaffected/uncertain count is
   negative (never valid); folded into ``arith_inconsistent`` semantics but kept
   as a distinct reason for auditability.
@@ -32,12 +35,22 @@ missense to BRCA truncating/case-control without per-gene tuning:
   unsupported 100%-penetrance assertion, so **only the unaffected field** is
   soft-quarantined — affected/total stay trusted. Proband case reports/series
   and unknown-design papers never trip it (the cardiac default is preserved).
+- ``recovered_count_unverified``  the additive count-recovery pass (gvf-run
+  Step 3.55) wrote the value and its provenance does not name the per-variant
+  role for the field it filled.
+- ``figure_count_unverified``  count repair (gvf-run Step 3.45) filled the
+  field from the figure reader's own reading. Only that field is masked, and
+  it stays masked unless figure-count promotion is on and the fill carries a
+  valid corroboration record from non-figure text.
 - ``somatic_observation``  the somatic-versus-germline check (gvf-run Step
-  3.65, ``pipeline.somatic_germline_qc``) labelled this observation tumour-only
-  from its own evidence: an explicit somatic or tumour-specimen statement and no
-  germline, familial, blood/saliva or segregation signal. A tumour variant is
-  not a heritable carrier, so every count field is masked; the raw integers and
-  the variant identity stay. Ambiguous and unknown labels mask nothing.
+  3.65, ``pipeline.somatic_germline_qc``) labelled this observation somatic
+  from its own evidence: a sentence stating that the variant is somatic, or
+  that it was found in tumour material and not in the same patient's matched
+  normal or germline sample, with no germline, constitutional, familial,
+  blood/saliva or segregation signal. Detection in tumour material alone never
+  qualifies. A tumour variant is not a heritable carrier, so every count field
+  is masked; the raw integers and the variant identity stay. Ambiguous and
+  unknown labels mask nothing.
 
 The pure core (``evaluate_fact``) has no DB dependency and is unit-tested
 directly; ``apply_trust_gate`` is the SQLite adapter and composes each row's

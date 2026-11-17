@@ -108,24 +108,3 @@ def extract_gene_from_filename(filename: Union[str, Path]) -> Optional[str]:
     if match:
         return match.group(1).upper()
     return None
-
-
-def extract_pmids_from_text(text: str) -> list[str]:
-    """
-    Extract all PMIDs from a block of text.
-
-    Looks for patterns like:
-        - PMID: 12345678
-        - PMID 12345678
-        - PubMed ID: 12345678
-
-    Args:
-        text: Text to search for PMIDs
-
-    Returns:
-        List of unique PMIDs found in the text.
-    """
-    # Pattern matches PMID followed by optional colon/space and digits
-    pattern = r"(?:PMID|PubMed\s*ID)[:\s]*(\d{1,8})"
-    matches = re.findall(pattern, text, re.IGNORECASE)
-    return list(dict.fromkeys(matches))  # Deduplicate while preserving order

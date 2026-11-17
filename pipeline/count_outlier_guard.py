@@ -15,7 +15,7 @@ gene-diseases for which no curated answer exists.
 
 Public API:
     detect_count_outliers(variants, ...) -> list[OutlierAnnotation]
-    apply_outlier_policy(variants, annotations, policy) -> dict[str, int]
+    apply_outlier_policy(variants, annotations, *, policy) -> GuardResult
 
 The variant dict shape matches `pipeline.extraction` output:
     variant["patients"]["count"]                 (carriers)

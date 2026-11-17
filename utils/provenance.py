@@ -96,6 +96,23 @@ EXTRACTOR_CODE_FILES = [
     # protocol fingerprint.
     "pipeline/phenotype_count_guard.py",
     "pipeline/patient_row_phenotype.py",
+    # The shared row reader decides affected / unaffected for every
+    # deterministic table row; the cohort projection assigns a whole table's
+    # carriers to one phenotype.
+    "pipeline/phenotype_cells.py",
+    "pipeline/table_cohort_phenotype.py",
+    # Code-owned count-lane markers and the scrubber that keeps model output
+    # from claiming one; the count guards and the trust gate key on them.
+    "pipeline/count_provenance.py",
+    # Gene aliases and protein / coding-length bounds decide which labels are
+    # accepted as target-gene identities.
+    "utils/gene_metadata.py",
+    # Legacy indel labels and structural-allele spellings resolve to variant
+    # identities here.
+    "utils/legacy_notation.py",
+    "utils/structural_alleles.py",
+    # The paper-scope decision removes a whole paper's evidence at migration.
+    "utils/paper_scope.py",
     "utils/doi.py",
     "harvesting/orchestrator.py",
     "harvesting/supplement_processing_service.py",
@@ -165,6 +182,10 @@ EXTRACTOR_CONFIG_FIELDS = (
     "count_recovery_fields",
     "count_recovery_max_variants_per_call",
     "count_recovery_max_source_chars",
+    "figure_count_promotion_enabled",
+    "table_cohort_phenotype_enabled",
+    "table_cohort_paper_ascertainment_enabled",
+    "table_cohort_title_ascertainment_enabled",
     "strict_cohort_labels",
     "reference_validation_policy",
     "enable_table_router",

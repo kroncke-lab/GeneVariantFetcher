@@ -195,15 +195,15 @@ def test_sanitizer_rejects_loose_source_text_but_keeps_strict_legacy():
 
 
 def test_scanner_emits_legacy_identity_and_verbatim_source():
-    result = VariantScanner(gene_symbol="BRCA2").scan(
-        "In BRCA2, 7456insT was identified in a participant."
-    )
+    source = "In BRCA2, 7456insT was identified in a participant."
+    result = VariantScanner(gene_symbol="BRCA2").scan(source)
     legacy = next(v for v in result.variants if v.source == "bic_prefixless")
     assert legacy.normalized == "7456insT"
     assert legacy.notation_type == "legacy"
-    (row,) = [
-        item for item in result.to_variant_dicts("BRCA2") if item.get("legacy_notation")
-    ]
+    merged = merge_scanner_results(
+        {"variants": []}, result, "BRCA2", document_text=source
+    )
+    (row,) = [item for item in merged["variants"] if item.get("legacy_notation")]
     assert row["cdna_notation"] is None
     assert row["legacy_notation"] == "7456insT"
     assert row["source_notation"] == "7456insT"

@@ -137,8 +137,10 @@ Every approved adjudication that changes a normalized file's bytes appends one
 line: the file, its previous and new sha256, who approved it, and the artifact
 that lists the decisions. Registries pin the digest of the gold they were built
 from; `utils.gold_standard.gold_digest_lineage` walks this chain so a pinned
-digest that is an ancestor of the live file passes provenance checks while an
-unrecorded edit still fails them. Frozen registry answer keys are never edited.
+digest that is an ancestor of the live file passes the registry check in
+`tests/unit/test_mixed_gold_tranches.py` while an unrecorded edit still fails
+it. Scoring does not consult the chain. Frozen registry answer keys are never
+edited.
 
 ## Current review-gold overlay (`adjudications/`)
 

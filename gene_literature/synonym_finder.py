@@ -3,11 +3,9 @@ Automatic synonym discovery for genes using NCBI Gene database.
 
 This module provides functionality to:
 1. Query NCBI Gene database for official gene synonyms and aliases
-2. Use LLM to assess relevance of synonyms (only when an Anthropic key is
-   passed to SynonymFinder)
-3. Select synonyms automatically by source and relevance
-   (automatic_synonym_selection); there is no interactive selection
-4. Return selected synonyms for use in PubMed searches
+2. Select synonyms automatically by source (automatic_synonym_selection);
+   there is no interactive selection
+3. Return selected synonyms for use in PubMed searches
 """
 
 import logging
@@ -19,13 +17,6 @@ import requests
 from requests.adapters import HTTPAdapter, Retry
 
 logger = logging.getLogger(__name__)
-
-try:
-    from gene_literature.llm_relevance import SynonymRelevanceChecker
-
-    RELEVANCE_CHECKER_AVAILABLE = True
-except ImportError:
-    RELEVANCE_CHECKER_AVAILABLE = False
 
 
 class SynonymFinderError(Exception):
@@ -39,9 +30,6 @@ class GeneSynonym:
     term: str
     source: str  # e.g., "official_symbol", "alias", "other_designations"
     gene_id: Optional[int] = None
-    is_relevant: Optional[bool] = None  # LLM-assessed relevance
-    relevance_confidence: Optional[float] = None  # 0.0 to 1.0
-    relevance_reasoning: Optional[str] = None
 
 
 class SynonymFinder:
@@ -59,7 +47,6 @@ class SynonymFinder:
         email: Optional[str] = None,
         api_key: Optional[str] = None,
         retry_attempts: int = 3,
-        anthropic_api_key: Optional[str] = None,
     ):
         """
         Initialize the SynonymFinder.
@@ -68,12 +55,10 @@ class SynonymFinder:
             email: Email address for NCBI API (recommended)
             api_key: NCBI API key for higher rate limits (optional)
             retry_attempts: Number of retry attempts for failed requests
-            anthropic_api_key: Anthropic API key for LLM-based relevance checking (optional)
         """
         self.email = email
         self.api_key = api_key
         self.retry_attempts = retry_attempts
-        self.anthropic_api_key = anthropic_api_key
 
         # Configure session with retry logic
         self.session = requests.Session()
@@ -119,73 +104,7 @@ class SynonymFinder:
 
         logger.info("Found %d synonyms for '%s'", len(synonyms), gene)
 
-        # Step 3: Check relevance with LLM if API key provided
-        if self.anthropic_api_key and RELEVANCE_CHECKER_AVAILABLE:
-            logger.info("Checking synonym relevance with LLM...")
-            synonyms = self._check_synonyms_relevance(gene, synonyms)
-        elif self.anthropic_api_key and not RELEVANCE_CHECKER_AVAILABLE:
-            logger.warning(
-                "Anthropic API key provided but anthropic package not installed. "
-                "Install with: pip install anthropic"
-            )
-
         return synonyms
-
-    def _check_synonyms_relevance(
-        self,
-        gene: str,
-        synonyms: List[GeneSynonym],
-    ) -> List[GeneSynonym]:
-        """
-        Check relevance of synonyms using LLM.
-
-        Args:
-            gene: Primary gene name
-            synonyms: List of synonym candidates
-
-        Returns:
-            List of GeneSynonym objects with relevance information added
-        """
-        checker = SynonymRelevanceChecker(api_key=self.anthropic_api_key)
-
-        # Check each synonym
-        for synonym in synonyms:
-            relevance = checker.check_synonym_relevance(
-                gene_name=gene,
-                synonym=synonym.term,
-                source=synonym.source,
-            )
-
-            # Update synonym with relevance info
-            synonym.is_relevant = relevance.is_relevant
-            synonym.relevance_confidence = relevance.confidence
-            synonym.relevance_reasoning = relevance.reasoning
-
-            logger.debug(
-                "Synonym '%s': %s (confidence: %.2f) - %s",
-                synonym.term,
-                "RELEVANT" if relevance.is_relevant else "NOT RELEVANT",
-                relevance.confidence,
-                relevance.reasoning,
-            )
-
-        # Sort synonyms: relevant first, then by confidence
-        synonyms_sorted = sorted(
-            synonyms,
-            key=lambda s: (
-                not s.is_relevant if s.is_relevant is not None else False,
-                -(s.relevance_confidence or 0.0),
-            ),
-        )
-
-        relevant_count = sum(1 for s in synonyms if s.is_relevant)
-        logger.info(
-            "LLM assessed %d/%d synonyms as relevant",
-            relevant_count,
-            len(synonyms),
-        )
-
-        return synonyms_sorted
 
     def _search_gene(self, gene: str) -> Optional[int]:
         """
@@ -361,8 +280,6 @@ def automatic_synonym_selection(
     include_official: bool = True,
     include_aliases: bool = True,
     include_other_designations: bool = False,
-    only_relevant: bool = True,
-    min_confidence: float = 0.7,
 ) -> List[str]:
     """
     Automatically select synonyms for batch/non-interactive mode.
@@ -373,8 +290,6 @@ def automatic_synonym_selection(
         include_official: Include official gene symbols
         include_aliases: Include gene aliases
         include_other_designations: Include verbose other designations
-        only_relevant: Only include LLM-assessed relevant synonyms (if available)
-        min_confidence: Minimum confidence threshold for relevance
 
     Returns:
         List of selected synonym terms
@@ -384,19 +299,8 @@ def automatic_synonym_selection(
         return []
 
     selected: Set[str] = set()
-    has_relevance_info = any(s.is_relevant is not None for s in synonyms)
 
     for syn in synonyms:
-        # Skip if relevance filtering is enabled and synonym is not relevant
-        if only_relevant and has_relevance_info:
-            if syn.is_relevant is False:
-                continue
-            if (
-                syn.relevance_confidence is not None
-                and syn.relevance_confidence < min_confidence
-            ):
-                continue
-
         # Filter by source type
         if syn.source == "official_symbol" and include_official:
             selected.add(syn.term)

@@ -1159,41 +1159,6 @@ def write_live_gold_cache(
     }
 
 
-def read_live_sync_state(path: Path) -> dict[str, Any]:
-    """Read the non-secret audit manifest from an existing live cache."""
-    if not path.exists():
-        return {}
-    try:
-        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
-    except sqlite3.Error:
-        return {}
-    conn.row_factory = sqlite3.Row
-    try:
-        row = conn.execute(
-            "SELECT * FROM review_gold_sync_state WHERE singleton = 1"
-        ).fetchone()
-    except sqlite3.Error:
-        return {}
-    finally:
-        conn.close()
-    return dict(row) if row is not None else {}
-
-
-def current_gold_tier_counts(path: Path) -> dict[str, int]:
-    """Return active record counts for every tier in a version-2 cache."""
-    try:
-        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
-    except sqlite3.Error as exc:
-        raise GoldSyncError(f"Could not open review-gold cache: {exc}") from exc
-    try:
-        names = [row[0] for row in conn.execute("SELECT name FROM review_gold_tiers")]
-        return {name: _count_tier_records_conn(conn, name) for name in names}
-    except sqlite3.Error as exc:
-        raise GoldSyncError(f"Review-gold cache has no tier metadata: {exc}") from exc
-    finally:
-        conn.close()
-
-
 def write_followup_queue(rows: list[dict[str, Any]], out_dir: Path) -> Path:
     """Write the combined human follow-up queue."""
     out_dir.mkdir(parents=True, exist_ok=True)

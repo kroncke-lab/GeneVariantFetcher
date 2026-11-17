@@ -8,11 +8,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from config.settings import ANTHROPIC_HAIKU_MODEL_ID
-from gene_literature.llm_relevance import (
-    BaseLLMRelevanceChecker,
-    SynonymRelevanceChecker,
-)
 from utils.llm_trace import (
     TRACE_INDEX_NAME,
     TRACE_MANIFEST_NAME,
@@ -46,13 +41,6 @@ def _reset_trace_configuration():
     reset_llm_tracing()
     yield
     reset_llm_tracing()
-
-
-def test_direct_anthropic_relevance_uses_the_central_active_haiku_model():
-    checker = SynonymRelevanceChecker(api_key="fixture-key")
-
-    assert BaseLLMRelevanceChecker.DEFAULT_MODEL == ANTHROPIC_HAIKU_MODEL_ID
-    assert checker.model == ANTHROPIC_HAIKU_MODEL_ID
 
 
 def test_call_trace_keeps_prompt_response_and_redacts_secrets(tmp_path: Path):
@@ -141,57 +129,6 @@ def test_manifest_detects_trace_tampering_and_extra_files(tmp_path: Path):
         "changed after manifest" in error
         for error in validate_trace_manifest(trace_root, manifest)
     )
-
-
-def test_direct_anthropic_relevance_call_and_decision_are_traced(tmp_path: Path):
-    trace_root = configure_llm_tracing(tmp_path / "traces", run_id="run-3")
-    seen_request = {}
-    response_text = (
-        '{"is_relevant": false, "confidence": 0.93, '
-        '"reasoning": "No variant-level evidence."}'
-    )
-    message = SimpleNamespace(
-        content=[SimpleNamespace(text=response_text)],
-        model_dump=lambda mode=None: {
-            "id": "msg-1",
-            "content": [{"type": "text", "text": response_text}],
-            "usage": {"input_tokens": 41, "output_tokens": 18},
-        },
-    )
-
-    def create_message(**request):
-        seen_request.update(request)
-        return message
-
-    checker = SynonymRelevanceChecker(api_key="fixture-key", model="claude-fixture")
-    checker._client = SimpleNamespace(messages=SimpleNamespace(create=create_message))
-
-    decision = checker.check_synonym_relevance(
-        gene_name="SCN5A",
-        synonym="sodium channel protein",
-        source="other_designation",
-    )
-
-    assert decision.is_relevant is False
-    assert seen_request["model"] == "claude-fixture"
-    manifest = build_trace_manifest(trace_root, run_id="run-3")
-    assert manifest["llm_call_count"] == 1
-    assert manifest["decision_event_count"] == 1
-    records = [
-        json.loads((trace_root / record["path"]).read_text())
-        for record in manifest["records"]
-    ]
-    call = next(record for record in records if record["record_type"] == "llm_call")
-    final = next(
-        record for record in records if record["record_type"] == "decision_event"
-    )
-    assert (
-        "Synonym candidate: sodium channel protein"
-        in call["request"]["payload"]["messages"][0]["content"]
-    )
-    assert call["response"]["envelope"]["content"][0]["text"] == response_text
-    assert final["event"]["data"]["is_relevant"] is False
-    assert final["event"]["data"]["accepted_response_trace_id"] == call["trace_id"]
 
 
 # ---------------------------------------------------------------------------

@@ -47,7 +47,10 @@ def _make_fake_response(status_code: int, body: dict | str) -> MagicMock:
 
 
 def test_responses_api_parses_output_text():
-    expected_json = {"is_pedigree": True, "confidence": 0.92}
+    expected_json = {
+        "legend": {"source": "none", "text": "", "entries": []},
+        "pedigrees": [],
+    }
     api_payload = {
         "id": "resp_abc",
         "object": "response",
@@ -69,7 +72,7 @@ def test_responses_api_parses_output_text():
         ) as post:
             result = _call_azure_responses_api_vision(
                 deployment="gpt-5.3-codex-1",
-                prompt="Is this a pedigree?",
+                prompt="Transcribe every person in every pedigree.",
                 image_data_url="data:image/png;base64,AAAA",
                 max_output_tokens=1024,
             )

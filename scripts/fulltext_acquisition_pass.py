@@ -456,7 +456,7 @@ def run_harvest_only(
 
     harvester = PMCHarvester(output_dir=str(run.pmc_dir), gene_symbol=run.gene)
     started = time.time()
-    harvester.harvest(selected, delay=delay, run_scout=False)
+    harvester.harvest(selected, delay=delay)
     elapsed = round(time.time() - started, 2)
     return {
         "gene": run.gene,

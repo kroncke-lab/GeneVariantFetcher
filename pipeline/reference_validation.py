@@ -271,5 +271,5 @@ def is_high_confidence_reject(
 
 
 def clear_cache() -> None:
-    """Drop the in-process sequence cache (tests / after populating the cache)."""
+    """Test hook: drop the in-process sequence cache between tests."""
     _SEQ_CACHE.clear()

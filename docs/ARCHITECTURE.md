@@ -76,7 +76,8 @@ INPUT: Gene Symbol (e.g., "KCNH2")
 │   • Creates condensed context for LLM extraction                                 │
 │   • Wall-clock budget (SCOUT_SCAN_BUDGET_SECONDS, default 300): an exhausted     │
 │     scan writes NO DATA_ZONES so extraction falls back to the full source        │
-│   OUTPUT: pmc_fulltext/{PMID}_DATA_ZONES.md                                      │
+│   OUTPUT: scout_output/{PMID}_DATA_ZONES.md (a review aid: Step 3 does not       │
+│     read that folder, only DATA_ZONES files beside the harvested source)         │
 └──────────────────────────────────────────────────────────────────────────────────┘
   │
   ▼
@@ -443,8 +444,8 @@ incomplete-supplement retry policy are unchanged.
     │   (runs on FULL text)      - Concatenated: HERGG604S, KCNH2A561V
     │                            - Unicode arrows normalized (→, ➔, ⟶)
     │
-    ├─→ Data Scout (optional)─→ {PMID}_DATA_ZONES.md
-    │                           (condensed high-value sections)
+    ├─→ Data Scout (optional)─→ scout_output/{PMID}_DATA_ZONES.md
+    │                           (condensed sections for review; not read by extraction)
     │
     └─→ ExpertExtractor ──────→ LLM extraction
             │                   (provider-aware model cascade)
@@ -641,8 +642,8 @@ folding, extraction logic, and matcher behavior usually move recall more than a
 non-default effort value. Change one stage at a time and re-score before keeping
 the setting.
 
-Before a long run, verify that the active Azure endpoint has the configured
-deployment names:
+Before a long run, verify that the active Azure endpoint serves the Azure
+deployments the stage models resolve to, the vision model included:
 
 ```bash
 .venv/bin/python scripts/smoke_azure_models.py --include-final
@@ -871,7 +872,7 @@ unacceptable MAE or attribution regression (see `TASKS.md`).
 ### Gold-free trust gate (Step 3.7) and traceability
 
 Before the LLM final check, a deterministic **gold-free** gate
-(`pipeline/trust_gate.py`, rule generation **tg7**) soft-quarantines
+(`pipeline/trust_gate.py`, rule generation **tg8**) soft-quarantines
 structurally-implausible counts into a two-tier (`trusted` / `quarantine`)
 projection. It **never** deletes a row or NULLs a raw value — quarantined fields
 are only masked from the trusted projection the scorer/report read by default,
@@ -974,18 +975,17 @@ Circuit breakers prevent cascading failures:
 
 The automated workflow records its progress in a checkpoint file. Nothing reads
 it back: resuming a run reuses on-disk outputs through `--resume-dir` /
-`GVF_RESUME_DIR`. The recorded steps (`SCOUTING_DATA` is never set):
+`GVF_RESUME_DIR`. The recorded steps:
 
 ```python
 # Pipeline steps (in order)
-class PipelineStep(Enum):
+class PipelineStep(str, Enum):
     PENDING = "pending"
     DISCOVERING_SYNONYMS = "discovering_synonyms"
     FETCHING_PMIDS = "fetching_pmids"
     FETCHING_ABSTRACTS = "fetching_abstracts"
     FILTERING_PAPERS = "filtering_papers"
     DOWNLOADING_FULLTEXT = "downloading_fulltext"
-    SCOUTING_DATA = "scouting_data"
     EXTRACTING_VARIANTS = "extracting_variants"
     AGGREGATING_DATA = "aggregating_data"
     MIGRATING_DATABASE = "migrating_database"

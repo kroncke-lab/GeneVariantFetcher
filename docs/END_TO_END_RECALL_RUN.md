@@ -49,14 +49,17 @@ done
   --outdir recall_metrics/fresh_e2e
 ```
 
-This redownloads papers and regenerates databases. Use the next section if you
-want to reuse the full-text corpus already present on this machine.
+This regenerates the databases. `gvf-run` stages usable source already cached in
+`corpus/` and harvests only the papers it lacks, so papers are redownloaded only
+where `corpus/` is absent or unreachable. Use the next section to carry that
+corpus, or a specific run, to another machine.
 
 ## Reusing Local Full-Text Artifacts
 
 The current full-text corpus is intentionally not tracked by Git. To reuse
-papers already downloaded on this machine, copy the ignored `corpus/` directory
-and any specific ignored run directories you plan to refresh or score.
+papers already downloaded on this machine somewhere else, copy the ignored
+`corpus/` directory and any specific ignored run directories you plan to
+refresh or score.
 
 On Brett's current workstation, `corpus/` resolves to
 `/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Mount the `Ezekers`

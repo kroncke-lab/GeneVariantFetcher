@@ -10,10 +10,11 @@ import urllib.parse
 import urllib.request
 from typing import List, Optional, Tuple
 
+from config.constants import DEFAULT_USER_AGENT
+
 logger = logging.getLogger(__name__)
 
 EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-USER_AGENT = "GeneLiteratureCollector/0.1 (+https://github.com/openai)"
 
 # PubMed ESearch serves only the first 9,999 records of a query: ``retstart``
 # may not exceed 9,998, and the history server enforces the same limit.
@@ -272,7 +273,9 @@ class PubMedClient:
         query = urllib.parse.urlencode(payload)
         url = f"{EUTILS_BASE}/{endpoint}?{query}"
 
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        request = urllib.request.Request(
+            url, headers={"User-Agent": DEFAULT_USER_AGENT}
+        )
         last_error: Optional[Exception] = None
         for attempt in range(1, self.max_retries + 1):
             if self._requests_left <= 0:

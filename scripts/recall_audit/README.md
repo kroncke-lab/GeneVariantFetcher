@@ -69,10 +69,12 @@ high-risk trusted-consensus cases are queued even when debate agrees:
   --out-dir /tmp/final_arbiter_opus
 ```
 
-The shipped provider default is Anthropic. The measured Azure audit route below
-is selected with `MODEL_PROVIDER=azure`; explicit per-tier model variables still
-win. GPT-5.6 is used only when the parked final sniff-test experiment or the
-default-off count recovery (Step 3.55) is enabled,
+The provider is `MODEL_PROVIDER` when set; with it unset, the only provider
+whose credentials are configured is selected, and Anthropic applies when none
+or several are. The measured Azure audit route below is therefore selected by
+`MODEL_PROVIDER=azure` or by Azure being the only configured provider; explicit
+per-tier model variables still win. GPT-5.6 is used only when the parked final
+sniff-test experiment or the default-off count recovery (Step 3.55) is enabled,
 and Anthropic exception queues are separately configurable:
 
 - Routine triage: `azure_ai/gpt-5.4` (`azure_ai/gpt-5.4-nano` only if deployed on the same endpoint)

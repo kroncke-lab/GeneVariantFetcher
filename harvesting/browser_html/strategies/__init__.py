@@ -66,7 +66,11 @@ def register(cls: Type[PublisherStrategy]) -> Type[PublisherStrategy]:
 
 
 def all_strategies() -> List[PublisherStrategy]:
-    """Instantiate every registered strategy in registration order."""
+    """Instantiate every registered strategy in registration order.
+
+    Test hook: the registry tests use it to check that every shipped strategy
+    constructs. Fetching resolves a strategy through ``find_strategy``.
+    """
     _autodiscover()
     return [cls() for cls in _REGISTRY.values()]
 

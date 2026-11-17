@@ -25,44 +25,31 @@ class FreeTextInitState:
 
 def _build_supplement_markdown(
     supp_files: list,
-    converter: Any,
     logger: Any,
     pmid: str,
-) -> Tuple[str, int, int]:
-    """Build supplement markdown for mixed supplement metadata/file inputs.
+) -> Tuple[str, int]:
+    """Record the supplement links a publisher page advertised.
 
-    Returns ``(markdown, downloaded, advertised)``. A dict entry is a link the
-    publisher page advertised, not a file: it is written as a ``_link_:`` line
-    (the form ``scripts/fetch_linked_supplements.py`` reads back to fetch it)
-    and counted as advertised, never as downloaded. Only a file converted to
-    text counts as downloaded.
+    Returns ``(markdown, advertised)``. Each entry is a link, not a file: it is
+    written as a ``_link_:`` line (the form
+    ``scripts/fetch_linked_supplements.py`` reads back to fetch it) and counted
+    as advertised. Nothing is downloaded here. An entry that is not a link
+    dict is skipped with a warning.
     """
     supplement_markdown = ""
-    downloaded = 0
     advertised = 0
     for supp_file in supp_files:
-        try:
-            if isinstance(supp_file, dict):
-                supp_name = supp_file.get("name", "supplement")
-                supp_url = supp_file.get("url", "")
-                supplement_markdown += (
-                    f"\n\n## Supplement: {supp_name}\n\n_link_: {supp_url}\n"
-                )
-                advertised += 1
-                continue
-
-            supp_path = Path(supp_file)
-            if supp_path.suffix.lower() == ".pdf":
-                supp_md = converter.pdf_to_markdown(str(supp_path))
-                if supp_md:
-                    supplement_markdown += (
-                        f"\n\n## Supplement: {supp_path.name}\n\n{supp_md}"
-                    )
-                    downloaded += 1
-        except (TypeError, ValueError) as exc:
-            logger.warning(f"Skipping supplement for PMID {pmid}: {exc}")
+        if not isinstance(supp_file, dict):
+            logger.warning(
+                f"Skipping supplement for PMID {pmid}: not a link entry "
+                f"({type(supp_file).__name__})"
+            )
             continue
-    return supplement_markdown, downloaded, advertised
+        supp_name = supp_file.get("name", "supplement")
+        supp_url = supp_file.get("url", "")
+        supplement_markdown += f"\n\n## Supplement: {supp_name}\n\n_link_: {supp_url}\n"
+        advertised += 1
+    return supplement_markdown, advertised
 
 
 def initialize_free_text_access(
@@ -72,7 +59,6 @@ def initialize_free_text_access(
     output_dir: Path,
     success_log: Path,
     pmc_api: Any,
-    converter: Any,
     elsevier_api: Any,
     springer_api: Any,
     wiley_api: Any,
@@ -161,8 +147,8 @@ def initialize_free_text_access(
 
         if main_markdown:
             supp_files = doi_resolver.resolve_and_scrape_supplements(doi, pmid, scraper)
-            supplement_markdown, downloaded, advertised = _build_supplement_markdown(
-                supp_files=supp_files, converter=converter, logger=logger, pmid=pmid
+            supplement_markdown, advertised = _build_supplement_markdown(
+                supp_files=supp_files, logger=logger, pmid=pmid
             )
             if advertised:
                 print(
@@ -175,7 +161,7 @@ def initialize_free_text_access(
                 pmid=pmid,
                 main_markdown=main_markdown,
                 supplement_markdown=supplement_markdown,
-                downloaded_count=downloaded,
+                downloaded_count=0,
                 source=publisher_api_fallback_source(),
                 write_pmid_status=write_pmid_status,
                 download_label="Downloaded via publisher API",

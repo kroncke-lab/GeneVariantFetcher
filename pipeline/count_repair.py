@@ -6,9 +6,10 @@ on the locked Tier-1 baseline (48 cardiac papers, 1,000 gold rows).
 
 ``adopt_figure_counts``
     The figure reader is prompted for carriers/affected/unaffected and packs
-    them into ``variant_papers.additional_notes`` as JSON, but nothing ever
-    deserializes them: 80 figure rows carried counts in that blob and exactly 1
-    reached ``penetrance_data``. Fills only null fields.
+    them into ``variant_papers.additional_notes`` as JSON. Migration does not
+    deserialize that blob (80 figure rows carried counts in it and exactly 1
+    reached ``penetrance_data``), so this rule reads it and fills the null
+    count fields of the row. Fills only null fields.
     *Measured: 90 of 91 fills exactly match gold (the miss is 19 vs 20 read off
     a Kaplan-Meier at-risk table).*
 
@@ -367,23 +368,6 @@ def figure_fills(
         field: (value, PEDIGREE_LANE)
         for field, value in adopt_pedigree_counts(counts, notes).items()
     }, None
-
-
-def repair_counts(
-    counts: dict,
-    notes: Optional[str],
-    layer: Optional[str],
-    *,
-    rules: Optional[set[str]] = None,
-) -> dict:
-    """Apply enabled rules; return only fields whose stored value should change."""
-    enabled = set(RULES) if rules is None else {rule for rule in rules if rule in RULES}
-    if "adopt_figure_counts" not in enabled:
-        return {}
-    fills, _conflict = figure_fills(counts, notes, layer)
-    return {
-        field: (value, "adopt_figure_counts") for field, (value, _) in fills.items()
-    }
 
 
 # --------------------------------------------------------------- corroboration

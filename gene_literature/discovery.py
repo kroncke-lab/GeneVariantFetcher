@@ -139,20 +139,26 @@ def discover_pmids_for_gene(
     """Fetch PMIDs from configured sources, merge, and persist them.
 
     Every PubMed query is read to its last hit and PubMind is read in full.
+    Europe PMC, when enabled, contributes only its first page of at most 1,000
+    records; its later hits are neither fetched nor listed.
     The merged set is then held to a PMID cap in the order of
     ``rank_discovered_pmids``. When the cap removes PMIDs, a warning gives the
     counts and the removed PMIDs are saved beside ``combined_output`` as
     ``<name>_over_cap.txt``.
 
-    A query that fails is skipped and listed in ``failed_queries``. When every
-    PubMed query fails, or every enabled source does, ``DiscoveryError`` is
-    raised instead: an outage must not pass for a gene without literature.
+    A PubMed or PubMind query that fails is skipped and listed in
+    ``failed_queries``. When every PubMed query fails, or every query of every
+    enabled source does, ``DiscoveryError`` is raised instead: an outage must
+    not pass for a gene without literature. A Europe PMC failure is not
+    recorded that way: once its retries are used up the request error
+    propagates and ends discovery.
 
     Args:
         gene_symbol: Primary gene symbol to search for
         email: NCBI email for API access
         max_results: Cap on the merged PMID set (``settings.max_papers_per_source``
-            when None); Europe PMC returns at most this many
+            when None); also the number of records requested from Europe PMC,
+            which returns at most 1,000
         pubmind_output: Path to save PubMind PMIDs
         pubmed_output: Path to save PubMed PMIDs
         combined_output: Path to save combined PMIDs

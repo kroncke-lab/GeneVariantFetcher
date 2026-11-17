@@ -10,7 +10,7 @@ import pytest
 from harvesting.figure_variant_reader import (
     FigureReadResult,
     PMIDFigureReport,
-    _parse_response,
+    _parse_response_status,
     find_pmid_figures,
     is_image_path,
 )
@@ -52,13 +52,15 @@ def test_find_pmid_figures_in_nested_corpus(tmp_path: Path):
 
 def test_parse_response_object():
     body = json.dumps({"variants": [{"protein": "R176W"}, {"protein": "L552S"}]})
-    out = _parse_response(body)
+    out, status = _parse_response_status(body)
+    assert status == "ok"
     assert [v["protein"] for v in out] == ["R176W", "L552S"]
 
 
 def test_parse_response_list():
     body = json.dumps([{"protein": "G601S"}])
-    out = _parse_response(body)
+    out, status = _parse_response_status(body)
+    assert status == "ok"
     assert [v["protein"] for v in out] == ["G601S"]
     assert out[0]["source_layer"] == "figure"
 
@@ -76,7 +78,8 @@ def test_parse_response_refuses_copied_figure_phenotype():
             ]
         }
     )
-    out = _parse_response(body)
+    out, status = _parse_response_status(body)
+    assert status == "ok"
     assert out[0]["carriers"] == 8
     assert out[0]["affected"] is None
     assert out[0]["unaffected"] is None
@@ -84,13 +87,14 @@ def test_parse_response_refuses_copied_figure_phenotype():
 
 def test_parse_response_fenced_json():
     body = '```json\n{"variants": [{"protein": "K897T"}]}\n```'
-    out = _parse_response(body)
+    out, status = _parse_response_status(body)
+    assert status == "ok"
     assert [v["protein"] for v in out] == ["K897T"]
 
 
 def test_parse_response_garbage_returns_empty():
-    assert _parse_response("no json here at all") == []
-    assert _parse_response("") == []
+    assert _parse_response_status("no json here at all") == ([], "unparseable")
+    assert _parse_response_status("") == ([], "empty_output")
 
 
 def test_pmid_report_dedupes():

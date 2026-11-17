@@ -38,9 +38,9 @@ window.chrome = window.chrome || { runtime: {} };
 class BrowserPool:
     """Manages a single Playwright browser context, lazily started.
 
-    Use as a context manager OR call ``close()`` explicitly. Calling
-    ``new_page()`` before the pool is started raises RuntimeError —
-    callers should prefer ``page()`` which auto-starts.
+    Use as a context manager OR call ``close()`` explicitly. ``new_page()``
+    and ``page()`` both start the pool on first use; ``page()`` also closes
+    the page afterwards.
     """
 
     def __init__(

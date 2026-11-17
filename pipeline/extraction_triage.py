@@ -7,7 +7,7 @@ import json
 import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Optional
 
 from pipeline.extraction_priority import (
     CARRIER_COUNT_RE,
@@ -69,7 +69,6 @@ def deterministic_triage(candidate: ExtractionCandidate) -> TriageDecision:
     """Cheap rule-based triage calibrated to avoid APOE-like association noise."""
 
     signals = candidate.signals
-    reasons: list[str] = []
     risks: list[str] = []
     useful: list[str] = []
 

@@ -595,7 +595,12 @@ def _resolve_caption(
 
 
 def expand_caption(label: str, source_text: str, *, max_lines: int = 3) -> str:
-    """Expand a source-unique caption; preserve the label if it is ambiguous."""
+    """Test hook: the caption text ``_resolve_caption`` settles on.
+
+    Expands a source-unique caption and preserves the label when it is
+    ambiguous. The projection calls ``_resolve_caption`` itself, because it
+    also needs the resolution status.
+    """
     return _resolve_caption(label, source_text, max_lines=max_lines)[0]
 
 

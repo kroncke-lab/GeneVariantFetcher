@@ -592,17 +592,11 @@ def _image_to_data_url(image_path: Path) -> str:
     return f"data:{mime};base64,{b64}"
 
 
-def _parse_response(text: str) -> List[Dict[str, Any]]:
-    """Coerce the model output to a list of variant dicts.
-
-    Accepts JSON object with ``variants`` key, raw JSON list, or fenced JSON.
-    Returns ``[]`` on parse failure rather than raising.
-    """
-    return _parse_response_status(text)[0]
-
-
 def _parse_response_status(text: str) -> tuple[List[Dict[str, Any]], str]:
     """``(variants, status)`` where status is ``ok``/``empty_output``/``unparseable``.
+
+    Accepts a JSON object with a ``variants`` key, a raw JSON list, or fenced
+    JSON, and returns no variants on a parse failure rather than raising.
 
     The biomedical outcome is unchanged — an unparseable response still yields no
     variants — but "the model returned nothing about this figure" and "the model

@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from utils.doi import clean_doi, doi_from_text, extract_doi
+from harvesting.orchestrator import _doi_from_text
+from utils.doi import clean_doi
 
 # Real DOIs spanning the publishers this corpus actually draws from. None may
 # be altered by cleaning. Several legitimately end in digits, which is the
@@ -65,7 +66,7 @@ def test_prose_glued_onto_a_rendered_doi_is_trimmed():
     rendered = (
         "https://doi.org/10.3390/ijms25052734Submission received: 6 December 2023"
     )
-    assert extract_doi(rendered) == "10.3390/ijms25052734"
+    assert _doi_from_text(rendered) == "10.3390/ijms25052734"
 
 
 @pytest.mark.parametrize(
@@ -84,7 +85,7 @@ def test_other_glued_word_shapes_are_trimmed_without_an_allowlist(rendered, expe
     converge, so the rule is structural: capitalised words glued directly onto
     a digit at the end of the token are prose.
     """
-    assert extract_doi(rendered) == expected
+    assert _doi_from_text(rendered) == expected
 
 
 def test_uppercase_suffix_segments_are_not_mistaken_for_glue():
@@ -101,19 +102,19 @@ def test_trimming_never_empties_the_suffix():
 
 
 def test_trailing_punctuation_is_stripped():
-    assert extract_doi("see 10.1002/humu.21260.") == "10.1002/humu.21260"
-    assert extract_doi("(10.1002/humu.21260)") == "10.1002/humu.21260"
+    assert _doi_from_text("see 10.1002/humu.21260.") == "10.1002/humu.21260"
+    assert _doi_from_text("(10.1002/humu.21260)") == "10.1002/humu.21260"
 
 
 def test_labelled_doi_wins_over_a_reference_list_doi():
     """The citation line names the article; a reference's DOI is not the paper's."""
     text = "References: 10.9999/other.1 ... Citation doi: 10.1234/mine.5"
-    assert doi_from_text(text) == "10.1234/mine.5"
+    assert _doi_from_text(text) == "10.1234/mine.5"
 
 
 def test_empty_and_absent_inputs_are_empty_strings():
     for value in (None, "", "   ", "no identifier here"):
-        assert extract_doi(value) == ""
+        assert _doi_from_text(value) == ""
 
 
 def test_every_module_shares_one_cleaner():

@@ -18,18 +18,12 @@ from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
 
 import requests
-from Bio import Entrez
 
 from utils.retry_utils import api_retry
 
 from .base import SupplementFetcher, SupplementFile
 
 logger = logging.getLogger(__name__)
-
-# Configure Entrez from environment
-Entrez.email = os.getenv("NCBI_EMAIL")
-Entrez.tool = "GeneVariantFetcher"
-Entrez.api_key = os.getenv("NCBI_API_KEY")
 
 
 class PMCSupplementFetcher(SupplementFetcher):

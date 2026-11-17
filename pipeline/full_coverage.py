@@ -9,8 +9,9 @@ reused), so re-covering early ranks is cheap and closes gaps.
 Used by ``gvf-run --full-coverage``. Self-contained: no edits to the extraction
 pipeline — it composes the existing priority-extraction entry point and reads
 the run DB for the taper signal. Sets ``TIER3_MODELS``/``MAX_WORKERS`` for the
-batch subprocess so full coverage can use a high-TPM model (default gpt-5.4)
-without changing global config.
+batch subprocess so the walk runs on the model its caller resolved (``gvf-run``
+passes ``Settings.get_full_coverage_model()`` unless an extraction model was
+given) without changing global config.
 """
 
 from __future__ import annotations
@@ -107,7 +108,7 @@ def run_walk_to_taper(
     gene: str,
     run_dir: Path,
     *,
-    model: str = "azure_ai/gpt-5.4",
+    model: str,
     max_workers: int = 10,
     step: int = 1000,
     start_offset: int = 0,

@@ -485,13 +485,13 @@ class RateLimiter:
 
 # Rate limiter resolution order:
 #   1. LLM_REQUESTS_PER_MINUTE env var (explicit override)
-#   2. Model-provider default from Settings (200 for Anthropic, 50 for Azure)
-#   3. MODEL_PROVIDER-aware default from Settings when no model is available
+#   2. The provider's own limit from Settings when the model string names it
+#      (anthropic_rpm, deepseek_rpm or azure_rpm)
+#   3. MODEL_PROVIDER-aware default from Settings when the model names none
 #   4. Hard fallback of 50 if Settings can't be loaded yet (e.g. import-time
 #      circular issues during early bootstrap or tests that stub the env).
-# The previous flat 50 RPM was the default for OpenAI tiers and bottlenecked
-# the pipeline once Anthropic became the default provider — its tier-4 RPM
-# budget is several hundred RPM for Sonnet/Haiku.
+# Provider budgets differ by orders of magnitude, so the limit follows the
+# model's provider instead of one flat value.
 def _model_provider_hint(model: Optional[str]) -> Optional[str]:
     m = (model or "").strip().lower()
     if m.startswith("anthropic/") or "claude" in m:

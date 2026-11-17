@@ -85,8 +85,9 @@ CANON_HEADER = [
     "gold_v2_source",
 ]
 
-# Canonical DBs (used here only for titles; run_benchmark.py defaults to these
-# for score mode). Kept in sync with docs/RECALL_STATUS.md.
+# Baseline DBs (used here only for titles; run_benchmark.py defaults to these
+# for score mode): the pre-lock all-paper baseline that docs/RECALL_STATUS.md
+# lists under "Historical all-paper baseline".
 CANONICAL_DBS = {
     "KCNH2": REPO / "validation_runs/canonical_baseline/KCNH2.db",
     "KCNQ1": REPO / "validation_runs/canonical_baseline/KCNQ1.db",

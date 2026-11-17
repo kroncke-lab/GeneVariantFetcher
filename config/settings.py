@@ -144,7 +144,12 @@ class Settings(BaseSettings):
         default=None, validation_alias="ANTHROPIC_API_KEY"
     )
     gemini_api_key: Optional[str] = Field(
-        default=None, validation_alias="GEMINI_API_KEY"
+        default=None,
+        validation_alias="GEMINI_API_KEY",
+        description=(
+            "Deprecated no-op: GVF model routing does not read this field; "
+            "setting it only logs a warning"
+        ),
     )
     ncbi_email: Optional[str] = Field(default=None, validation_alias="NCBI_EMAIL")
     ncbi_api_key: Optional[str] = Field(default=None, validation_alias="NCBI_API_KEY")
@@ -186,7 +191,12 @@ class Settings(BaseSettings):
         description="Deprecated no-op: nothing in GVF reads it.",
     )
     azure_deployment_gpt5_codex: Optional[str] = Field(
-        default=None, validation_alias="AZURE_DEPLOYMENT_GPT5_CODEX"
+        default=None,
+        validation_alias="AZURE_DEPLOYMENT_GPT5_CODEX",
+        description=(
+            "Deprecated no-op: no stage resolves its model from it; setting it "
+            "only logs a warning"
+        ),
     )
     azure_deployment_kimi: Optional[str] = Field(
         default=None, validation_alias="AZURE_DEPLOYMENT_KIMI"
@@ -239,7 +249,10 @@ class Settings(BaseSettings):
     tier1_model: Optional[str] = Field(
         default=None,
         validation_alias="TIER1_MODEL",
-        description="Optional LLM for Tier 1 (if using LLM-based Tier 1)",
+        description=(
+            "Deprecated no-op: Tier 1 is a keyword heuristic and calls no "
+            "model; setting it only logs a warning"
+        ),
     )
     tier2_model: str = Field(
         default="gpt-4o-mini",
@@ -308,7 +321,10 @@ class Settings(BaseSettings):
     tier1_use_llm: bool = Field(
         default=False,
         validation_alias="TIER1_USE_LLM",
-        description="Use lightweight LLM for Tier 1 instead of keywords",
+        description=(
+            "Deprecated no-op: Tier 1 is always the keyword heuristic; setting "
+            "it only logs a warning"
+        ),
     )
 
     # Tier 2 Configuration
@@ -489,10 +505,12 @@ class Settings(BaseSettings):
         default="azure_ai/gpt-5.6-sol",
         validation_alias="COUNT_RECOVERY_MODEL",
         description=(
-            "Model for the count-recovery pass. Defaults to the configured Sol "
-            "reader; newer deployments require a separate cost/quality "
-            "evaluation. The prompt is a variant list plus source, "
-            "not a full re-extraction."
+            "Model for the count-recovery pass. Left unset, "
+            "get_count_recovery_model() resolves it for the selected provider: "
+            "this Sol deployment on Azure, the final arbiter on Anthropic, "
+            "gpt-4o on an OpenAI-only configuration. Newer deployments require "
+            "a separate cost/quality evaluation. The prompt is a variant list "
+            "plus source, not a full re-extraction."
         ),
     )
     count_recovery_reasoning_effort: Optional[str] = Field(
@@ -846,17 +864,29 @@ class Settings(BaseSettings):
     extraction_max_chars: int = Field(
         default=60_000,
         validation_alias="EXTRACTION_MAX_CHARS",
-        description="Max characters sent to LLM in a single extraction prompt",
+        description=(
+            "Deprecated no-op: extraction truncates at "
+            "config.constants.TEXT_TRUNCATION_MAX_CHARS; a different value "
+            "here only logs a warning"
+        ),
     )
     scanner_merge_confidence: float = Field(
         default=0.6,
         validation_alias="SCANNER_MERGE_CONFIDENCE",
-        description="Minimum scanner confidence to merge into LLM results",
+        description=(
+            "Deprecated no-op: the scanner merge uses "
+            "config.constants.SCANNER_MERGE_MIN_CONFIDENCE; a different value "
+            "here only logs a warning"
+        ),
     )
     scanner_max_hints: int = Field(
         default=50,
         validation_alias="SCANNER_MAX_HINTS",
-        description="Maximum scanner hints to include in LLM prompt",
+        description=(
+            "Deprecated no-op: the prompt takes "
+            "config.constants.SCANNER_MAX_HINTS hints; a different value here "
+            "only logs a warning"
+        ),
     )
     max_workers: int = Field(
         default=8,
@@ -1248,10 +1278,11 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_required_settings(self):
         # NCBI email is always required (PubMed compliance).
-        # An LLM provider is required, but any of OPENAI_API_KEY,
-        # AZURE_AI_API_KEY, or ANTHROPIC_API_KEY satisfies it — the pipeline
-        # uses whichever the configured tier model strings point at and
-        # LiteLLM resolves credentials per-call.
+        # At least one provider API key (OPENAI_API_KEY, AZURE_AI_API_KEY or
+        # ANTHROPIC_API_KEY) must hold a real value for the configuration to
+        # load. That is not enough to run: select_model_provider picks the
+        # provider, and missing_provider_credentials decides per stage whether
+        # its model can be called (Azure also needs AZURE_AI_API_BASE).
         always_required = {"ncbi_email": "NCBI_EMAIL"}
         llm_provider_required = {
             "openai_api_key": "OPENAI_API_KEY",

@@ -227,8 +227,6 @@ an event.
 | `paper_final_check` | `paper_final_check_decision` | — emitted, single-call derivation |
 | `paper_source_grounded_summary` | `paper_source_grounded_summary_decision` | — emitted, single-call derivation |
 | `count_recovery` | `count_recovery_decision` | `TestCountRecoveryAcceptTiming` (3 cases) |
-| `paper_relevance` | `paper_relevance_decision` | `test_llm_trace.py` (Anthropic path) |
-| `synonym_relevance` | `synonym_relevance_decision` | — emitted, single-call derivation |
 | `figure_text_extraction` | `figure_text_extraction_decision` | `TestFigureTextRoute` (3 cases) |
 | `figure_variant_read` | `figure_variant_read_decision` | `TestFigureVariantRoute` (3 cases) |
 | `pedigree_extraction` | `pedigree_extraction_decision` | `TestPedigreeRoute` (4 cases) |

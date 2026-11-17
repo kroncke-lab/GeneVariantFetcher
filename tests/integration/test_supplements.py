@@ -178,15 +178,6 @@ class TestUnifiedFetcher:
             assert "url" in legacy[0]
             assert "name" in legacy[0]
 
-    def test_fetch_tier1_only(self, unified_fetcher):
-        """Tier 1 fetch should only use PMC."""
-        results = unified_fetcher.fetch_tier1("31983221")
-        assert isinstance(results, list)
-        for s in results:
-            assert s.source.startswith("pmc"), (
-                f"Tier 1 result should be from PMC: {s.source}"
-            )
-
     def test_deduplication_across_tiers(self, unified_fetcher):
         """If the same supplement is found by multiple tiers, keep only one."""
         results = unified_fetcher.fetch_all("31983221")

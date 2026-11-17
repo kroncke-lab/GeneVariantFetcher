@@ -1,11 +1,13 @@
 """Institutional-access preflight guard + post-run source-integrity audit for gvf-run.
 
-Two independent defenses against the silent failure where a full gene harvest
-runs at abstract-only coverage but still reports success. (When a paywalled
-paper is unreachable, ``harvesting/orchestrator.py`` writes an ABSTRACT-ONLY
-stub and returns ``success=True``; the doctor check is advisory and never blocks;
-and the source-recovery subprocess treats a nonzero exit as non-fatal. So a run
-with a dead EZproxy session churns through and looks like it worked.)
+Two independent defenses against a full gene harvest that runs at abstract-only
+coverage because its institutional session is dead. When a paywalled paper is
+unreachable, ``harvesting/orchestrator.py`` writes an ABSTRACT-ONLY stub and
+returns ``success=True``, and the doctor's institutional check
+(``gvf_run.institutional_auth_status``) only reports what is configured, so
+neither notices an expired EZproxy session. ``gvf-run`` records a
+source-recovery pass that exits nonzero as a stage failure (exit 3), but only
+after the whole harvest has run on stubs.
 
 1. :func:`probe_institutional_access` — a LIVE precondition check run *before* a
    full-dataset harvest. Unlike ``gvf_run.institutional_auth_status`` (which is

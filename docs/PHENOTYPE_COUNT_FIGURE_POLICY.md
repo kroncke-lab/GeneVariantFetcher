@@ -91,8 +91,11 @@ rewrite an absent automated count to a literal stored zero.
   opened-candidate agreement figure and the canonical stratified figure.
 - `run_eval.py compare` re-renders the candidate companion with the frozen
   baseline, registered bounds, and decision.
-- Rendering is diagnostic: a failure is recorded in the report and must not
-  alter or block the scientific score.
+- Rendering is diagnostic and never alters the scientific score, which
+  `report.json` holds before any renderer runs. A failed cumulative or companion
+  renderer is recorded in the report. A failed per-run agreement renderer stops
+  `score` with a nonzero exit at that point, before the companion figure and
+  `report.md` are written.
 - Renderers must verify the run lock. The companion must reproduce the locked
   report's TP/FN, supplied-count totals, and conditional MAE; when a comparison
   JSON is used, it must also reproduce its end-to-end MAE and coverage.

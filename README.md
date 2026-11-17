@@ -182,7 +182,7 @@ The primary output is:
 | Command | Purpose |
 |---------|---------|
 | `gvf gvf-run` | Turnkey run: doctor checks, extraction, source QC, source recovery, recovery layers, scoring/report handoff, and corpus sync |
-| `gvf extract` | Lower-level extraction command for debugging individual stages |
+| `gvf extract` | The discovery-to-SQLite workflow on its own (discovery, filtering, download, extraction, migration), without `gvf-run`'s doctor, recovery, trust-gate and scoring stages |
 | `gvf scout` | Data Scout on existing downloaded papers |
 | `gvf audit-paywalls` | Summarize blocked full-text and supplement acquisition |
 | `gvf dashboard` | Static HTML coverage, provenance, and adjudication dashboard |

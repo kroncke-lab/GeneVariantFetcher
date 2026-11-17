@@ -197,7 +197,6 @@ def test_explicit_corpus_dir_wins_over_the_guard(monkeypatch, tmp_path):
 
 def _plant_corpus_scout_zones(monkeypatch, tmp_path, pmid="12345678", gene="KCNH2"):
     # The corpus guess is pipeline.steps._resolve_corpus_dir's <repo>/corpus.
-    monkeypatch.setattr(paper_final_check, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(steps, "__file__", str(tmp_path / "pipeline" / "steps.py"))
     paper_dir = tmp_path / "corpus" / gene / pmid
     paper_dir.mkdir(parents=True)

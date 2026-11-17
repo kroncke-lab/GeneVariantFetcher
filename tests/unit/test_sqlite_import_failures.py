@@ -116,7 +116,6 @@ def test_extract_command_exits_nonzero_on_partial_import(
     monkeypatch.setenv("NCBI_EMAIL", "ci@ncbi.test")
     monkeypatch.setattr(cli, "initialize_runtime", lambda: None)
     monkeypatch.setattr(workflow, "initialize_runtime", lambda: None)
-    monkeypatch.setattr(workflow, "has_llm_provider_key", lambda: True)
     monkeypatch.setattr(
         cli, "automated_variant_extraction_workflow", lambda **kw: result
     )

@@ -1,33 +1,7 @@
 """
 Shared utility modules for GeneVariantFetcher.
 
-This package provides common functionality used across multiple modules:
-- llm_utils: LLM calling and response parsing
-- retry_utils: Retry configuration and decorators
-- pubmed_utils: PubMed/NCBI Entrez and Europe PMC helpers
-- pmid_utils: PMID extraction and validation
-- logging_utils: Centralized logging configuration
+Import the submodule you need (for example ``from utils.llm_utils import
+BaseLLMCaller``); the package itself imports nothing, so loading one utility
+does not load the LLM or NCBI clients.
 """
-
-from .llm_utils import BaseLLMCaller, parse_llm_json_response
-from .logging_utils import get_logger, setup_logging
-from .pmid_utils import (
-    extract_pmid_from_filename,
-    extract_pmids_from_text,
-    is_valid_pmid,
-)
-from .pubmed_utils import fetch_paper_metadata, query_pubmed_with_entrez
-from .retry_utils import get_standard_retry_decorator
-
-__all__ = [
-    "BaseLLMCaller",
-    "parse_llm_json_response",
-    "get_standard_retry_decorator",
-    "query_pubmed_with_entrez",
-    "fetch_paper_metadata",
-    "extract_pmid_from_filename",
-    "is_valid_pmid",
-    "extract_pmids_from_text",
-    "setup_logging",
-    "get_logger",
-]

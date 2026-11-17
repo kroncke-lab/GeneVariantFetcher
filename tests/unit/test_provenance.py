@@ -118,6 +118,9 @@ def test_provenance_tracks_post_extraction_scientific_mutators():
         "pipeline/trust_gate.py",
         "pipeline/phenotype_count_guard.py",
         "pipeline/patient_row_phenotype.py",
+        "pipeline/phenotype_cells.py",
+        "pipeline/table_cohort_phenotype.py",
+        "pipeline/count_provenance.py",
         "harvesting/migrate_to_sqlite.py",
         "harvesting/orchestrator.py",
         "harvesting/supplement_processing_service.py",
@@ -133,6 +136,51 @@ def test_provenance_tracks_post_extraction_scientific_mutators():
     )
     assert "config/settings.py" not in provenance.EXTRACTOR_CODE_FILES
     assert "utils/provenance.py" not in provenance.EXTRACTOR_CODE_FILES
+
+
+def test_provenance_tracks_identity_helpers():
+    required = {
+        "utils/gene_metadata.py",
+        "utils/legacy_notation.py",
+        "utils/structural_alleles.py",
+        "utils/paper_scope.py",
+        "utils/variant_normalizer.py",
+        "utils/variant_scanner.py",
+        "pipeline/variant_identity.py",
+    }
+    assert required <= set(provenance.EXTRACTOR_CODE_FILES)
+
+
+def test_extractor_code_files_exist_and_are_listed_once():
+    files = provenance.EXTRACTOR_CODE_FILES
+    assert len(files) == len(set(files))
+    assert provenance.missing_files(files) == []
+
+
+def test_count_deciding_switches_are_part_of_the_routing_snapshot():
+    switches = {
+        "figure_count_promotion_enabled",
+        "table_cohort_phenotype_enabled",
+        "table_cohort_paper_ascertainment_enabled",
+        "table_cohort_title_ascertainment_enabled",
+        "count_recovery_enabled",
+        "count_guard_policy",
+    }
+    assert switches <= set(provenance.EXTRACTOR_CONFIG_FIELDS)
+    routing = provenance.resolved_model_routing()
+    assert switches <= set(routing)
+    assert all(routing[name] is not None for name in switches)
+
+
+def test_a_count_deciding_switch_moves_the_protocol_fingerprint():
+    routing = provenance.resolved_model_routing()
+    flipped = {
+        **routing,
+        "figure_count_promotion_enabled": not routing["figure_count_promotion_enabled"],
+    }
+    assert provenance.protocol_fingerprint(routing) != provenance.protocol_fingerprint(
+        flipped
+    )
 
 
 def test_collect_provenance_records_missing_hash_inputs():

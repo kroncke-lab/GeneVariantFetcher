@@ -33,8 +33,9 @@ the pedigree names, with no other variant beside it, and that the paper's text
 or tables already carry. A pedigree never creates a variant.
 ``pipeline.count_repair`` adopts and audits those counts at gvf-run Step 3.45.
 
-An empty workload (no PMID with figure images on disk, or no pedigree-captioned
-image) is a successful pass that reads nothing.
+An empty workload (no PMID with figure images on disk) is a successful pass that
+reads nothing. With ``--pedigrees``, a paper with no pedigree-captioned image
+leaves only the roster reader idle: the variant reader still reads its figures.
 """
 
 from __future__ import annotations
@@ -1094,15 +1095,6 @@ def run(args: argparse.Namespace) -> int:
                 total_variants += len(variants)
                 db_added = 0
                 if args.db and variants:
-                    # Rebuild a minimal report object for ingestion
-                    report = PMIDFigureReport(
-                        pmid=cached.get("pmid", pmid),
-                        gene=cached.get("gene", args.gene),
-                    )
-                    # We only need distinct_variants on the report for ingest
-                    report.per_figure = []  # not needed for ingest
-                    # Inject the deduped variant list directly
-                    setattr(report, "_cached_distinct", variants)
                     db_added = ingest_cached_variants(
                         pmid=cached.get("pmid", pmid),
                         gene=cached.get("gene", args.gene),

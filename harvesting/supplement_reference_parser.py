@@ -138,41 +138,6 @@ def parse_supplement_references(text: str) -> Dict[str, Any]:
     return result
 
 
-def extract_supplement_urls_from_text(text: str) -> List[str]:
-    """
-    Extract all potential supplement URLs from article text.
-
-    Args:
-        text: Article text (markdown or plain text)
-
-    Returns:
-        List of supplement URLs found
-    """
-    urls = []
-
-    patterns = [
-        # Karger supplements
-        r'(?:https?://)?(?:www\.)?karger\.com/doi/[^\s<>"]+',
-        # General DOI-based supplements
-        r'(?:https?://)?doi\.org/[^\s<>"]+suppl[^\s<>"]*',
-        # Direct supplement links
-        r'https?://[^\s<>"]+/suppl(?:ement)?(?:ary)?[^\s<>"]*',
-        # ScienceDirect MMC
-        r'https?://[^\s<>"]+/mmc\d+[^\s<>"]*',
-    ]
-
-    for pattern in patterns:
-        matches = re.findall(pattern, text, re.IGNORECASE)
-        for url in matches:
-            url = url.rstrip(".,;:)")
-            if not url.startswith("http"):
-                url = "https://" + url
-            if url not in urls:
-                urls.append(url)
-
-    return urls
-
-
 def check_supplement_gap(
     text: str, downloaded_count: int, extracted_variant_count: int
 ) -> Dict[str, Any]:

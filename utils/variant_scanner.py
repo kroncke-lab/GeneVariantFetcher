@@ -67,21 +67,6 @@ class ScannedVariant:
     start: Optional[int] = None  # first exact mention offset when available
     end: Optional[int] = None
 
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "raw_text": self.raw_text,
-            "normalized": self.normalized,
-            "variant_type": self.variant_type,
-            "notation_type": self.notation_type,
-            "position": self.position,
-            "confidence": self.confidence,
-            "source": self.source,
-            "variant_class": self.variant_class,
-            "structural_description": self.structural_description,
-            "start": self.start,
-            "end": self.end,
-        }
-
 
 @dataclass
 class ScanResult:
@@ -136,53 +121,6 @@ class ScanResult:
 
         lines.append("\n--- END PRE-SCANNED HINTS ---\n")
         return "\n".join(lines)
-
-    def to_variant_dicts(self, gene_symbol: str) -> List[Dict[str, Any]]:
-        """Convert to variant dicts compatible with extraction pipeline."""
-        seen = set()
-        results = []
-
-        for v in sorted(self.variants, key=lambda x: -x.confidence):
-            if v.normalized in seen:
-                continue
-            seen.add(v.normalized)
-
-            context_quote = " ".join((v.context or v.raw_text or "").split())
-            variant_dict = {
-                "gene_symbol": gene_symbol,
-                "protein_notation": v.normalized
-                if v.notation_type == "protein"
-                else None,
-                "cdna_notation": v.normalized
-                if v.notation_type in {"cdna", "splice"}
-                else None,
-                "legacy_notation": v.normalized
-                if v.notation_type == "legacy"
-                else None,
-                "variant_class": v.variant_class,
-                "structural_description": v.structural_description,
-                "clinical_significance": "unknown",
-                "evidence_level": "scanner",
-                "source_location": f"Text scan ({v.source})",
-                "additional_notes": f"Auto-detected via pattern scanning (confidence: {v.confidence:.2f})",
-                "patients": {},
-                "penetrance_data": {},
-                "individual_records": [],
-                "functional_data": {"summary": "", "assays": []},
-                "key_quotes": [context_quote] if context_quote else [],
-                "_scanner_confidence": v.confidence,
-                "_scanner_raw": v.raw_text,
-            }
-            if v.notation_type == "legacy":
-                variant_dict["source_notation"] = v.raw_text
-            if (
-                v.notation_type == "structural"
-                and not variant_dict["structural_description"]
-            ):
-                variant_dict["structural_description"] = v.normalized
-            results.append(variant_dict)
-
-        return results
 
 
 class VariantScanner:

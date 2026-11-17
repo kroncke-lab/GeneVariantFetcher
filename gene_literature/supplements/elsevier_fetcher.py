@@ -40,11 +40,6 @@ class ElsevierSupplementFetcher(SupplementFetcher):
     API_BASE = "https://api.elsevier.com/content"
     SCIENCEDIRECT_BASE = "https://www.sciencedirect.com"
 
-    # Common Elsevier supplement filename pattern
-    MMC_PATTERN = re.compile(
-        r"mmc\d+\.(pdf|docx?|xlsx?|csv|pptx?|zip|txt)", re.IGNORECASE
-    )
-
     def __init__(self, timeout: int = 30, api_key: str = ""):
         super().__init__(timeout=timeout)
         self.api_key = api_key or os.getenv("ELSEVIER_API_KEY", "")

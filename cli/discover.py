@@ -29,7 +29,7 @@ from typing import Optional
 import typer
 from typing_extensions import Annotated
 
-from utils.bootstrap import has_llm_provider_key, initialize_runtime
+from utils.bootstrap import initialize_runtime
 from utils.logging_utils import get_logger, setup_logging
 
 logger = get_logger(__name__)
@@ -287,7 +287,8 @@ def discover_command(
         ),
     ],
     max_pmids: Annotated[
-        int, typer.Option("--max-pmids", help="Maximum PMIDs to fetch")
+        int,
+        typer.Option("--max-pmids", help="Cap on the merged discovery PMID set"),
     ] = 200,
     disease: Annotated[
         str,
@@ -330,12 +331,14 @@ def discover_command(
     else:
         setup_logging(level=logging.INFO)
 
-    if not has_llm_provider_key():
-        typer.echo("⚠️  ERROR: No LLM provider API key found in environment!", err=True)
-        typer.echo(
-            "Set OPENAI_API_KEY, AZURE_AI_API_KEY, or ANTHROPIC_API_KEY in your .env file.",
-            err=True,
-        )
+    # The provider and the Tier 2 model resolve as they do for the gvf-run
+    # doctor; the relevance filter is the only stage here that calls a model.
+    from cli.gvf_run import discover_model_problems
+
+    problems = discover_model_problems()
+    for problem in problems:
+        typer.echo(f"⚠️  ERROR: {problem}", err=True)
+    if problems:
         raise typer.Exit(1)
 
     try:

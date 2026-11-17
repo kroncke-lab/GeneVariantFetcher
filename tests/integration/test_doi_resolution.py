@@ -48,7 +48,9 @@ def test_doi_resolution():
 
         # Test scraping
         print("\nAttempting to scrape supplemental files...")
-        supp_files = harvester._get_supplemental_files_from_doi(doi, pmid)
+        supp_files = harvester.doi_resolver.resolve_and_scrape_supplements(
+            doi, pmid, harvester.scraper
+        )
 
         if supp_files:
             print(f"✅ Found {len(supp_files)} supplemental file(s):")

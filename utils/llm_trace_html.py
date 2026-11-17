@@ -72,8 +72,6 @@ EXPECTED_DECISION_EVENTS: dict[str, str] = {
     "paper_final_check": "paper_final_check_decision",
     "paper_source_grounded_summary": "paper_source_grounded_summary_decision",
     "count_recovery": "count_recovery_decision",
-    "paper_relevance": "paper_relevance_decision",
-    "synonym_relevance": "synonym_relevance_decision",
     "figure_text_extraction": "figure_text_extraction_decision",
     "figure_variant_read": "figure_variant_read_decision",
     # No current call uses this stage; the entry keeps a report built over an

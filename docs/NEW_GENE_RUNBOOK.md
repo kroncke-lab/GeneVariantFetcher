@@ -54,7 +54,8 @@ Run without `--pmid-file`; explicit PMID lists are for validation against known 
 
 Prefer the `gvf <command>` console script. When it is not on `PATH`, use
 `.venv/bin/python -m cli <command>` as the fallback.
-The lower-level `extract` command is for debugging individual stages; the
+The lower-level `extract` command runs the discovery-to-SQLite workflow
+without `gvf-run`'s doctor, recovery, trust-gate and scoring stages; the
 production path is `gvf-run`.
 
 ```bash

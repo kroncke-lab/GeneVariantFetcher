@@ -274,10 +274,16 @@ def test_structural_identity_drives_scanner_table_and_continuation_dedup():
 
 
 def test_scanner_variant_dict_preserves_structural_and_splice_identity():
-    result = VariantScanner("BRCA1").scan(
-        "BRCA1 deletion of exons 3-5 was identified together with IVS9+1G>A."
+    source = (
+        "BRCA1 deletion of exons 3-5 was identified in the proband "
+        "together with IVS9+1G>A."
     )
-    rows = result.to_variant_dicts("BRCA1")
+    rows = merge_scanner_results(
+        {"variants": []},
+        VariantScanner("BRCA1").scan(source),
+        "BRCA1",
+        document_text=source,
+    )["variants"]
 
     structural = next(row for row in rows if row["variant_class"] == "exon_deletion")
     assert structural["protein_notation"] is None

@@ -41,9 +41,9 @@ subdirectory per query configuration) so the numbers can be regenerated with
 ``--offline``.  Nothing from ``.env`` is printed or written; the NCBI key is
 only handed to ``Bio.Entrez`` and ``PubMedClient``.
 
-Usage (credentials come from the shell, never from this script)::
+Usage (``get_settings()`` loads the repo ``.env`` and ``GVF_EXTRA_ENV_FILE``;
+a variable already set in the shell wins)::
 
-    set -a; source .env; set +a
     .venv/bin/python scripts/recall_audit/discovery_gold_coverage.py \\
         --synonyms gvf-run --disease-clause manual
 """
@@ -175,11 +175,15 @@ class NCBI:
     def search(
         self, query: str, retmax: int, sort: Optional[str]
     ) -> Tuple[Optional[List[str]], Optional[str]]:
-        """Ordered PMIDs via the project helper (sort=None reproduces PubMedClient)."""
+        """At most ``retmax`` ordered PMIDs via the Entrez helper.
+
+        ``sort=None`` replays the former production search, which sent no
+        sort and one capped request per query.
+        """
         try:
             if sort is None:
-                # PubMedClient.search sends no sort= at all; Biopython omits the
-                # parameter when it is None, so this is the same request shape.
+                # Biopython omits the parameter when it is None, so the request
+                # carries no sort=, as the former production search did.
                 pmids = query_pubmed_with_entrez(
                     query,
                     max_results=retmax,
@@ -526,7 +530,7 @@ def measure_gene(
     relevance = round_robin_cut(relevance_lists, cap)
     union_all: Set[str] = set().union(*all_lists) if all_lists else set()
 
-    # (f) production path as wired: default sort, retmax=cap per query.
+    # (f) former production path: default sort, retmax=cap per query.
     prod_union: Set[str] = set().union(*default_lists) if default_lists else set()
     prod_pubmed = lexical_cut(prod_union, cap)
 
@@ -622,7 +626,7 @@ def measure_gene(
         },
         "production_path": {
             "description": (
-                f"PubMedClient.search: no sort (PubMed default, most recent first), retmax={cap} "
+                f"Former production search: no sort (PubMed default, most recent first), retmax={cap} "
                 f"per query; union; sorted()[:{cap}]; union PubMind; sorted()[:{cap}]"
             ),
             "pubmed_union_size": len(prod_union),

@@ -50,11 +50,12 @@ verification outside the checkout.
    gvf gvf-run GENE --email "$NCBI_EMAIL" --output ./results --max-pmids 50
    ```
 
-   The lower-level `gvf extract` command still exists for debugging individual
-   stages, but it is not the way to bring up a new gene. Cold-start flow for a
-   gene with no gold standard, including the institutional-access preflight
-   that stops a default run with exit code 5 when a configured EZproxy has no
-   live session: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
+   The lower-level `gvf extract` command still runs the discovery-to-SQLite
+   workflow on its own, without `gvf-run`'s doctor, recovery, trust-gate and
+   scoring stages, so it is not the way to bring up a new gene. Cold-start
+   flow for a gene with no gold standard, including the institutional-access
+   preflight that stops a default run with exit code 5 when a configured
+   EZproxy has no live session: [`docs/NEW_GENE_RUNBOOK.md`](docs/NEW_GENE_RUNBOOK.md).
 
 ## Extending Extractors
 

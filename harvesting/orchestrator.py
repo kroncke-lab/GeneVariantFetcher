@@ -20,6 +20,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 from config.constants import REUSE_FULL_CONTEXT_BYTES
+from config.settings import get_settings
 from utils.bootstrap import initialize_runtime
 from utils.logging_utils import get_logger
 
@@ -44,7 +45,6 @@ from .persistence import (
     write_pmid_status_file,
 )
 from .supplement_processing_service import process_supplement_files
-from .priority_queue import Priority, PriorityQueue
 from .springer_api import SpringerAPIClient
 from .supplement_reference_parser import check_supplement_gap
 from gene_literature.supplements import UnifiedSupplementFetcher
@@ -306,16 +306,6 @@ def validate_harvest_inputs(pmids: List[str], output_dir: Path) -> List[str]:
     return valid_pmids
 
 
-# Import scout components (with fallback for import errors)
-try:
-    from config.settings import get_settings
-    from pipeline.data_scout import GeneticDataScout
-
-    SCOUT_AVAILABLE = True
-except ImportError:
-    SCOUT_AVAILABLE = False
-    get_settings = None
-
 from utils.manifest import Manifest, ManifestEntry, Stage, Status
 
 
@@ -328,11 +318,9 @@ class PMCHarvester:
     def _should_extract_figures(self) -> bool:
         """Check if figure extraction is enabled in settings."""
         try:
-            if get_settings is not None:
-                return get_settings().extract_figures
+            return get_settings().extract_figures
         except Exception:
             return False
-        return False
 
     def __init__(self, output_dir: str = "pmc_harvest", gene_symbol: str = None):
         """
@@ -340,7 +328,8 @@ class PMCHarvester:
 
         Args:
             output_dir: Directory to save harvested files
-            gene_symbol: Target gene symbol for data scout analysis
+            gene_symbol: Target gene symbol, recorded in the manifest and
+                passed to the source fetchers
         """
         initialize_runtime()
 
@@ -378,15 +367,14 @@ class PMCHarvester:
         elsevier_insttoken = None
         wiley_api_key = None
         springer_api_key = None
-        if get_settings is not None:
-            try:
-                settings = get_settings()
-                elsevier_api_key = settings.elsevier_api_key
-                elsevier_insttoken = settings.elsevier_insttoken
-                wiley_api_key = settings.wiley_api_key
-                springer_api_key = getattr(settings, "springer_api_key", None)
-            except Exception:
-                pass  # Settings validation may fail if other keys are missing
+        try:
+            settings = get_settings()
+            elsevier_api_key = settings.elsevier_api_key
+            elsevier_insttoken = settings.elsevier_insttoken
+            wiley_api_key = settings.wiley_api_key
+            springer_api_key = getattr(settings, "springer_api_key", None)
+        except Exception:
+            pass  # Settings validation may fail if other keys are missing
 
         # Fall back to environment variables if not in settings
         if springer_api_key is None:
@@ -424,11 +412,6 @@ class PMCHarvester:
             self.springer_api, self.springer_circuit
         )
 
-        # Initialize priority queue for manual acquisition
-        self.priority_queue = PriorityQueue(
-            self.output_dir / "manual_acquisition_queue.json"
-        )
-
         initialize_harvest_logs(self.paywalled_log, self.success_log)
 
         # Tier 3.5: Browser HTML fallback (lazy — no browser spawned until used).
@@ -438,7 +421,7 @@ class PMCHarvester:
         try:
             from .browser_html import BrowserHTMLFetcher
 
-            settings_obj = get_settings() if get_settings is not None else None
+            settings_obj = get_settings()
             self.browser_html = BrowserHTMLFetcher(
                 scraper=self.scraper,
                 converter=self.converter,
@@ -467,17 +450,6 @@ class PMCHarvester:
         append_paywalled_entry(
             self.paywalled_log, pmid, reason, url, classification=classification
         )
-
-        # Also add to priority queue for manual acquisition
-        try:
-            self.priority_queue.add_paper(
-                pmid=pmid,
-                failure_reason=reason,
-                priority=Priority.MEDIUM,  # Default priority
-                failed_sources=[url] if url else [],
-            )
-        except Exception as e:
-            logger.warning(f"Failed to add {pmid} to priority queue: {e}")
 
     def _write_pmid_status(
         self, pmid: str, status: str, details: Dict[str, Any] = None
@@ -690,68 +662,6 @@ class PMCHarvester:
             logger.warning(f"Failed to extract figures from PMC article {pmcid}: {e}")
             return 0, captions_result
 
-    def _run_data_scout(self, pmid: str, unified_content: str) -> bool:
-        """
-        Run the Genetic Data Scout to identify high-value data zones.
-
-        Creates two additional files:
-        - {PMID}_DATA_ZONES.json: Zone metadata for debugging/analysis
-        - {PMID}_DATA_ZONES.md: Condensed markdown with only high-value zones
-
-        Args:
-            pmid: PubMed ID
-            unified_content: Full markdown content to analyze
-
-        Returns:
-            True if scout ran successfully, False otherwise
-        """
-        if not SCOUT_AVAILABLE:
-            return False
-
-        if not self.gene_symbol:
-            print("  - Skipping data scout: no gene symbol provided")
-            return False
-
-        try:
-            settings = get_settings()
-            if not settings.scout_enabled:
-                return False
-
-            scout = GeneticDataScout(
-                gene_symbol=self.gene_symbol,
-                min_relevance_score=settings.scout_min_relevance,
-                max_zones=settings.scout_max_zones,
-            )
-
-            report = scout.scan(unified_content, pmid=pmid)
-
-            if report.scan_truncated:
-                # Budget exhausted: skip the DATA_ZONES files so extraction
-                # falls back to FULL_CONTEXT instead of a silently partial
-                # condensation.
-                print(
-                    "  - Data scout budget exhausted; no DATA_ZONES written "
-                    "(extraction uses the full source)"
-                )
-                return False
-
-            # Write zone metadata JSON
-            zones_json_path = self.output_dir / f"{pmid}_DATA_ZONES.json"
-            zones_json_path.write_text(scout.to_json(report))
-
-            # Write condensed markdown with high-value zones only
-            zones_md_path = self.output_dir / f"{pmid}_DATA_ZONES.md"
-            zones_md_path.write_text(scout.format_markdown(report, unified_content))
-
-            print(
-                f"  ✓ Data Scout: {report.zones_kept}/{report.total_zones_found} zones kept ({report.compression_ratio:.0%} of original)"
-            )
-            return True
-
-        except Exception as e:
-            print(f"  - Data scout failed: {e}")
-            return False
-
     @staticmethod
     def _markdown_missing_body(markdown: str) -> bool:
         """
@@ -783,7 +693,8 @@ class PMCHarvester:
         """
         all_supplements = []
 
-        # 1+2. Unified fetcher: PMC (Europe PMC + XML + NCBI OA) + Elsevier API
+        # 1+2. Unified fetcher: PMC (Europe PMC + XML + NCBI OA), Elsevier API,
+        # then the CrossRef listing
         try:
             unified = UnifiedSupplementFetcher(timeout=30)
             supplements = unified.fetch_all(pmid, doi or "", pmcid=pmcid)
@@ -1551,9 +1462,8 @@ class PMCHarvester:
         - Supplement download and conversion
         - Create unified markdown file
 
-        NO data scout here. It runs only from batch_post_process(), which
-        harvest() calls after all downloads complete when run_scout=True.
-        Pedigree figures are read later, by the figure recovery layer
+        The data scout is a separate step (cli.scout.run_scout). Pedigree
+        figures are read later, by the figure recovery layer
         (scripts/extract_figure_variants.py --pedigrees).
 
         Args:
@@ -1987,8 +1897,7 @@ class PMCHarvester:
         """
         Download content for a PMID that has no PMCID but may have free full text via publisher.
 
-        This handles the download only. NO data scout - that happens in
-        batch_post_process().
+        This handles the download only.
 
         Args:
             pmid: PubMed ID to process
@@ -2003,7 +1912,6 @@ class PMCHarvester:
             output_dir=self.output_dir,
             success_log=self.success_log,
             pmc_api=self.pmc_api,
-            converter=self.converter,
             elsevier_api=self.elsevier_api,
             springer_api=self.springer_api,
             wiley_api=self.wiley_api,
@@ -2200,73 +2108,6 @@ class PMCHarvester:
             )  # unified_content contains error message
         return True, str(output_file), unified_content
 
-    def batch_data_scout(self, pmids: List[str]) -> Tuple[int, int]:
-        """
-        Run data scout on a batch of downloaded papers.
-
-        Data scout identifies high-value data zones in the text (cheap text
-        analysis, no model call).
-
-        Args:
-            pmids: List of PubMed IDs to analyze
-
-        Returns:
-            Tuple of (successful_count, failed_count)
-        """
-        if not pmids:
-            print("  No PMIDs for data scout")
-            return 0, 0
-
-        print(f"\n{'=' * 60}")
-        print(f"DATA SCOUT PHASE: {len(pmids)} papers")
-        print("(Identifying high-value data zones)")
-        print(f"{'=' * 60}")
-
-        successful = 0
-        failed = 0
-
-        for idx, pmid in enumerate(pmids, 1):
-            print(f"\n[{idx}/{len(pmids)}] Scouting PMID {pmid}...", end="")
-
-            try:
-                output_file = self.output_dir / f"{pmid}_FULL_CONTEXT.md"
-                if not output_file.exists():
-                    print(" ❌ File not found")
-                    failed += 1
-                    continue
-
-                unified_content = output_file.read_text(encoding="utf-8")
-                if self._run_data_scout(pmid, unified_content):
-                    successful += 1
-                else:
-                    # Data scout may return False if disabled or no gene symbol
-                    successful += 1  # Still count as processed
-            except Exception as e:
-                print(f" ❌ Failed: {e}")
-                failed += 1
-
-        print(f"\n  Data scout complete: {successful} succeeded, {failed} failed")
-        return successful, failed
-
-    def batch_post_process(self, pmids: List[str]) -> Tuple[int, int]:
-        """
-        Run post-processing (the data scout) on a batch of downloaded papers.
-
-        Pedigree figures are not read here; the figure recovery layer reads
-        them (scripts/extract_figure_variants.py --pedigrees).
-
-        Args:
-            pmids: List of PubMed IDs to post-process
-
-        Returns:
-            Tuple of (successful_count, failed_count) for the data scout
-        """
-        if not pmids:
-            print("  No PMIDs to post-process")
-            return 0, 0
-
-        return self.batch_data_scout(pmids)
-
     def _try_elsevier_api(
         self, doi: str, pmid: str
     ) -> Tuple[Optional[str], Optional[str]]:
@@ -2392,22 +2233,17 @@ class PMCHarvester:
         self,
         pmids: List[str],
         delay: float = 2.0,
-        run_scout: bool = False,
         manifest_path: Optional[str] = None,
     ):
         """
         Harvest full-text and supplements for a list of PMIDs.
 
-        By default, only performs downloads. Post-processing (the data scout)
-        can be enabled via run_scout flag or called separately via
-        batch_data_scout().
+        Downloads only; the data scout is a separate step
+        (cli.scout.run_scout).
 
         Args:
             pmids: List of PubMed IDs to process
             delay: Delay in seconds between processing each PMID
-            run_scout: If True, run the data scout after downloads.
-                       Default False - download only. Call batch_post_process() separately
-                       for post-processing.
             manifest_path: Path to write manifest.json. If None, defaults to
                           {output_dir}/manifest.json
 
@@ -2462,7 +2298,6 @@ class PMCHarvester:
             )
         print(f"{'=' * 60}")
 
-        downloaded_pmids = list(already_downloaded)
         download_successful = len(already_downloaded)
         download_failed = 0
 
@@ -2479,7 +2314,6 @@ class PMCHarvester:
 
             if success:
                 download_successful += 1
-                downloaded_pmids.append(pmid)
                 # Track files created for this PMID
                 files_created = []
                 full_context = self.output_dir / f"{pmid}_FULL_CONTEXT.md"
@@ -2542,19 +2376,6 @@ class PMCHarvester:
         print(f"  ❌ Failed: {download_failed}")
         print(f"{'=' * 60}")
 
-        # ============================================
-        # PHASE 2: POST-PROCESS ALL DOWNLOADED PAPERS
-        # (Only runs if run_scout=True)
-        # ============================================
-        post_successful, post_failed = 0, 0
-        if run_scout and downloaded_pmids:
-            post_successful, post_failed = self.batch_post_process(downloaded_pmids)
-        elif downloaded_pmids and not run_scout:
-            print("\n  ℹ️  Skipping post-processing (run_scout=False)")
-            print(
-                "  To analyze downloaded papers, call batch_post_process() separately."
-            )
-
         # Close Tier 3.5 browser pool if it was opened during this run.
         if self.browser_html is not None:
             try:
@@ -2569,7 +2390,6 @@ class PMCHarvester:
         print("Harvest complete!")
         print(f"  ✅ Successful: {download_successful}")
         print(f"  ❌ Failed: {download_failed}")
-        print(f"  📊 Post-processed: {post_successful}/{len(downloaded_pmids)}")
         print(f"  Output directory: {self.output_dir.absolute()}")
         print(f"  Success log: {self.success_log}")
         print(f"  Paywalled log: {self.paywalled_log}")
@@ -2579,16 +2399,3 @@ class PMCHarvester:
                 f" (log: {self.browser_html.log_path})"
             )
         print(f"{'=' * 60}")
-
-    # Backward-compatible methods for tests and legacy code
-    def pmid_to_pmcid(self, pmid: str):
-        """Backward-compatible wrapper for PMC API."""
-        return self.pmc_api.pmid_to_pmcid(pmid)
-
-    def get_doi_from_pmid(self, pmid: str):
-        """Backward-compatible wrapper for PMC API."""
-        return self.pmc_api.get_doi_from_pmid(pmid)
-
-    def _get_supplemental_files_from_doi(self, doi: str, pmid: str):
-        """Backward-compatible wrapper for DOI resolver."""
-        return self.doi_resolver.resolve_and_scrape_supplements(doi, pmid, self.scraper)

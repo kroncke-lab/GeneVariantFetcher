@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from utils.variant_normalizer import create_variant_key, normalize_variant
+from utils.variant_normalizer import create_variant_key
 
 logger = logging.getLogger(__name__)
 

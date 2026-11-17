@@ -89,8 +89,13 @@ always-on, gold-free, no PMID/variant/gene special cases. Wired in
 `harvesting/figure_variant_reader._parse_response_status`. Not behind
 `COUNT_CLASSIFIER_POLICY`.
 
-1. **Family copy.** `affected == carriers >= 2`, `unaffected in {0, None}`, no
-   distinct phenotype column → clear affected and the implied `una=0`.
+1. **Family copy.** `affected == carriers >= 2`, `unaffected in {0, None}`, and
+   an unsourced `affected` → clear affected and the implied `una=0`. A count is
+   sourced, and survives, when a distinct phenotype column, a supported
+   claim-verification verdict, a matching source-verified claim, an audited
+   patient-row or source-bound closed partition, or a cohort count type
+   (`case` / `proband_count` for affected, `control` / `unaffected_control` for
+   unaffected) backs it.
 2. **Figure copy.** Same pattern on `source_layer=figure` for any N, plus a
    figure `affected` with no carrier total. Vision copies pedigree symbols onto
    affected (16/16/0, 7/7/0, 4/4/0).
@@ -101,9 +106,9 @@ always-on, gold-free, no PMID/variant/gene special cases. Wired in
    this enforces it on the emitted integers. Overflow *and* underfill both
    fire unless the extractor populated the `uncertain` slot: without it a short
    partition is indistinguishable from a miscount.
-4. **Unsourced zero affected.** `affected == 0` with no sourced affected column
-   → clear affected. A counted zero is a positive clinical claim ("this family
-   is entirely non-penetrant"), not an abstention. Kills 1, destroys 0.
+4. **Unsourced zero affected.** `affected == 0` that is unsourced in the same
+   sense → clear affected. A counted zero is a positive clinical claim ("this
+   family is entirely non-penetrant"), not an abstention. Kills 1, destroys 0.
 5. **Leave real splits alone.** `affected != carriers` with a closing partition,
    or a positive sourced `unaffected`, is a counted partition.
 6. **Leave one-proband 1/1/0 text/table rows alone.** Often true case reports;

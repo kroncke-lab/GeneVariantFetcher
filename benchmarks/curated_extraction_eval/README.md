@@ -151,7 +151,7 @@ This set sits near ~90% **on purpose**: it blends papers the pipeline nails
 high-recall paper dropping is a real regression; the known-hard papers (e.g.
 KCNH2 29650123, RYR2 19398665/27452199, SCN5A 24144883, KCNQ1 24667783) are
 extraction-gap targets that *should* rise when a protocol change works. The
-4 `negative_cases/` guards (run `pytest benchmarks/curated_extraction_eval/negative_cases`)
+3 `negative_cases/` guards (run `pytest benchmarks/curated_extraction_eval/negative_cases`)
 must stay green — they assert the protocol does NOT mint carriers from
 annotation/predictor/wrong-gene tables.
 
@@ -252,7 +252,7 @@ cases (BRCA2 21356067, BRCA1 33468216) on purpose.
 **Strategy tags** (`table | text | figure | mixed`, from the dominant source
 route) — current mix: **58 table · 24 text · 12 figure · 11 mixed**, across
 **KCNH2 15 · KCNQ1 19 · SCN5A 19 · RYR2 20 · BRCA1 10 · BRCA2 8 · MYBPC3 8 ·
-APOE 6**. Plus 4 `negative_cases/` guards (gold-free FP assertions). See
+APOE 6**. Plus 3 `negative_cases/` guards (gold-free FP assertions). See
 `manifest.md` for the full list with titles and links.
 
 ### Reproduce the selection / regenerate the fixture

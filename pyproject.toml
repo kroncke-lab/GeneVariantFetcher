@@ -38,11 +38,6 @@ browser = [
 stealth = [
     "patchright>=1.40.0",
 ]
-# Optional direct Anthropic SDK for gene_literature.llm_relevance; the main LLM
-# path goes through litellm, so this is only needed for that opt-in relevance check.
-relevance = [
-    "anthropic>=0.25.0",
-]
 # Optional YAML variant-mapping files for cli.compare_variants (JSON mappings
 # work without it).
 mapping = [

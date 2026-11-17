@@ -172,7 +172,13 @@ def _walk_batches(tmp_path, monkeypatch, batches, *, earlier=None, stamp=None):
     monkeypatch.setattr("pipeline.full_coverage._distinct_variants", lambda db: 10)
     monkeypatch.setattr("pipeline.full_coverage.subprocess.run", fake_run)
     return run_walk_to_taper(
-        "GENE", run_dir, step=1, start_offset=0, min_new_variants=99, patience=5
+        "GENE",
+        run_dir,
+        model="test/model",
+        step=1,
+        start_offset=0,
+        min_new_variants=99,
+        patience=5,
     )
 
 

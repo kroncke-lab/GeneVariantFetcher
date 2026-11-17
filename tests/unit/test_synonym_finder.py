@@ -5,7 +5,11 @@ because a bare ``[Gene Name]`` esearch ranks the more-studied colliding gene
 first. Resolution now tries ``[Preferred Symbol]`` first.
 """
 
-from gene_literature.synonym_finder import SynonymFinder
+from gene_literature.synonym_finder import (
+    GeneSynonym,
+    SynonymFinder,
+    automatic_synonym_selection,
+)
 
 
 class _FakeResp:
@@ -60,3 +64,41 @@ def test_search_gene_falls_back_to_gene_name():
 def test_search_gene_returns_none_when_no_hit():
     sf = _finder_with({"Preferred Symbol": [], "Gene Name": []})
     assert sf._search_gene("NOTAGENE123") is None
+
+
+def test_automatic_selection_filters_by_source_and_drops_the_gene_itself():
+    synonyms = [
+        GeneSynonym(term="KCNH2", source="official_symbol"),
+        GeneSynonym(term="HERG", source="alias"),
+        GeneSynonym(term="ether-a-go-go-related protein 1", source="other_designation"),
+    ]
+
+    assert automatic_synonym_selection("KCNH2", synonyms) == ["HERG"]
+    assert automatic_synonym_selection(
+        "KCNH2", synonyms, include_other_designations=True
+    ) == ["HERG", "ether-a-go-go-related protein 1"]
+    assert automatic_synonym_selection("KCNH2", synonyms, include_aliases=False) == []
+
+
+def test_discover_synonyms_merges_selected_ncbi_aliases(monkeypatch):
+    """The discovery step adds NCBI aliases but not verbose designations."""
+    import gene_literature.synonym_finder as synonym_finder
+    from pipeline.steps import discover_synonyms
+
+    class _StubFinder:
+        def __init__(self, **kwargs):
+            pass
+
+        def find_gene_synonyms(self, gene, include_other_designations=True):
+            return [
+                GeneSynonym(term="ZZALIAS1", source="alias"),
+                GeneSynonym(term="a verbose designation", source="other_designation"),
+            ]
+
+    monkeypatch.setattr(synonym_finder, "SynonymFinder", _StubFinder)
+
+    result = discover_synonyms("KCNH2", email="nobody@example.org")
+
+    assert result.success is True, result.error
+    assert "ZZALIAS1" in result.data["synonyms"]
+    assert "a verbose designation" not in result.data["synonyms"]

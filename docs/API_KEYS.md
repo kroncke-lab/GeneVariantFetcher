@@ -28,8 +28,10 @@ acquire, with the reason, in `<run>/source_qc/not_acquired.csv`.
 ## Required: One LLM Provider Key
 
 **Purpose:** Powers LLM-based variant extraction (the core of GVF).
-GVF accepts Anthropic, OpenAI, or Azure AI credentials through LiteLLM. Every
-stage's default model follows one selected provider:
+GVF accepts Anthropic, OpenAI, or Azure AI credentials through LiteLLM. One
+provider is selected as below. With a single configured key every stage's
+default model follows it; with several keys a stage can keep an earlier
+default, as the paragraph after the list explains:
 
 - `MODEL_PROVIDER` set (`anthropic`, `openai` or `azure`): that provider, as
   given, even if its key is missing — `gvf-run` then stops at Step 1 and names
@@ -151,9 +153,12 @@ This is just your email address, not an API key. NCBI uses it to contact you if 
 gvf extract KCNH2 --email you@example.org --output ./results
 ```
 
-`gvf gvf-run --email` sets `NCBI_EMAIL` for the whole run. `ENTREZ_EMAIL` and
-`ENTREZ_API_KEY` are accepted as aliases and read only when the `NCBI_*` name
-is unset.
+`gvf gvf-run --email` sets `NCBI_EMAIL` for the whole run. Set the `NCBI_*`
+names: discovery, PMC harvesting and the recovery layers read only those.
+`ENTREZ_EMAIL` is a fallback, read when `NCBI_EMAIL` is unset, only in paywall
+recovery (`scripts/fetch_paywalled.py`, the paywall session, the Scholar PDF
+fallback) and `scripts/fetch_reference_sequences.py`; `ENTREZ_API_KEY` is read
+only by the Scholar PDF fallback.
 
 ---
 

@@ -25,7 +25,7 @@ from cli.scout import run_scout
 
 # Configure logging using centralized utility
 from pipeline.checkpoint import CheckpointManager, JobCheckpoint, PipelineStep
-from utils.bootstrap import has_llm_provider_key, initialize_runtime
+from utils.bootstrap import initialize_runtime
 from utils.logging_utils import get_logger, setup_logging
 from utils.run_manifest import RunManifestManager
 
@@ -438,8 +438,19 @@ def automated_variant_extraction_workflow(
         combined_file = output_path / f"{gene_symbol}_pmids.txt"
         combined_file.write_text("\n".join(pmids) + "\n", encoding="utf-8")
     else:
+        use_pubmed = settings.use_pubmed and not settings.pubmind_only
+        enabled_sources = [
+            name
+            for name, enabled in (
+                ("PubMind", settings.use_pubmind),
+                ("PubMed", use_pubmed),
+                ("Europe PMC", settings.use_europepmc),
+            )
+            if enabled
+        ]
         logger.info(
-            "\n📚 STEP 1: Discovering relevant papers from PubMind, PubMed, and Europe PMC..."
+            "\n📚 STEP 1: Discovering relevant papers from %s...",
+            ", ".join(enabled_sources) or "no enabled source",
         )
 
         pmid_result = fetch_pmids(
@@ -449,7 +460,7 @@ def automated_variant_extraction_workflow(
             max_results=max_pmids,
             synonyms=all_synonyms if all_synonyms else None,
             use_pubmind=settings.use_pubmind,
-            use_pubmed=settings.use_pubmed and not settings.pubmind_only,
+            use_pubmed=use_pubmed,
             use_europepmc=settings.use_europepmc,
             api_key=os.getenv("NCBI_API_KEY"),
             disease=disease,
@@ -1459,13 +1470,17 @@ Examples:
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
 
-    # Require at least one LLM provider key. The pipeline routes via
-    # TIER*_MODEL strings and Settings resolves the current provider.
-    if not has_llm_provider_key():
-        logger.error("⚠️  ERROR: No LLM provider API key found in environment!")
-        logger.error(
-            "Set OPENAI_API_KEY, AZURE_AI_API_KEY, or ANTHROPIC_API_KEY in your .env file."
-        )
+    # The provider and each stage's model resolve as they do for gvf extract
+    # and the gvf-run doctor: every stage this workflow runs must have its
+    # provider's credentials.
+    from cli.gvf_run import extract_model_problems
+
+    problems = extract_model_problems(
+        explicit_pmids=False, choose_provider="set MODEL_PROVIDER to"
+    )
+    for problem in problems:
+        logger.error("⚠️  ERROR: %s", problem)
+    if problems:
         sys.exit(1)
 
     # Get tier threshold from settings if not provided via CLI

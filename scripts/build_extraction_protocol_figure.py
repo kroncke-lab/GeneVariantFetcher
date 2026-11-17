@@ -2,8 +2,9 @@
 """Build a text-editable SVG and matching high-resolution PNG; no model calls.
 
 Run from the repo: .venv/bin/python scripts/build_extraction_protocol_figure.py
-Only the Python standard library and Pillow are required. Copy lives in the
-adjacent content.json so model snapshots and wording can be revised separately.
+Only the Python standard library and Pillow are required. Copy lives in
+docs/figures/extraction_protocol/content.json (``--content``) so model snapshots
+and wording can be revised separately.
 """
 
 from __future__ import annotations

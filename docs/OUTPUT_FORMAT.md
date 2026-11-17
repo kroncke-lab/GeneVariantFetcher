@@ -3,7 +3,8 @@
 Operational overview of the files and formats GVF produces. SQL excerpts below
 are intentionally abridged for readability; `create_database_schema()` in
 `harvesting/migrate_to_sqlite.py` is the executable authority for current
-columns, indexes, and migrations.
+columns, indexes, and migrations. Post-extraction `gvf-run` steps add the
+origin columns and the count log tables described below.
 
 ## Directory Structure
 
@@ -21,6 +22,7 @@ After running GVF, your output directory contains:
 ├── {GENE}_workflow.log                 # Execution log
 ├── run_manifest.json                   # Execution metadata
 ├── RUN_STATUS.json                     # gvf-run outcome, exit code, failures
+├── RUN_REPORT.md                       # gvf-run human-readable summary (written last)
 │
 ├── abstract_json/                      # Per-paper metadata & abstracts
 │   └── {PMID}.json
@@ -38,6 +40,9 @@ After running GVF, your output directory contains:
 │   ├── successful_downloads.csv        # Download success tracking
 │   └── paywalled_missing.csv           # Papers we couldn't access
 │
+├── source_qc/                          # gvf-run source QC outputs
+│   └── not_acquired.csv                # Papers that ended abstract-only, with the reason
+│
 └── extractions/                        # Per-paper extraction JSONs
     └── {GENE}_PMID_{PMID}.json
 ```
@@ -50,6 +55,14 @@ no produced database records `failed` / exit 4. Failures before allocation have
 no run-local status. Do not select a successful older sibling by modification
 time to represent a failed attempt. Lower-level workflow commands return a
 nonzero exit on explicit failure but do not own this turnkey status file.
+
+`RUN_STATUS.json` carries `gene`, `status`, `severity`, `exit_code`,
+`active_db` (relative to the run directory when the database is inside it),
+`duration_seconds`, `stage_failures`, `stage_warnings` and `gold_access`, plus
+`source_integrity`, `count_recovery`, `llm_trace` and `summary` when the run
+produced them. `RUN_REPORT.md` is the human-readable summary of the same run.
+`source_qc/not_acquired.csv` is written when at least one paper ended
+abstract-only.
 
 Workflow extraction totals count actual variant-object rows, before any
 cross-paper aggregation. The model's `total_variants_found` metadata is
@@ -76,6 +89,8 @@ papers (pmid PK)
   │
   ├──→ extraction_metadata
   └──→ tables_processed
+
+count_repair_log, count_recovery_log   (append-only count logs; no foreign keys)
 ```
 
 ### Core Tables
@@ -148,10 +163,22 @@ CREATE TABLE penetrance_data (
     trust_tier TEXT DEFAULT 'trusted',  -- 'trusted' | 'quarantine' (trust gate)
     trust_reasons TEXT,                 -- JSON list of gold-free reason codes
     trust_rule_version TEXT,            -- rule-set version that tiered this row
+    field_trust TEXT,                   -- JSON: tier per count field (total_carriers, affected, unaffected, uncertain)
+    trust_sources TEXT,                 -- JSON list: structural, paper_final_check, legacy
+    origin_label TEXT,                  -- 'germline' | 'somatic' | 'ambiguous' | 'unknown' (Step 3.65)
+    origin_evidence TEXT,               -- JSON: rule version, matched phrases, shared records left unread
     FOREIGN KEY (variant_id) REFERENCES variants(variant_id),
     FOREIGN KEY (pmid) REFERENCES papers(pmid)
 );
 ```
+
+`field_trust` is the per-field projection: a quarantined field is masked from
+the trusted view while its raw count column stays unchanged. `origin_label` and
+`origin_evidence` are not part of `create_database_schema()`; the
+somatic-versus-germline check (`pipeline/somatic_germline_qc.py`, `gvf-run`
+Step 3.65) adds them, so a database that never ran that step has neither
+column. Only `somatic` changes anything downstream: the trust gate masks that
+row's counts.
 
 #### `age_dependent_penetrance`
 Age-stratified penetrance data.
@@ -247,6 +274,53 @@ CREATE TABLE phenotypes (
     FOREIGN KEY (variant_id) REFERENCES variants(variant_id),
     FOREIGN KEY (pmid) REFERENCES papers(pmid)
 );
+```
+
+### Count Log Tables
+
+Two append-only tables record counts written into `penetrance_data` after
+extraction. Neither is part of `create_database_schema()`: each is created by
+the step that writes it, so a database that never ran the step has no such
+table.
+
+#### `count_repair_log`
+One row per count field filled by `pipeline/count_repair.py` (`gvf-run`
+Step 3.45), which adopts counts the figure and pedigree readers already read.
+
+```sql
+CREATE TABLE count_repair_log (
+    penetrance_id INTEGER,
+    variant_id INTEGER,
+    pmid TEXT,
+    field TEXT,               -- count field that was filled, e.g. carriers
+    previous_value INTEGER,   -- value before the fill
+    new_value INTEGER,
+    rule TEXT,                -- repair rule, e.g. adopt_figure_counts
+    repaired_at TEXT          -- UTC ISO-8601 timestamp
+);
+```
+
+#### `count_recovery_log`
+One row per count written by `pipeline/count_recovery.py` (`gvf-run`
+Step 3.55, off unless `COUNT_RECOVERY_ENABLED` is set).
+
+```sql
+CREATE TABLE count_recovery_log (
+    variant_id INTEGER,
+    pmid TEXT,
+    field TEXT,               -- recovered count field
+    column_name TEXT,         -- penetrance_data column written
+    value INTEGER,
+    quote TEXT,               -- source quote supporting the value
+    model TEXT,
+    reasoning_effort TEXT,
+    version TEXT,             -- count-recovery protocol version
+    recovered_at TEXT,
+    count_role TEXT,          -- role the code derived from the evidence
+    evidence_locator TEXT,    -- JSON locator of the supporting evidence
+    model_declared_role TEXT  -- role the model declared, kept for audit
+);
+CREATE INDEX idx_count_recovery_log_pmid ON count_recovery_log(pmid, variant_id);
 ```
 
 ### Example Queries
@@ -592,6 +666,19 @@ The last eight columns are written empty by the harvester.
 ```csv
 PMID,Reason,URL,Classification,Abstract_Carriers,Affected_Count,Unaffected_Count,Variants_Mentioned,Extraction_Confidence,More_In_Fulltext_Probability,Priority_Score,Notes
 34567890,Supplemental file download failed: mmc1.xlsx,https://example.org/mmc1.xlsx,SUPPLEMENT_ONLY,,,,,,,,
+```
+
+### not_acquired.csv
+
+Written by `gvf-run` under `source_qc/` when at least one paper ended
+abstract-only. `reason` is the last one the harvester logged for the PMID
+(`full text not retrieved` when it logged none); `institutional_access` is the
+run's institutional-access mode (`open_access`, `institutional`, `degraded`,
+`unverified` or `not_checked`).
+
+```csv
+pmid,reason,institutional_access
+34567890,full text not retrieved,open_access
 ```
 
 ### filtered_out.csv

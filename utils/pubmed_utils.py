@@ -311,12 +311,22 @@ def query_europepmc(gene_symbol: str, max_results: int = 100) -> Set[str]:
     Europe PMC is an alternative to PubMed with broader coverage of
     European biomedical literature.
 
+    One request is sent and only its first page is read: at most
+    ``min(max_results, 1000)`` records (1,000 is Europe PMC's page-size
+    limit). There is no paging, so hits past that page are not returned and
+    are not reported anywhere. Records without a PMID are dropped.
+
     Args:
         gene_symbol: Gene symbol to search for
-        max_results: Maximum number of results to return (default: 100)
+        max_results: Number of records to request; values above 1,000 are
+            clamped to 1,000 (default: 100)
 
     Returns:
         Set of PMID strings
+
+    Raises:
+        The request error (network failure, HTTP error status, undecodable
+        body) once the ``api_retry`` attempts are used up.
 
     Example:
         >>> pmids = query_europepmc("BRCA1", max_results=50)

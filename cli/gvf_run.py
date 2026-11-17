@@ -81,10 +81,7 @@ from typing import Optional
 
 from pydantic import ValidationError
 
-from utils.bootstrap import (
-    initialize_runtime,
-    llm_provider_key_status,
-)
+from utils.bootstrap import initialize_runtime
 from utils.env_utils import get_env_bool, local_data_discovery_disabled
 from utils.local_storage import (
     EXTERNAL_PATHS,
@@ -335,12 +332,14 @@ def institutional_auth_status() -> dict:
     subscription walls when the run carries *some* institutional credential:
     either an EZproxy prefix/host env var, or logged-in publisher/SSO cookies in
     the local Chrome profile. This presence check is advisory and never blocks on
-    its own; the live probe in ``cli/institutional_preflight.py`` is what stops a
-    full-recovery run without working EZproxy access (unless
-    ``--allow-degraded-institutional`` is passed). When both are absent and the
-    run proceeds, the source-recovery pass degrades to abstract-only for
-    paywalled papers — which is the dominant remaining recall gap. Surface it here
-    so it is a visible, fixable precondition rather than a silent ceiling.
+    its own. When an EZproxy is configured, the live probe in
+    ``cli/institutional_preflight.py`` stops a full-recovery run whose proxy
+    session is dead (unless ``--allow-degraded-institutional`` is passed); with
+    no proxy configured the run is not probed and proceeds in open-access mode.
+    When both credentials are absent, the source-recovery pass degrades to
+    abstract-only for paywalled papers — which is the dominant remaining recall
+    gap. Surface it here so it is a visible, fixable precondition rather than a
+    silent ceiling.
 
     Cheap and prompt-free: it inspects env configuration and whether the cookie
     backend is importable. It does NOT read the Chrome cookie store (that can pop
@@ -895,13 +894,16 @@ def extract_model_problems(
     triage_mode: Optional[str] = None,
     triage_model: Optional[str] = None,
     triage_max_llm: Optional[int] = None,
+    choose_provider: str = "pass --model-provider",
 ) -> list[str]:
-    """What would stop ``gvf extract`` at its first model call.
+    """What would stop the extraction workflow at its first model call.
 
     The provider and every stage's model resolve as for the gvf-run doctor,
-    limited to the stages ``gvf extract`` runs: Tier 2 filtering (not with
-    explicit PMIDs), LLM triage of the priority pass, and extraction. Source
-    recovery, the recovery layers and the later steps belong to gvf-run.
+    limited to the stages ``gvf extract`` and ``python -m
+    cli.automated_workflow`` run: Tier 2 filtering (not with explicit PMIDs),
+    LLM triage of the priority pass, and extraction. Source recovery, the
+    recovery layers and the later steps belong to gvf-run. ``choose_provider``
+    words the hint for picking another configured provider.
     """
     invocation = StageInvocation(
         skip=frozenset({"layers", "count-recovery", "paper-final-check"}),
@@ -913,8 +915,45 @@ def extract_model_problems(
         triage_max_llm=triage_max_llm,
     )
     return evaluate_model_plan(
-        model_plan(), invocation, choose_provider="pass --model-provider"
+        model_plan(), invocation, choose_provider=choose_provider
     )["problems"]
+
+
+def discover_model_problems() -> list[str]:
+    """What would stop ``gvf discover`` at its first model call.
+
+    Discovery stops after the relevance filter, so Tier 2 filtering is the
+    only stage that calls a model. The provider and that stage's model resolve
+    as for the gvf-run doctor; a configuration that does not load is a problem
+    here too.
+    """
+    plan = model_plan()
+    filter_only = {
+        **plan,
+        "rows": [row for row in plan["rows"] if "filter" in row["steps"]],
+    }
+    return evaluate_model_plan(filter_only, StageInvocation())["problems"]
+
+
+def _provider_key_presence(plan: dict) -> dict[str, bool]:
+    """Each provider's API key variable and whether it holds a real value.
+
+    ``Settings.missing_provider_credentials`` judges it, so a placeholder is
+    not a key. A configuration that did not load has no Settings to ask; the
+    process environment is then read under the same placeholder rule.
+    """
+    from config.settings import PROVIDER_CREDENTIAL_ENV, Settings
+
+    missing = plan.get("missing_by_provider")
+    presence: dict[str, bool] = {}
+    for provider, env_vars in PROVIDER_CREDENTIAL_ENV.items():
+        key = env_vars[0]
+        if missing is not None:
+            presence[key] = key not in missing.get(provider, ())
+        else:
+            value = os.environ.get(key, "").strip()
+            presence[key] = bool(value) and not Settings._is_placeholder(value)
+    return presence
 
 
 def _credential_gaps(plan: dict, models: list[str]) -> list[str]:
@@ -972,13 +1011,14 @@ def doctor() -> dict:
         status["required"][k] = present
         if not present:
             status["ok"] = False
-    status["llm_providers"] = llm_provider_key_status()
     # The provider and every stage's model must be callable with the configured
     # credentials; a key for some other provider does not count. Which stages
     # run depends on the invocation, so _doctor_findings judges the stages; a
     # configuration that does not load fails here already.
     plan = model_plan()
     status["model_plan"] = plan
+    # The run report lists which provider keys are set; it is not a gate.
+    status["llm_providers"] = _provider_key_presence(plan)
     if plan["config_problems"]:
         status["ok"] = False
     status["variantfeatures"] = _variantfeatures_status()
@@ -994,8 +1034,9 @@ def doctor() -> dict:
         status["unlocks"]["GVF_EZPROXY_PREFIX"] = _ezproxy.is_configured()
     except Exception:  # noqa: BLE001 - doctor must never crash on an import
         pass
-    # Browser-recovery tier: a hard dependency for source recovery, but easy to
-    # leave un-provisioned (package installed, Chromium binary not). Surface it.
+    # Browser-recovery tier: source recovery fetches publisher HTML through it,
+    # and it is easy to leave un-provisioned (package installed, Chromium binary
+    # not). Reported in the run report; a missing browser does not fail the doctor.
     status["browser_recovery"] = browser_recovery_status()
     _apply_local_storage_checks(status)
     # Institutional auth readiness: whether authenticated paywalled recovery can

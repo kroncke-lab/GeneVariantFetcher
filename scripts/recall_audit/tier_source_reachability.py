@@ -139,7 +139,6 @@ def is_substitution(variant: str) -> bool:
 PENALIZED = frozenset(
     {"present_in_body", "notation_inconclusive", "absent_but_figures_present"}
 )
-EXCLUDED = frozenset({"body_absent", "variant_absent_from_body"})
 
 
 def _squash(text: str) -> str:

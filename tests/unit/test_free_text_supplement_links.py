@@ -57,7 +57,6 @@ def test_advertised_supplements_are_links_not_downloads(tmp_path):
         output_dir=tmp_path,
         success_log=success_log,
         pmc_api=_PMC(),
-        converter=object(),
         elsevier_api=_Provider(elsevier=True),
         springer_api=_Provider(),
         wiley_api=_Provider(),

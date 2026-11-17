@@ -239,6 +239,44 @@ def test_doctor_passes_a_sole_openai_key(monkeypatch, offline_doctor):
     assert status["required"]["NCBI_EMAIL"] is True
 
 
+def test_the_provider_key_display_does_not_count_a_placeholder(
+    monkeypatch, offline_doctor
+):
+    _env(
+        monkeypatch,
+        MODEL_PROVIDER="anthropic",
+        ANTHROPIC_API_KEY="a-key",
+        OPENAI_API_KEY="sk-your-openai-key",
+        AZURE_AI_API_KEY="z-key",
+    )
+
+    status = gvf_run.doctor()
+
+    # Azure's key is shown as set without its endpoint; the stages judge that.
+    assert status["llm_providers"] == {
+        "ANTHROPIC_API_KEY": True,
+        "OPENAI_API_KEY": False,
+        "AZURE_AI_API_KEY": True,
+    }
+
+
+def test_the_provider_key_display_survives_a_configuration_that_does_not_load(
+    monkeypatch, offline_doctor
+):
+    _env(monkeypatch, ANTHROPIC_API_KEY="a-key", OPENAI_API_KEY="changeme")
+    monkeypatch.setenv("NCBI_EMAIL", "your_email@example.com")
+
+    status = gvf_run.doctor()
+
+    assert status["ok"] is False
+    assert status["model_plan"]["error"]
+    assert status["llm_providers"] == {
+        "ANTHROPIC_API_KEY": True,
+        "OPENAI_API_KEY": False,
+        "AZURE_AI_API_KEY": False,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Stages judged for the invocation, not the settings alone
 # ---------------------------------------------------------------------------

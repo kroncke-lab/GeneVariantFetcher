@@ -3,9 +3,12 @@
 Scripts used to enrich a GVF extraction DB with source-independent recovery
 signals and score each layer against a gold standard.
 
-## Recovery layers (run in this order — each is additive, none destructive)
+## Recovery layers (run in this order)
 
-After the main extraction pipeline produces a base SQLite DB, layer in:
+Each layer only adds variants and evidence, with one exception: ClinVar,
+PubTator and the figure reader first delete the evidence rows of papers already
+marked out of scope (`utils/paper_scope.purge_excluded_paper_evidence`). After
+the main extraction pipeline produces a base SQLite DB, layer in:
 
 1. **`ingest_clinvar.py`** — Query ClinVar via E-Utils for variants citing
    PMIDs already present in the extraction DB. Use `--pmid-source gold` only

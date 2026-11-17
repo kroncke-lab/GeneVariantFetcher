@@ -624,6 +624,18 @@ def test_existing_version_one_cache_is_archived_before_current_replacement(tmp_p
         conn.close()
 
 
+def _active_tier_counts(cache_db):
+    """Active record count per tier, read the way ``manage summary`` reads it."""
+    conn = manage._connect(cache_db)
+    try:
+        return {
+            name: ingest._count_tier_records_conn(conn, name)
+            for (name,) in conn.execute("SELECT name FROM review_gold_tiers")
+        }
+    finally:
+        conn.close()
+
+
 def test_exclusions_are_reversible_and_custom_tiers_are_audited(tmp_path):
     rows = list(csv.DictReader(_write_export(tmp_path).open()))
     for row in rows:
@@ -648,7 +660,7 @@ def test_exclusions_are_reversible_and_custom_tiers_are_audited(tmp_path):
         actor="lead-account",
         reason="exclude pilot gene from headline gold",
     )
-    assert ingest.current_gold_tier_counts(cache_db) == {
+    assert _active_tier_counts(cache_db) == {
         "all": 5,
         "cardiac": 5,
         "noncardiac": 0,
@@ -670,7 +682,7 @@ def test_exclusions_are_reversible_and_custom_tiers_are_audited(tmp_path):
         all_genes=False,
         actor="lead-account",
     )
-    counts = ingest.current_gold_tier_counts(cache_db)
+    counts = _active_tier_counts(cache_db)
     assert counts == {"all": 6, "cardiac": 5, "noncardiac": 1, "potassium": 5}
     conn = sqlite3.connect(cache_db)
     try:
@@ -857,7 +869,7 @@ def test_live_sync_never_retries_client_errors():
     assert sleeps == []
 
 
-def test_read_live_sync_state_handles_paths_with_spaces(tmp_path):
+def test_read_only_cache_connection_handles_paths_with_spaces(tmp_path):
     path = tmp_path / "directory with spaces" / "review_gold.sqlite3"
     path.parent.mkdir()
     conn = sqlite3.connect(path)
@@ -871,4 +883,11 @@ def test_read_live_sync_state_handles_paths_with_spaces(tmp_path):
     finally:
         conn.close()
 
-    assert ingest.read_live_sync_state(path)["dataset_revision"] == "abc123"
+    conn = manage._connect(path)
+    try:
+        state = conn.execute(
+            "SELECT * FROM review_gold_sync_state WHERE singleton = 1"
+        ).fetchone()
+    finally:
+        conn.close()
+    assert state["dataset_revision"] == "abc123"

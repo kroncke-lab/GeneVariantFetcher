@@ -10,12 +10,6 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
-LLM_PROVIDER_KEY_ENV_VARS = (
-    "OPENAI_API_KEY",
-    "AZURE_AI_API_KEY",
-    "ANTHROPIC_API_KEY",
-)
-
 # The repo-root .env that initialize_runtime() loads. None loads no project
 # .env (the offline test suite sets this so no developer .env reaches a test).
 PROJECT_ENV_FILE: Optional[Path] = Path(__file__).resolve().parent.parent / ".env"
@@ -115,15 +109,3 @@ def _apply_network_hardening() -> None:
                 _logger.info(
                     "GVF_SOCKET_TIMEOUT enabled: default socket timeout %.0fs", timeout
                 )
-
-
-def llm_provider_key_status() -> dict[str, bool]:
-    """Return which supported LLM provider keys are present in the process env."""
-
-    return {key: bool(os.getenv(key, "").strip()) for key in LLM_PROVIDER_KEY_ENV_VARS}
-
-
-def has_llm_provider_key() -> bool:
-    """True when any supported LLM provider credential is available."""
-
-    return any(llm_provider_key_status().values())

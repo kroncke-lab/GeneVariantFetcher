@@ -1,4 +1,4 @@
-"""The one canonical DOI cleaning path, with extraction helpers built on it.
+"""The one canonical DOI cleaning path.
 
 Four modules carried their own copy of this logic (`harvesting/orchestrator`,
 `harvesting/supplement_processing_service`, and two under
@@ -7,8 +7,7 @@ Four modules carried their own copy of this logic (`harvesting/orchestrator`,
     10\\.\\d{4,9}/[^\\s"'<>]+
 
 All four now delegate cleaning to `clean_doi`. Extraction is not consolidated:
-those modules still search with their own copy of the pattern, and
-`extract_doi` / `doi_from_text` here have no caller outside the tests.
+those modules still search with their own copy of the pattern.
 
 That pattern has no word boundary, which is fine for a DOI sitting in a URL or
 a metadata field and wrong for one harvested from *rendered page text*. A real
@@ -35,10 +34,10 @@ silently unresolvable identifier.
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import unquote
 
-__all__ = ["DOI_RE", "clean_doi", "extract_doi", "doi_from_text"]
+__all__ = ["DOI_RE", "clean_doi"]
 
 #: A DOI token. Deliberately unchanged from the historical pattern so this is a
 #: drop-in for every call site; the boundary repair happens in `clean_doi`.
@@ -71,28 +70,3 @@ def clean_doi(value: Any) -> str:
         if suffix:
             doi = repaired
     return doi.strip().strip(_TRAILING_PUNCTUATION)
-
-
-def extract_doi(value: Any) -> str:
-    """Return the first DOI in ``value``, cleaned. Empty string when absent."""
-    if value is None:
-        return ""
-    match = DOI_RE.search(unquote(str(value)))
-    return clean_doi(match.group(0)) if match else ""
-
-
-def doi_from_text(text: Optional[str]) -> str:
-    """Pull the article's own DOI out of free text.
-
-    Prefers a ``doi:``-labelled match — the NLM citation line names the article
-    itself — before falling back to the first DOI anywhere, so a DOI belonging
-    to a cited reference is not mistaken for the paper's.
-    """
-    if not text:
-        return ""
-    labelled = re.search(
-        r"doi:\s*(10\.\d{4,9}/[^\s\"'<>]+)", str(text), flags=re.IGNORECASE
-    )
-    if labelled:
-        return clean_doi(labelled.group(1))
-    return extract_doi(text)

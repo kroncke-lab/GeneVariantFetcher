@@ -10,7 +10,7 @@ import json
 import sqlite3
 
 from harvesting.migrate_to_sqlite import (
-    OBSERVATION_PROVENANCE_KEYS,
+    OBSERVATION_PROVENANCE_COLUMNS,
     create_database_schema,
     dedup_existing_rows,
     insert_variant_data,
@@ -53,7 +53,7 @@ def test_observation_provenance_columns_exist_on_child_tables(tmp_path):
 
     for table in ("individual_records", "phenotypes"):
         columns = _table_columns(conn, table)
-        for column in OBSERVATION_PROVENANCE_KEYS:
+        for column, _declaration in OBSERVATION_PROVENANCE_COLUMNS:
             assert column in columns
     conn.close()
 

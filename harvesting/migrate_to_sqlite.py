@@ -150,10 +150,6 @@ OBSERVATION_PROVENANCE_COLUMNS: Tuple[Tuple[str, str], ...] = (
     ("locator_extra", "TEXT"),
 )
 
-OBSERVATION_PROVENANCE_KEYS: Tuple[str, ...] = tuple(
-    col for col, _decl in OBSERVATION_PROVENANCE_COLUMNS
-)
-
 # --- Typed count roles on penetrance_data ------------------------------------
 # The LLM already declares what each number counts (per_variant_carrier,
 # family_count, proband_count, cohort_total, ...) in ``count_provenance``, and a

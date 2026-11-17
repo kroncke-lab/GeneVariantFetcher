@@ -14,11 +14,12 @@ import pytest
 
 from harvesting.migrate_to_sqlite import create_database_schema
 from pipeline.count_repair import (
+    READER_LANE,
     adopt_figure_counts,
     apply_count_repair,
     figure_context_is_patient_level,
     figure_counts,
-    repair_counts,
+    figure_fills,
 )
 from pipeline.trust_gate import FIGURE_REPAIR_SOURCE, apply_trust_gate
 
@@ -127,35 +128,32 @@ def test_no_arithmetic_derivation_of_unaffected():
 
     assert not hasattr(mod, "derive_unaffected")
     assert "derive_unaffected" not in mod.RULES
-    changes = repair_counts(
+    fills = figure_fills(
         {"carriers": 10, "affected": 4, "unaffected": None}, None, "llm_table"
     )
-    assert changes == {}
+    assert fills == ({}, None)
 
 
-def test_rule_selection_happens_before_evaluation():
+def test_figure_fills_name_the_lane_that_read_each_count():
     notes = json.dumps(
         {"carriers": 12, "affected": 0, "unaffected": 12, "context": "pedigree"}
     )
     counts = {"carriers": None, "affected": None, "unaffected": None}
 
-    adopted = repair_counts(
-        counts,
-        notes,
-        "figure",
-        rules={"adopt_figure_counts"},
+    assert figure_fills(counts, notes, "figure") == (
+        {
+            "carriers": (12, READER_LANE),
+            "affected": (0, READER_LANE),
+            "unaffected": (12, READER_LANE),
+        },
+        None,
     )
-    assert adopted == {
-        "carriers": (12, "adopt_figure_counts"),
-        "affected": (0, "adopt_figure_counts"),
-        "unaffected": (12, "adopt_figure_counts"),
-    }
-    assert repair_counts(counts, notes, "figure", rules=set()) == {}
 
 
-def test_repair_reports_no_change_when_nothing_applies():
-    assert (
-        repair_counts({"carriers": 5, "affected": 2, "unaffected": 3}, None, "x") == {}
+def test_figure_fills_report_no_change_when_nothing_applies():
+    assert figure_fills({"carriers": 5, "affected": 2, "unaffected": 3}, None, "x") == (
+        {},
+        None,
     )
 
 
@@ -364,6 +362,25 @@ def test_rules_can_be_selected(tmp_path):
     summary = apply_count_repair(db, rules={"adopt_figure_counts"})
     assert summary["rows_changed"] == 0
     assert _counts(db) == [(124, 0, 124)]
+
+
+def test_an_empty_rule_selection_adopts_nothing(tmp_path):
+    db = _db(
+        tmp_path,
+        [
+            {
+                "carriers": None,
+                "layer": "figure",
+                "notes": json.dumps(
+                    {"carriers": 13, "affected": 5, "context": "pedigree"}
+                ),
+            }
+        ],
+    )
+    summary = apply_count_repair(db, rules=set())
+    assert summary["rows_examined"] == 0
+    assert summary["rows_changed"] == 0
+    assert _counts(db) == [(None, None, None)]
 
 
 def test_missing_penetrance_table_is_not_fatal(tmp_path):

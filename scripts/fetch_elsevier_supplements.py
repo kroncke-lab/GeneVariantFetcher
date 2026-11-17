@@ -303,14 +303,6 @@ def main() -> int:
         help="Optional refresh_run_db source-override CSV for sources changed by folding.",
     )
     ap.add_argument("--pmids", default="", help="Comma-separated PMIDs (default: all).")
-    ap.add_argument(
-        "--include-with-supplements",
-        action="store_true",
-        help=(
-            "Compatibility flag; partial sets are now always rechecked and complete "
-            "sets are skipped per file."
-        ),
-    )
     ap.add_argument("--limit", type=int, default=0, help="Max papers to process.")
     args = ap.parse_args()
 

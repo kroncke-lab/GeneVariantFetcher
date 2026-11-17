@@ -6,8 +6,8 @@ import pytest
 from harvesting.supplement_fold import (
     FOLD_BEGIN,
     FOLD_END,
+    _build_supplement_markdown_result,
     _strip_folded_block,
-    build_supplement_markdown,
     fold_supplements_into_full_context,
 )
 from scripts.fold_supplements import discover_corpus_papers, discover_pmids, main
@@ -37,7 +37,7 @@ def test_build_supplement_markdown_converts_csv_and_txt(tmp_path):
     _write_supp(supp, "tableS1.csv", "variant,carriers\nc.1A>G,3\n")
     _write_supp(supp, "notes.txt", "extra cohort detail\n")
 
-    md, converted = build_supplement_markdown(supp, converter=_DUMMY)
+    md, converted, *_ = _build_supplement_markdown_result(supp, converter=_DUMMY)
 
     assert converted == 2
     assert "c.1A>G,3" in md
@@ -56,7 +56,7 @@ def test_build_supplement_markdown_folds_nested_zip_extracted_files(tmp_path):
     _write_supp(supp, ".DS_Store.csv", "garbage\n")
     _write_supp(supp / ".cache", "visible_name.csv", "garbage\n")
 
-    md, converted = build_supplement_markdown(supp, converter=_DUMMY)
+    md, converted, *_ = _build_supplement_markdown_result(supp, converter=_DUMMY)
 
     assert converted == 2  # top + nested, NOT the cruft
     assert "c.1A>G,3" in md and "c.9G>T,5" in md
@@ -65,10 +65,14 @@ def test_build_supplement_markdown_folds_nested_zip_extracted_files(tmp_path):
 
 
 def test_build_supplement_markdown_empty_or_missing(tmp_path):
-    assert build_supplement_markdown(tmp_path / "nope", converter=_DUMMY) == ("", 0)
+    nothing = ("", 0, 0, set(), set())
+    assert (
+        _build_supplement_markdown_result(tmp_path / "nope", converter=_DUMMY)
+        == nothing
+    )
     empty = tmp_path / "999_supplements"
     empty.mkdir()
-    assert build_supplement_markdown(empty, converter=_DUMMY) == ("", 0)
+    assert _build_supplement_markdown_result(empty, converter=_DUMMY) == nothing
 
 
 def test_converter_error_placeholder_is_not_counted_as_source(tmp_path):
@@ -81,7 +85,7 @@ def test_converter_error_placeholder_is_not_counted_as_source(tmp_path):
     supp.mkdir()
     (supp / "supplement.pdf").write_bytes(b"<html>sign-in page</html>")
 
-    markdown, converted = build_supplement_markdown(
+    markdown, converted, *_ = _build_supplement_markdown_result(
         supp, converter=InvalidPdfConverter()
     )
 

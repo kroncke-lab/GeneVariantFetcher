@@ -93,12 +93,6 @@ class UnifiedSupplementFetcher:
         )
         return all_supplements
 
-    def fetch_tier1(
-        self, pmid: str, doi: str = "", pmcid: Optional[str] = None
-    ) -> List[SupplementFile]:
-        """Fetch from PMC only (free tier)."""
-        return self.pmc_fetcher.fetch(pmid, doi, pmcid=pmcid)
-
     def to_legacy_format(
         self, supplements: List[SupplementFile]
     ) -> List[Dict[str, str]]:

@@ -1695,8 +1695,8 @@ def corpus_root() -> Path:
     override = os.environ.get("GVF_CORPUS_DIR")
     if override:
         return Path(override)
-    # utils/ and pipeline/ are siblings of the repo root in a checkout; in an
-    # installed layout there is no repo root, so fall back to the CWD's corpus.
+    # ``corpus`` sits beside the ``pipeline`` package: under the repo root in
+    # a checkout, under the install directory otherwise.
     return Path(__file__).resolve().parents[1] / "corpus"
 
 

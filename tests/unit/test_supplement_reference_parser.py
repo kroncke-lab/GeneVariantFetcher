@@ -2,7 +2,6 @@
 
 from harvesting.supplement_reference_parser import (
     check_supplement_gap,
-    extract_supplement_urls_from_text,
     parse_supplement_references,
 )
 
@@ -23,12 +22,6 @@ def test_parse_supplement_references_migrated_karger_fixture():
     assert set(parsed["table_refs"]) == {"Table S1", "Table S2"}
     assert parsed["figure_refs"] == ["Figure S1"]
     assert parsed["mentioned_variants"] == 54
-
-
-def test_extract_supplement_urls_migrated_karger_fixture():
-    assert extract_supplement_urls_from_text(KARGER_TEXT) == [
-        "https://www.karger.com/doi/10.1159/000440608"
-    ]
 
 
 def test_check_supplement_gap_migrated_karger_fixture():

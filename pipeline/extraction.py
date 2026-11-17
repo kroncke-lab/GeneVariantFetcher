@@ -60,7 +60,6 @@ from utils.models import ExtractionResult, Paper
 from utils.paper_scope import NONHUMAN_ORTHOLOG_REASON
 from utils.env_utils import get_env_int
 from utils.protein_notation import (
-    PROTEIN_NOTATION_RE as STRICT_PROTEIN_NOTATION_RE,
     is_supported_protein_notation,
     normalize_partial_protein_insertion,
 )
@@ -3124,7 +3123,6 @@ class ExpertExtractor(BaseLLMCaller):
         r"^-$",  # Dash placeholder
         r"^\?$",  # Question mark placeholder
     ]
-    PROTEIN_NOTATION_RE = STRICT_PROTEIN_NOTATION_RE
     # cDNA: point, simple indel, range indel, delins, and legacy IVS splice
     # (scanner stores IVS into cdna_notation; table parser already emits delins).
     CDNA_NOTATION_RE = re.compile(
@@ -5035,7 +5033,6 @@ class ExpertExtractor(BaseLLMCaller):
             protein_tokens: list[str] = []
             cursor = protein_match.end()
             for match in re.finditer(r"\S+", cell[protein_match.end() :]):
-                token_start = protein_match.end() + match.start()
                 token_end = protein_match.end() + match.end()
                 token = match.group(0).strip(",;")
                 if self._linearized_variant_token_stops_protein(token):
@@ -7035,7 +7032,7 @@ class ExpertExtractor(BaseLLMCaller):
         return base_data
 
     def _attempt_continuation(
-        self, paper: Paper, model: str, base_data: dict, full_text: str
+        self, paper: Paper, base_data: dict, full_text: str
     ) -> dict:
         """Attempt to extract remaining variants after truncation."""
         variants = base_data.get("variants", [])
@@ -7150,14 +7147,14 @@ class ExpertExtractor(BaseLLMCaller):
 
     def _populate_penetrance_from_patient_count(self, extracted_data: dict) -> dict:
         """
-        Populate penetrance_data fields from patients.count when appropriate.
+        Fill penetrance_data.total_carriers_observed from patients.count.
 
-        For disease-associated mutation tables (like "LQT2-associated mutations"),
-        the patient count represents affected carriers. This function maps:
-        - patients.count -> penetrance_data.total_carriers_observed
-        - patients.count -> penetrance_data.affected_count (for pathogenic variants)
-
-        Only populates when penetrance_data fields are null/missing but patients.count exists.
+        Applies only when total_carriers_observed and affected_count are both
+        missing and patients.count is a positive number. Only the carrier total
+        is set: a disease-associated context does not establish that every
+        reported patient was phenotyped, so affected and unaffected are left
+        as they are. For a disease-associated variant the inference is recorded
+        in additional_notes.
         """
         for variant in extracted_data.get("variants", []):
             patients = variant.get("patients", {})
@@ -8464,7 +8461,7 @@ Return strict JSON with this schema:
 
     @property
     def last_table_router_decision(self) -> Optional[Dict[str, Any]]:
-        """Router decision recorded by the most recent extraction attempt."""
+        """Test hook: router decision recorded by the most recent attempt."""
         return self._last_table_router_decision
 
     def _apply_table_router_metadata(
@@ -9265,7 +9262,7 @@ Return strict JSON with this schema:
 
             if was_truncated and len(variants) < expected_count:
                 extracted_data = self._attempt_continuation(
-                    paper, model, extracted_data, full_text
+                    paper, extracted_data, full_text
                 )
                 # Normalize again after continuation
                 extracted_data = self._normalize_stop_codon_notation(extracted_data)

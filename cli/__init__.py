@@ -544,11 +544,14 @@ def gvf_run_command(
         typer.Option(
             "--allow-degraded-institutional/--require-institutional",
             help=(
-                "Override the institutional-access preflight. By default a "
+                "Override the institutional-access preflight. With an EZproxy "
+                "configured (GVF_EZPROXY_PREFIX / GVF_EZPROXY_HOST), a "
                 "full-dataset run (source recovery on, no --pmid-file) HALTS if a "
-                "live paywall-access check fails, so it can't silently harvest "
-                "abstract-only. Pass --allow-degraded-institutional to proceed "
-                "anyway (the run is then flagged degraded). Fast/calibration runs "
+                "live paywall-access check through that proxy fails, so it can't "
+                "silently harvest abstract-only. Pass "
+                "--allow-degraded-institutional to proceed anyway (the run is "
+                "then flagged degraded). With no proxy configured the run is "
+                "open-access and is not checked; fast/calibration runs "
                 "(--no-source-recovery / --pmid-file) skip the check entirely."
             ),
         ),

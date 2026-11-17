@@ -12,14 +12,6 @@ class _DummyPMCAPI:
         return self._is_free, self._free_url
 
 
-class _DummyConverter:
-    def __init__(self, markdown=""):
-        self._markdown = markdown
-
-    def pdf_to_markdown(self, path):
-        return self._markdown
-
-
 class _DummyProvider:
     def __init__(self, available=False):
         self.is_available = available
@@ -54,7 +46,6 @@ def test_initialize_free_text_access_marks_paywalled_when_unavailable(tmp_path):
         output_dir=tmp_path,
         success_log=tmp_path / "success.csv",
         pmc_api=_DummyPMCAPI(is_free=False),
-        converter=_DummyConverter(),
         elsevier_api=_DummyProvider(),
         springer_api=_DummyProvider(),
         wiley_api=_DummyProvider(),
@@ -86,7 +77,6 @@ def test_free_flag_returns_publisher_url_without_pdf_conversion(tmp_path):
         pmc_api=_DummyPMCAPI(
             is_free=True, free_url="https://publisher.example.org/article"
         ),
-        converter=_DummyConverter(markdown=("a" * 600)),
         elsevier_api=_DummyProvider(),
         springer_api=_DummyProvider(),
         wiley_api=_DummyProvider(),

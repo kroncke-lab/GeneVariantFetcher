@@ -112,7 +112,8 @@ Foundry resource. Set `AZURE_DEPLOYMENT_GPT54`, `AZURE_DEPLOYMENT_KIMI`,
 `AZURE_DEPLOYMENT_GROK`, `AZURE_DEPLOYMENT_GPT56_SOL` or the stage variables
 (`TIER2_MODEL`, `TIER3_MODELS`, `TIER3_ADJUDICATOR_MODELS`,
 `TABLE_ROUTER_MODEL`, `VISION_MODEL`) to deployments on your resource, and check
-them with `.venv/bin/python scripts/smoke_azure_models.py` (live calls). The
+the stage models, vision included, with
+`.venv/bin/python scripts/smoke_azure_models.py` (live calls). The
 figure reader uses your GPT-5.4 deployment; with `MODEL_PROVIDER=azure` set it
 keeps the project's `gpt-5.3-codex-1` instead, so set `VISION_MODEL` as well.
 Step 1 lists any stage still pointed at a default deployment that no
@@ -203,8 +204,10 @@ validation target:
 gvf gvf-run KCNH2 --email you@example.org --output ./results --disease "Long QT Syndrome"
 ```
 
-The lower-level `gvf extract` command exists for debugging individual stages;
-prefer `gvf gvf-run` for normal work.
+The lower-level `gvf extract` command runs discovery, filtering, download,
+extraction and the SQLite migration as one workflow, without the doctor checks,
+source recovery, recovery layers, trust gate and scoring that `gvf gvf-run`
+adds; prefer `gvf gvf-run` for normal work.
 
 ### What This Does
 

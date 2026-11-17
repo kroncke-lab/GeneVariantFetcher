@@ -1,13 +1,16 @@
 """Table-routing extraction.
 
-Two-phase replacement for the "load whole paper into the LLM" extraction path:
+Replacement for the "load whole paper into the LLM" extraction path, in three
+steps:
 
   1. Enumerate every markdown table in the paper, capture its caption + header +
      a small data-row preview.
-  2. Send only that compact inventory to the provider-aware table-router
-     model (``Settings.get_table_router_model``). The router
-     returns which tables hold variant data and a column→field mapping for
-     each one (e.g. "col 2 = cdna, col 3 = protein, col 4 = patient_count").
+  2. Map each table's columns to fields. A table whose own headers and data
+     identify its columns is mapped in code. Only the remaining tables go, as a
+     compact inventory, to the provider-aware table-router model
+     (``Settings.get_table_router_model``), which returns which of them hold
+     variant data and a column→field mapping for each one (e.g. "col 2 = cdna,
+     col 3 = protein, col 4 = patient_count").
   3. Run a deterministic parser over the routed tables — no LLM cell reads.
 
 For papers with no usable variant tables (case reports, narrative-only studies)
@@ -18,8 +21,11 @@ Design notes:
   - The router prompt is intentionally small (~1-2k tokens in, <500 tokens out)
     so 8-way concurrency at Azure barely registers against TPM ceilings.
   - Column mapping comes back as integer indices into the header row's
-    pipe-split cells, so the parser doesn't have to do any header-string
-    fuzzy-matching at extract time.
+    pipe-split cells. The parser still reads header text for the decisions it
+    owns: it drops a mapped count column whose header names an ID, a
+    denominator or an allele frequency, chooses the carrier-phenotype columns
+    by the shared row-phenotype rule (``pipeline.phenotype_cells``), and keeps
+    alternative count columns as separate source views.
   - The parser preserves the existing variant schema produced by
     `ExpertExtractor._parse_markdown_table_variants`, so downstream
     aggregation / SQLite migration code is unchanged.
@@ -30,7 +36,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-from functools import lru_cache
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -130,7 +135,6 @@ class RouterResult:
     """Outcome of the routing phase."""
 
     routed_tables: List[RoutedTable] = field(default_factory=list)
-    raw_response: Optional[str] = None
     error: Optional[str] = None
     used_fallback: bool = False
     # Every table id `enumerate_markdown_tables` produced for this paper, routed
@@ -151,6 +155,9 @@ ROUTER_OUTCOME_DISABLED = "disabled"
 # Feature flag on, but a precondition (gene symbol, source text) was missing.
 ROUTER_OUTCOME_SKIPPED = "skipped"
 
+# Test hook: the closed set of outcome codes written to ``table_router_outcome``.
+# Runtime code uses the individual constants; a unit test reads this tuple to
+# pin the wire values.
 ROUTER_OUTCOMES = (
     ROUTER_OUTCOME_APPROVED,
     ROUTER_OUTCOME_APPROVED_BELOW_THRESHOLD,
@@ -2869,17 +2876,11 @@ def _route_tables_impl(
         else:
             llm_candidates.append(table)
 
-    if deterministic and not llm_candidates:
+    if not llm_candidates:
+        # Every table mapped from its own headers; no model call is needed.
         return RouterResult(
             routed_tables=deterministic,
             used_fallback=False,
-            enumerated_table_ids=enumerated_ids,
-        )
-
-    if not llm_candidates:
-        return RouterResult(
-            routed_tables=deterministic,
-            used_fallback=not deterministic,
             enumerated_table_ids=enumerated_ids,
         )
 
@@ -2978,7 +2979,6 @@ def _route_tables_impl(
     routed = [r for r in routed if r.table is not None]
     return RouterResult(
         routed_tables=deterministic + routed,
-        raw_response=raw,
         enumerated_table_ids=enumerated_ids,
     )
 

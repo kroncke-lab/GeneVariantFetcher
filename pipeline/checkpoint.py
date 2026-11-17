@@ -28,7 +28,6 @@ class PipelineStep(str, Enum):
     FETCHING_ABSTRACTS = "fetching_abstracts"
     FILTERING_PAPERS = "filtering_papers"
     DOWNLOADING_FULLTEXT = "downloading_fulltext"
-    SCOUTING_DATA = "scouting_data"  # New step for running Data Scout
     EXTRACTING_VARIANTS = "extracting_variants"
     AGGREGATING_DATA = "aggregating_data"
     MIGRATING_DATABASE = "migrating_database"
@@ -38,7 +37,7 @@ class PipelineStep(str, Enum):
 
 @dataclass
 class JobCheckpoint:
-    """Persistent job state that survives restarts."""
+    """Job state written to disk after each pipeline step, for inspection."""
 
     # Job identification
     job_id: str
@@ -54,32 +53,6 @@ class JobCheckpoint:
     auto_synonyms: bool = False
     synonyms: List[str] = field(default_factory=list)
 
-    # Specific PMIDs for testing (skip discovery if provided)
-    specific_pmids: List[str] = field(default_factory=list)
-
-    # Advanced settings
-    enable_tier1: bool = True
-    enable_tier2: bool = True
-    use_pubmind: bool = True
-    use_pubmed: bool = True
-    use_europepmc: bool = False
-    tier2_confidence_threshold: float = 0.5
-    scout_enabled: bool = True
-    scout_min_relevance: float = 0.3
-
-    # Folder job mode (skip discovery/download, start from extraction)
-    is_folder_job: bool = False
-    folder_path: Optional[str] = None
-    run_scout_on_folder: bool = False
-    skip_already_extracted: bool = True
-
-    # Resume job mode (resume interrupted pipeline from a specific stage)
-    is_resume_job: bool = False
-    resume_stage: Optional[str] = None  # 'downloading' or 'extraction'
-    pmids_to_download: List[str] = field(
-        default_factory=list
-    )  # PMIDs to download when resuming
-
     # State tracking
     current_step: PipelineStep = PipelineStep.PENDING
     step_progress: Dict[str, Any] = field(default_factory=dict)
@@ -87,7 +60,6 @@ class JobCheckpoint:
     # Timestamps
     created_at: str = ""
     updated_at: str = ""
-    started_at: Optional[str] = None
     completed_at: Optional[str] = None
 
     # Results from completed steps
@@ -99,9 +71,6 @@ class JobCheckpoint:
     # Error tracking
     error_message: Optional[str] = None
     error_step: Optional[str] = None
-
-    # Log buffer for UI
-    log_lines: List[str] = field(default_factory=list)
 
     def __post_init__(self):
         if not self.created_at:

@@ -43,10 +43,10 @@ Use these for full-text, supplement, figure, and corpus maintenance.
 | `ezproxy_relogin.py` | Bootstrap or refresh the persistent EZproxy session used by authenticated recovery. |
 | `acquisition_ev/predict_yield.py` | Abstract-only acquisition expected-value scorer; source QC and the manual-acquisition ranker import it. See `acquisition_ev/README.md`. |
 
-## Recovery Layers
+## Recovery Layers And Post-Extraction Repairs
 
-These mutate or enrich an existing SQLite DB. Back up the DB first unless the
-calling workflow already does it.
+The first table's scripts mutate or enrich an existing SQLite DB. Back up the
+DB first unless the calling workflow already does it.
 
 | Script | Purpose |
 | --- | --- |
@@ -55,12 +55,18 @@ calling workflow already does it.
 | `recall_recovery/ingest_pubtator.py` | Ingest PubTator-observed variants. |
 | `recall_recovery/merge_v12_db.py` | KCNH2-only merge of the older hand-curated DB; opt-in through `run_all_layers.py --with-v12`. |
 | `enrich_from_variantfeatures.py` | Match run-DB variants to the variantFeatures warehouse (canonical names, in silico scores, false-positive flags); `gvf-run` Step 3.6 runs it, then `quarantine_fp.py`, through `pipeline/vf_enrichment.py`. |
-| `apply_count_classifier.py` | Apply count-role classifier output. |
-| `apply_count_outlier_guard.py` | Flag implausible carrier counts in existing extraction JSONs, or clear them to null. |
-| `apply_somatic_germline_qc.py` | Flag somatic/germline ambiguity. |
 | `backfill_paper_metadata.py` | Backfill paper metadata columns. |
 | `backfill_source_layers.py` | Backfill source-layer provenance. |
 | `quarantine_fp.py` | Quarantine known false-positive rows. |
+
+These work on a run's extraction JSONs (`<run>/extractions`), not on the DB:
+a change they write reaches SQLite only when the JSONs are imported again.
+
+| Script | Purpose |
+| --- | --- |
+| `apply_count_classifier.py` | Flag or clear counts whose declared `count_provenance` type is not a per-variant carrier count. |
+| `apply_count_outlier_guard.py` | Flag implausible carrier counts in existing extraction JSONs, or clear them to null. |
+| `apply_somatic_germline_qc.py` | Report-only screening estimate of somatic contamination (term presence); `--write` annotates the JSONs. The pipeline's somatic check is `gvf-run` Step 3.65 (`pipeline/somatic_germline_qc.py`), not this script. |
 
 ## Review And Curation
 
@@ -120,7 +126,7 @@ new recall work unless a runbook points here.
 | `check_wiley_api.py` | Manual Wiley TDM credential/connectivity probe; requires network. |
 | `discover_recall.py` | Historical recall-discovery helper. |
 | `targeted_land.py` | Historical acceptance-gated DB promotion helper. |
-| `smoke_azure_models.py` | Opt-in live connectivity/JSON smoke test for configured Azure LLM deployments. |
+| `smoke_azure_models.py` | Opt-in live connectivity/JSON smoke test for configured Azure LLM deployments, with an image call to the vision model. |
 | `table_cohort_smoke.py` | Gold-free transfer smoke for the table-cohort projection over archived extraction JSON; retained to reproduce dated evidence. |
 | `build_extraction_protocol_figure.py`, `build_compact_extraction_protocol_figure.py`, `build_reference_extraction_protocol_figure.py`, `build_styled_extraction_protocol_figure.py` | Builders for the dated extraction-protocol schematic in `docs/figures/extraction_protocol/`. |
 

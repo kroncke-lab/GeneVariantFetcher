@@ -21,10 +21,11 @@ so the standard discovery path sees them, with three safety properties:
   the downstream ``refresh_run_db`` explosion gate guards against a garbage
   blow-up reaching the DB.
 
-``.zip`` supplements are intentionally skipped: ``_convert_supplement`` extracts
-them onto disk inside the supplements dir, which a second fold pass would then
-re-discover and double-count, breaking idempotency. Zips are handled at harvest
-time.
+A ``.zip`` is never converted again here: harvest time expands it onto disk
+inside the supplements dir, and the recursive walk folds those members, so
+re-converting the archive would double-count them. The one exception is an
+archive nobody expanded (no ``<stem>/`` directory beside it):
+``_expand_pending_archives`` opens it first so its members are folded too.
 """
 
 from __future__ import annotations
@@ -346,12 +347,13 @@ def _build_supplement_markdown_result(
     """Convert every convertible file in ``supplements_dir`` to combined markdown.
 
     Returns ``(markdown, files_converted, conversion_failures,
-    omitted_labels)`` where ``omitted_labels`` are file labels that are safe to
-    drop from an existing fold block: conversion placeholders plus, when an
-    ``identity`` context is supplied, PDFs quarantined by
+    omitted_labels, placeholder_labels)`` where ``omitted_labels`` are file
+    labels that are safe to drop from an existing fold block: conversion
+    placeholders plus, when an ``identity`` context is supplied, PDFs
+    quarantined by
     :func:`~harvesting.supplement_processing_service.pdf_supplement_verdict`
-    (kept on disk, never folded). ``converter``
-    defaults to a fresh
+    (kept on disk, never folded), and ``placeholder_labels`` is the subset that
+    converted to a placeholder. ``converter`` defaults to a fresh
     :class:`~harvesting.format_converters.FormatConverter` (only constructed when
     a file needs it; plain ``.csv``/``.txt`` are read directly).
     """
@@ -485,21 +487,6 @@ def _build_supplement_markdown_result(
         omitted_labels,
         placeholder_labels,
     )
-
-
-def build_supplement_markdown(
-    supplements_dir: Path,
-    *,
-    converter: Any = None,
-    logger_obj: Any = None,
-) -> tuple[str, int]:
-    """Convert available supplement text, preserving the public two-value API."""
-    markdown, converted, *_rest = _build_supplement_markdown_result(
-        supplements_dir,
-        converter=converter,
-        logger_obj=logger_obj,
-    )
-    return markdown, converted
 
 
 def fold_supplements_into_full_context(

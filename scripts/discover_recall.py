@@ -102,10 +102,10 @@ def parse_filter_progress(
 
 
 def find_default_filter_progress(gene: str) -> Optional[Path]:
-    """Best-effort: locate the most recent filter_progress.jsonl for a gene.
+    """Best-effort: locate the most complete filter_progress.jsonl for a gene.
 
-    Search order: recall_metrics/pmid_filter_recall_* (current test outputs),
-    validation_runs/turnkey_e2e_*/, validation_runs/*/, results/.
+    Every match under recall_metrics/, validation_runs/ and results/ is a
+    candidate. The file with the most records wins; the newest breaks a tie.
     """
     candidates: List[Path] = []
     for root in (

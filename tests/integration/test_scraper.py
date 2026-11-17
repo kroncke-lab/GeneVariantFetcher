@@ -22,8 +22,8 @@ def test_nature_doi_resolution_and_scraping(harvester):
     to the DOI scraping mechanism, which should then succeed.
     """
     pmid = "34931732"
-    doi = harvester.get_doi_from_pmid(pmid)
-    pmcid = harvester.pmid_to_pmcid(pmid)
+    doi = harvester.pmc_api.get_doi_from_pmid(pmid)
+    pmcid = harvester.pmc_api.pmid_to_pmcid(pmid)
 
     assert doi is not None, "Test setup failed: Could not retrieve DOI for Nature PMID"
     assert pmcid is not None, (
@@ -58,8 +58,8 @@ def test_gim_doi_resolution_and_scraping(harvester):
     This article is also expected to fall back to the DOI scraper.
     """
     pmid = "35443093"
-    doi = harvester.get_doi_from_pmid(pmid)
-    pmcid = harvester.pmid_to_pmcid(pmid)
+    doi = harvester.pmc_api.get_doi_from_pmid(pmid)
+    pmcid = harvester.pmc_api.pmid_to_pmcid(pmid)
 
     assert doi is not None, "Test setup failed: Could not retrieve DOI for GIM PMID"
     assert pmcid is not None, "Test setup failed: Could not retrieve PMCID for GIM PMID"
