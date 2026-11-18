@@ -919,6 +919,42 @@ def _is_external_report_count_header(header: str) -> bool:
     return any(token in header for token in _EXTERNAL_REPORT_COUNT_TOKENS)
 
 
+# A singular subject label identifies a row. Unlike "case count" it is
+# not evidence that the column holds a count of people carrying the variant.
+_SUBJECT_LABELS = {"case", "patient", "subject", "individual", "proband", "participant"}
+_FAMILY_LABELS = {"family", "kindred", "pedigree"}
+_COUNT_PROXY_HEADERS = (
+    _SUBJECT_LABELS
+    | _FAMILY_LABELS
+    | {
+        "n",
+        "samples",
+        "samplecount",
+        "numberofsamples",
+        "noofsamples",
+        "samplesize",
+        "cohortsize",
+        "cohortn",
+        "ntested",
+        "numberscreened",
+        "numbertested",
+        "totaltested",
+        "totalscreened",
+        "allelenumber",
+        "numberofalleles",
+        "studynumber",
+        "studyid",
+    }
+)
+
+
+def _has_subject_identifier(headers: List[str]) -> bool:
+    return any(
+        h in _SUBJECT_LABELS or h in _FAMILY_LABELS or _is_row_identifier_header(h)
+        for h in headers
+    )
+
+
 def _is_non_variant_count_header(
     header: str,
     normalized_headers: List[str],
@@ -969,6 +1005,9 @@ def _is_non_variant_count_header(
     )
     return (
         row_identifier
+        or header in _COUNT_PROXY_HEADERS
+        # "Age at CPVT diagnosis" names a disease but measures time, not cases.
+        or header.startswith(("ageat", "ageof", "meanage", "medianage", "ageinyears"))
         # "normalization_factor" is an assay measurement; substring matching
         # "normal" must never create an unaffected-person count (nor should a
         # normalized continuous measurement be truncated to an integer).
@@ -1008,6 +1047,21 @@ def _looks_like_row_level_clinical_list(
         kw in caption for kw in _CLINICAL_CONTEXT_KEYWORDS
     )
 
+    # The identifier is not itself a count. Use a person-per-clinical-row
+    # inference only when the table independently supports that reading.
+    if any(h in _COUNT_PROXY_HEADERS or _is_row_identifier_header(h) for h in headers):
+        # A bare Case key plus age/manifestations does not identify which
+        # phenotype (or tested population) the case number refers to.
+        person_id = any(
+            (h in _SUBJECT_LABELS and h != "case")
+            or (
+                _is_row_identifier_header(h)
+                and not h.startswith(("family", "kindred", "pedigree", "sample"))
+            )
+            for h in headers
+        )
+        if not (person_id and clinical_cue):
+            return False
     if has_assay_or_gwas_cue and not subject_cue:
         return False
     # An annotation/summary table keyed by variant-annotation columns
@@ -1189,7 +1243,9 @@ def _infer_column_mapping_from_headers(
 
     has_notation = any(k in mapping for k in ("cdna", "protein"))
     has_count = any(k in mapping for k in ("patient_count", "affected", "unaffected"))
-    if not (has_notation and has_count):
+    if not (
+        has_notation and (has_count or _has_subject_identifier(normalized_headers))
+    ):
         return None
     if has_assay_or_gwas_cue and not any(
         any(
@@ -3282,6 +3338,8 @@ def _router_fact_rows(
                 }
             )
 
+    source_cells = _split_pipe_row(row_text)
+
     def add_count(
         fact_type: str, value: Optional[int], idx: Optional[int], count_type: str
     ) -> None:
@@ -3299,8 +3357,8 @@ def _router_fact_rows(
                 ),
                 "count_type": count_type,
                 **(
-                    {"source_column_index": idx + 1}
-                    if idx is not None and idx >= 0
+                    {"source_column_index": idx + 1, "source_cell": source_cells[idx]}
+                    if idx is not None and 0 <= idx < len(source_cells)
                     else {}
                 ),
             }
@@ -3495,11 +3553,21 @@ def parse_routed_table(
             table, sanitized_mapping, has_assay_or_gwas_cue
         ):
             count_idx = _INFER_ROW_PATIENT_COUNT
-        else:
+        elif not _has_subject_identifier(normalized_headers):
             return []
 
     variants: List[Dict[str, Any]] = []
-    by_key: Dict[tuple[str, str], Dict[str, Any]] = {}
+    by_key: Dict[tuple[str, ...], Dict[str, Any]] = {}
+    # Repeated, explicitly labelled subgroup rows need not contain disjoint
+    # people. Keep their source claims; never add them to a printed total.
+    group_cols = [
+        i
+        for i, h in enumerate(normalized_headers)
+        if h in {"group", "subgroup", "cohort", "stratum", "strata"}
+        and i
+        not in {gene_idx, cdna_idx, protein_idx, count_idx, aff_idx, unaff_idx, unc_idx}
+    ]
+    grouped: dict[tuple[str, ...], list[tuple[bool, dict]]] = {}
     target_gene_lower = gene_symbol.strip().lower() if gene_symbol else ""
     max_coding_position = max_cdna_position(gene_symbol) if gene_symbol else None
     caption_scope = _caption_gene_scope(table.caption)
@@ -3835,7 +3903,36 @@ def parse_routed_table(
                         for idx in indices
                     ],
                 }
-            by_key[dedup_key] = variant
-            variants.append(variant)
+            if group_cols:
+                labels = [(cell(i) or "").strip() for i in group_cols]
+                for fact in fact_rows:
+                    if fact["fact_type"] != "variant_identity":
+                        fact["source_group"] = " | ".join(labels)
+                is_total = all(
+                    x.casefold() in {"all", "total", "overall", "all participants"}
+                    for x in labels
+                )
+                grouped.setdefault(dedup_key, []).append((is_total, variant))
+            else:
+                by_key[dedup_key] = variant
+                variants.append(variant)
+
+    for observations in grouped.values():
+        totals = [v for is_total, v in observations if is_total]
+        chosen = totals[0] if len(totals) == 1 else observations[0][1]
+        if len(observations) > 1:
+            chosen["fact_provenance"] = [
+                f for _, v in observations for f in v["fact_provenance"]
+            ]
+            if len(totals) != 1:
+                chosen["patients"]["count"] = None
+                for field in (
+                    "total_carriers_observed",
+                    "affected_count",
+                    "unaffected_count",
+                    "uncertain_count",
+                ):
+                    chosen["penetrance_data"][field] = None
+        variants.append(chosen)
 
     return variants
