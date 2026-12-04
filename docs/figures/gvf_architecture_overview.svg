@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">GeneVariantFetcher Architecture Overview</title>
+  <desc id="arch-desc">Five-stage literature-to-database workflow: Discover literature, Acquire and normalize full text, Extract variants and counts via the default gvf-run harness or the evaluated whole-paper reader, Verify with the gold-free trust gate, and Store in an auditable SQLite database.</desc>
+  <defs>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#17324D" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2B4A68"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C97A2B"/>
+    </marker>
+    <clipPath id="clip-card-0"><rect x="48" y="100" width="252" height="380" rx="16"/></clipPath>
+    <clipPath id="clip-card-1"><rect x="336" y="100" width="272" height="380" rx="16"/></clipPath>
+    <clipPath id="clip-card-2"><rect x="644" y="100" width="344" height="380" rx="16"/></clipPath>
+    <clipPath id="clip-card-3"><rect x="1024" y="100" width="272" height="380" rx="16"/></clipPath>
+    <clipPath id="clip-card-4"><rect x="1332" y="100" width="220" height="380" rx="16"/></clipPath>
+  </defs>
+  <rect width="1600" height="680" fill="#FFFFFF"/>
+  <text x="48" y="46" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="27" font-weight="750" fill="#17324D">GeneVariantFetcher: Auditable Literature-to-Database Pipeline</text>
+  <text x="48" y="73" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#5A6877">Autonomous paper discovery, full-text corpus caching, provenance-backed extraction, and gold-free trust gating</text>
+  <line x1="305" y1="278" x2="330" y2="278" stroke="#2B4A68" stroke-width="2.4" marker-end="url(#arrow-navy)"/>
+  <line x1="613" y1="278" x2="638" y2="278" stroke="#2B4A68" stroke-width="2.4" marker-end="url(#arrow-navy)"/>
+  <line x1="993" y1="278" x2="1018" y2="278" stroke="#2B4A68" stroke-width="2.4" marker-end="url(#arrow-navy)"/>
+  <line x1="1301" y1="278" x2="1326" y2="278" stroke="#2B4A68" stroke-width="2.4" marker-end="url(#arrow-navy)"/>
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="100" width="252" height="380" rx="16" fill="#FFFFFF" stroke="#D5DEE6" stroke-width="1.4"/>
+    <rect x="48" y="100" width="252" height="10" fill="#2B4A68" clip-path="url(#clip-card-0)"/>
+  </g>
+  <text x="70" y="138" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-weight="750" letter-spacing="1.2" fill="#2B4A68">01 · DISCOVER</text>
+  <g filter="url(#card-shadow)">
+    <rect x="336" y="100" width="272" height="380" rx="16" fill="#FFFFFF" stroke="#D5DEE6" stroke-width="1.4"/>
+    <rect x="336" y="100" width="272" height="10" fill="#2A9D8F" clip-path="url(#clip-card-1)"/>
+  </g>
+  <text x="358" y="138" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-weight="750" letter-spacing="1.2" fill="#2A9D8F">02 · ACQUIRE</text>
+  <g filter="url(#card-shadow)">
+    <rect x="644" y="100" width="344" height="380" rx="16" fill="#F4F9FD" stroke="#2E6F9E" stroke-width="2.2"/>
+    <rect x="644" y="100" width="344" height="10" fill="#2E6F9E" clip-path="url(#clip-card-2)"/>
+  </g>
+  <text x="666" y="138" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-weight="750" letter-spacing="1.2" fill="#2E6F9E">03 · EXTRACT</text>
+  <g filter="url(#card-shadow)">
+    <rect x="1024" y="100" width="272" height="380" rx="16" fill="#FFFFFF" stroke="#D5DEE6" stroke-width="1.4"/>
+    <rect x="1024" y="100" width="272" height="10" fill="#21867A" clip-path="url(#clip-card-3)"/>
+  </g>
+  <text x="1046" y="138" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-weight="750" letter-spacing="1.2" fill="#21867A">04 · VERIFY &amp; GATE</text>
+  <g filter="url(#card-shadow)">
+    <rect x="1332" y="100" width="220" height="380" rx="16" fill="#FFFFFF" stroke="#D5DEE6" stroke-width="1.4"/>
+    <rect x="1332" y="100" width="220" height="10" fill="#17324D" clip-path="url(#clip-card-4)"/>
+  </g>
+  <text x="1354" y="138" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12" font-weight="750" letter-spacing="1.2" fill="#17324D">05 · STORE &amp; AUDIT</text>
+  <g transform="translate(70, 158)" fill="none" stroke="#17324D" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="18" cy="18" r="14"/>
+    <line x1="28" y1="28" x2="39" y2="39"/>
+    <line x1="12" y1="15" x2="24" y2="15" stroke-width="2"/>
+    <line x1="12" y1="21" x2="20" y2="21" stroke-width="2"/>
+  </g>
+  <text x="70" y="232" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="19" font-weight="750" fill="#17324D">Find Literature</text>
+  <text x="70" y="262" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#5A6877">Gene + optional disease term</text>
+  <text x="70" y="290" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• PubMed &amp; PubMind</text>
+  <text x="70" y="314" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Europe PMC (optional)</text>
+  <text x="70" y="338" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Synonym expansion</text>
+  <text x="70" y="362" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• PMID deduplication</text>
+  <rect x="68" y="400" width="212" height="56" rx="10" fill="#F7FAFC" stroke="#D5DEE6" stroke-width="1"/>
+  <text x="82" y="424" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2B4A68">ENTRY POINT</text>
+  <text x="82" y="444" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#17324D">gvf gvf-run &lt;GENE&gt;</text>
+  <g transform="translate(358, 158)" fill="none" stroke="#21867A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="28" height="36" rx="4"/>
+    <line x1="11" y1="13" x2="25" y2="13" stroke-width="2"/>
+    <line x1="11" y1="20" x2="25" y2="20" stroke-width="2"/>
+    <line x1="11" y1="27" x2="20" y2="27" stroke-width="2"/>
+  </g>
+  <text x="358" y="232" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="19" font-weight="750" fill="#17324D">Full Text &amp; Cache</text>
+  <text x="358" y="262" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#5A6877">Harvest &amp; normalize packets</text>
+  <text x="358" y="290" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• PMC, Unpaywall, APIs</text>
+  <text x="358" y="314" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Linked supplements</text>
+  <text x="358" y="338" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• PDF/XML/Office → Markdown</text>
+  <text x="358" y="362" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Reusable local corpus/</text>
+  <rect x="356" y="400" width="232" height="56" rx="10" fill="#E6F5F3" stroke="#B9E1DB" stroke-width="1"/>
+  <text x="370" y="424" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#21867A">MANUAL FALLBACK</text>
+  <text x="370" y="444" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#17324D">Paywalled PDFs → workbook</text>
+  <text x="666" y="172" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="21" font-weight="750" fill="#17324D">Variants, Counts &amp; Phenotypes</text>
+  <text x="666" y="196" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#5A6877">HGVS identity · carriers · affected · unaffected</text>
+  <rect x="664" y="214" width="304" height="100" rx="12" fill="#FFFFFF" stroke="#D5DEE6" stroke-width="1.3"/>
+  <text x="680" y="237" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11" font-weight="750" letter-spacing="0.9" fill="#2B4A68">PRODUCTION DEFAULT (gvf-run)</text>
+  <text x="680" y="261" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" font-weight="650" fill="#17324D">Tiered triage + table &amp; prose lanes</text>
+  <text x="680" y="283" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#5A6877">Deterministic table parser, column router,</text>
+  <text x="680" y="300" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#5A6877">and LLM extraction with claim guards</text>
+  <rect x="664" y="328" width="304" height="106" rx="12" fill="#17324D"/>
+  <text x="680" y="351" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11" font-weight="750" letter-spacing="0.9" fill="#8AD8CE">CANDIDATE READER (BENCHMARKED)</text>
+  <text x="680" y="376" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Whole-Paper Sol Max (1 call / packet)</text>
+  <text x="680" y="398" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#D5E3F0">93.1% recall · 95.0% exact verified carriers</text>
+  <text x="680" y="417" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#D5E3F0">99.9% verbatim identity quotes · V3 phenotypes</text>
+  <text x="816" y="458" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2E6F9E">Abstain over infer: unsupported fields stay NULL</text>
+  <g transform="translate(1046, 156)" fill="none" stroke="#21867A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 3 L33 9 V20 C33 29 26.5 36 18 39 C9.5 36 3 29 3 20 V9 Z"/>
+    <path d="M11.5 21 L16 25.5 L25.5 15"/>
+  </g>
+  <text x="1046" y="232" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="19" font-weight="750" fill="#17324D">Gold-Free Trust Gate</text>
+  <text x="1046" y="262" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#5A6877">Deterministic structural checks</text>
+  <text x="1046" y="290" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Arithmetic &amp; partition bounds</text>
+  <text x="1046" y="314" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Cohort / denominator guards</text>
+  <text x="1046" y="338" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Somatic &amp; species filters</text>
+  <text x="1046" y="362" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Verbatim quote verification</text>
+  <rect x="1044" y="400" width="110" height="56" rx="10" fill="#E6F5F3" stroke="#B9E1DB" stroke-width="1"/>
+  <text x="1099" y="424" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" font-weight="750" fill="#21867A">Trusted</text>
+  <text x="1099" y="444" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" fill="#17324D">Exported counts</text>
+  <rect x="1166" y="400" width="110" height="56" rx="10" fill="#FBECEF" stroke="#EBC3C7" stroke-width="1"/>
+  <text x="1221" y="424" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" font-weight="750" fill="#C85A63">Quarantine</text>
+  <text x="1221" y="444" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" fill="#17324D">Soft-masked</text>
+  <g transform="translate(1354, 156)" fill="none" stroke="#17324D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="18" cy="9" rx="14" ry="5.5"/>
+    <path d="M4 9 V20 C4 23 10.3 25.5 18 25.5 C25.7 25.5 32 23 32 20 V9"/>
+    <path d="M4 20 V31 C4 34 10.3 36.5 18 36.5 C25.7 36.5 32 34 32 31 V20"/>
+  </g>
+  <text x="1354" y="232" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="19" font-weight="750" fill="#17324D">SQLite &amp; Audit</text>
+  <text x="1354" y="262" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#5A6877">Queryable provenance</text>
+  <text x="1354" y="290" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• &lt;GENE&gt;.db SQLite</text>
+  <text x="1354" y="314" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Table, row &amp; quote</text>
+  <text x="1354" y="338" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Static HTML report</text>
+  <text x="1354" y="362" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">• Review handoff</text>
+  <rect x="1352" y="400" width="180" height="56" rx="10" fill="#F7FAFC" stroke="#D5DEE6" stroke-width="1"/>
+  <text x="1442" y="424" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2B4A68">EXCEPTION REVIEW</text>
+  <text x="1442" y="444" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="12.5" fill="#17324D">Variant_Browser</text>
+  <path d="M 1160 480 L 1160 512 Q 1160 524 1148 524 L 484 524 Q 472 524 472 512 L 472 487" fill="none" stroke="#C97A2B" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arrow-amber)"/>
+  <rect x="556" y="506" width="520" height="36" rx="18" fill="#FDF3E7" stroke="#E5B98A" stroke-width="1.3"/>
+  <text x="816" y="529" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13" font-weight="650" fill="#8C5114">Source recovery loop: missing full text or supplements → fetch &amp; re-extract</text>
+  <rect x="48" y="576" width="1504" height="74" rx="12" fill="#F7FAFC" stroke="#D5DEE6" stroke-width="1.2"/>
+  <line x1="550" y1="590" x2="550" y2="636" stroke="#D5DEE6" stroke-width="1.2"/>
+  <line x1="1050" y1="590" x2="1050" y2="636" stroke="#D5DEE6" stroke-width="1.2"/>
+  <text x="74" y="605" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="750" letter-spacing="1" fill="#2B4A68">PROVENANCE CONTRACT</text>
+  <text x="74" y="628" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">Every emitted count links to its source quote, table &amp; locator</text>
+  <text x="576" y="605" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="750" letter-spacing="1" fill="#2B4A68">SAFE ABSTENTION</text>
+  <text x="576" y="628" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">Missing clinical evidence stays NULL — never imputed as zero</text>
+  <text x="1076" y="605" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="11.5" font-weight="750" letter-spacing="1" fill="#2B4A68">VALIDATION SCOPE</text>
+  <text x="1076" y="628" font-family="-apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Segoe UI&quot;, Arial, sans-serif" font-size="13.5" fill="#17324D">Research use only · measured on KCNH2, KCNQ1, SCN5A, RYR2</text>
+</svg>

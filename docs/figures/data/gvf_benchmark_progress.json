@@ -1,0 +1,299 @@
+{
+  "field_supply": {
+    "affected": {
+      "exact": 624,
+      "reference_nonzero": 1188,
+      "reference_rows": 1268,
+      "supplied": 687,
+      "supplied_on_reference_nonzero": 645
+    },
+    "carriers": {
+      "exact": 865,
+      "reference_nonzero": 1263,
+      "reference_rows": 1269,
+      "supplied": 906,
+      "supplied_on_reference_nonzero": 903
+    },
+    "unaffected": {
+      "exact": 38,
+      "reference_nonzero": 117,
+      "reference_rows": 1267,
+      "supplied": 60,
+      "supplied_on_reference_nonzero": 40
+    }
+  },
+  "genes": [
+    {
+      "carriers_exact": {
+        "den": 36.0,
+        "est": 0.9722222222222222,
+        "hi": 1.0,
+        "lo": 0.9142857142857143,
+        "num": 35.0
+      },
+      "gene": "KCNQ1",
+      "precision": {
+        "den": 453.0,
+        "est": 0.8741721854304636,
+        "hi": 0.9166666666666666,
+        "lo": 0.664366892956722,
+        "num": 396.0
+      },
+      "recall": {
+        "den": 413.0,
+        "est": 0.9588377723970944,
+        "hi": 0.9712655455059355,
+        "lo": 0.9230769230769231,
+        "num": 396.0
+      }
+    },
+    {
+      "carriers_exact": {
+        "den": 33.0,
+        "est": 0.9696969696969697,
+        "hi": 1.0,
+        "lo": 0.9032258064516129,
+        "num": 32.0
+      },
+      "gene": "SCN5A",
+      "precision": {
+        "den": 201.0,
+        "est": 0.8407960199004975,
+        "hi": 0.9285774818401936,
+        "lo": 0.693069306930693,
+        "num": 169.0
+      },
+      "recall": {
+        "den": 178.0,
+        "est": 0.949438202247191,
+        "hi": 0.9789029535864979,
+        "lo": 0.9056603773584906,
+        "num": 169.0
+      }
+    },
+    {
+      "carriers_exact": {
+        "den": 37.0,
+        "est": 0.918918918918919,
+        "hi": 1.0,
+        "lo": 0.8333333333333334,
+        "num": 34.0
+      },
+      "gene": "KCNH2",
+      "precision": {
+        "den": 279.0,
+        "est": 0.8351254480286738,
+        "hi": 0.9264226342710997,
+        "lo": 0.6363636363636364,
+        "num": 233.0
+      },
+      "recall": {
+        "den": 247.0,
+        "est": 0.9433198380566802,
+        "hi": 0.9747912372496168,
+        "lo": 0.9,
+        "num": 233.0
+      }
+    },
+    {
+      "carriers_exact": {
+        "den": 33.0,
+        "est": 0.9393939393939394,
+        "hi": 1.0,
+        "lo": 0.8484848484848485,
+        "num": 31.0
+      },
+      "gene": "RYR2",
+      "precision": {
+        "den": 448.0,
+        "est": 0.8571428571428571,
+        "hi": 0.922202221257792,
+        "lo": 0.6825350140056022,
+        "num": 384.0
+      },
+      "recall": {
+        "den": 431.0,
+        "est": 0.8909512761020881,
+        "hi": 0.9705882352941176,
+        "lo": 0.8353593668915412,
+        "num": 384.0
+      }
+    }
+  ],
+  "readers": [
+    {
+      "carriers_exact": {
+        "den": 139,
+        "est": 0.050359712230215826,
+        "hi": null,
+        "lo": null,
+        "num": 7
+      },
+      "completed": 150,
+      "id": "table_only",
+      "label": "Table parser only",
+      "metered_usd": 0.0,
+      "precision": {
+        "est": 0.613540197461213,
+        "hi": null,
+        "lo": null
+      },
+      "recall": {
+        "den": 1269,
+        "est": 0.34278959810874704,
+        "hi": null,
+        "lo": null,
+        "num": 435
+      },
+      "sub": "Deterministic pipe tables \u00b7 $0"
+    },
+    {
+      "carriers_exact": {
+        "den": 139.0,
+        "est": 0.9280575539568345,
+        "hi": 0.9642857142857143,
+        "lo": 0.8857142857142857,
+        "num": 129.0
+      },
+      "completed": 147,
+      "id": "astra_low",
+      "label": "Whole-paper Astra low",
+      "metered_usd": 49.7470252,
+      "precision": {
+        "den": 746.0,
+        "est": 0.8270777479892761,
+        "hi": 0.891464964861513,
+        "lo": 0.7391228443041049,
+        "num": 617.0
+      },
+      "recall": {
+        "den": 1269.0,
+        "est": 0.4862096138691883,
+        "hi": 0.9309212995890628,
+        "lo": 0.2735228806779831,
+        "num": 617.0
+      },
+      "sub": "147/150 valid \u00b7 2 catalogs failed"
+    },
+    {
+      "carriers_exact": {
+        "den": 139.0,
+        "est": 0.9280575539568345,
+        "hi": 0.9647887323943662,
+        "lo": 0.8848920863309353,
+        "num": 129.0
+      },
+      "completed": 148,
+      "id": "astra_medium",
+      "label": "Whole-paper Astra med",
+      "metered_usd": 52.431774,
+      "precision": {
+        "den": 822.0,
+        "est": 0.8503649635036497,
+        "hi": 0.9002607415397192,
+        "lo": 0.7762747402133592,
+        "num": 699.0
+      },
+      "recall": {
+        "den": 1269.0,
+        "est": 0.5508274231678487,
+        "hi": 0.9452893474544073,
+        "lo": 0.3146272821620706,
+        "num": 699.0
+      },
+      "sub": "148/150 valid \u00b7 2 catalogs failed"
+    },
+    {
+      "carriers_exact": {
+        "den": 139.0,
+        "est": 0.9496402877697842,
+        "hi": 0.9790209790209791,
+        "lo": 0.9130434782608695,
+        "num": 132.0
+      },
+      "completed": 150,
+      "id": "astra_max",
+      "label": "Whole-paper Astra max",
+      "metered_usd": 182.8774032,
+      "precision": {
+        "den": 1368.0,
+        "est": 0.8625730994152047,
+        "hi": 0.8937125072010793,
+        "lo": 0.8082700029644003,
+        "num": 1180.0
+      },
+      "recall": {
+        "den": 1269.0,
+        "est": 0.929866036249015,
+        "hi": 0.9563078741102505,
+        "lo": 0.9038224157240724,
+        "num": 1180.0
+      },
+      "sub": "150/150 valid \u00b7 $182.88"
+    },
+    {
+      "carriers_exact": {
+        "den": 139.0,
+        "est": 0.9496402877697842,
+        "hi": 0.9790209790209791,
+        "lo": 0.9136690647482014,
+        "num": 132.0
+      },
+      "completed": 150,
+      "id": "sol_max",
+      "label": "Whole-paper Sol max",
+      "metered_usd": 29.6643565,
+      "precision": {
+        "den": 1381.0,
+        "est": 0.8559015206372194,
+        "hi": 0.8911565494874495,
+        "lo": 0.7888469442755449,
+        "num": 1182.0
+      },
+      "recall": {
+        "den": 1269.0,
+        "est": 0.9314420803782506,
+        "hi": 0.957949027850762,
+        "lo": 0.9036740837145018,
+        "num": 1182.0
+      },
+      "sub": "150/150 valid \u00b7 $29.66 (6.2\u00d7 less)"
+    }
+  ],
+  "sol_trim": {
+    "carriers_exact": {
+      "den": 139.0,
+      "est": 0.9424460431654677,
+      "hi": 0.9781021897810219,
+      "lo": 0.9022556390977443,
+      "num": 131.0
+    },
+    "id": "sol_max_trim",
+    "label": "Sol max (trimmed)",
+    "metered_usd": 25.0911452,
+    "precision": {
+      "den": 1381.0,
+      "est": 0.8522809558291093,
+      "hi": 0.8870164638641239,
+      "lo": 0.7866320537787552,
+      "num": 1177.0
+    },
+    "recall": {
+      "den": 1269.0,
+      "est": 0.9275019700551616,
+      "hi": 0.9533955373417967,
+      "lo": 0.9022555069107367,
+      "num": 1177.0
+    }
+  },
+  "source_hashes": {
+    "docs/evidence/fulltext_cardiac_effort_20261201/GVF_TABLES.md": "cfddb41d80661729567cd52766d8b8427fd3453d4830350c35faa80d641afa83",
+    "docs/evidence/fulltext_cardiac_effort_20261201/cost_summary.csv": "ddc3efc46814a43c2b8e824d19c2f958fdbbbfad1b870118d61382c6b5f7edb9",
+    "docs/evidence/fulltext_cardiac_effort_20261201/metrics.csv": "18094b4df8fff45c8e4dd8a5b0fc56319c20e1df98d27790dfda69cbcaff06a7",
+    "docs/evidence/fulltext_cardiac_effort_20261201/scale_readiness.json": "81bcd25ddae2963482cc07ed613ca41dd87e4273fc37aec18810d664cb4d9edc",
+    "docs/evidence/fulltext_cardiac_effort_20261201/sol_cost_summary.csv": "5d5fe506900387ebf5377bca4de3c68aaeceefdb865de97ac9b57676d57b2185",
+    "docs/evidence/fulltext_cardiac_effort_20261201/sol_metrics.csv": "712a6fa8fd99157f2a32c16011bef393b28da233da5644ce7b3c67c9758df2b4",
+    "docs/evidence/fulltext_cardiac_effort_20261201/sol_trim_cost_summary.csv": "08cf4f99618723aef0de6f89171ea36217befd60826f8891dffd9433fe50462d",
+    "docs/evidence/fulltext_cardiac_effort_20261201/sol_trim_metrics.csv": "18b0edd4e3e8f72329ed5b979a712152f3a7e6210f2426349b3d444bd864a5bd"
+  }
+}
