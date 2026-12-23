@@ -2,6 +2,10 @@
 
 Last reviewed: 2026-08-25.
 
+Scope: the `gvf-run` extraction harness. The whole-paper reader measured on
+2026-12-01 does not run these guards; its affected and unaffected results and
+the open curator review are in `docs/RECALL_STATUS.md` and `TASKS.md`.
+
 > **The identity numbers in §2 are from the 2026-08-15 diagnostic rescore over
 > the `20260813_gold120_verticalfix` predictions and are superseded.** The
 > authoritative lock is `20260824_aha_table_sourcebound_gold118`: 554 TP / 283
@@ -64,7 +68,7 @@ live gold and the current matcher — **no new extraction, no LLM calls**:
 ```bash
 scripts/phenotype_value_precision.py \
   --run-dir benchmarks/codex_paper_eval/runs/20260813_gold120_verticalfix/diagnostics/current_gold_matcher_20260815 \
-  --compare --errors-out /tmp/value_errors.tsv
+  --compare --errors-out tmp/working/value_errors.tsv
 ```
 
 | Field | Unguarded | Guarded (current) |

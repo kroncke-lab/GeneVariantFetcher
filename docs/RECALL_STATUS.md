@@ -1,6 +1,6 @@
 # Recall Status
 
-Last updated: 2026-09-08.
+Last updated 2026-12-15.
 
 This file is the current measured recall snapshot. It intentionally does not
 carry the active work plan or dated session log.
@@ -11,6 +11,105 @@ carry the active work plan or dated session log.
 
 No other doc should restate live recall tables. If a metric conflicts with this
 file, this file is authoritative.
+
+## Receipt-verified archive replay (2026-12-15, evening)
+
+430 jobs on 415 PMIDs had reproducible Sol max v1 responses matching the
+selected packet and prompt. Four cohorts were scored separately with
+inferred control-table outcomes withheld. The descriptive totals were
+3,166 matches, 787 unmatched predictions and 515 misses. Of 3,179 eligible
+historical outcome pairs, 94 were supplied and 48 exactly agreed. These
+cohorts include the balanced pilot below. They overlap earlier benchmarks,
+include selected failures and have historical exposure. They are unsuitable
+for estimating independent accuracy or changes over time. Separate counts,
+uncertainty, source flags and duplicate-import checks are in
+`results/gvf_release_audit_20261215/`. The all-cohort SQLite import failed
+a repeat-load check and is excluded. The released scores use 16 isolated
+gene-by-cohort databases. All passed repeat-load and masking checks.
+
+## Balanced Sol max v1 operational pilot (2026-12-15)
+
+All 100 publications (25 per gene) completed within one attempt for
+$12.159618 at pinned study rates, under the $16.31 stop. The provisional
+reference yielded 138 matched, 48 unmatched and 47 missed variant rows
+after trust filtering (74.6% recall, 74.2% precision). Of 146 reference
+rows with two known outcomes and positive sum, 15 supplied both fields
+and seven matched both exactly. None has signed clinical approval.
+These numbers measure reference agreement on a separate operational
+sample. They cannot be pooled with the older enriched replay below.
+
+The 53-publication positive-unaffected challenge compared identical source
+files with different prompt and disease definitions. Trusted exact matches
+were 52/117 with saved v1 versus 36/117 with v2 evidence. Both include 19
+control-table projections from one paper, PMID 19841300, without a required
+normal ECG. Keep clinical interpretation separate from table membership.
+See `results/gvf_paired_experiment_20261215/` for receipts, score tables,
+source audits, the eligibility check and offline sensitivity analysis.
+
+## Saved Sol max v1 pilot, offline replay (2026-12-15)
+
+The enriched 100-job pilot contains 95 retained gene–publication jobs on
+92 PMIDs after excluding four short/access-page jobs and a retraction.
+Against the retained provisional reference, the trusted export has 1,791
+matched variants, 513 unmatched predictions and 502 misses. This gives
+78.1% reference recall and 77.7% reference precision. Unmatched predictions
+have not all been adjudicated. The resampled 95% interval for recall is
+65.0%–86.9% with PMIDs sampled as clusters.
+
+For 1,904 reference rows with nonnegative numeric affected and unaffected
+counts and a positive sum, the export gives 18 explicit pairs including
+eight exact pairs. The reference includes ambiguous zeroes and definitions
+that do not always match the target disease. This is joint completeness
+and agreement, not a clinical performance estimate. No new prompts were run.
+Local provenance and per-paper counts are in
+`results/gvf_execution_readiness_20261215/endpoint/`.
+
+## Whole-paper readers on 150 cardiac papers (2026-12-01)
+
+These papers were chosen for a complete local article and a count already
+located in the text. The reader is the candidate for extraction and has not
+run on the corpus. Zero-cost rechecks of the Sol result: the score reproduces
+from raw responses, 1,385 of 1,387 identity quotes are verbatim in the packet,
+and against every reference row Sol supplied carriers on 906 of 1,269,
+affected on 687 of 1,268, and unaffected on 40 of the 117 rows that record
+one. The prepared 3,605-job queue reaches 4,915 of the 6,971 four-gene
+reference rows (70.5%). [Readiness checks](evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md)
+
+Conservative trimming on all 150 with Sol max reduced standalone cost from $29.66 to $25.09. Reference recall moved from 93.14% to 92.75%, precision from 85.59% to 85.23%, and exact carrier counts from 132/139 to 131/139. Both inputs yielded valid outputs for all papers. [Matched trimming results](evidence/fulltext_cardiac_effort_20261201/SOL_TRIM.md)
+
+The previous 100 and a disjoint new 50 supplied 1,269 historical variants and 139 source-verified carrier targets. Full-text Azure Sol max recovered 1,182/1,269 (93.1%), with 85.6% precision against the reference, and got 132/139 carrier targets exactly right. Full-text Azure Astra max recovered 1,180/1,269 (93.0%), with 86.3% reference precision and the same 132/139 exact carriers. Both returned all 150 papers. Two large catalogs supplied 521/654 identities in the new 50. Unconstrained Astra low and medium returned ungradable row formats on both. Exact carrier targets and clinical phenotype counts are reported separately. [Three-panel evaluation](evidence/fulltext_cardiac_effort_20261201/README.md) · [Paired Sol comparison](evidence/fulltext_cardiac_effort_20261201/SOL_RESULTS.md) · [Repo table results](evidence/fulltext_cardiac_effort_20261201/GVF_TABLES.md).
+
+On the new 50, the prospectively frozen repo reader achieved 581/654 historical recall and 70.4% reference precision. A later correction for external database rows, developed on that panel, achieved 583/654 and 87.3%, with 37/46 exact carrier counts. [Measured fix and attribution replay](evidence/fulltext_cardiac_effort_20261201/GVF_TABLES.md).
+
+## Replication on 50 additional cardiac papers (2026-11-30)
+
+The 50 locally available, full-text papers contain 320 historical human variant rows and 46 independently located carrier counts. They share no PMIDs with the preceding full-paper panels.
+
+| Method | Historical rows recovered | Precision against reference | Exact verified carrier counts / eligible | Known inference USD |
+| --- | ---: | ---: | ---: | ---: |
+| Revised trusted GVF | 237/320 (74.1%) | 78.2% | 34/46 | $2.40 |
+| Azure GPT-6.2 Astra max | 302/320 (94.4%) | 85.6% | 43/46 | $57.77 |
+| Codex GPT-6.2 Astra ultra, single turn | 290/320 (90.6%) | 86.3% | 42/46 | $14.90 Enterprise-equivalent |
+
+Each method had zero carrier MAE among the verified values it supplied. GVF missed 63 rows from a single KCNH2 compendium after table routing lost the target gene, recovering 211/231 on the other 49 papers. Azure required a temporary throughput increase to complete its largest paper. One input exceeded the single-turn CLI transport limit and counts toward the CLI denominator. The cost audit distinguishes measured API usage from account billing and includes probes separately. [Dated replication](evidence/fulltext_cardiac_replication_20261130/README.md) · [Paired cost accounting](evidence/fulltext_cardiac_replication_20261130/COSTS.md).
+
+## Fixed-source full-paper regression on 50 cardiac papers (2026-11-30)
+
+All 50 complete articles contain a located clinical variant and a numeric field
+matching a prior lab annotation. Across their 295 historical identity rows,
+the original trusted GVF reader recovered 261 and emitted 148 unmatched
+identities. The revised reader recovered 262 and emitted 93 unmatched
+identities. Recall rose from 88.5% to 88.8% and precision against the
+reference from 63.8% to 73.8%. On 47 independently verified carrier fields,
+both supplied the same 39 values. Exact answers rose from 36 to 37 and MAE
+fell from 3.231 to 0.051. The initial table fixes removed 37 unmatched
+predictions. Follow-up changes to source attribution and SCN5A numbering
+were developed after inspecting benchmark misses.
+
+The [dated experiment](evidence/fulltext_cardiac_20261130/README.md) compares
+the two standalone readers, affected-field coverage and source recovery.
+The sampling was retrospective. The corpus-wide discovery and DB-observed
+recall measurements below use different denominators.
 
 ## Gold adjudication and the ceiling it removes (2026-09-08)
 
@@ -64,9 +163,11 @@ independent confirmation. The source audit corrects 30059973's “identity-only�
 diagnosis and prevents a patient-header projection on a literature catalogue.
 [Report, replay and CLI reviews](evidence/fastpath_20260907/README.md).
 
-## Latest Astra inclusion decision (2026-09-06; no promotion)
+## Astra inside the harness: inclusion decision (2026-09-06; no promotion)
 
-**Do not add Astra to the regular protocol on current evidence.** A new,
+**The September evidence did not justify adding Astra to the harness
+protocol.** This concerns packet-level calls inside the harness and does not
+cover the whole-paper comparison at the top of this file. A new,
 source-frozen eight-paper diagnostic has 24 numeric and 19 valid-null questions.
 In its initial 180-second strict-schema package, Astra completes 7/8 papers
 versus 2/8 and 3/8 for independent Grok 4.6 calls. Its nine apparent extra
@@ -212,9 +313,9 @@ remaining**. All new extraction used Azure; no Anthropic in these tests/reviews.
 [paired 02 figure](../benchmarks/codex_paper_eval/runs/20260905_protocol_cont120_02_candidate/figures/gold_difference.png),
 [paired 03 figure](../benchmarks/codex_paper_eval/runs/20260905_protocol_cont120_03_candidate/figures/gold_difference.png).
 
-## Accepted locked snapshot (legacy linkage-assisted headline)
+## Accepted harness lock (legacy linkage-assisted headline)
 
-The accepted headline is the immutable, gold-blind
+The accepted harness lock is the immutable, gold-blind
 `benchmarks/codex_paper_eval/runs/20260824_aha_table_sourcebound_gold118` lock.
 It covers 118
 gene-paper attempts / 114 unique PMIDs over KCNH2, KCNQ1, RYR2, and SCN5A and
@@ -731,8 +832,8 @@ The accepted blind result is the immutable
 284 FP, and 86 FN over 632 gold rows (86.39% recall, 65.78% raw precision,
 74.69% F1). Counted-extra precision is 97.50% and count-bearing-only precision
 is 93.69%. Conditional count results are 68/206 carrier absolute-error units
-(MAE 0.330), 27/49 affected (0.551), and 9/18 unaffected (0.500). This is the
-headline current measurement; its trace-derived public-list-price proxy is
+(MAE 0.330), 27/49 affected (0.551), and 9/18 unaffected (0.500). This was the
+headline measurement when it was recorded; its trace-derived public-list-price proxy is
 $11.32 for 574 calls and 2.760M tokens.
 
 Two general repairs were initially staged and were **not a blind headline**.
@@ -790,9 +891,9 @@ therefore undefined until the preregistered 90-paper calibration and 60-paper
 holdout receive exhaustive human answer keys; they must never be reported as
 zero or inferred from the structural audit.
 
-## Current-code blind candidate-local lock
+## Blind candidate-local lock (2026-08-21; earlier than the gold-118 locks)
 
-The accepted clean blind lock is
+The clean blind lock of 2026-08-21 is
 `benchmarks/codex_paper_eval/runs/20260821_candidate_local_gold119/`. It used
 the then-live 119-attempt cohort and remains immutable after the subsequent
 14642689 cohort quarantine.
@@ -956,7 +1057,11 @@ re-extraction instead of allowing their high spot-check recall gaps to pass
 silently. A full canonical four-gene rerun remains required before changing the
 headline baseline.
 
-## Four-Gene Aggregate
+## Four-Gene Aggregate (July 2026 all-paper harness baseline; historical)
+
+The four sections from here to the failure split describe the July 2026
+all-paper baseline named above. They include citation-linkage matches and are
+not a current headline.
 
 | Metric | Matched / Gold | Recall | Gap to 90% |
 | --- | ---: | ---: | ---: |
@@ -1036,9 +1141,11 @@ Current per-layer precision proxy:
 Interpretation: recall gains are mostly adding real signal; the raw proxy
 overstates true false positives by roughly 7x.
 
-## Current Failure Split
+## Failure Split (July 2026 baseline)
 
-Current failure-mode split from `paper_disagreement_report.csv`:
+Failure-mode split of that baseline from `paper_disagreement_report.csv`.
+`TASKS.md` section 4b records that this table cannot be regenerated from the
+files on disk:
 
 | Failure mode | Missing rows | What it means |
 | --- | ---: | --- |
@@ -1050,9 +1157,11 @@ Current failure-mode split from `paper_disagreement_report.csv`:
 | count_semantics | 36 | variant present but carrier/affected/unaffected semantics wrong |
 | overinclusive_extraction | 8 | DB has many extra rows for the PMID; residual missing rows are not the main recall lever |
 
-## Current Barriers
+## Barriers
 
-Use `TASKS.md` for the active checklist. The current blocker shape is:
+Use `TASKS.md` for the active checklist. For the harness the blocker shape is
+below. Items 1 and 5 limit any reader, including the whole-paper reader; items
+2 to 4 are harness extraction and scoring.
 
 1. **Source/table acquisition and binding.** The local fold backlog is closed;
    missing or access-gated source bodies and referenced supplements remain the
@@ -1071,7 +1180,8 @@ Use `TASKS.md` for the active checklist. The current blocker shape is:
 ## Scope Guard
 
 This file should stay short: current metrics, current precision/failure split,
-and current blockers only.
+and current blockers only. New measurements go at the top; sections below the
+whole-paper results are harness locks and earlier baselines, kept for audit.
 
 Historical recovery details, dated session logs, and superseded plans belong in
 `docs/RECALL_HISTORY.md`. Operational procedures belong in the runbooks. Active

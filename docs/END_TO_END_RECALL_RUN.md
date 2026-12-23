@@ -62,8 +62,8 @@ papers already downloaded on this machine somewhere else, copy the ignored
 refresh or score.
 
 On Brett's current workstation, `corpus/` resolves to
-`/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Mount the `Ezekers`
-volume at `/Volumes/Ezekers` and confirm `test -L corpus && test -d corpus`
+`/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Mount the `SanDisk Research`
+volume at `/Volumes/SanDisk Research` and confirm `test -L corpus && test -d corpus`
 before copying. Keep using `corpus/` as the rsync source so this runbook works
 through the repository's stable interface.
 

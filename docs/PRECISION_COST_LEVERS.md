@@ -2,8 +2,12 @@
 
 Last reviewed: 2026-08-25.
 
+Scope: the `gvf-run` extraction harness. The whole-paper reader measured on
+2026-12-01 does not use the stages ranked here; its results and gates are in
+`docs/RECALL_STATUS.md` and `TASKS.md`.
+
 Current-facing ranking of how to raise gold-120 **precision** and cut
-**extraction cost**. This is not a second checklist and not a live metrics
+**extraction cost** in the harness. This is not a second checklist and not a live metrics
 table. `TASKS.md` owns what to do next; `docs/RECALL_STATUS.md` owns published
 numbers. Dated evidence and paper-level tables live in the diagnostic cited
 below.

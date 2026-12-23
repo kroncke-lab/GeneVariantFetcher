@@ -5,6 +5,16 @@ are those used by each named run; they are not current configuration guidance.
 Use `config/settings.py` and `docs/ARCHITECTURE.md` for current defaults and
 `TASKS.md` for the next acceptance gate.
 
+## Three-panel full-paper comparison (2026-12-01)
+
+Trimming the same Sol max packets cost $25.09 for 150 papers, saving $4.57 at the observed cache rates. One catalog supplied $4.17 of the savings. On the same 3,577 runnable corpus jobs, projected full-source and trimmed totals are $781 and $736 with output and retries. Six additional jobs fit after trimming. [Paired benchmark costs](evidence/fulltext_cardiac_effort_20261201/SOL_TRIM.md) · [Corpus trim projections](evidence/fulltext_cardiac_effort_20261201/SCALE_TRIM.md)
+
+Across 150 local full-text cardiac papers, prices from all retained Azure extraction attempts were $29.66 for Sol max, $49.75 for Astra low, $52.43 for Astra medium and $182.88 for Astra max. Equal fresh-cache estimates for the two max readers were $33.56 and $199.85. The repo’s full source-to-trusted extraction cost $2.89 on the new 50. The measured boundary starts with a local packet and includes intermediate provider calls and billable retries. [Attempt ledgers and results](evidence/fulltext_cardiac_effort_20261201/README.md) · [Trimmed packet comparison](evidence/fulltext_cardiac_effort_20261201/TRIM.md) · [Full-corpus budget](evidence/fulltext_cardiac_effort_20261201/SCALE.md).
+
+## Full-paper cardiac extraction (2026-11-30)
+
+The [paired cost study](evidence/fulltext_cardiac_replication_20261130/COSTS.md) reports per-paper and total USD for two disjoint 50-paper panels. Its ledgers distinguish fresh repo runs, retrospective request replays, Azure retries, cached tokens and unpriced transport failures. The [quality comparison](evidence/fulltext_cardiac_replication_20261130/README.md) uses the same frozen local paper inputs.
+
 ## Mixed all-gold tranche budget (2026-09-03; no extraction calls)
 
 The deterministic registry at

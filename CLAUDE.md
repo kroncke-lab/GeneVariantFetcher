@@ -9,9 +9,12 @@ The authoritative working directory is:
 Use that path and the `main` branch for current GVF work unless Brett explicitly
 says otherwise. Keep one checkout on `main`; do not create side worktrees,
 source snapshots, sibling clones, or alternate `Projects/` aliases for routine
-work, reviews, or experiments. Put scratch work in this repo's ignored `tmp/`
-or `validation_runs/`, and run outputs in `results/`. Persistent authentication
-state belongs in the ignored `.gvf/`; job checkpoints belong in `.gvf_jobs/`.
+work, reviews, or experiments. Use the ignored `tmp/working/` link for new scratch data and `results/` for run outputs.
+The discovery cache at `tmp/plan_exec_20261017/discovery/`, recall refresh scratch at
+`tmp/refresh_recall/`, and `tmp/working/` resolve to the corresponding folders under
+`/Volumes/SanDisk Research/Working Data/GeneVariantFetcher/tmp/`. Mount the SanDisk
+before using these paths. Existing validation runs use `validation_runs/`. Persistent
+authentication state belongs in the ignored `.gvf/`. Job checkpoints belong in `.gvf_jobs/`.
 Do not write GVF project files into the home directory, Desktop, or system
 `/tmp`. The existing `corpus/` external-storage link described below remains
 the single source cache, accessed through this checkout.
@@ -22,13 +25,20 @@ biomedical literature for the Kroncke Lab variant interpretation pipeline.
 ## Read First
 
 - `TASKS.md` - active forward checklist and next-run plan. If a plan elsewhere
-  conflicts with this file, `TASKS.md` wins.
-- `docs/PRECISION_COST_LEVERS.md` - how to raise gold-120 identity precision
-  and cut extraction cost (which precision denominator, $0 vs paid). Do not
-  copy numbers into this handoff.
-- `docs/AFFECTED_UNAFFECTED_PRECISION.md` - how to raise exact-match precision
-  of emitted affected/unaffected integers on gold-120. Not Gate 2. Do not
-  copy numbers into this handoff.
+  conflicts with this file, `TASKS.md` wins. Its first section holds the
+  whole-paper reader scale-up: the gates before a corpus run and the build
+  list. Completed items live in `docs/TASKS_COMPLETED.md`.
+- `docs/evidence/fulltext_cardiac_effort_20261201/README.md` and
+  `SCALE_READINESS.md` beside it - the whole-paper reader evaluation (one
+  GPT-6.2 Sol max request per gene and paper) and what must be shown before
+  it runs on the corpus. The reader is the candidate for extraction;
+  `gvf-run` stays the code default until the gates in `TASKS.md` pass.
+- `docs/PRECISION_COST_LEVERS.md` - harness only: how to raise gold-120
+  identity precision and cut extraction cost (which precision denominator,
+  $0 vs paid). Do not copy numbers into this handoff.
+- `docs/AFFECTED_UNAFFECTED_PRECISION.md` - harness only: how to raise
+  exact-match precision of emitted affected/unaffected integers on gold-120.
+  Not Gate 2. Do not copy numbers into this handoff.
 - `docs/README.md` - documentation authority map: current operating references,
   append-only history, and dated evidence.
 - `docs/RECALL_STATUS.md` - live recall metrics, scored baseline artifacts,
@@ -74,6 +84,9 @@ recovery layers, scoring/report handoff, and corpus sync. Source recovery
 `--pmid-file` measurement runs. Ordinary extraction still uses its configured
 cache and full-text harvesters; this flag is not a PMC-only access restriction.
 
+The whole-paper reader is not a `gvf-run` stage yet. It runs from a manifest of
+hashed packets; commands are in `benchmarks/codex_paper_eval/README.md`.
+
 Use the project virtualenv:
 
 ```bash
@@ -97,28 +110,28 @@ Live network/institutional checks are opt-in:
 
 - Local corpus storage on Brett's current workstation: the repo path `corpus/`
   is an absolute symlink to
-  `/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Keep code and
+  `/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Keep code and
   commands on the stable `corpus/` interface (or use `GVF_CORPUS_DIR` only for
   a deliberate override). Before a corpus-reading or corpus-writing job, run
   `test -L corpus && test -d corpus`; if it fails, mount the APFS volume named
-  `Ezekers` at `/Volumes/Ezekers`. Do not replace a broken symlink with a new
+  `SanDisk Research` at `/Volumes/SanDisk Research`. Do not replace a broken symlink with a new
   local directory or rename the volume. The symlink is intentionally local-only
   and untracked, so a fresh checkout needs it recreated after the external
   target has been verified. `.gitignore` ignores it with an anchored, slashless
   `/corpus` rule — a trailing-slash `corpus/` pattern matches directories only,
   so a recreated symlink would show as untracked in a fresh clone.
 - Run outputs on the same workstation: the repo path `results/` is an absolute
-  symlink to `/Volumes/Seagate 4TB/ResearchData/GeneVariantFetcher/results`,
+  symlink to `/Volumes/SanDisk Research/Seagate Adapter Recovery/ResearchData/GeneVariantFetcher/results`,
   and each ignored `benchmarks/codex_paper_eval/runs/*/production_runs` is a
   per-run symlink into the same tree (moved off the internal disk 2026-10-19/20;
   `MIGRATION_LOG.md` and SHA-256 manifests sit in that volume's `ResearchData/`).
   Before a run, `test -L results && test -d results`; if it fails, attach the
-  APFS volume named `Seagate 4TB`, on a front USB-C port of the Mac mini (the
-  drive drops its link on the rear ports). With the volume unmounted, `mkdir`
+  APFS volume named `SanDisk Research`. With the volume unmounted, `mkdir`
   under the dangling link fails instead of creating a local `results/`, so the
   run stops rather than splitting outputs. Same rules as `corpus/`: do not
   replace a broken link with a local directory, and `.gitignore` uses a
   slashless `/results` rule so the link itself stays ignored.
+- The ignored `output/`, `reports/`, `recall_metrics/`, `validation_runs/`, and `.gvf_jobs/` directories are checkout links into `/Volumes/SanDisk Research/Working Data/GeneVariantFetcher`. New validation runs and checkpoints use SanDisk automatically. Keep using the checkout paths.
 - Corpus write guard: `utils/local_storage.py` enforces the above in code. A
   *missing* `corpus` link does not fail on its own — `mkdir(parents=True)` would
   create a real local `corpus/` and the run would build a second corpus on the
@@ -224,6 +237,13 @@ Live network/institutional checks are opt-in:
   and regex pre-scan.
 - `gene_variant_fetcher_gold_standard/` - normalized recall inputs and source
   exports.
+- `benchmarks/codex_paper_eval/whole_paper.py`, `whole_paper_azure.py` and
+  `effort_panel.py` - whole-paper reader: prompt and response check, one Azure
+  Responses call per packet with receipts, and the resumable batch runner.
+  `structured_azure.py` is the typed-output fallback and
+  `score_fulltext_panel.py` the scorer.
+- `harvesting/format_converters.py` - turns PDF, Word, spreadsheet and XML
+  sources into the Markdown packet every reader sees.
 - `benchmarks/curated_extraction_eval/` - small additive gold-paper benchmark;
   expand this when newly discovered failures need cheap regression coverage.
 

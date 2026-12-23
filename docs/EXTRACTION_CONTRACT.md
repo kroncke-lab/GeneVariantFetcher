@@ -52,6 +52,89 @@ Two derived clinical claims are explicitly out of scope for extraction:
   the paper's printed claim about who was counted, not an inference from
   enrollment prose.
 
+### Target disease and adjacent phenotypes
+
+The lab's December 3, 2026 curation decision applies to the four-gene reader
+evaluation. Record the study's disease assessment and the clinical findings
+before assigning a carrier to an analysis group. Version 3 of the whole-paper
+reader implements this policy. Its [SCN5A family check](evidence/scn5a_family_v3_20261203/README.md)
+compares the trusted export with the paper's table and individual case histories.
+
+- **Affected.** Count a carrier once when the source supports the named target
+  disease or a manifestation that the analysis definition explicitly accepts
+  for that disease. Keep each coexisting finding with its original wording.
+- **Unaffected.** Require evidence that the carrier was assessed as negative
+  for the target disease. An explicitly target-negative carrier with a
+  documented adjacent phenotype goes into **other** by default for the primary
+  affected/unaffected analysis. Keep the original negative assessment alongside
+  the finding. The same rule applies when only an adjacent finding is reported,
+  with target status recorded as unknown. A missing assessment stays unknown.
+- **Other.** Record the exact finding, gene and variant, the person or group it
+  belongs to, the source quote and locator, and assessment age or time if
+  reported. Retain multiple findings on the same person. A finding in a
+  carrier is an observation; record causal attribution only if the source
+  supplies it. A curator can include a finding in a named disease or composite
+  endpoint under an explicit criterion. Preserve the observation for other
+  analyses regardless of that choice.
+- **Counts and denominators.** Preserve printed disease-positive and
+  disease-negative counts as published. Adjust a primary analysis count only
+  when the source identifies the overlapping people or provides disjoint
+  groups with sufficient counts. Keep unresolved overlap unknown. For later
+  penetrance calculations, use carriers assessed for the particular endpoint
+  and count each person once per endpoint. Record the denominator as unknown
+  if the paper describes only selected cases.
+
+For example, Table 2 of SCN5A PMID 29709101 reports six Brugada-positive
+and six Brugada-negative p.Arg376His carriers. Section 3.5 identifies two
+Brugada-negative brothers with first-degree AV block. One also had right
+bundle branch block, atrial flutter and sustained ventricular tachycardia.
+Keep the published six/six split and the findings on the two brothers.
+The source supports at least two carriers with adjacent findings among the
+six negatives. It leaves the exact number eligible for the primary unaffected
+group unresolved.
+
+### Curation rulings — December 4, 2026
+
+Brett settled three open clinical-curation rulings for the whole-paper reader
+and downstream export:
+
+- **Listed variant row with no printed count = 1 carrier.** A variant row
+  listed in the study's own clinical patient/proband table with no printed
+  carrier-count column counts as `carriers = 1` (this does not apply to
+  external-database catalogs, population/allele tables, functional/assay
+  tables, or non-patient annotation rows).
+- **Drug-induced QT prolongation (`diLQTS`).** Does **not** count as
+  `affected` for inherited long QT syndrome (LQTS), and must be explicitly
+  recorded and retained as `diLQTS` (drug-induced LQTS) in the carrier's
+  adjacent/other clinical phenotype findings rather than dropped or pooled into
+  inherited LQTS.
+- **Genetic-testing referral series.** No blanket yes or no: whether patients
+  in a referral series count as `affected` is determined per cohort from the
+  study's reported cohort characteristics (clinical diagnosis criteria,
+  referral indication, and ascertainment), applied consistently across the
+  whole table rather than row by row.
+
+A fourth ruling was given the same day, in answer to whether a patient variant
+studied only in cells stays in the database with no counts. Brett's words:
+"yes, keep all patients, should probably be at least 1 carrier rather than 0
+(unless it was a hypothetical description or non-human/patient observation)".
+
+- **A reported patient is at least one carrier; a cell-only observation keeps
+  its row with no count.** When a paper names a variant in at least one of its
+  own patients, probands or relatives and prints no number for it, the row
+  carries `carriers = 1`, recorded as a lower bound. A variant the paper only
+  expresses in cells, an animal or an expression system, or only describes as
+  hypothetical or engineered, keeps its identity row and carries no count.
+  The curated reference follows the same convention: on the cell-based papers
+  of the Gate 3 and unused-40 samples all 42 reference rows hold zero carriers.
+  The reader applies this under prompt version `v2_clinical_patient`; the
+  check is in
+  [independent_check_20261204](evidence/independent_check_20261204/README.md).
+- *Reading applied, to confirm:* a patient credited to an earlier report is not
+  counted again by the paper that cites them (the "this study only" invariant
+  above). Counting them would add one carrier per citing paper for the same
+  person.
+
 ### Open blockers to the clinical-grade claim
 
 Recorded here because the contract is only as strong as its weakest consumer.
@@ -195,6 +278,49 @@ defines a disease proband/patient cohort, is on by default since 2026-09-08
 Calibration and the prospective test plan live in
 `docs/evidence/table_cohort_phenotype_20260907/`.
 
+**Whole-paper reader lane.** The reader prompts tell the model to leave
+`affected` null on a table that prints only a carrier count and say that code
+owns this projection. `pipeline/whole_paper_adapter.py` therefore runs the same
+classifier on reader rows (`project_table_cohort`, following
+`GVF_TABLE_COHORT_PHENOTYPE`). "Model authored rows" above refuses rows whose
+count only the model vouches for; a reader row qualifies here only when code has
+found its carrier count in the hashed packet, on a table row, as a
+`per_variant_carrier` or `proband_count`, with the reader reporting no phenotype
+count on that row. The classifier then sees the table's caption as printed in
+the packet and the carrier column the reader named, never the reader's summary
+of the cohort. Four refusals are added in front of it, because the reader lane
+has no parsed header row to exclude a clinical roster with:
+
+- the reader's own study description names a family, registry, carrier or
+  genotype-positive, population, exome, post-mortem or fetal-death cohort
+  (`study_type` free text, or the closed `study_design` / `ascertainment`
+  values on prompts that carry them);
+- any row of the same table carries an unaffected or uncertain count, or an
+  affected count below its carriers: the table reports a split and is read;
+- the carrier column is an identifier ("Case number", "Patient ID");
+- the row's evidence is prose, not a table row.
+
+An accepted row receives `affected = carriers`, `count_type = case`, the
+`table_cohort_phenotype_v1` stamp, a `phenotype_derivation` audit with
+`lane: whole_paper_reader`, and `count_provenance.affected_cohort_tier` naming
+the classifier tier, so a sensitivity analysis can drop one tier (the title
+tier certifies genetic-testing referral series) without re-running anything.
+`unaffected` stays null. Reader-supplied phenotype counts are never overwritten.
+
+One caption rule differs in this lane. The classifier refuses a caption whose
+only disease name describes the variants ("Compendium of Brugada
+syndrome-associated SCN5A mutations"), because an association printed for an
+allele does not diagnose the people in its row. In the reader lane that refusal
+gives way when the paper's own title ascertains its cohort for the same disease
+("... in patients referred for Brugada syndrome genetic testing", SCN5A
+20129283): the title, not the caption, says who was counted
+(`title_outranks_variant_association`). The caption is then classified with the
+association phrase removed, every other refusal still applies, and only the
+title tier may certify the table. A title for another disease, a caption that
+names its own cohort, a cohort the caption calls suspected or referred, and any
+of the four reader refusals above keep the table refused. The deterministic
+table lane does not take this exception.
+
 `patient_row_phenotype_v2`, `source_bound_phenotype_v1` and
 `table_cohort_phenotype_v1` are code-owned provenance stamps. Model and
 adjudicator JSON is stripped of any of these values before verification. Only the matching deterministic audit may add one, and downstream
@@ -288,7 +414,8 @@ says which is which. **Prompt-only** rows have no automated backup.
 | Parts must fit the total; no negatives | `arith_inconsistent`, `negative_count` | [`trust_gate.py`](../pipeline/trust_gate.py) + final-check enforceable |
 | Denominators are not carriers | `count_is_total` (`count_type` in cohort_total / screened_n / study_total / total) | `trust_gate.py` |
 | Population alleles are not carriers | `population_count` (gnomAD/MAF/AC label regex; carriers > 100,000; > 50 in population/biobank/GWAS designs) | `trust_gate.py` |
-| No study-wide totals per variant | `paper_outlier` (> 10× paper median, > 50 absolute) is a fallback for large ambiguous values. It does **not** override an explicitly labelled `per_variant_carrier` cell read by the code-owned deterministic table parser with a table locator; prose-derived, model-authored, and unlabelled counts receive no exception. | `trust_gate.py` |
+| A population study can report a variant-specific number of people | For an original Results statement naming the target, the carrier numerator and the number of people tested, `population_phenotype_unverified` preserves the verified carrier field and masks the phenotype fields under the population-design rule. Labels and magnitudes indicating population alleles still trigger `population_count`. | `trust_gate.py`, `study_carrier_numerator.py` |
+| No study-wide totals per variant | `paper_outlier` (> 10× paper median, > 50 absolute) is a fallback for large ambiguous values. It does **not** override an explicitly labelled `per_variant_carrier` cell read by the code-owned deterministic table parser with a table locator, or a count the gate finds in the source file as one cell of the variant's own table row, under a people-count header, beside at least three non-outlier counts of the paper in the same column. Prose-derived and unlabelled counts receive no exception, and the column a model declares is not evidence. | `trust_gate.py`, `source_row_count.py` |
 | No clinical counts from reviews / pure functional / GWAS | `study_type_mismatch` | `trust_gate.py` |
 | A literal phenotype zero needs a closed source | `implied_unaffected_zero` plus the always-on phenotype guard mask an unsourced `unaffected=0` for open carrier sets. Claim verification cannot introduce a zero complement without an explicit phenotype column, closed partition, or complete audited patient rows. Null-to-zero conversion exists only in the diagnostic figure and is marked by `evaluation_zero_filled`. | `trust_gate.py`, `phenotype_count_guard.py`, `claim_verifier.py` |
 | Use the phenotype-specific denominator | `penetrance_data.total_carriers_observed` outranks the ambiguous legacy `patients.count` mirror when validating a phenotype partition. This prevents a source-supported split from being rejected against an affected/patient subset stored in the legacy field. | `phenotype_count_guard.py` |

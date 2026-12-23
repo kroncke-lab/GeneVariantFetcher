@@ -15,6 +15,20 @@ recall numbers below are **figures-skipped, DB-observed** scoring via
 `scripts/run_recall_suite.py` unless noted, and depend on the Vanderbilt
 Elsevier insttoken.
 
+## 2026-12-15 — Offline four-gene reader replay
+
+The saved December v1 answers cover 100 jobs. Four short or access-page jobs
+and the retracted KCNQ1 paper (PMID 30758498) are outside the 95-job comparison.
+With today's exporter and matcher applied to the earlier database, the December
+15 repair database and a fresh offline import, reference identities matched
+1,765, 1,791 and 1,791 times out of 2,293. Both outcome counts agreed with the
+provisional reference on 8 of 1,904 eligible rows in each version. The prior
+headline used a different matcher. This comparison holds it fixed and cannot
+attribute changes to a new reader. The 92 publications form an enriched sample.
+
+Local evidence lives in `results/gvf_execution_readiness_20261215/endpoint/`.
+The canonical recall suite and historical figure strata are unchanged.
+
 ## 2026-09-27 — BRCA2 shared source-table repairs (no new gold score)
 
 Replayed cached source after repairing spreadsheet headers, structured overflow,
@@ -634,6 +648,59 @@ RYR2 **83.7%**.
 ---
 
 ## Timeline (newest first)
+
+### 2026-12-15 — Receipt-based reconciliation and import-order check
+
+The evening audit verified matching Sol v1 responses for 227 of 249 jobs
+previously labeled prior reads. Together with the operational, earlier pilot
+and recovery groups this yielded 430 jobs. A pooled KCNQ1 database added
+an observation on reload when a sparse cDNA name met two protein spellings.
+The reported replay separates databases by gene and cohort. An isolated
+conflict check passed nine order tests. The production importer is unchanged.
+See `results/gvf_release_audit_20261215/validation/proposed/`.
+
+### 2026-12-15 — Balanced operational pilot and matched source experiments
+
+The 25-per-gene Sol max v1 pilot passed its technical gate. A separate
+within-paper replay on three recovered articles and one supplement moved
+trusted provisional variant matches from 4 to 117 of 120 and exact positive
+carrier totals from 4 to 86. Neither input version matched both outcomes on
+any of these rows. Prompt studies exposed disagreements over the meaning
+of a disease-negative carrier and the effect of control-table rules. No
+reader was promoted. The measurements, paired comparisons and saved-answer
+replay are in `results/gvf_paired_experiment_20261215/`.
+
+### 2026-12-01 — Whole-paper Sol max on 150 cardiac papers; readiness for a corpus run
+
+On three disjoint 50-paper panels chosen for a complete local article and a
+located count, one Azure GPT-6.2 Sol max request per packet matched 1,182 of
+1,269 historical identities (93.1%) with 85.6% reference precision and 132 of
+139 exact hand-verified carrier counts, for $29.66 at list rates. Astra max
+matched 1,180 at $182.88. The post hoc repaired trusted reader matched 583 of
+654 on the third panel against Sol's 602.
+[Evaluation](evidence/fulltext_cardiac_effort_20261201/README.md)
+
+Rechecked the same day without model calls: the score reproduces from raw
+responses; 1,385 of 1,387 identity quotes are verbatim in the packet; against
+every reference row Sol supplied carriers on 906 of 1,269 and unaffected on 40
+of the 117 rows that record one; the prepared 3,605-job queue reaches 70.5% of
+the 6,971 four-gene reference rows, and 89.4% if every index-ok packet is
+sent. No corpus run was started.
+[Readiness checks](evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md)
+
+### 2026-11-30 — Full-text cardiac regression and recovered SCN5A supplement
+
+The matched table change recovered the same 261 of 295 historical
+variant–paper rows, removed 37 unmatched emissions and withheld one carrier
+count. Exploratory follow-ups recovered the explicit carrier numerator,
+verified one more historical variant on this panel and removed another 18
+unmatched catalog entries. The final trusted reader recovered 262 of 295
+historical identities, with 93 unmatched predictions, and all 50 individually
+verified variants. In a separate source intervention, adding the missing SCN5A
+Word supplement let each full-paper strategy recover all 32 prior annotations
+for PMID 26746457. All reported arms were regraded after fixing a matcher
+collision between distinct parenthesized HGVS consequences.
+[Results and source manifests](evidence/fulltext_cardiac_20261130/README.md)
 
 ### 2026-08-21 — Exact BRCA1/BRCA2/BMPR2 50-paper candidates completed under a blind source gate
 

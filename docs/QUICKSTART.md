@@ -135,16 +135,16 @@ the doctor notes this at Step 1, the run still completes, and corpus sync
 ### On the project owner's workstation
 
 On Brett's workstation the repo's `corpus/` path is an absolute symlink to
-`/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus`, and his `.env` does
+`/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus`, and his `.env` does
 not set `GVF_ALLOW_LOCAL_CORPUS`. Before the first run or any corpus maintenance
 job:
 
 ```bash
 test -L corpus && test -d corpus
-test "$(readlink corpus)" = "/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus"
+test "$(readlink corpus)" = "/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus"
 ```
 
-If a check fails, mount the APFS volume named `Ezekers` at `/Volumes/Ezekers`.
+If a check fails, mount the APFS volume named `SanDisk Research` at `/Volumes/SanDisk Research`.
 Do not replace the broken symlink or create a local `corpus/`, because that
 would send new papers to a second corpus on the internal disk. The workstation
 symlink is local-only and untracked; a fresh checkout must recreate it after
@@ -193,6 +193,8 @@ extraction with exit code 5 and prints the commands that refresh the session
 `scripts/check_ezproxy.py`). To proceed anyway, pass
 `--allow-degraded-institutional` (the run is recorded as degraded) or remove the
 proxy setting from `.env` to run in open-access mode.
+
+For articles blocked during bulk download, `gvf manual-downloads RUN_DIR` prints a workbook a helper can use in their own browser or library account. To import returned PDFs, run `gvf manual-downloads RUN_DIR --incoming RETURNED_FILES_DIR`. [Volunteer instructions and staged extraction refresh](NEW_GENE_RUNBOOK.md#manual-paper-downloads).
 
 An unknown `--skip` token (a typo such as `--skip trustgate`) stops the run
 before any work starts and lists the valid tokens.

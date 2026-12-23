@@ -99,7 +99,7 @@ INPUT: Gene Symbol (e.g., "KCNH2")
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STEP 4: Aggregation                                                              │
 │   • HGVS variant name normalization                                              │
-│   • Fuzzy matching for variant deduplication                                     │
+│   • Variant deduplication on the normalized key                                  │
 │   • Cross-paper evidence aggregation; never derives penetrance from counts       │
 │   OUTPUT: {gene}_penetrance_summary.json                                         │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -135,6 +135,8 @@ requires both enrichment and quarantine. Publication also requires the exact
 pinned PMID manifest and is refused after any failed stage. The older
 `python -m cli.automated_workflow` entry point remains a lower-level
 compatibility path; it is not registered as a `gvf` subcommand.
+
+The final source audit issues a volunteer workbook for missing article bodies. `gvf manual-downloads` reconciles the run’s source files and saved workbooks, imports named returns into its harvest directory, and records converted sources for `refresh_run_db.py`. [Manual paper downloads](NEW_GENE_RUNBOOK.md#manual-paper-downloads).
 
 Trusted evaluation projection includes a source-grounded structural description
 when a structural class has no protein/cDNA display notation. Structural rows
@@ -418,6 +420,23 @@ for extraction but remain eligible for acquisition retries. This path makes no
 model calls. Live source-only validation and limits:
 `docs/evidence/repository_fallback_20260905/README.md`.
 
+For a bounded publisher-only pass, `scripts/fetch_paywalled.py --api-only`
+accepts a preverified PMID–DOI map. Use `--dry-run` to check routing.
+Uncertain responses are held for inspection. The standard browser path
+is unchanged. `scripts/fetch_pmc_oa_supplement.py` checks a named, locally
+advertised file against PMC open-access version metadata before staging it.
+The corpus selector prefers a smaller table-bearing article only when it
+preserves distinct prose and meets the same usability requirements.
+
+`scripts/reader_source_screen.py` screens existing packets offline.
+`scripts/partition_reader_release.py` keeps all genes for a flagged PMID
+out of the new queue. `scripts/audit_reader_inventory.py` verifies historical
+request and response bindings. `scripts/score_reader_jobs.py` scores one
+completed frozen run. `scripts/score_reader_inventory.py` scores historical
+v1 groups in separate gene databases and combines the exported rows.
+The latter withholds projected control outcomes by default. These scoring
+commands do not change the production adapter.
+
 ### Stage 3: Text → Variants
 
 Extraction and SQLite migration share the protein-notation validator. It also
@@ -475,8 +494,8 @@ extractions/{gene}_PMID_*.json
     ├─→ Variant Normalization ─→ Standardized names
     │   (frameshift, nonsense, protein notation)
     │
-    ├─→ Fuzzy Matching ────────→ Variant deduplication
-    │   (handles notation variants)
+    ├─→ Normalized key ────────→ Variant deduplication
+    │   (create_variant_key; no fuzzy matching)
     │
     └─→ Aggregation ───────────→ {gene}_penetrance_summary.json
             │
@@ -872,7 +891,7 @@ unacceptable MAE or attribution regression (see `TASKS.md`).
 ### Gold-free trust gate (Step 3.7) and traceability
 
 Before the LLM final check, a deterministic **gold-free** gate
-(`pipeline/trust_gate.py`, rule generation **tg8**) soft-quarantines
+(`pipeline/trust_gate.py`, rule generation **tg10**) soft-quarantines
 structurally-implausible counts into a two-tier (`trusted` / `quarantine`)
 projection. It **never** deletes a row or NULLs a raw value — quarantined fields
 are only masked from the trusted projection the scorer/report read by default,
@@ -886,7 +905,8 @@ transfer from cardiac missense to BRCA case-control:
 | `count_is_total` | the "carrier" count is really a cohort denominator / screened-N |
 | `family_count_not_carrier` | the carrier count's declared type is `family_count` (families, not individuals) — masks **only** `total_carriers` |
 | `population_count` | population allele magnitude (gnomAD/MAF label, or above the population ceiling) |
-| `paper_outlier` | carrier count is a wild within-paper outlier (median × k, >50 absolute), unless the exact fact is an explicitly labelled per-variant cell from the code-owned deterministic table parser; prose-derived, model-authored, and unlabelled counts remain eligible for quarantine |
+| `population_phenotype_unverified` | The study's Results verify how many participants carried this allele out of a stated population. The source check admits that carrier numerator. The gate continues to mask phenotype counts under this population rule. |
+| `paper_outlier` | carrier count is a wild within-paper outlier (median × k, >50 absolute), unless the exact fact is an explicitly labelled per-variant cell from the code-owned deterministic table parser, or the gate itself finds the count in the paper's source file as one cell of the variant's own table row, under a people-count header, with at least three non-outlier counts of the paper in the same column (`pipeline/source_row_count.py`); prose-derived and unlabelled counts, and a column the model merely declares, remain eligible for quarantine |
 | `study_type_mismatch` | clinical carrier counts from a review/functional/GWAS paper |
 | `implied_unaffected_zero` | a *derived* unaffected=0 (affected=total, zero not sourced) in an affirmatively cohort/biobank/case-control/family-cascade study — masks **only** the unaffected field; dormant on proband/unknown-design papers |
 | `recovered_count_unverified` | a count written by Step 3.55 whose provenance does not name the per-variant role for the field it filled — recovery lands rows as `quarantine` on purpose, so this gate is what *promotes* them |
@@ -1085,7 +1105,7 @@ def export_to_csv(db_path: Path, output_dir: Path):
 1. **Parallelism**: the orchestrator downloads one paper at a time with a 2 s delay; extraction runs in parallel with a provider-aware worker default (`MAX_WORKERS` overrides)
 2. **SSD storage**: Significantly improves SQLite migration speed
 3. **API keys**: Publisher keys unlock 2-3x more papers
-4. **Data Scout**: `--scout-first` reduces LLM token usage for long papers
+4. **Data Scout**: `--scout-first` writes review-only zone files; extraction does not read them and token use is unchanged
 
 ## Known Limitations
 
@@ -1118,6 +1138,67 @@ absolute-risk calibration. The `modeling` extra supplies SciPy. gnomAD remains
 presumed unaffected and the historical descriptive estimator retains S=10.
 See the [repair evidence](evidence/brca2_repairs_20260927/README.md) for scientific
 limits, recovered sources, validation and pending adjudications.
+
+## Full-paper reader benchmarks
+
+The whole-paper reader sends one complete packet per gene and paper to a single
+model call. It is the candidate replacement for the model stages of Step 3 and
+is not wired into `gvf-run`. Results are in
+[`RECALL_STATUS.md`](RECALL_STATUS.md); what remains before a corpus run is in
+[`../TASKS.md`](../TASKS.md) and the
+[readiness checks](evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md).
+
+`benchmarks/codex_paper_eval/whole_paper_gvf.py` accepts a manifest of hashed
+paper packets and uses the extraction, SQLite migration, count-repair and trust
+steps on those inputs. The Codex and Azure readers in the same directory use
+`whole_paper.py` to render each complete packet and parse evidence-bearing
+variant rows. Each whole-paper reader records the input hash and model
+configuration per paper. The Azure Responses reader also saves incomplete
+attempts and checks the served reasoning effort.
+
+For a reproducible reader experiment, `scripts/freeze_reader_jobs.py` renders
+each prompt locally and creates a new adjacent `.freeze.json` file. The sidecar
+records the packet, prompt, job list, token count, model, effort, rates, input
+limit, reader code, scorer and export code. Supply a dependency list to pin
+the particular benchmark inputs. `scripts/run_reader_jobs.py --require-freeze`
+checks the manifest before client creation. A present sidecar is always checked,
+including during a dry run. Rebuild in a new location when inputs change.
+
+Two optional cardiac research prompts, `v2_scoped` and `v2_evidence`, share
+the patient-carrier rule, endpoint definitions and V2 output schema. The latter
+requests explicit linkage from the allele and examined subgroup to the count
+and diagnostic criteria. Both require assessment of the target condition before
+a negative outcome is assigned. Neither prompt has a measured clinical score.
+Use the stored responses and the trusted export as separate evaluation stages.
+
+Source screening separates database navigation, login pages and abstract
+shells from folded supplements with substantive evidence. A readable supplement
+can survive a poor article body. Keep those cases distinct in coverage reports.
+The table reader checks continuation text for mixed cohorts before propagating
+case status. A shared gene token or a conflicting allele cannot establish an
+identity match. A trusted extraction still requires endpoint, ascertainment and
+overlap review before use in a penetrance analysis.
+
+For endpoint-specific extraction, select whole-paper prompt `v3` with
+`--target-disease` or the manifest's per-paper `target_disease`. Each
+variant can carry the published disease partition and individual source-linked
+assessments. A person's original target status, exact clinical findings,
+timing, and evidence travel together. The adapter assigns a primary analysis
+group after grounding the evidence. SQLite stores the context on the
+variant–publication pair, and the trusted whole-paper JSON export reads it
+through the identity and count gates. The
+[SCN5A family check](evidence/scn5a_family_v3_20261203/README.md) exercises this path.
+
+During source preparation, the Word fallback retains tables in document order.
+The JATS reader follows table groups, article-level floats and table footnotes.
+The HTML converter aligns row-spanning and column-spanning headers with their
+data cells. During VariantFeatures enrichment, the SCN5A Q1077 mapping can
+verify a single-residue deletion against a unique MANE deletion. The row keeps
+its reported protein notation and requires independent evidence for its cDNA.
+The browser acquisition gate recognizes publisher access pages padded with
+references and preserves separately recovered supplements. The curated panel
+scorer verifies source identities and computes count coverage with each MAE.
+[Full-paper benchmark commands](../benchmarks/codex_paper_eval/README.md)
 
 ## Further Reading
 

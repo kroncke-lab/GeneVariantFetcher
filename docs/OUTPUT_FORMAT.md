@@ -41,7 +41,10 @@ After running GVF, your output directory contains:
 │   └── paywalled_missing.csv           # Papers we couldn't access
 │
 ├── source_qc/                          # gvf-run source QC outputs
-│   └── not_acquired.csv                # Papers that ended abstract-only, with the reason
+│   ├── not_acquired.csv                # Papers whose final context was an abstract-only stub
+│   ├── manual_downloads.csv            # Current manual article queue and import status
+│   ├── manual_downloads/batch_001.xlsx # First volunteer batch (up to seven papers)
+│   └── manual_source_override.csv      # Converted manual sources for staged refresh
 │
 └── extractions/                        # Per-paper extraction JSONs
     └── {GENE}_PMID_{PMID}.json
@@ -61,8 +64,9 @@ nonzero exit on explicit failure but do not own this turnkey status file.
 `duration_seconds`, `stage_failures`, `stage_warnings` and `gold_access`, plus
 `source_integrity`, `count_recovery`, `llm_trace` and `summary` when the run
 produced them. `RUN_REPORT.md` is the human-readable summary of the same run.
-`source_qc/not_acquired.csv` is written when at least one paper ended
-abstract-only.
+`source_qc/not_acquired.csv` records papers that ended abstract-only. The
+manual handoff also includes logged article failures for which no fallback
+file was created.
 
 Workflow extraction totals count actual variant-object rows, before any
 cross-paper aggregation. The model's `total_variants_found` metadata is
@@ -671,7 +675,8 @@ PMID,Reason,URL,Classification,Abstract_Carriers,Affected_Count,Unaffected_Count
 ### not_acquired.csv
 
 Written by `gvf-run` under `source_qc/` when at least one paper ended
-abstract-only. `reason` is the last one the harvester logged for the PMID
+abstract-only. A rerun that clears the last stub refreshes the file to a header
+only. `reason` is the last one the harvester logged for the PMID
 (`full text not retrieved` when it logged none); `institutional_access` is the
 run's institutional-access mode (`open_access`, `institutional`, `degraded`,
 `unverified` or `not_checked`).
@@ -680,6 +685,38 @@ run's institutional-access mode (`open_access`, `institutional`, `degraded`,
 pmid,reason,institutional_access
 34567890,full text not retrieved,open_access
 ```
+
+### Manual download queue and workbooks
+
+`source_qc/manual_downloads.csv` lists main articles that bulk retrieval failed
+to supply. It checks the harvest and recovery logs, the final fetch summary and
+the saved article bodies. An unattempted item enters the handoff only if an
+independent download record or an unusable saved article documents a failure.
+
+The queue places observed browser verification checks and request denials
+first, followed by possible library access gaps, then other missing articles.
+HTTP 403 alone indicates a refusal with an unspecified cause. Within each group
+the queue retains the run’s source-QC order where available. Papers without a
+QC rank use the harvest priority score when recorded.
+
+Columns include `PMID`, `Title`, `DOI`, `URL`, `PubMed_URL`, and `Save_As`.
+`Access_Route`, `Reason`, and `Next_Step` describe the recorded problem and
+which access route to try. Public DOI, PMC, and PubMed links work outside the
+original operator’s session. Raw error details stay in the acquisition logs.
+Regeneration preserves the collector’s `Status` and operator-added columns for
+rows still in the queue.
+
+`source_qc/manual_downloads/batch_001.xlsx` and later numbered workbooks each
+contain up to seven articles by default. The paper column includes the reason
+for assignment and access instructions. The DOI is also available as copyable
+text for library searches. The volunteer saves the full PDF as
+`<PMID>.pdf` and optional supplements as `<PMID>_S1.pdf`, `<PMID>_S2.xlsx`, etc.
+The editable Outcome column accepts Untried, Downloaded, or Blocked. Keep the
+returned workbook at its issued path to retain its notes and assignments.
+The next handoff reuses a workbook with untried papers still in the queue.
+A Downloaded outcome records the volunteer's report. Once GVF imports and
+converts the PDF, `source_qc/manual_source_override.csv` records the PMID and
+source path for staged refresh.
 
 ### filtered_out.csv
 

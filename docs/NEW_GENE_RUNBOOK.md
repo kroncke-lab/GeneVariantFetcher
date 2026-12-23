@@ -97,6 +97,44 @@ gvf gvf-run GENE --email "$NCBI_EMAIL" --output results/ \
 
 The harvester should reuse non-empty `pmc_fulltext/*_FULL_CONTEXT.md` files and retry only empty, abstract-only, thin, or publisher-shell artifacts. Avoid re-downloading already valid content.
 
+### Manual paper downloads
+
+When bulk acquisition misses an article, `gvf-run` reports a volunteer workbook with up to seven papers. Before assigning work, GVF checks the run and the configured corpus for a readable article, including indexed copies held under another gene. Each row gives the recorded access issue, a next step, article and PubMed links, and the filename for the returned PDF.
+
+**Coordinator.** Set `RUN` to the timestamped GVF run directory. To issue or resume a batch, choose the command that fits the helper.
+
+| Helper | Command |
+| --- | --- |
+| Any helper | `gvf manual-downloads "$RUN"` |
+| Someone who can try a different library subscription | `gvf manual-downloads "$RUN" --access library` |
+| Someone who can try publisher verification or a denied request in their browser | `gvf manual-downloads "$RUN" --access browser` |
+
+Give the helper the numbered workbook printed by the command. GVF preserves existing assignments and workbook edits.
+
+**Helper.** Open the article in your regular browser and complete the publisher’s verification prompt if one appears. For a subscription article, sign in through your own library and search its catalogue by DOI or title. Check the title against PubMed. Save the article as the exact `<PMID>.pdf` shown and any supplements as `<PMID>_S1.pdf`, `<PMID>_S2.xlsx`, etc., preserving the original extensions. Record **Downloaded** or **Blocked** and add a short note such as “journal outside our subscription.” Return the workbook and files to the coordinator.
+
+**Coordinator.** Put the edited workbook back under its original path and name. Put the PDFs and supplements together in a folder, then pass that folder to the importer. For example, if the returns are in `$RUN/incoming`, run
+
+```bash
+gvf manual-downloads "$RUN" --incoming "$RUN/incoming"
+```
+
+GVF keeps the originals in that folder, checks each article against available title or DOI metadata, and writes accepted sources into `pmc_fulltext/`. A rejected return produces a nonzero exit and a reason. Correct it and rerun the same command. Later supplements can be returned the same way.
+
+To give papers marked **Blocked** to another helper, run `gvf manual-downloads "$RUN" --retry-blocked`. The new assignment retains the previous helper’s workbook and notes.
+
+After successful imports, replay the converted sources in a staged copy of the extractions. Set `GENE` to the run’s gene symbol before running this command. This step runs extraction and can incur model costs.
+
+```bash
+.venv/bin/python scripts/refresh_run_db.py --gene "$GENE" --run-dir "$RUN" \
+  --stage-extractions --only-forced-pmids \
+  --source-override-csv "$RUN/source_qc/manual_source_override.csv"
+```
+
+To collect individual papers interactively, run `python -m cli.fetch_manager "$RUN/source_qc/manual_downloads.csv"`. Review the detected filenames and select the main PDF. For a custom CSV, use `--target-dir` to choose the harvest folder and `--convert` to build extraction sources.
+
+Returns that belong to no single run, such as a queue spanning several genes, go under `results/manual_downloads/<batch>/`. Import them per gene with `python -m cli.fetch_manager <GENE>/import_queue.csv --incoming <batch>/returned --target-dir <batch>/<GENE>`. Then fold them into the corpus with `scripts/build_source_corpus.py --gene <GENE> --roots results/manual_downloads/<batch>/<GENE>`: run it once without flags as a dry run, then again with `--apply`. Every later `gvf-run` for that gene then reuses them. `results/manual_downloads/devyn_20261210/README.md` is a worked example.
+
 ## 5. Verify Migration And Refresh Recovered Source
 
 `gvf-run` performs extraction, aggregation, migration, recovery layers, trust,

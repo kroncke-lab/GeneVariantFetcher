@@ -1,6 +1,6 @@
 # GVF Documentation Map
 
-Last reviewed: 2026-11-16.
+Last reviewed: 2026-12-01.
 
 Use this page to distinguish current operating instructions from dated evidence.
 When two documents disagree, use the authority order below rather than choosing
@@ -11,11 +11,12 @@ the newest-looking filename.
 | Question | Authority |
 | --- | --- |
 | What should be done next? | [`../TASKS.md`](../TASKS.md) |
+| What did the whole-paper reader score, and is it ready to run on the corpus? | [Reader evaluation](evidence/fulltext_cardiac_effort_20261201/README.md) and [readiness checks](evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md). [Database path result](evidence/reader_db_path_20261204/README.md) (Gate 2) and [person-linkage replay](evidence/phenotype_repair_20261204/README.md). The reader is the candidate for extraction; `gvf-run` is the code default until the gates in `TASKS.md` pass. |
 | Which Figure 2 should the grant application use? | [Approved September 27 Figure 2 and application handoff](evidence/grant_figure2_reduced_penetrance_20260927/README.md): canonical OneDrive artwork, insertion caption, four reduced-penetrance examples, recipe and verified delivery; frozen source-count caveat retained. |
 | What repairs address the BRCA2 investigation? | [September 27 repair evidence](evidence/brca2_repairs_20260927/README.md): shared table recovery, source decisions and separate case/control associations. Absolute-risk calibration and full source adjudication remain incomplete; historical plots are not recalibrated. |
 | Which residue-density analysis is current? | [Five-gene source refresh](evidence/residue_density_refresh_20260914/README.md) for HNF1A, GCK, LDLR and KCNQ1; [BRCA2 female breast-cancer subset](evidence/brca2_female_breast_20260914/README.md) for BRCA2. These are descriptive features; earlier BRCA2 all-sex plots remain historical. |
-| How to raise gold-120 identity precision and cut cost? | [`PRECISION_COST_LEVERS.md`](PRECISION_COST_LEVERS.md) (ranking); paper-level evidence in `benchmarks/codex_paper_eval/runs/20260813_gold120_verticalfix/diagnostics/current_gold_matcher_20260815/` |
-| How to raise affected/unaffected *value* precision? | [`AFFECTED_UNAFFECTED_PRECISION.md`](AFFECTED_UNAFFECTED_PRECISION.md) (exact-match of emitted integers; not Gate 2) |
+| How to raise gold-120 identity precision and cut cost in the harness? | [`PRECISION_COST_LEVERS.md`](PRECISION_COST_LEVERS.md) (ranking); paper-level evidence in `benchmarks/codex_paper_eval/runs/20260813_gold120_verticalfix/diagnostics/current_gold_matcher_20260815/` |
+| How to raise affected/unaffected *value* precision in the harness? | [`AFFECTED_UNAFFECTED_PRECISION.md`](AFFECTED_UNAFFECTED_PRECISION.md) (exact-match of emitted integers; not Gate 2) |
 | What are the current measured metrics and caveats? | [`RECALL_STATUS.md`](RECALL_STATUS.md) |
 | How should phenotype-count progress and protocol deltas be plotted? | [`PHENOTYPE_COUNT_FIGURE_POLICY.md`](PHENOTYPE_COUNT_FIGURE_POLICY.md): the stratified automated-versus-reference figure is canonical; the all-row paired difference figure is its companion. Outputs: [`figures/evaluated_phenotype_counts/`](figures/evaluated_phenotype_counts/) and [`figures/gold_difference/`](figures/gold_difference/README.md). |
 | How does the current pipeline work? | [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`EXTRACTION_CONTRACT.md`](EXTRACTION_CONTRACT.md) |
@@ -42,6 +43,8 @@ it must defer tasks and metrics to the authorities above.
 - [`PROTOCOL_CHANGELOG.md`](PROTOCOL_CHANGELOG.md) records protocol-affecting
   changes.
 - [`../CHANGELOG.md`](../CHANGELOG.md) records release-level changes.
+- [`TASKS_COMPLETED.md`](TASKS_COMPLETED.md) holds checklist items closed in
+  `TASKS.md`, moved unchanged.
 
 Append new entries. Do not rewrite older measurements to make them resemble the
 current protocol.
