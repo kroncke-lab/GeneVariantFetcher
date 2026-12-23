@@ -6,3 +6,13 @@
 /benchmarks/codex_paper_eval/runs/20260905_supplement1_source_check/**/*.csv -text
 # Preserve frozen geometry CSV byte hashes used by the structural pilot replay.
 /docs/evidence/gck_structural_pilot_20260912/geometry/*.csv -text whitespace=cr-at-eol
+# These CRLF tables are SHA-256-pinned by the lock or manifest beside them.
+/docs/evidence/current_protocol_diagnostic_20260904/*_fn_root_cause/fn_root_cause.tsv -text whitespace=cr-at-eol
+/docs/evidence/fulltext_cardiac_replication_20261130/excluded_pmids.tsv -text whitespace=cr-at-eol
+/docs/evidence/fulltext_cardiac_replication_20261130/prior_registry_overlap.tsv -text whitespace=cr-at-eol
+/docs/evidence/fulltext_cardiac_replication_20261130/screening.tsv -text whitespace=cr-at-eol
+/docs/evidence/gold_source_presence_sweep_20260903/gold_rows.tsv -text whitespace=cr-at-eol
+/docs/evidence/phenotype_failure_panel_20260905/all_papers.csv -text whitespace=cr-at-eol
+/docs/evidence/phenotype_failure_panel_20260905/extra_predictions.csv -text whitespace=cr-at-eol
+/docs/evidence/phenotype_failure_panel_20260905/panel.csv -text whitespace=cr-at-eol
+/docs/evidence/phenotype_failure_panel_20260905/panel_rows.csv -text whitespace=cr-at-eol

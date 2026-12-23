@@ -15,26 +15,41 @@ repos:
         # The mixed-gold inventory/manifests are SHA-256-pinned by
         # registry.json (an empty trailing column is a trailing tab).
         # Preserve the audited diff and exact as-sent CLI review inputs too.
+        # The staging tables of the effort cohort are pinned by cohort_lock.json
+        # and end some rows with an empty column. The contract texts are the
+        # bytes a model was sent, without a final newline. The matcher patch and
+        # the CSVs of verbatim paper quotes hold meaningful trailing blanks.
         exclude: |
           (?x)^(
             benchmarks/(codex_paper_eval/runs|evaluation_tiers/mixed_gold(?:_continuation_120)?)/
             |docs/evidence/model_routing_20260906/(runtime_telemetry_amendment\.diff|reviews/(failed_usage_contract|runtime_compatibility|non_dispatch)_prompt\.txt)$
+            |docs/evidence/fulltext_cardiac_effort_20261201/staging_(KCNH2|KCNQ1)\.tsv$
+            |docs/evidence/fulltext_cardiac_replication_20261130/frozen_matcher\.patch$
+            |docs/evidence/reader_gate3_20261204/count_disagreements\.csv$
+            |docs/evidence/reader_gate4_20261204/returned_rows\.csv$
+            |docs/evidence/independent_check_20261204/gate4_fresh_rows\.csv$
+            |docs/evidence/fulltext_cardiac_20261130/danish_table_contract\.txt$
+            |docs/evidence/reader_table_cohort_projection_20261220/contract_block_sent_for_rereads\.txt$
           )
       - id: end-of-file-fixer
         exclude: |
           (?x)^(
             benchmarks/(codex_paper_eval/runs|evaluation_tiers/mixed_gold(?:_continuation_120)?)/
             |docs/evidence/model_routing_20260906/(runtime_telemetry_amendment\.diff|reviews/(failed_usage_contract|runtime_compatibility|non_dispatch)_prompt\.txt)$
+            |docs/evidence/fulltext_cardiac_20261130/danish_table_contract\.txt$
+            |docs/evidence/reader_table_cohort_projection_20261220/contract_block_sent_for_rereads\.txt$
           )
       - id: check-yaml
       - id: check-added-large-files
         args: ["--maxkb=1200"]
-        # Preserve complete SHA-locked tranche records and the three full BRCA2
-        # evidence tables needed to reproduce the dated grant analysis/audit.
+        # Preserve complete SHA-locked tranche records, the three full BRCA2
+        # evidence tables needed to reproduce the dated grant analysis/audit, and
+        # the count table that the November 30 audit and figures are built from.
         exclude: |
           (?x)^(
             benchmarks/codex_paper_eval/runs/(20260905_protocol_cont120_03_(baseline|candidate)|20260906_model12_grok43_astra_clinical_verified)/predictions\.json
             |docs/evidence/grant_e2e_20260909/analysis/BRCA2/posterior_variants\.csv
             |docs/evidence/grant_e2e_20260909/analysis/BRCA2_protocol/(posterior_variants|oof_predictions)\.csv
+            |docs/evidence/fulltext_cardiac_20261130/count_pairs\.csv
           )$
       - id: check-merge-conflict
