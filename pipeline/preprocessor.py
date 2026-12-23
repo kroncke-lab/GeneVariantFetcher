@@ -137,17 +137,21 @@ class PaperPreprocessor:
                 cleaned_lines.append(line)
         text = "\n".join(cleaned_lines)
 
-        # Step 3: Strip reference sections (everything after "References" header)
-        # Be careful - only strip if it looks like a real reference section
+        # Step 3: Strip the reference list, up to the next heading or table.
+        # Captions and supplements often follow it.
         ref_match = re.search(
             r"\n##?\s*(?:References|Bibliography|REFERENCES)\s*\n", text
         )
         if ref_match:
-            # Check if there's substantial content after (numbered refs)
-            after = text[ref_match.start() :]
-            ref_count = len(re.findall(r"^\s*\d+[\.\)]\s+", after, re.MULTILINE))
-            if ref_count > 3:
-                text = text[: ref_match.start()] + "\n\n[References section removed]\n"
+            after = re.search(r"\n(?=#{1,6} |[ \t]*\|)", text[ref_match.end() - 1 :])
+            end = ref_match.end() - 1 + after.start() if after else len(text)
+            refs = text[ref_match.start() : end]
+            if len(re.findall(r"^\s*\d+[\.\)]\s+", refs, re.MULTILINE)) > 3:
+                text = (
+                    text[: ref_match.start()]
+                    + "\n\n[References section removed]\n"
+                    + text[end:]
+                )
 
         # Step 4: Collapse excessive whitespace
         text = re.sub(r"\n{4,}", "\n\n\n", text)

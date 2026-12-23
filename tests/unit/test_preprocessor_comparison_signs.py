@@ -45,3 +45,15 @@ def test_long_runs_of_signs_stay_fast():
     start = time.perf_counter()
     PaperPreprocessor().clean(text)
     assert time.perf_counter() - start < 10
+
+
+def test_reference_removal_stops_at_the_next_heading_or_table():
+    refs = "".join(f"{n}. Author A. Title. Journal 2020.\n" for n in range(1, 9))
+    supplement = "# SUPPLEMENTAL FILE 1: s1.xlsx\n\n| p.Ala1Val | 4 |"
+    table = "| p.Ala2Val | 7 |"
+    clean = PaperPreprocessor().clean
+    for tail in (supplement, table):
+        cleaned = clean(f"Body text.\n\n## References\n\n{refs}\n{tail}")
+        assert "Author A" not in cleaned
+        assert cleaned.startswith("Body text.") and cleaned.endswith(tail)
+    assert clean(f"Body text.\n\n## References\n\n{refs}").endswith("section removed]")
