@@ -349,3 +349,46 @@ def test_author_manuscript_files_on_the_publishers_site_are_still_tried(tmp_path
     )
     linked.fetch_paper(Harvester(), target, linked.plan(target))
     assert asked == ["https://journal.example/s2.pdf"]
+
+
+STALLS = [
+    requests.exceptions.ReadTimeout("no answer"),
+    requests.exceptions.ConnectionError("HTTPSConnectionPool: Read timed out."),
+]
+ARCHIVE = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC123/supplementaryFiles"
+
+
+def _failing(web, monkeypatch, error):
+    def get(self, url, **kwargs):
+        web.asked.append(url)
+        raise error
+
+    monkeypatch.setattr(requests.Session, "get", get)
+
+
+@pytest.mark.parametrize("error", STALLS)
+def test_europepmc_timeouts_are_tried_once(web, harvester, monkeypatch, error):
+    from gene_literature.supplements import PMCSupplementFetcher
+
+    _failing(web, monkeypatch, error)
+    assert PMCSupplementFetcher()._fetch_europepmc_supplements("PMC123") == []
+    assert web.asked == [ARCHIVE]
+    web.asked.clear()
+    out = harvester.output_dir / "a.zip"
+    assert not harvester.download_supplement(ARCHIVE, out, "99", "a.zip")
+    assert web.asked == [ARCHIVE]
+
+
+def test_other_europepmc_errors_and_publisher_timeouts_are_retried(
+    web, harvester, monkeypatch
+):
+    from gene_literature.supplements import PMCSupplementFetcher
+
+    _failing(web, monkeypatch, requests.exceptions.ConnectionError("reset"))
+    PMCSupplementFetcher()._fetch_europepmc_supplements("PMC123")
+    assert web.asked == [ARCHIVE] * 3
+    web.asked.clear()
+    _failing(web, monkeypatch, STALLS[0])
+    url = "https://journal.example/s1.pdf"
+    harvester.download_supplement(url, harvester.output_dir / "s1.pdf", "99", "s1.pdf")
+    assert web.asked == [url] * orchestrator.SUPPLEMENT_DOWNLOAD_ATTEMPTS
