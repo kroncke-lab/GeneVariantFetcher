@@ -38,6 +38,7 @@ import logging
 import re
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from pipeline.phenotype_cells import (
@@ -231,6 +232,15 @@ def build_router_decision_metadata(
 _TABLE_CAPTION_RE = re.compile(
     r"^\s*(?:\*\*)?(?:(?:supplementary|supplemental)\s+)?"
     r"(e?table\s+s?\d+[a-z]?[.:]|tbl\.?\s*s?\d+[.:])",
+    re.IGNORECASE,
+)
+
+# Some publishers separate a numbered label from its title with only a space.
+# A noun phrase immediately above the header distinguishes this form from body
+# references such as "Table 2 summarizes the KCNQ1 observations."
+_UNPUNCTUATED_SUMMARY_CAPTION_RE = re.compile(
+    r"^(?:\*\*)?(?:(?:supplementary|supplemental)\s+)?"
+    r"(?:e?table|tbl\.?)\s+s?\d+[a-z]?\s+summary\s+of\s+\S",
     re.IGNORECASE,
 )
 
@@ -556,7 +566,10 @@ def _looks_like_variant_table(table: "MarkdownTable") -> bool:
     """
     if len(table.header_cells) < 2 or len(table.data_lines) < 1:
         return False
-    if table.caption and _TABLE_CAPTION_RE.match(table.caption):
+    if table.caption and (
+        _TABLE_CAPTION_RE.match(table.caption)
+        or _UNPUNCTUATED_SUMMARY_CAPTION_RE.match(table.caption)
+    ):
         return True
     header_text = " ".join(table.header_cells).lower()
     # Embedded "Table N:" label inside the header itself counts as a real table
@@ -647,6 +660,8 @@ _POPULATION_FREQUENCY_HEADERS = (
     "numberofoccurrences",
     "noofoccurrences",
     "allelecount",
+    "allelenumber",
+    "numberofalleles",
     "alleles",
     "exac",
     "gnomad",
@@ -973,6 +988,26 @@ def _is_non_variant_count_header(
     # "carrier" and "cases" — by the carrier-present denominator rule.
     if raw_header and _clinical_frequency_denominator(raw_header):
         return False
+    # Population exports tabulate genotype classes beside alternate-allele
+    # counts and the number of callable chromosomes. Each ancestry stratum
+    # repeats the columns. None describes the paper's clinical carriers.
+    # Keep an independently labelled patient count eligible in a mixed table.
+    if header in {"ac", "an", "af", "nhomalt"} or re.search(
+        r"(?:homo|hemi|hetero)zygotes?(?:count|number)|"
+        r"(?:number|count)of(?:homo|hemi|hetero)zygotes",
+        header,
+    ):
+        has_allele_columns = "an" in normalized_headers and (
+            "ac" in normalized_headers or "af" in normalized_headers
+        )
+        if has_allele_columns or any(
+            "allelenumber" in item
+            or "numberofalleles" in item
+            or "allelefrequency" in item
+            or _POPULATION_SOURCE_RE.search(item)
+            for item in normalized_headers
+        ):
+            return True
     row_identifier = _is_row_identifier_header(header)
     # ``Family (No.)`` is usually an identifier, but mutation-list tables can
     # also use it as a family count when a separate serial-number column is the
@@ -1488,7 +1523,9 @@ def _lookback_caption(lines: List[str], header_index: int) -> Optional[str]:
             break
 
     for pos, (_, candidate) in enumerate(preceding):
-        if _TABLE_CAPTION_RE.match(candidate):
+        if _TABLE_CAPTION_RE.match(candidate) or (
+            pos == 0 and _UNPUNCTUATED_SUMMARY_CAPTION_RE.match(candidate)
+        ):
             return candidate
         heading = _TABLE_HEADING_RE.match(candidate)
         if heading:
@@ -1857,39 +1894,43 @@ def _coerce_int(value: Any) -> Optional[int]:
 _AA_TOKEN = r"(?:[A-Z][a-z]{2}|[ACDEFGHIKLMNPQRSTVWY])"
 _PROTEIN_VARIANT_RE = re.compile(
     r"^(?:"
-    r"(?:p\.)?"
-    rf"{_AA_TOKEN}\d{{1,4}}"
-    rf"(?:_{_AA_TOKEN}\d{{1,4}})?"
+    # Stop-loss extensions: p.*1160Argext*12, p.Ter1160Lysext*?
+    rf"(?:p\.)?(?:\*|Ter|Stop)\d{{1,5}}(?:{_AA_TOKEN})?ext(?:\*|Ter|Stop)?(?:\d+|\?)"
+    # Legacy splice labels: L799splice, Q530spl, A344sp
+    rf"|(?:p\.)?{_AA_TOKEN}\d{{1,5}}(?:splice|spl|sp)"
+    # Standard point/range substitutions, nonsense, synonymous '=', start-loss '?', frameshift, indels, delins
+    r"|(?:p\.)?"
+    rf"{_AA_TOKEN}\d{{1,5}}"
+    rf"(?:_{_AA_TOKEN}\d{{1,5}})?"
     r"(?:"
     rf"(?:{_AA_TOKEN}|[ACDEFGHIKLMNPQRSTVWY])?"
-    r"fs(?:\d+(?:X|\*)|(?:X|\*)?\d*)"
+    r"fs(?:(?:Ter|Stop|[+/\*X])*\d*[X\*]?|\d+(?:X|\*))"
+    rf"|delins(?:(?:{_AA_TOKEN})+|[*X])"
     rf"|{_AA_TOKEN}"
-    r"|[ACDEFGHIKLMNPQRSTVWY*X?]"
+    r"|Ter|Stop"
+    r"|[ACDEFGHIKLMNPQRSTVWY*X?=]"
     r"|del\d*"
     r"|dup"
     rf"|ins(?:{_AA_TOKEN}|[ACDEFGHIKLMNPQRSTVWY]+)?"
     r")"
-    r"|(?:p\.)?\d{1,4}_\d{1,4}"
+    r"|(?:p\.)?\d{1,5}_\d{1,5}"
     r"ins(?:[A-Z][a-z]{2}|[ACDEFGHIKLMNPQRSTVWY]+)"
-    r"|p\.\d{1,4}_\d{1,4}"
+    r"|p\.\d{1,5}_\d{1,5}"
     r"dup(?:[A-Z][a-z]{2}|[ACDEFGHIKLMNPQRSTVWY]+)"
     r")$",
     re.IGNORECASE,
 )
 
 _CDNA_VARIANT_RE = re.compile(
-    r"^c\.\d+(?:[+-]\d+)?[ACGT]>[ACGT]$"
-    r"|^c\.\d+(?:[+-]\d+)?(?:del|dup|ins)[ACGT]*$"
-    r"|^c\.\d+(?:_\d+)?(?:del|dup|ins)[ACGT]*$"
-    # delins / indel: a deleted stretch replaced by an inserted one. Absent
-    # from this grammar until now, so every ``c.646_647delinsCA`` cell was
-    # dropped by the router while other routes accepted it. The inserted
-    # payload is mandatory, which is what keeps a bare ``del`` out.
-    r"|^c\.\d+(?:_\d+)?del[ACGT]*ins[ACGT]+$"
-    # Intronic range spanning two offset coordinates
-    # (``c.169-198_273+820del``). Both endpoints must carry their own explicit
-    # offset sign, so a plain range can never be reinterpreted as one.
-    r"|^c\.\d+[+-]\d+_\d+[+-]\d+(?:del|dup|ins)[ACGT]*$",
+    r"^c\.[\*-]?\d+(?:[+-]\d+)?[ACGT]>[ACGT]$"
+    r"|^c\.[\*-]?\d+(?:[+-]\d+)?(?:del|dup|ins)(?:[ACGT]*|\d{1,6})$"
+    r"|^c\.[\*-]?\d+(?:_(?:c\.)?[\*-]?\d+)?(?:del|dup|ins)(?:[ACGT]*|\d{1,6})$"
+    # delins / indel (including intronic/UTR/numeric length)
+    r"|^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?(?:_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?)?del(?:[ACGT]*|\d{1,6})ins[ACGT]+$"
+    # Intronic / uncertain exon breakpoint range (c.169-198_273+820del, c.169-?_273+?del)
+    r"|^c\.\d+[+-](?:\d+|\?)_(?:c\.)?\d+[+-](?:\d+|\?)(?:del|dup|ins)(?:[ACGT]*|\d{1,6})$"
+    # Legacy IVS splice notation (IVS9+1G>A, IVS24+1delG, IVS2as-24C>T)
+    r"|^IVS\d+(?:as|ds)?[+-]?\d+(?:[ACGT]>[ACGT]|(?:del|dup|ins)[ACGT0-9]*)$",
     re.IGNORECASE,
 )
 
@@ -1901,6 +1942,10 @@ _PAIRED_HGVS_CELL_RE = re.compile(
     r"\(((?:[NX]P_\d+(?:\.\d+)?:)?p\..+)\)\s*$",
     re.I,
 )
+
+
+# U+204E is a publisher's low asterisk footnote, including on stop-gain rows.
+_TABLE_FOOTNOTE_MARKERS = ("*", "⁎", "†", "‡", "§", "¶")
 
 
 def _normalize_cdna(value: str, gene_symbol: Optional[str] = None) -> Optional[str]:
@@ -1919,7 +1964,7 @@ def _normalize_cdna(value: str, gene_symbol: Optional[str] = None) -> Optional[s
     # Clinical mutation tables commonly suffix novel alleles with a footnote
     # glyph (``c.1149insT*``). Strip only a terminal marker and only when the
     # remaining token validates as a coding-DNA identity.
-    for marker in ("*", "†", "‡", "§", "¶"):
+    for marker in _TABLE_FOOTNOTE_MARKERS:
         if not s.endswith(marker):
             continue
         candidate = s[: -len(marker)]
@@ -1927,7 +1972,7 @@ def _normalize_cdna(value: str, gene_symbol: Optional[str] = None) -> Optional[s
         if _CDNA_VARIANT_RE.match(prefixed):
             s = candidate
             break
-    if not s.lower().startswith("c."):
+    if not s.lower().startswith("c.") and not s.upper().startswith("IVS"):
         # BIC/source-coordinate indels are not HGVS. They remain useful, but
         # prefixing them with ``c.`` invents a coordinate system the paper did
         # not supply and can merge a different allele downstream.
@@ -1968,7 +2013,7 @@ def _normalize_protein(value: str) -> Optional[str]:
     predicted = _PREDICTED_PROTEIN_PARENS_RE.fullmatch(s)
     if predicted:
         s = f"p.{predicted.group(1)}"
-    for marker in ("*", "†", "‡", "§", "¶"):
+    for marker in _TABLE_FOOTNOTE_MARKERS:
         if not s.endswith(marker):
             continue
         without_footnote = s[: -len(marker)]
@@ -2443,6 +2488,9 @@ _GENE_SYMBOL_IGNORE = {
     # contamination defense pinned by
     # tests/unit/test_extraction_table_parser.py. The vocabulary below is a
     # closed class (the value space of two column kinds), not open English.
+    # In a table declared the target's, ordinary words in other columns are
+    # kept out by how they are written, not by name: see
+    # `_table_names_only_target`.
     "MISSENSE",
     "NONSENSE",
     "FRAMESHIFT",
@@ -2665,13 +2713,22 @@ def _cell_mentions_target_gene(value: Optional[str], gene_symbol: str) -> bool:
     return bool(gene_alias_regex(gene_symbol, include_query_aliases=True).search(value))
 
 
-def _gene_symbol_tokens(value: Optional[str]) -> set[str]:
-    """Return gene-looking tokens from a cell, excluding variant notation."""
+def _gene_symbol_candidates(
+    value: Optional[str], *, strip_marks: bool = False
+) -> List[Tuple[str, str]]:
+    """Return each gene-looking token of a cell as written and upper-cased.
+
+    ``strip_marks`` also removes Markdown emphasis, footnote marks and status
+    signs around a token, so an italic "*TTN*", a flagged "†MYPN" or a
+    "CASQ2-" result reads as its symbol.
+    """
     if not value:
-        return set()
-    out: set[str] = set()
+        return []
+    out: List[Tuple[str, str]] = []
+    edge_marks = "[]{}:.'\"" + ("*_`†‡§¶⁎#+-" if strip_marks else "")
     for part in re.split(r"[\s,;/()]+", str(value)):
-        token = part.strip().strip("[]{}:.'\"").upper()
+        written = part.strip().strip(edge_marks)
+        token = written.upper()
         if not token or token in _GENE_SYMBOL_IGNORE:
             continue
         if (
@@ -2681,8 +2738,319 @@ def _gene_symbol_tokens(value: Optional[str]) -> set[str]:
         ):
             continue
         if _GENE_SYMBOL_CELL_RE.match(token) and sum(ch.isalpha() for ch in token) >= 2:
+            out.append((written, token))
+    return out
+
+
+def _gene_symbol_tokens(value: Optional[str]) -> set[str]:
+    """Return gene-looking tokens from a cell, excluding variant notation."""
+    return {token for _written, token in _gene_symbol_candidates(value)}
+
+
+# Clinical and data abbreviations that variant tables print in capitals beside
+# the variant: diagnoses, devices and findings (CPA, ICD, HCM, LVH, IDC),
+# classifications and data sources (VUS, SNV, OMIM, CLINVAR), and amino-acid
+# codes. None is a gene symbol; MET and TYR are, so they are not listed.
+_CLINICAL_DATA_ABBREVIATIONS = frozenset(
+    {
+        # Cardiac diagnoses, events, findings and devices.
+        "ACA",
+        "ARVC",
+        "ARVD",
+        "AVB",
+        "CPA",
+        "DCM",
+        "HCM",
+        "ICD",
+        "LBBB",
+        "LGE",
+        "LVH",
+        "LVNC",
+        "MRI",
+        "NSVT",
+        "RBBB",
+        "SIDS",
+        "SUD",
+        "VSD",
+        # Other diagnoses printed beside germline variants.
+        "ADHD",
+        "BPH",
+        "DCIS",
+        "HBP",
+        "IDC",
+        "LCIS",
+        "MBC",
+        "TNBC",
+        # Classification, assay and data-source labels.
+        "CLINVAR",
+        "CHEBI",
+        "CSGE",
+        "IVS",
+        "NONE",
+        "OMIM",
+        "PCR",
+        "SNP",
+        "SNV",
+        "SSCP",
+        "STOP",
+        "VUS",
+        "YES",
+        # Amino-acid codes.
+        "ALA",
+        "ARG",
+        "ASN",
+        "ASP",
+        "CYS",
+        "GLN",
+        "GLU",
+        "GLY",
+        "HIS",
+        "ILE",
+        "LEU",
+        "LYS",
+        "PHE",
+        "PRO",
+        "SER",
+        "THR",
+        "TRP",
+        "VAL",
+    }
+)
+# Capitalised shapes that are never gene symbols: intron numbers ("IVS6"),
+# ACMG/AMP evidence codes ("PM2", "PVS1") and stage or class numerals ("III",
+# "IIIC").
+_NON_GENE_CAPITALS_RE = re.compile(
+    r"^(?:IVS\d+|(?:PVS|PS|PM|PP|BA|BS|BP)\d|(?:I{1,3}|IV|VI{0,3}|IX|XI{0,3})[A-C]?)$"
+)
+
+
+# Open reading frame symbols ("C12orf57", "CXorf56") start like a protein change
+# ("C1..."), so `_gene_symbol_candidates` never yields them.
+_OPEN_READING_FRAME_NAME_RE = re.compile(
+    r"(?<![A-Za-z0-9])C(?:\d{1,2}|X|Y)orf\d{1,3}[A-Z]?(?![A-Za-z0-9])"
+)
+# "BRCA1/2" names BRCA1 and BRCA2; split on the slash it reads as BRCA1 only.
+_PAIRED_SYMBOL_SHORTHAND_RE = re.compile(
+    r"(?<![A-Za-z0-9])([A-Z][A-Z0-9-]*[A-Z])(\d{1,2})/(\d{1,2})(?![A-Za-z0-9])"
+)
+
+
+def _written_like_gene_symbol(written: str) -> bool:
+    """Whether a token is printed the way gene symbols are printed.
+
+    Symbols are written in capitals ("KCNQ1", "LMNA", "CACNA1C"); open reading
+    frame names keep a lowercase "orf" ("CXorf22"). Every symbol has two
+    letters side by side, which a family-design label such as "P-M" has not.
+    """
+    letters = re.sub(r"(?<=[A-Z0-9])orf(?=\d)", "", written)
+    return letters == letters.upper() and bool(re.search(r"[A-Z]{2}", letters))
+
+
+@dataclass(frozen=True)
+class _RosterNames:
+    """The rostered genes' aliases, indexed for reading table cells.
+
+    ``label_genes`` maps each one-word alias written as a symbol or a locus
+    label, upper-cased, to the genes it names ("LQT1" to KCNQ1, "NAV1.5" to
+    SCN5A); a syndrome's name ("Andersen-Tawil") is not one. ``alias_tokens``
+    are the ones a gene-shaped cell token can spell ("HERG", "MINK", "LQT1").
+    ``core_pattern`` finds any core alias in any case, names in words included
+    ("ryanodine receptor 2"), and ``core_genes`` maps what it matched to the
+    genes.
+    """
+
+    label_genes: Dict[str, frozenset]
+    alias_tokens: frozenset
+    core_pattern: "re.Pattern[str]"
+    core_genes: Dict[str, frozenset]
+
+
+def _alias_key(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+@lru_cache(maxsize=1)
+def _roster_names() -> _RosterNames:
+    """Index the built-in roster, which is fixed for the life of the process."""
+    label_genes: Dict[str, set] = {}
+    for gene, aliases in known_gene_aliases(include_query_aliases=True).items():
+        for alias in aliases:
+            upper = alias.strip().upper()
+            if (
+                upper
+                and not re.search(r"\s", upper)
+                and upper not in _CAPTION_AMBIGUOUS_ALIASES
+                and (upper in _gene_symbol_tokens(upper) or re.search(r"\d", upper))
+            ):
+                label_genes.setdefault(upper, set()).add(gene)
+    core_genes: Dict[str, set] = {}
+    for gene, aliases in known_gene_aliases(include_query_aliases=False).items():
+        for alias in aliases:
+            if alias.strip():
+                core_genes.setdefault(_alias_key(alias), set()).add(gene)
+    alternatives = sorted(core_genes, key=len, reverse=True)
+    core_pattern = re.compile(
+        r"(?<![A-Za-z0-9])(?:"
+        + "|".join(re.escape(alias).replace(r"\ ", r"\s+") for alias in alternatives)
+        + r")(?![A-Za-z0-9])",
+        re.IGNORECASE,
+    )
+    return _RosterNames(
+        label_genes={alias: frozenset(genes) for alias, genes in label_genes.items()},
+        alias_tokens=frozenset(
+            alias for alias in label_genes if alias in _gene_symbol_tokens(alias)
+        ),
+        core_pattern=core_pattern,
+        core_genes={alias: frozenset(genes) for alias, genes in core_genes.items()},
+    )
+
+
+def _written_gene_symbol_tokens(value: Optional[str]) -> set[str]:
+    """Return the gene-looking tokens of a cell that are written as symbols.
+
+    `_gene_symbol_tokens` upper-cases every word before matching, so ordinary
+    words ("Syncope", "Trio", "Maternal", "nan") read as other genes' symbols.
+    Here a token counts only when the cell prints it in capitals, or when it is
+    a rostered gene's alias in any case ("hERG", "RyR2"). Capitalised clinical
+    and data abbreviations (CPA, ICD, VUS, "PM2", "IIIC") never count. A paired
+    shorthand ("BRCA1/2") names both genes.
+    """
+    aliases = _roster_names().alias_tokens
+    text = str(value or "")
+    out: set[str] = {name.upper() for name in _OPEN_READING_FRAME_NAME_RE.findall(text)}
+    for stem, first, second in _PAIRED_SYMBOL_SHORTHAND_RE.findall(text):
+        out.update({f"{stem}{first}", f"{stem}{second}"})
+    for written, token in _gene_symbol_candidates(value, strip_marks=True):
+        if token in aliases:
+            out.add(token)
+        elif (
+            token not in _CLINICAL_DATA_ABBREVIATIONS
+            and not _NON_GENE_CAPITALS_RE.match(token)
+            and _written_like_gene_symbol(written)
+        ):
             out.add(token)
     return out
+
+
+def _other_genes_named(text: str, gene_symbol: str) -> set[str]:
+    """Genes other than the target that a table's text names.
+
+    Each cell is read on its own: a symbol printed against a cell border
+    ("|MYH7       |") still names its gene, and a name in words never runs from
+    one cell or line into the next ("| Breast cancer | 1 |" names no BRCA1).
+    """
+    cells = str(text or "").replace("\n", "|")
+    named = _written_gene_symbol_tokens(cells.replace("|", " "))
+    named |= _rostered_genes_named(cells)
+    return named - _target_gene_tokens(gene_symbol)
+
+
+def _rostered_genes_named(text: str) -> set[str]:
+    """Rostered genes any of whose core aliases the text names, in any case.
+
+    A name in words matches within a cell or line only: it never runs across a
+    "|" cell border or a line break.
+    """
+    names = _roster_names()
+    out: set[str] = set()
+    for match in names.core_pattern.finditer(str(text or "").replace("\n", "|")):
+        out |= names.core_genes.get(_alias_key(match.group(0)), frozenset())
+    return out
+
+
+def _table_names_only_target(table: "MarkdownTable", gene_symbol: str) -> bool:
+    """Whether a table is declared the target's and names no other gene.
+
+    The target must be named where a table states its subject: the caption,
+    the sheet title or the header ("RYR2 mutation", "VUS (BRCA1)"), by an
+    alias other than one that also reads as clinical prose ("FH", see
+    `_CAPTION_AMBIGUOUS_ALIASES`). A data cell naming it is not enough: the
+    comments of an MYH7 table ("Associated with S928L ( MYBPC3 )") name the
+    MYBPC3 variant some of its probands also carry (PMID 22857948 Table 5,
+    whose caption did not reach the parser). No other gene may be named
+    anywhere, rows included, read cell by cell (`_other_genes_named`).
+    """
+    declared = "|".join(
+        [table.caption or "", table.sheet_title or "", table.header_line]
+    )
+    target_names = gene_alias_regex(gene_symbol, include_query_aliases=True)
+    if not any(
+        match.group(0).upper() not in _CAPTION_AMBIGUOUS_ALIASES
+        for match in target_names.finditer(declared)
+    ):
+        return False
+    text = "|".join([declared, *table.data_lines])
+    return not _other_genes_named(text, gene_symbol)
+
+
+# A genotype label may carry emphasis or a footnote mark ("LQT1‡", "*KCNQ1*")
+# and qualifying words ("KCNQ1 mutation carrier", "LQT1 + LQT2"). A status sign
+# ("KCNQ1-") makes it a test result, so signs are not stripped.
+_LABEL_EDGE_MARKS = "[]{}:.'\"*_`†‡§¶⁎#"
+_LABEL_QUALIFIER_WORDS = frozenset(
+    _DIVIDER_BENIGN_WORDS | {"carrier", "and", "or", "+", "&"}
+)
+
+
+def _genes_labelled_by(
+    value: Optional[str],
+    gene_symbol: str,
+    target_tokens: Optional[set] = None,
+) -> set[str]:
+    """Genes that a count, phenotype or classification cell labels its row with.
+
+    A genotype column can be mapped as one of those columns: "LQT1", "CPVT1" or
+    "KCNQ1" there says whose variant the row is. A cell counts only when it is
+    such a label and nothing else: rostered symbols, protein names and locus
+    labels written in capitals or with a digit ("LQT2", "HERG", "Nav1.5"), or
+    the target's own symbol, beside "gene", "mutation" or "carrier". A cell that
+    mentions a gene among other words ("APOE e3/e4", "BRCA2 negative", a cited
+    title), a syndrome ("Timothy syndrome", "Andersen-Tawil"), a name in words
+    ("breast cancer 1") or a count labels nothing, and cells are never read
+    together.
+    """
+    target = (gene_symbol or "").strip().upper()
+    if target_tokens is None:
+        target_tokens = _target_gene_tokens(gene_symbol)
+    label_genes = _roster_names().label_genes
+    genes: set[str] = set()
+    for part in re.split(r"[\s,;/()]+", str(value or "")):
+        token = part.strip(_LABEL_EDGE_MARKS)
+        if not token or token.lower() in _LABEL_QUALIFIER_WORDS:
+            continue
+        upper = token.upper()
+        if token != upper and not any(ch.isdigit() for ch in token):
+            return set()
+        if upper in label_genes:
+            genes |= label_genes[upper]
+        elif upper in target_tokens and upper not in _CAPTION_AMBIGUOUS_ALIASES:
+            genes.add(target)
+        else:
+            return set()
+    return genes
+
+
+def _genotype_label_columns(
+    table: "MarkdownTable", columns: Sequence[int], gene_symbol: str
+) -> set[int]:
+    """The columns among ``columns`` that hold genotype labels in two rows.
+
+    Such a column says whose each row is (`_genes_labelled_by`). One label
+    among prose split into cells is a word of a sentence: PMID 28720088 prints
+    "carriers of the KCNQ1 A341V pathogenic variant (n = 205) from a South
+    African founder population" across a two-column page, and the cell holding
+    "KCNQ1" cites another study's carriers.
+    """
+    target_tokens = _target_gene_tokens(gene_symbol)
+    labelled: Dict[int, int] = {}
+    for line in table.data_lines:
+        cells = _split_pipe_row(line)
+        for idx in columns:
+            if idx < len(cells) and _genes_labelled_by(
+                cells[idx], gene_symbol, target_tokens
+            ):
+                labelled[idx] = labelled.get(idx, 0) + 1
+    return {idx for idx, count in labelled.items() if count >= 2}
 
 
 def _column_values_look_like_genes(values: List[str]) -> bool:
@@ -2770,21 +3138,62 @@ def _infer_unnamed_gene_column(
     return None
 
 
-def _row_has_off_target_gene_without_target(cells: List[str], gene_symbol: str) -> bool:
+def _row_has_off_target_gene_without_target(
+    cells: List[str],
+    gene_symbol: str,
+    *,
+    context_cells: Sequence[str] = (),
+) -> bool:
     """Detect rows with an explicit non-target gene token but no target token.
 
     This is deliberately narrower than "row must mention the target gene".
     Single-gene clinical tables often list only variant notations per row, so a
     hard positive target mention would destroy true positives. The guard only
     drops rows that visibly name another gene, covering misrouted panel tables
-    whose gene column was not mapped by the router.
+    whose gene column was not mapped by the router. A table declared the
+    target's that names no other gene never reaches it
+    (`_table_names_only_target`).
+
+    Every gene-shaped token counts here, ordinary words included: a table that
+    is not declared the target's alone gives no evidence that its unnamed rows
+    are the target's. A BRCA2 supplement whose rows name no gene must not pass
+    into a BRCA1 run because its "Novel" and "Class 5" cells are words, nor the
+    MYH7 rows of an HCM table above its first recognised gene divider into an
+    MYBPC3 run. Any rostered gene's alias names that gene in any case, names in
+    words included ("hERG", "ryanodine receptor 2"), and a symbol keeps naming
+    its gene in italics or behind a footnote mark ("*TTN*", "†MYPN"). Every
+    cell is read on its own, so a name in words never runs from one cell into
+    the next: a phenotype "Breast cancer" beside a count "1" names no BRCA1.
+
+    ``cells`` leave out the row's count, phenotype and classification cells;
+    ``context_cells`` are those of them that stand in a column holding
+    genotype labels (`_genotype_label_columns`). Their words are not read for
+    genes; only a cell that is a genotype label and nothing else
+    (`_genes_labelled_by`: "LQT1" in a genotype column mapped as phenotype)
+    decides the row. Another gene's label drops it. Labels that name the target
+    alone keep it unless the other cells print another gene's symbol, as a
+    transposed gene list does; labels naming the target beside another gene
+    ("LQT1 + LQT2") do not say which variant is whose.
     """
+    target = (gene_symbol or "").strip().upper()
     target_tokens = _target_gene_tokens(gene_symbol)
-    if _cell_mentions_target_gene(" ".join(cells), gene_symbol):
+    # "|" keeps the cells apart for the alias patterns, which allow whitespace
+    # inside a name; a space is enough for the one-token readers.
+    row_cells = "|".join(cells)
+    if _cell_mentions_target_gene(row_cells, gene_symbol):
         return False
-    row_tokens: set[str] = set()
-    for cell in cells:
-        row_tokens.update(_gene_symbol_tokens(cell))
+    row_words = " ".join(cells)
+    written_tokens = _rostered_genes_named(row_cells) | _written_gene_symbol_tokens(
+        row_words
+    )
+    context_genes: set[str] = set()
+    for cell in context_cells:
+        context_genes |= _genes_labelled_by(cell, gene_symbol, target_tokens)
+    if context_genes == {target} and not written_tokens - target_tokens:
+        return False
+    row_tokens = (
+        (context_genes - {target}) | written_tokens | _gene_symbol_tokens(row_words)
+    )
     if not row_tokens:
         return False
     if row_tokens & target_tokens:
@@ -3632,6 +4041,34 @@ def parse_routed_table(
     caption_scopes_to_target = (
         len(caption_scope) == 1 and gene_symbol.strip().upper() in caption_scope
     ) or (len(title_scope) == 1 and gene_symbol.strip().upper() in title_scope)
+    # A table declared the target's that names no other gene anywhere
+    # (`_table_names_only_target`) has answered the row guard's question the
+    # same way, so the guard does not run on it either. Its ordinary words read
+    # as other genes' symbols there: "Syncope", "Trio" and "Maternal" cost a
+    # proband table headed "RYR2 mutation" every row (PMID 33606749).
+    row_guard_applies = (
+        gene_idx is None
+        and bool(target_gene_lower)
+        and not caption_scopes_to_target
+        and not _table_names_only_target(table, gene_symbol)
+    )
+    # The guard reads the count, phenotype and classification cells only for
+    # genotype labels, and only in a column that holds them
+    # (`_genotype_label_columns`).
+    non_gene_context_indices = {
+        idx
+        for idx in (count_idx, aff_idx, unaff_idx, unc_idx, pheno_idx, clin_idx)
+        if idx is not None and idx >= 0
+    }
+    label_columns = (
+        _genotype_label_columns(
+            table,
+            sorted(non_gene_context_indices - {cdna_idx, protein_idx}),
+            gene_symbol,
+        )
+        if row_guard_applies
+        else set()
+    )
     # Markdown rowspan: a blank Gene cell inherits the gene from the row above
     # (gene-grouped tables list the gene once, then leave continuation rows
     # blank). Forward-fill so the gene-filter below sees the true gene of every
@@ -3687,19 +4124,18 @@ def parse_routed_table(
                 and not (gene_tokens & _target_gene_tokens(gene_symbol))
             ):
                 continue
-        elif target_gene_lower and not caption_scopes_to_target:
-            non_gene_context_indices = {
-                idx
-                for idx in (count_idx, aff_idx, unaff_idx, unc_idx, pheno_idx, clin_idx)
-                if idx is not None and idx >= 0
-            }
+        elif row_guard_applies:
             cells_for_gene_guard = [
                 value
                 for idx, value in enumerate(cells)
                 if idx not in non_gene_context_indices
             ]
             if _row_has_off_target_gene_without_target(
-                cells_for_gene_guard, gene_symbol
+                cells_for_gene_guard,
+                gene_symbol,
+                context_cells=[
+                    value for idx, value in enumerate(cells) if idx in label_columns
+                ],
             ):
                 continue
 

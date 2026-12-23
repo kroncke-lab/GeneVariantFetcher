@@ -303,73 +303,150 @@ def batch_fetch_affiliations(
     return out
 
 
+EUROPEPMC_SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+EUROPEPMC_MAX_PAGE_SIZE = 1000
+
+
 @api_retry
+def _fetch_europepmc_page(params: Dict[str, Any]) -> Dict[str, Any]:
+    """Fetch and decode one Europe PMC REST search page with retry."""
+    try:
+        response = requests.get(EUROPEPMC_SEARCH_URL, params=params, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+    except _RETRYABLE_EXCEPTIONS as exc:
+        logger.warning(
+            "Transient error querying Europe PMC (cursorMark=%s); raising for retry",
+            params.get("cursorMark"),
+            exc_info=exc,
+        )
+        raise
+    if not isinstance(data, dict):
+        raise ValueError(f"Europe PMC returned non-object JSON ({type(data).__name__})")
+    return data
+
+
 def query_europepmc(gene_symbol: str, max_results: int = 100) -> Set[str]:
     """
-    Query Europe PMC for papers mentioning a gene symbol.
+    Query Europe PMC for papers mentioning a gene symbol using cursor paging.
 
-    Europe PMC is an alternative to PubMed with broader coverage of
-    European biomedical literature.
-
-    One request is sent and only its first page is read: at most
-    ``min(max_results, 1000)`` records (1,000 is Europe PMC's page-size
-    limit). There is no paging, so hits past that page are not returned and
-    are not reported anywhere. Records without a PMID are dropped.
+    Europe PMC caps each page at 1,000 records. This helper follows
+    ``cursorMark`` / ``nextCursorMark`` across pages until all hits are read or
+    ``max_results`` unique PMIDs have been collected. Records without a PMID
+    are skipped. When additional pages remain beyond ``max_results``, a warning
+    logs the reported ``hitCount`` so truncation is never silent.
 
     Args:
         gene_symbol: Gene symbol to search for
-        max_results: Number of records to request; values above 1,000 are
-            clamped to 1,000 (default: 100)
+        max_results: Maximum number of unique PMIDs to collect (default: 100)
 
     Returns:
         Set of PMID strings
 
     Raises:
-        The request error (network failure, HTTP error status, undecodable
-        body) once the ``api_retry`` attempts are used up.
+        The request or JSON decode error once per-page ``api_retry`` attempts
+        are exhausted, rather than returning a silently truncated partial set.
 
     Example:
         >>> pmids = query_europepmc("BRCA1", max_results=50)
         >>> print(pmids)
     """
-    logger.info(f"Querying Europe PMC for gene symbol: {gene_symbol}")
-
-    search_url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-    # Europe PMC caps pageSize at 1000; clamp before sending to avoid HTTP 400.
-    page_size = min(max_results, 1000)
-    params = {
-        "query": f"{gene_symbol}",
-        "format": "json",
-        "pageSize": page_size,
-        "resultType": "core",
-    }
-
-    try:
-        response = requests.get(search_url, params=params, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-
-        pmids = set()
-        results = data.get("resultList", {}).get("result", [])
-
-        for result in results:
-            # Europe PMC results may have PMID or other IDs
-            if "pmid" in result and result["pmid"]:
-                pmids.add(str(result["pmid"]))
-
-        logger.info(f"Europe PMC returned {len(pmids)} PMIDs for {gene_symbol}")
-        return pmids
-
-    except _RETRYABLE_EXCEPTIONS as exc:
-        logger.warning(
-            "Transient error querying Europe PMC for %s; raising for retry",
-            gene_symbol,
-            exc_info=exc,
-        )
-        raise
-    except ValueError as exc:
-        logger.error("Europe PMC returned malformed data for %s: %s", gene_symbol, exc)
+    if max_results <= 0:
         return set()
+
+    logger.info(
+        "Querying Europe PMC for gene symbol: %s (max_results=%d)",
+        gene_symbol,
+        max_results,
+    )
+
+    pmids: Set[str] = set()
+    cursor_mark = "*"
+    seen_cursors: Set[str] = {cursor_mark}
+    pages = 0
+    records_seen = 0
+    hit_count: Optional[int] = None
+    has_more_pages = False
+    # Guard against runaway pagination if a server never repeats a cursor or
+    # serves mostly non-PMID records.
+    max_pages = max(25, (max_results // 200) + 25)
+
+    while len(pmids) < max_results and pages < max_pages:
+        remaining = max_results - len(pmids)
+        if pages == 0:
+            page_size = min(max_results, EUROPEPMC_MAX_PAGE_SIZE)
+        else:
+            page_size = min(
+                max(remaining, min(max_results, 100)),
+                EUROPEPMC_MAX_PAGE_SIZE,
+            )
+        params = {
+            "query": f"{gene_symbol}",
+            "format": "json",
+            "pageSize": page_size,
+            "resultType": "core",
+            "cursorMark": cursor_mark,
+        }
+        data = _fetch_europepmc_page(params)
+        pages += 1
+
+        if hit_count is None and data.get("hitCount") is not None:
+            try:
+                hit_count = int(data["hitCount"])
+            except (TypeError, ValueError):
+                hit_count = None
+
+        result_list = data.get("resultList")
+        if result_list is None:
+            results: List[Any] = []
+        elif isinstance(result_list, dict):
+            raw_results = result_list.get("result", [])
+            if not isinstance(raw_results, list):
+                raise ValueError("Europe PMC resultList.result is not a list")
+            results = raw_results
+        else:
+            raise ValueError("Europe PMC resultList is not a JSON object")
+
+        if not results:
+            has_more_pages = False
+            break
+
+        records_seen += len(results)
+        for result in results:
+            if isinstance(result, dict) and result.get("pmid"):
+                pmids.add(str(result["pmid"]))
+                if len(pmids) >= max_results:
+                    break
+
+        next_cursor = data.get("nextCursorMark")
+        if not next_cursor or str(next_cursor) in seen_cursors:
+            has_more_pages = False
+            break
+        has_more_pages = True
+        cursor_mark = str(next_cursor)
+        seen_cursors.add(cursor_mark)
+
+    capped_with_more = (len(pmids) >= max_results or pages >= max_pages) and (
+        has_more_pages or (hit_count is not None and hit_count > records_seen)
+    )
+    if capped_with_more:
+        logger.warning(
+            "Europe PMC returned %d PMIDs for %s across %d page(s) before reaching "
+            "limit (max_results=%d, reported hitCount=%s); additional hits were not fetched",
+            len(pmids),
+            gene_symbol,
+            pages,
+            max_results,
+            hit_count if hit_count is not None else "unknown",
+        )
+    else:
+        logger.info(
+            "Europe PMC returned %d PMIDs for %s across %d page(s)",
+            len(pmids),
+            gene_symbol,
+            pages,
+        )
+    return pmids
 
 
 def batch_fetch_metadata(

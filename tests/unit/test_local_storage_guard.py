@@ -74,6 +74,16 @@ def test_state_is_absent_on_a_fresh_checkout(fake_repo):
 # ---------------------------------------------------------------------------
 
 
+def test_saved_source_paths_use_current_storage_even_if_the_file_is_missing(fake_repo):
+    old = Path("/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus")
+    target = fake_repo / "corpus" / "G" / "article.md"
+    assert local_storage.recorded_storage_path(old / "G/article.md") == target
+    unrelated = old.parent / "corpus-backup" / "article.md"
+    assert local_storage.recorded_storage_path(unrelated) == unrelated
+    with pytest.raises(ValueError):
+        local_storage.recorded_storage_path(old / "../unrelated")
+
+
 def test_absent_link_is_refused(fake_repo):
     """The regression: a fresh checkout must not grow a local corpus/ tree."""
     with pytest.raises(LocalStorageError, match="there is no corpus/ in the repo root"):
@@ -300,6 +310,27 @@ def test_doctor_honors_a_deliberate_corpus_override(fake_repo, monkeypatch, tmp_
     assert status["ok"] is True
     assert status["required"] == {}
     assert status["local_storage"] == {"corpus": "local"}
+
+
+def test_retired_corpus_override_reads_working_copy_and_checks_its_mount(
+    fake_repo, monkeypatch
+):
+    from pipeline.count_recovery import corpus_root
+
+    old = fake_repo / "backup"
+    old.mkdir()
+    monkeypatch.setattr(local_storage, "_RETIRED_STORAGE", ((old, "corpus"),))
+    monkeypatch.setattr(gvf_run, "REPO_ROOT", fake_repo)
+    monkeypatch.setenv("GVF_CORPUS_DIR", str(old))
+    target = fake_repo / "mounted"
+    (fake_repo / "corpus").symlink_to(target)
+    assert corpus_root() == fake_repo / "corpus"
+    assert steps._resolve_corpus_dir() is None
+    status = _fresh_status()
+    gvf_run._apply_local_storage_checks(status)
+    assert not status["ok"]
+    target.mkdir()
+    assert steps._resolve_corpus_dir().samefile(target)
 
 
 def test_doctor_does_not_block_a_fresh_checkout_with_no_corpus(fake_repo):

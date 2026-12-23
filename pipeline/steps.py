@@ -29,6 +29,7 @@ from pipeline.source_quality import (
     prefer_richer_sibling,
 )
 from utils.env_utils import local_data_discovery_disabled
+from utils.local_storage import recorded_storage_path
 
 logger = logging.getLogger(__name__)
 
@@ -575,6 +576,7 @@ def fetch_pmids(
     api_key: Optional[str] = None,
     disease: Optional[str] = None,
     disease_terms: Optional[List[str]] = None,
+    user_synonyms: Optional[List[str]] = None,
 ) -> StepResult:
     """
     Fetch PMIDs from literature sources.
@@ -590,15 +592,28 @@ def fetch_pmids(
         use_pubmed: Enable PubMed source
         use_europepmc: Enable Europe PMC source
         api_key: Optional NCBI API key
-        disease: Optional disease term to scope PubMed queries (e.g.
-            "atrial fibrillation"). When None (default), behavior is identical
-            to the gene-only baseline.
+        disease: Optional disease term for the PubMed disease clause (e.g.
+            "atrial fibrillation"). With neither it nor ``disease_terms``, the
+            queries are the gene-only baseline.
         disease_terms: Optional disease aliases for PubMed query expansion.
+            How the clause is applied follows DISCOVERY_DISEASE_SCOPE (see
+            ``gene_literature.discovery.build_discovery_query_tiers``).
+        user_synonyms: The synonyms among ``synonyms`` that the user named;
+            the union scope's synonym check keeps them without a count.
 
     Returns:
         StepResult with PMIDs in data["pmids"] and the queries that failed in
         data["failed_queries"]. It fails when every PubMed query, or every
         enabled source, failed; ``stats["queries_failed"]`` counts the rest.
+        data["alias_checks"] holds the synonym checks of the union scope;
+        ``stats["synonyms_dropped_open"]`` counts the synonyms the check
+        dropped (named only in the disease-restricted queries, or, without
+        disease terms, only in the second tier) and
+        ``stats["alias_checks_failed"]`` those it could not check because a
+        PubMed count failed (searched as the restrict scope searches them).
+        ``stats["pmids_second_tier"]`` counts the PMIDs only the union scope's
+        second-tier queries returned, which rank last under the PMID cap, and
+        ``stats["pmids_second_tier_kept"]`` those the cap kept.
     """
     from config.settings import get_settings
     from gene_literature.discovery import discover_pmids_for_gene
@@ -625,6 +640,7 @@ def fetch_pmids(
             synonyms=synonyms,
             disease=disease,
             disease_terms=disease_terms,
+            user_synonyms=user_synonyms,
         )
 
         failed = pmid_discovery.failed_queries
@@ -640,6 +656,8 @@ def fetch_pmids(
                     for item in failed
                 ),
             )
+        alias_checks = list(pmid_discovery.alias_checks)
+        second_tier = pmid_discovery.second_tier_pmids
         return StepResult(
             success=True,
             stats={
@@ -650,10 +668,22 @@ def fetch_pmids(
                 "pmids_removed_by_cap": len(pmid_discovery.removed_by_cap),
                 "queries_total": pmid_discovery.queries_total,
                 "queries_failed": len(failed),
+                "disease_scope": pmid_discovery.disease_scope,
+                "synonyms_dropped_open": sum(
+                    1 for check in alias_checks if check.get("keep") is False
+                ),
+                "alias_checks_failed": sum(
+                    1 for check in alias_checks if check.get("keep") is None
+                ),
+                "pmids_second_tier": len(second_tier),
+                "pmids_second_tier_kept": len(
+                    set(second_tier) & set(pmid_discovery.combined_pmids)
+                ),
             },
             data={
                 "pmids": list(pmid_discovery.combined_pmids),
                 "failed_queries": list(failed),
+                "alias_checks": alias_checks,
             },
         )
 
@@ -1082,7 +1112,7 @@ def _resolve_corpus_dir() -> Optional[Path]:
     """
     env = os.environ.get("GVF_CORPUS_DIR")
     if env:
-        corpus = Path(env)
+        corpus = recorded_storage_path(env)
     elif local_data_discovery_disabled():
         return None
     else:

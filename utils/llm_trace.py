@@ -49,6 +49,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping
 
+from utils.local_storage import recorded_storage_path
+
+from utils.redact import redact_sensitive_text
+
 logger = logging.getLogger(__name__)
 
 TRACE_SCHEMA_VERSION = 2
@@ -245,7 +249,7 @@ def configure_llm_tracing(
     enabled: bool = True,
 ) -> Path:
     """Configure the process-wide trace root and return its resolved path."""
-    resolved = Path(root).expanduser().resolve()
+    resolved = recorded_storage_path(Path(root).expanduser()).resolve()
     with _config_lock:
         global _config
         _config = TraceConfig(root=resolved, run_id=run_id, enabled=bool(enabled))
@@ -308,7 +312,7 @@ def resolve_trace_location(
     env_root = os.environ.get("GVF_LLM_TRACE_DIR", "").strip()
     env_run_id = os.environ.get("GVF_LLM_TRACE_RUN_ID", "").strip()
     if env_root:
-        configured = Path(env_root).expanduser()
+        configured = recorded_storage_path(Path(env_root).expanduser())
         if env_run_id:
             return TraceLocation(
                 root=configured,
@@ -322,7 +326,7 @@ def resolve_trace_location(
             base=configured,
             newly_selected=True,
         )
-    default = Path(default_root)
+    default = recorded_storage_path(default_root)
     if env_run_id:
         # An outer stage handed down an id without a directory: keep the id so
         # records stay attributable to one run, but use our own default root.
@@ -367,7 +371,7 @@ def _active_config() -> TraceConfig | None:
     if not env_root or not tracing_enabled_by_environment():
         return None
     return TraceConfig(
-        root=Path(env_root).expanduser().resolve(),
+        root=recorded_storage_path(Path(env_root).expanduser()).resolve(),
         run_id=os.environ.get("GVF_LLM_TRACE_RUN_ID", "").strip() or None,
         enabled=True,
     )
@@ -701,7 +705,7 @@ def json_safe(value: Any, *, _depth: int = 0, _in_header_map: bool = False) -> A
     if value is None or isinstance(value, (bool, int, float)):
         return value
     if isinstance(value, str):
-        return _inline_data_digest(value) or value
+        return _inline_data_digest(value) or redact_sensitive_text(value)
     if isinstance(value, bytes):
         return {
             "binary_omitted": True,
@@ -1019,6 +1023,10 @@ def capture_llm_call(
     completed_at = utc_now()
     duration = round(time.monotonic() - started, 6)
     safe_response = json_safe(response) if error is None else None
+    raw_output_text = _output_text(response) if error is None else None
+    safe_output_text = (
+        redact_sensitive_text(raw_output_text) if raw_output_text is not None else None
+    )
     summary = _write_record(
         config,
         record_type="llm_call",
@@ -1035,7 +1043,7 @@ def capture_llm_call(
                 "completed_at": completed_at,
                 "duration_seconds": duration,
                 "success": error is None,
-                "output_text": _output_text(response) if error is None else None,
+                "output_text": safe_output_text,
                 "envelope": safe_response,
                 "usage": _usage(safe_response),
                 "error": (
@@ -1043,7 +1051,7 @@ def capture_llm_call(
                     if error is None
                     else {
                         "type": type(error).__name__,
-                        "message": str(error),
+                        "message": redact_sensitive_text(str(error)),
                     }
                 ),
             },

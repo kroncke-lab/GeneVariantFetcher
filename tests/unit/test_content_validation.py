@@ -60,3 +60,136 @@ def test_case_presentation_between_abstract_and_references_is_body():
     )
 
     assert is_abstract_reference_shell(content) is False
+
+
+def test_numbered_section_headings_are_body():
+    # Cardiovasc Res 2000 (PMID 10728423) as PyMuPDF reads the returned PDF.
+    content = (
+        "Abstract\nObjective: summary of the KvLQT1 study.\n"
+        "Keywords: Ion channels; Long QT syndrome\n"
+        "1. Introduction\nCarriers of R243C were evaluated.\n"
+        "2. Methods\n2.1. Patients\nFamilies were genotyped.\n"
+        "3. Results\n4. Discussion\nReferences\n[1] A citation.\n"
+    )
+
+    assert is_abstract_reference_shell(content) is False
+    assert (
+        is_abstract_reference_shell(
+            "## Abstract\nSummary.\n## 1. Introduction\nBody.\n## References\n"
+        )
+        is False
+    )
+
+
+def test_numbered_list_items_do_not_make_a_shell_a_body():
+    content = (
+        "## Abstract\nSummary.\n1. Patients were enrolled.\n"
+        "## References\n1. A citation.\n"
+    )
+
+    assert is_abstract_reference_shell(content) is True
+
+
+def test_review_with_topical_numbered_sections_is_body():
+    # Cardiovasc Res 2005 review (PMID 15913580) as markitdown reads it: topical
+    # headings, some folded into the line before, so only 2, 4 and 6 start lines.
+    prose = "SCN5A carriers such as S1103Y were reported in infants. " * 60
+    content = (
+        "Abstract\nA review of cardiac channelopathies in SIDS.\n"
+        + prose
+        + "\n2. Molecular link between SIDS and SCN5A: review of sodium current.\n"
+        + prose
+        + "\n4. Summary of the prevalence of cardiac polymorphism combined.\n"
+        + prose
+        + "\n6. Clinical translation—to screen or not to screen?\n"
+        + prose
+        + "\nReferences\n[1] A citation.\n"
+    )
+
+    assert is_abstract_reference_shell(content) is False
+
+
+def test_numbered_items_in_a_short_span_stay_a_shell():
+    content = (
+        "## Abstract\nSummary.\n1. Patients were enrolled.\n"
+        "2. Genotypes were read.\n3. Outcomes were scored.\n"
+        "## References\n1. A citation.\n"
+    )
+
+    assert is_abstract_reference_shell(content) is True
+
+
+def test_rejects_jstage_registration_chrome_stub():
+    content = (
+        "# MAIN TEXT\n\n## Article Title\n\n"
+        + "Abstract results discussion mutation variant A123V. " * 40
+        + "\nRegister with J-STAGE for free!\nAlready have an account? Sign in here\n"
+    )
+    valid, reason = validate_content_quality(content)
+    assert not valid
+    assert "register with j-stage for free" in reason.lower()
+
+
+def test_orchestrator_free_text_html_gate_rejects_abstract_affiliation_stub():
+    from harvesting.orchestrator import PMCHarvester
+
+    stub = (
+        "# MAIN TEXT\n\n## Cardiac Channelopathy Paper\n\n"
+        + "Department of Cardiology, University Hospital [Japan]\n\n" * 12
+        + "Background: We investigated SCN5A mutations in Brugada syndrome. "
+        + "Methods and Results: Variants were analyzed in probands. "
+        + "Conclusions: Genotype correlated with phenotype.\n"
+    )
+    valid, reason = PMCHarvester._validate_free_text_html(
+        stub, "https://www.jstage.jst.go.jp/article/circj/82/1/82_CJ-16-1279/_article"
+    )
+    assert not valid
+    assert "insufficient body" in reason.lower() or "too short" in reason.lower()
+
+
+def test_jstage_supplement_scraper_uses_dnsfrk_tab_and_restricts_host():
+    from types import SimpleNamespace
+    from harvesting.supplement_scraper import SupplementScraper
+
+    base = "https://www.jstage.jst.go.jp/article/circj/84/2/84_CJ-19-0720/_article"
+    html = (
+        '<html><div id="supplimentary-materials-wrap">'
+        '<div class="section-title-18">Supplementary material (1)</div>'
+        "</div></html>"
+    )
+    tab_html = (
+        '<div><a href="/article/circj/84/2/84_CJ-19-0720/_supplement/_download/84_CJ-19-0720_1.pdf">Download (PDF)</a>'
+        '<a href="https://evil.example.com/_supplement/_download/fake.pdf">Off-host</a></div>'
+    )
+    calls = []
+
+    class _Session:
+        def get(self, url, **kwargs):
+            calls.append((url, kwargs))
+            return SimpleNamespace(status_code=200, text=tab_html)
+
+    supps = SupplementScraper().scrape_jstage_supplements(
+        html, base, session=_Session()
+    )
+    assert len(calls) == 1
+    assert "tabId=DNSFRK" in calls[0][0]
+    assert calls[0][1]["headers"]["Referer"] == base
+    assert len(supps) == 1
+    assert (
+        supps[0]["url"]
+        == "https://www.jstage.jst.go.jp/article/circj/84/2/84_CJ-19-0720/_supplement/_download/84_CJ-19-0720_1.pdf"
+    )
+    assert supps[0]["name"] == "84_CJ-19-0720_1.pdf"
+
+    # Count (0) must make zero extra network calls.
+    zero_html = (
+        '<div id="supplimentary-materials-wrap">Supplementary material (0)</div>'
+    )
+    calls.clear()
+    assert (
+        SupplementScraper().scrape_jstage_supplements(
+            zero_html, base, session=_Session()
+        )
+        == []
+    )
+    assert calls == []

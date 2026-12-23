@@ -13,6 +13,7 @@ from pipeline.extraction import ExpertExtractor
 from utils.legacy_notation import (
     normalize_legacy_notation,
     preserve_source_only_legacy_identity,
+    protein_legacy_label,
 )
 from utils.variant_normalizer import VariantNormalizer
 from utils.variant_scanner import VariantScanner, merge_scanner_results
@@ -381,3 +382,68 @@ def test_scanner_legacy_does_not_duplicate_a_fabricated_cdna_row():
         )
         == 2
     )
+
+
+def test_protein_level_label_grammar_is_narrow():
+    assert protein_legacy_label("1795insD") == "1795insD"
+    assert protein_legacy_label("1505 DELKPQ") == "1505delKPQ"
+    assert protein_legacy_label("593stop") == "593stop"
+    assert protein_legacy_label("593X") == "593X"
+    assert protein_legacy_label("1100ter") == "1100ter"
+    assert protein_legacy_label("593*") == "593*"
+    # Nucleotide payloads belong to the cDNA rules; a residue makes it HGVS.
+    for other in ("1795insA", "4321delAC", "S428stop", "593stopgain", "exon 3", ""):
+        assert protein_legacy_label(other) is None, other
+
+
+def test_sanitizer_keeps_a_protein_level_label_that_is_the_only_identity():
+    for gene, label in (
+        ("SCN5A", "1795insD"),
+        ("KCNH2", "593stop"),
+        ("BRCA2", "593stop"),
+    ):
+        row = {"gene_symbol": gene, "legacy_notation": label, "source_notation": label}
+        assert sanitize_variant_notation(row) is True, (gene, label)
+        assert row["legacy_notation"] == label
+        assert not row.get("cdna_notation") and not row.get("protein_notation")
+
+
+def test_protein_level_label_is_not_an_alias_beside_a_real_identity():
+    row = {
+        "gene_symbol": "SCN5A",
+        "protein_notation": "p.Tyr1795_Glu1796insAsp",
+        "legacy_notation": "1795insD",
+    }
+    assert preserve_source_only_legacy_identity(row) is None
+    assert row["legacy_notation"] is None
+    assert row["protein_notation"] == "p.Tyr1795_Glu1796insAsp"
+
+    # A prefixless nucleotide indel outside BRCA1 and BRCA2 is still cDNA.
+    nucleotide = {"gene_symbol": "SCN5A", "legacy_notation": "1795insA"}
+    assert sanitize_variant_notation(nucleotide) is True
+    assert nucleotide["cdna_notation"] == "c.1795insA"
+    assert nucleotide["legacy_notation"] is None
+
+
+def test_migration_stores_a_protein_level_label_once(tmp_path):
+    conn = create_database_schema(str(tmp_path / "label.db"))
+    conn.row_factory = sqlite3.Row
+    conn.execute("INSERT INTO papers (pmid, title) VALUES ('1', 'Synthetic')")
+    row = {
+        "gene_symbol": "KCNH2",
+        "legacy_notation": "593stop",
+        "source_notation": "593stop",
+        "patients": {},
+        "penetrance_data": {},
+    }
+
+    first = insert_variant_data(conn.cursor(), "1", dict(row))
+    second = insert_variant_data(conn.cursor(), "1", dict(row))
+    conn.commit()
+
+    assert first is not None and first == second
+    stored = conn.execute(
+        "SELECT protein_notation, cdna_notation, legacy_notation FROM variants"
+    ).fetchall()
+    assert [tuple(r) for r in stored] == [(None, None, "593stop")]
+    conn.close()

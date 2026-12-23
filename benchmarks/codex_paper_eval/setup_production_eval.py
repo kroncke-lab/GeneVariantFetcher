@@ -13,15 +13,19 @@ import fcntl
 import hashlib
 import json
 import os
+import plistlib
 import re
 import shlex
 import stat
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from uuid import UUID
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -509,6 +513,110 @@ primary.
     )
 
 
+def benchmark_output(run_dir: Path) -> Path | None:
+    """Apply this checkout's optional workstation profile to default allocations."""
+    if run_dir.parent != DEFAULT_RUNS_DIR:
+        return None
+    output = REPO / "output"
+    profile = REPO / ".gvf" / "workstation-storage.json"
+    if not os.path.lexists(profile):
+        return output.resolve(strict=True) if output.is_symlink() else None
+    try:
+        settings = json.loads(profile.read_text())
+        expected = Path(settings["output"])
+        mount = Path(settings["mount"])
+        if (
+            not mount.is_mount()
+            or mount.resolve(strict=True) != mount
+            or not output.is_symlink()
+            or not expected.is_relative_to(mount)
+            or output.resolve(strict=True) != expected
+            or not expected.is_dir()
+            or expected.stat().st_dev != mount.stat().st_dev
+        ):
+            raise SetupError(
+                f"Restore the configured working volume and output link: {mount}, {output}"
+            )
+        info = plistlib.loads(
+            subprocess.check_output(
+                ["/usr/sbin/diskutil", "info", "-plist", str(mount)],
+                stderr=subprocess.PIPE,
+            )
+        )
+        if info.get("MountPoint") != str(mount) or UUID(info["VolumeUUID"]) != UUID(
+            settings["volume_uuid"]
+        ):
+            raise SetupError(f"Wrong working volume at {mount}")
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        OSError,
+        plistlib.InvalidFileException,
+        subprocess.CalledProcessError,
+    ) as exc:
+        raise SetupError(
+            f"Cannot verify the working storage configured in {profile}: {exc}"
+        ) from exc
+    return expected
+
+
+def prepare_run_materials(run_dir: Path, papers: list[dict]) -> None:
+    """Keep the versioned snapshot manifest beside the run and bulk files on working storage."""
+    from pipeline.source_snapshot import freeze_sources
+
+    local_snapshot = run_dir / "frozen_corpus"
+    production = run_dir / "production_runs"
+    output = benchmark_output(run_dir)
+    parent = output / "codex_paper_eval" if output is not None else run_dir
+    if output is not None:
+        parent.mkdir(exist_ok=True)
+        if (
+            parent.resolve(strict=True) != parent
+            or parent.stat().st_dev != output.stat().st_dev
+        ):
+            raise SetupError(f"Unexpected benchmark payload directory: {parent}")
+
+    # Freeze privately first. Only exclusive creations can be rolled back; an
+    # existing run, broken link or concurrently allocated destination stays intact.
+    with (
+        tempfile.TemporaryDirectory(dir=parent, prefix=".prepare-") as temporary,
+        ExitStack() as undo,
+    ):
+        staged = Path(temporary) / "payload"
+        manifest = freeze_sources(papers, staged / "frozen_corpus")
+        local_snapshot.mkdir(mode=0o700)
+        undo.callback(local_snapshot.rmdir)
+        if output is None:
+            production.mkdir()
+            undo.callback(production.rmdir)
+            manifest.parent.rename(local_snapshot)
+        else:
+            run_data = parent / run_dir.name
+            run_data.mkdir(mode=0o700)
+            undo.callback(run_data.rmdir)
+            local_manifest = local_snapshot / manifest.name
+            with local_manifest.open("xb") as handle:
+                undo.callback(local_manifest.unlink)
+                handle.write(manifest.read_bytes())
+            for payload in manifest.parent.iterdir():
+                if payload.is_dir():
+                    alias = local_snapshot / payload.name
+                    alias.symlink_to(
+                        run_data / "frozen_corpus" / payload.name,
+                        target_is_directory=True,
+                    )
+                    undo.callback(alias.unlink)
+            (staged / "production_runs").mkdir()
+            production.symlink_to(
+                run_data / "production_runs", target_is_directory=True
+            )
+            undo.callback(production.unlink)
+            staged.rename(run_data)
+        undo.pop_all()
+
+
 def create(args: argparse.Namespace) -> Path:
     manifest = args.paper_manifest.resolve()
     registry = args.registry.resolve()
@@ -537,39 +645,57 @@ def create(args: argparse.Namespace) -> Path:
     # Import only after the independent manifest/registry check above.
     from benchmarks.codex_paper_eval.run_eval import command_prepare
 
-    command_prepare(
-        SimpleNamespace(
-            seed=args.seed,
-            per_gene=30,
-            minimum_chars=args.minimum_chars,
-            corpus_root=args.corpus_root.resolve(),
-            gold_root=gold_root,
-            paper_manifest=manifest,
-            runs_dir=args.runs_dir.resolve(),
-            legacy_source_selection=False,
-            eligibility_mode=str(contract.get("eligibility_mode") or "count"),
-            run_id=args.run_id,
-        )
-    )
-    run_dir = (args.runs_dir / args.run_id).resolve()
-    selection = json.loads((run_dir / "selection.json").read_text())
-    selected = [(paper["gene"], str(paper["pmid"])) for paper in selection["papers"]]
-    if selected != contract["rows"]:
-        raise SetupError(
-            "prepared selection does not exactly match the pinned manifest"
-        )
+    if args.run_id in {"", ".", ".."} or Path(args.run_id).name != args.run_id:
+        raise SetupError("Expected a single directory name for the run ID")
+    run_dir = args.runs_dir.resolve() / args.run_id
+    try:
+        run_dir.mkdir(parents=True, mode=0o700)
+    except FileExistsError as exc:
+        raise SetupError(f"Run directory already exists: {run_dir}") from exc
+    with ExitStack() as undo:
+        undo.callback(run_dir.rmdir)
+        with tempfile.TemporaryDirectory(
+            dir=run_dir, prefix=".selection-"
+        ) as temporary:
+            command_prepare(
+                SimpleNamespace(
+                    seed=args.seed,
+                    per_gene=30,
+                    minimum_chars=args.minimum_chars,
+                    corpus_root=args.corpus_root.resolve(),
+                    gold_root=gold_root,
+                    paper_manifest=manifest,
+                    runs_dir=Path(temporary),
+                    legacy_source_selection=False,
+                    eligibility_mode=str(contract.get("eligibility_mode") or "count"),
+                    run_id=args.run_id,
+                ),
+                announce=False,
+            )
+            selection_dir = Path(temporary) / args.run_id
+            selection = json.loads((selection_dir / "selection.json").read_text())
+            selected = [
+                (paper["gene"], str(paper["pmid"])) for paper in selection["papers"]
+            ]
+            if selected != contract["rows"]:
+                raise SetupError(
+                    "prepared selection does not exactly match the pinned manifest"
+                )
+            # Install the selection files without overwriting anything another
+            # process might have created in our newly reserved run directory.
+            for item in selection_dir.iterdir():
+                published = run_dir / item.name
+                os.link(item, published)
+                undo.callback(published.unlink)
+            prepare_run_materials(run_dir, selection["papers"])
+        undo.pop_all()
 
     by_gene: dict[str, list[str]] = defaultdict(list)
     for gene, pmid in selected:
         by_gene[gene].append(pmid)
     genes = sorted(by_gene)
-    from pipeline.source_snapshot import freeze_sources
-
-    freeze_sources(selection["papers"], run_dir / "frozen_corpus")
     pmid_dir = run_dir / "pmids"
-    production_root = run_dir / "production_runs"
     pmid_dir.mkdir()
-    production_root.mkdir()
     for gene, pmids in by_gene.items():
         (pmid_dir / f"{gene}.txt").write_text("\n".join(pmids) + "\n")
 

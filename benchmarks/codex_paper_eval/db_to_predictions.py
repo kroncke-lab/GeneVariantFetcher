@@ -43,6 +43,8 @@ from benchmarks.codex_paper_eval.production_run import (  # noqa: E402
     ProductionRunError,
     resolve_active_gene_run,
 )
+from utils.local_storage import recorded_storage_path  # noqa: E402
+from utils.paper_scope import db_paper_scope_exclusions  # noqa: E402
 from utils.source_layers import normalize_source_layer  # noqa: E402
 from utils.variant_normalizer import structural_variant_identity  # noqa: E402
 
@@ -207,10 +209,15 @@ def merge_same_variant(rows: list[dict], gene: str) -> list[dict]:
     Production can store one variant several times -- e.g. `p.Leu552Ser
     c.1655T>C` from llm_text with counts plus `p.L552S` from pubtator without.
     Emitting both would charge production a false positive for a variant it got
-    right, so rows are merged using the harness's own matches(), and the
+    right, so rows are merged using the harness's twin_identical(), and the
     surviving record keeps the counts from the most authoritative layer.
     """
-    from benchmarks.codex_paper_eval.run_eval import twin_identical
+    from benchmarks.codex_paper_eval.run_eval import (
+        _CONCRETE_CDNA_TOKEN_RE,
+        _concrete_cdna_conflict,
+        twin_identical,
+    )
+    from utils.protein_notation import is_supported_protein_notation
 
     def explicit_cdna_tokens(value: str) -> set[str]:
         return {
@@ -233,9 +240,21 @@ def merge_same_variant(rows: list[dict], gene: str) -> list[dict]:
             )
         )
 
+    def annotation_only(row: dict) -> bool:
+        return all(
+            row.get(k) is None
+            for k in ("carriers", "affected", "unaffected", "phenotype_context")
+        )
+
     kept: list[dict] = []
     for row in sorted(
-        rows, key=lambda r: (layer_rank(r["source_layer"]), r["variant"])
+        rows,
+        key=lambda r: (
+            layer_rank(r["source_layer"]),
+            not r.get("source_verified_carrier_numerator", False),
+            annotation_only(r),
+            r["variant"],
+        ),
     ):
         for existing in kept:
             row_cdna = explicit_cdna_tokens(row["variant"])
@@ -243,6 +262,28 @@ def merge_same_variant(rows: list[dict], gene: str) -> list[dict]:
             if row_cdna and existing_cdna and row_cdna.isdisjoint(existing_cdna):
                 # Two exact breakpoints remain distinct even when they share a
                 # broad structural alias such as "exon 3 deletion".
+                continue
+            if _concrete_cdna_conflict(row["variant"], existing["variant"]):
+                # Preserve the projection's annotation-only exception. It
+                # cannot transfer counts or turn discordant DNA into twins.
+                if (
+                    row["source_layer"] != existing["source_layer"]
+                    or provenance_lane(row["source_layer"]) == "external_linkage"
+                ) and annotation_only(row):
+                    left, right = (
+                        _CONCRETE_CDNA_TOKEN_RE.sub("", item["variant"]).strip()
+                        for item in (row, existing)
+                    )
+                    if (
+                        is_supported_protein_notation(left)
+                        and is_supported_protein_notation(right)
+                        and twin_identical(left, right, gene)
+                    ):
+                        existing["merged_notations"] = [
+                            *existing.get("merged_notations", []),
+                            row["variant"],
+                        ]
+                        break
                 continue
             if (
                 bool(row_cdna) != bool(existing_cdna)
@@ -257,13 +298,100 @@ def merge_same_variant(rows: list[dict], gene: str) -> list[dict]:
                 for field in ("carriers", "affected", "unaffected"):
                     if existing[field] is None and row[field] is not None:
                         existing[field] = row[field]
+                _merge_phenotype_context(existing, row)
                 existing["merged_notations"] = existing.get("merged_notations", []) + [
                     row["variant"]
                 ]
                 break
         else:
-            kept.append(row)
+            kept.append(row.copy())
     return kept
+
+
+_SOURCE_LABEL_FOOTNOTE_RE = re.compile(r"[\s*\u2020\u2021\u00a7\u00b6#\u204e]+$")
+
+
+def source_protein_label(source: str | None) -> str | None:
+    """The paper's own residue-position spelling of a protein indel, if any.
+
+    ``variant_papers.source_notation`` keeps the verbatim label.  A protein
+    indel printed with no reference residue (``340delF``, ``1795_1796insD``,
+    ``64_70delPASPAAP``) has no canonical slot once the row also carries a
+    coding-DNA name, and curators name the variant by exactly that label: on
+    the 100-paper pilot ten matched variants disappeared between the reader's
+    answer and this export for that reason.  Trailing footnote marks are
+    dropped; anything outside the narrow label grammar returns ``None``.
+    """
+    from utils.legacy_notation import protein_legacy_label
+
+    token = str(source or "").strip()
+    # The star in a bare stop such as 593* belongs to the identity.
+    return protein_legacy_label(token) or protein_legacy_label(
+        _SOURCE_LABEL_FOOTNOTE_RE.sub("", token)
+    )
+
+
+def _compatible_source_label(label: str, protein: str | None, cdna: str | None) -> bool:
+    """Reject a source alias that contradicts a stored operation or position.
+
+    A residue-only name is a spelling from the paper. These checks bound its
+    use as a second label, without inferring a sequence or replacing HGVS.
+    """
+    from benchmarks.codex_paper_eval.run_eval import AA3_TO_1
+
+    event = re.fullmatch(r"(\d+)(?:_(\d+))?(del|dup|ins)([A-Z]+)", label)
+    if event:
+        first, last, op, payload = event.groups()
+        start, end = int(first), int(last or first)
+        if op == "ins":
+            if last and end != start + 1:
+                return False
+        elif end - start + 1 != len(payload):
+            return False
+    else:
+        # The only other legacy protein shape is a position-only stop.
+        start = end = int(re.match(r"\d+", label).group())
+        op, payload = "stop", ""
+
+    if protein:
+        # Compare explicit amino-acid labels as well as residue coordinates.
+        short = re.sub(
+            "|".join(AA3_TO_1), lambda m: AA3_TO_1[m.group()], protein.strip()
+        ).removeprefix("p.")
+        if op == "stop":
+            if not re.fullmatch(rf"[A-Z]{start}(?:Ter|Stop|X|\*)", short, re.I):
+                return False
+        else:
+            pos = rf"([A-Z]){start}" + (rf"_([A-Z]){end}" if end != start else "")
+            m = re.fullmatch(pos + op + r"([A-Z]*)", short)
+            if not m or (m.groups()[-1] and m.groups()[-1] != payload):
+                return False
+            if op != "ins" and (
+                m[1] != payload[0] or (end != start and m[2] != payload[-1])
+            ):
+                return False
+    if not cdna:
+        return True
+    if op == "stop":
+        base = re.fullmatch(r"c\.(\d+)[ACGT]>[ACGT]", cdna.strip(), re.I)
+        return bool(base and (int(base[1]) + 2) // 3 == start)
+
+    bases = re.fullmatch(rf"c\.(\d+)(?:_(\d+))?{op}([ACGT]*)", cdna.strip(), re.I)
+    if not bases:
+        return False
+    left, right = int(bases[1]), int(bases[2] or bases[1])
+    length = 3 * len(payload)
+    if bases[3] and len(bases[3]) != length:
+        return False
+    if op == "ins":
+        return right == left + 1 and start <= (left + 2) // 3 <= end
+    if right - left + 1 != length:
+        return False
+    # An in-frame indel can straddle a codon boundary. Some legacy tables
+    # name the duplicated copy immediately after the original segment.
+    return (left + 2) // 3 <= start <= (right + 2) // 3 or (
+        op == "dup" and start == (right + 2) // 3 + 1
+    )
 
 
 def notation(
@@ -272,6 +400,10 @@ def notation(
     structural_description: str | None = None,
     variant_class: str | None = None,
     legacy: str | None = None,
+    *,
+    source: str | None = None,
+    genomic_position: str | None = None,
+    vf_canonical_protein: str | None = None,
 ) -> str:
     parts = [p.strip() for p in (protein, cdna) if p and p.strip()]
     structural = (structural_description or "").strip()
@@ -284,11 +416,36 @@ def notation(
         # the paper's only spelling of a real variant. The scorer bridges it;
         # dropping it here would hide a paper-found identity from the lane.
         parts.append(legacy.strip())
+    if not parts and genomic_position and genomic_position.strip():
+        parts.append(genomic_position.strip())
+    if not protein and cdna and vf_canonical_protein:
+        cleaned_vfp = re.sub(
+            r"^(?:ENSP|NP_)[0-9A-Za-z.]+:", "", str(vf_canonical_protein).strip()
+        )
+        if cleaned_vfp and cleaned_vfp not in {"p.?", "p.(?)", "p.=", "p.(=)"}:
+            if cleaned_vfp.casefold() not in {p.casefold() for p in parts}:
+                parts.append(cleaned_vfp)
+    label = source_protein_label(source)
+    if (
+        label
+        and label.casefold() not in {p.casefold() for p in parts}
+        and (
+            not parts
+            or ((protein or cdna) and _compatible_source_label(label, protein, cdna))
+        )
+    ):
+        parts.append(label)
     return " ".join(dict.fromkeys(parts))
 
 
 TRUSTED_UNMATCHED_VF_CLASSES = frozenset(
-    {"novel_in_range", "cdna_only_unmatched", "known_isoform_offset"}
+    {
+        "novel_in_range",
+        "cdna_only_unmatched",
+        "known_isoform_offset",
+        "ivs_splice",
+        "legacy_source_notation",
+    }
 )
 STRUCTURAL_ONLY_VARIANT_CLASSES = frozenset(
     {
@@ -299,10 +456,11 @@ STRUCTURAL_ONLY_VARIANT_CLASSES = frozenset(
         "exon_duplication",
     }
 )
-TRUSTED_STRUCTURAL_VF_CLASSES = frozenset({"no_notation_suspect"})
+TRUSTED_STRUCTURAL_VF_CLASSES = frozenset({"no_notation_suspect", "structural_cnv"})
 CONCRETE_CDNA_RE = re.compile(
-    r"c\.\d+(?:[+-]\d+)?(?:_[0-9+-]+)?(?:"
-    r"[ACGT]>[ACGT]|del(?:ins)?[ACGT]*|dup[ACGT]*|ins[ACGT]+)",
+    r"(?:c\.[\*-]?\d+(?:[+-](?:\d+|\?))?(?:_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?)?"
+    r"(?:[ACGT]>[ACGT]|del(?:[ACGT]*|\d{1,6})?ins[ACGT]+|del(?:[ACGT]*|\d{1,6})|dup(?:[ACGT]*|\d{1,6})|ins[ACGT]+)"
+    r"|IVS\d+(?:as|ds)?[+-]?\d+(?:[ACGT]>[ACGT]|(?:del|dup|ins)[ACGT0-9]*))",
     re.IGNORECASE,
 )
 
@@ -363,7 +521,7 @@ def drop_linkage_shadows(
     """
     if not rows or not source_path:
         return rows, 0
-    path = Path(source_path)
+    path = recorded_storage_path(source_path)
     if not path.is_file():
         return rows, 0
     text_upper = re.sub(r"\s+", " ", path.read_text(errors="replace").upper())
@@ -409,6 +567,82 @@ def trusted_count(
     return None if trust_tier == "quarantine" else value
 
 
+def _merge_phenotype_context(row: dict, source: dict) -> None:
+    """Preserve evidence and primary abstentions across sources and notation aliases."""
+    contexts = source.get("additional_phenotype_contexts", [])
+    if source.get("phenotype_context") is not None:
+        contexts = [source["phenotype_context"], *contexts]
+    for context in contexts:
+        if "phenotype_context" not in row:
+            row["phenotype_context"] = context
+        elif context != row["phenotype_context"]:
+            extra = row.get("additional_phenotype_contexts", [])
+            if context not in extra:
+                row["additional_phenotype_contexts"] = [*extra, context]
+    held = set(row.get("withheld_primary_fields", []))
+    held.update(source.get("withheld_primary_fields", []))
+    if held:
+        row["withheld_primary_fields"] = sorted(held)
+        for field in held:
+            row[field] = None
+
+
+def _read_phenotype_contexts(
+    con: sqlite3.Connection, pmids: set[str], *, trusted: bool, has_field_trust: bool
+) -> dict[tuple[str, int], dict]:
+    contexts = defaultdict(dict)
+    for pmid, variant_id, payload, hold_affected, hold_unaffected in con.execute(
+        """SELECT pmid, variant_id, context_json, hold_affected, hold_unaffected
+           FROM variant_phenotype_context
+           ORDER BY variant_id, pmid, context_json"""
+    ):
+        if pmid in pmids:
+            record = {
+                "phenotype_context": json.loads(payload),
+                "withheld_primary_fields": [
+                    f
+                    for f, held in (
+                        ("affected", hold_affected),
+                        ("unaffected", hold_unaffected),
+                    )
+                    if held
+                ],
+            }
+            _merge_phenotype_context(contexts[pmid, variant_id], record)
+    if trusted and contexts:
+        # The document can itself contain printed numbers and individual
+        # assignments. Suppress it if any observation on this link has a
+        # quarantined field, even when the first counts row is clean.
+        masked = "trust_tier = 'quarantine'"
+        if has_field_trust:
+            masked += """ OR field_trust LIKE '%"quarantine"%'"""
+        field_expression = "field_trust" if has_field_trust else "NULL"
+        for pmid, variant_id, tier, fields in con.execute(
+            f"""SELECT pmid, variant_id, trust_tier, {field_expression}
+                FROM penetrance_data WHERE {masked}"""
+        ):
+            state = contexts.get((pmid, variant_id))
+            if state is not None:
+                state.pop("phenotype_context", None)
+                state.pop("additional_phenotype_contexts", None)
+                masked_fields = [
+                    field
+                    for field, db_field in (
+                        ("carriers", "total_carriers"),
+                        ("affected", "affected"),
+                        ("unaffected", "unaffected"),
+                    )
+                    if trusted_count(
+                        1, field=db_field, trust_tier=tier, field_trust=fields
+                    )
+                    is None
+                ]
+                _merge_phenotype_context(
+                    state, {"withheld_primary_fields": masked_fields}
+                )
+    return contexts
+
+
 def rows_for_gene(
     db: Path,
     pmids: set[str],
@@ -440,6 +674,9 @@ def rows_for_gene(
     field_trust_expr = (
         "pd.field_trust" if "field_trust" in penetrance_columns else "NULL"
     )
+    reasons_expr = (
+        "pd.trust_reasons" if "trust_reasons" in penetrance_columns else "NULL"
+    )
     if trust_mode == "trusted" and "trust_tier" not in penetrance_columns:
         con.close()
         raise ValueError(f"{db}: trusted count projection requires trust_tier")
@@ -451,10 +688,21 @@ def rows_for_gene(
     if identity_mode == "trusted" and not has_vf:
         con.close()
         raise ValueError(f"{db}: trusted identity projection requires vf_enrichment")
-    vf_select = (
-        "vfe.variant_id AS vf_row, vfe.matched AS vf_matched, vfe.fp_class AS vf_class"
+    vf_cols = (
+        {str(row[1]) for row in con.execute("PRAGMA table_info(vf_enrichment)")}
         if has_vf
-        else "NULL AS vf_row, NULL AS vf_matched, NULL AS vf_class"
+        else set()
+    )
+    vf_canon_p_expr = (
+        "vfe.canonical_hgvs_p" if "canonical_hgvs_p" in vf_cols else "NULL"
+    )
+    vf_method_expr = "vfe.match_method" if "match_method" in vf_cols else "NULL"
+    vf_select = (
+        f"vfe.variant_id AS vf_row, vfe.matched AS vf_matched, vfe.fp_class AS vf_class, "
+        f"{vf_canon_p_expr} AS vf_canonical_hgvs_p, {vf_method_expr} AS vf_match_method"
+        if has_vf
+        else "NULL AS vf_row, NULL AS vf_matched, NULL AS vf_class, "
+        "NULL AS vf_canonical_hgvs_p, NULL AS vf_match_method"
     )
     vf_join = (
         "LEFT JOIN vf_enrichment vfe ON vfe.variant_id = v.variant_id" if has_vf else ""
@@ -470,6 +718,15 @@ def rows_for_gene(
     legacy_expr = (
         "v.legacy_notation" if "legacy_notation" in variant_columns else "NULL"
     )
+    genomic_expr = (
+        "v.genomic_position" if "genomic_position" in variant_columns else "NULL"
+    )
+    paper_columns = {
+        str(row[1]) for row in con.execute("PRAGMA table_info(variant_papers)")
+    }
+    source_notation_expr = (
+        "vp.source_notation" if "source_notation" in paper_columns else "NULL"
+    )
     q = f"""
         SELECT vp.pmid              AS pmid,
                vp.variant_id        AS variant_id,
@@ -479,6 +736,8 @@ def rows_for_gene(
                v.protein_notation   AS protein_notation,
                v.cdna_notation      AS cdna_notation,
                {legacy_expr}        AS legacy_notation,
+               {genomic_expr}       AS genomic_position,
+               {source_notation_expr} AS source_notation,
                {variant_class_expr} AS variant_class,
                {structural_expr}    AS structural_description,
                pd.total_carriers_observed AS carriers,
@@ -486,6 +745,7 @@ def rows_for_gene(
                pd.unaffected_count  AS unaffected,
                {trust_tier_expr}    AS trust_tier,
                {field_trust_expr}   AS field_trust,
+               {reasons_expr}       AS trust_reasons,
                {vf_select}
         FROM variant_papers vp
         JOIN variants v ON v.variant_id = vp.variant_id
@@ -493,10 +753,24 @@ def rows_for_gene(
         LEFT JOIN penetrance_data pd
                ON pd.variant_id = vp.variant_id AND pd.pmid = vp.pmid
     """
-    seen: set[tuple[str, str]] = set()
+    excluded_papers = db_paper_scope_exclusions(con) if trust_mode == "trusted" else {}
+    contexts = (
+        _read_phenotype_contexts(
+            con,
+            pmids.difference(excluded_papers),
+            trusted=trust_mode == "trusted",
+            has_field_trust="field_trust" in penetrance_columns,
+        )
+        if "variant_phenotype_context" in tables
+        else {}
+    )
+    seen: dict[tuple[str, str], dict] = {}
     for r in con.execute(q):
         pmid = str(r["pmid"])
         if pmid not in pmids:
+            continue
+        if pmid in excluded_papers:
+            dropped[pmid] += 1
             continue
         if identity_mode == "trusted":
             if r["vf_row"] is None:
@@ -542,20 +816,33 @@ def rows_for_gene(
         if exclude_layers and layers and layers <= exclude_layers:
             dropped[pmid] += 1
             continue
+        vf_canon_p = (
+            r["vf_canonical_hgvs_p"]
+            if (
+                bool(r["vf_matched"])
+                and str(r["vf_match_method"] or "") == "cdna"
+                and not r["protein_notation"]
+            )
+            else None
+        )
         var = notation(
             r["protein_notation"],
             r["cdna_notation"],
             r["structural_description"],
             r["variant_class"],
             legacy=r["legacy_notation"],
+            source=r["source_notation"],
+            genomic_position=r["genomic_position"],
+            vf_canonical_protein=vf_canon_p,
         )
         if not var:
             dropped[pmid] += 1
             continue
         key = (pmid, var)
+        link_context = contexts.get((pmid, r["variant_id"]), {})
         if key in seen:  # identical notation string reached via several layers
+            _merge_phenotype_context(seen[key], link_context)
             continue
-        seen.add(key)
         quote = (r["key_quotes"] or "").strip()
         if quote in ("", "[]", "null"):
             quote = f"no quote captured; source_layer={r['source_layer'] or 'unknown'}"
@@ -585,8 +872,21 @@ def rows_for_gene(
                 "evidence": quote[:2000],
                 "source_location": (r["source_location"] or "unspecified")[:500],
                 "source_layer": r["source_layer"],
+                # Keep the verified numerator with the identity spelling and
+                # evidence of its own source when an overlapping annotation
+                # row uses a different transcript or protein alias.
+                **(
+                    {"source_verified_carrier_numerator": True}
+                    if trust_mode == "trusted"
+                    and counts["carriers"] is not None
+                    and '"population_phenotype_unverified"'
+                    in (r["trust_reasons"] or "")
+                    else {}
+                ),
             }
         )
+        seen[key] = out[pmid][-1]
+        _merge_phenotype_context(seen[key], link_context)
     con.close()
     return out, dropped
 

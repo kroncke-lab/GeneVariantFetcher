@@ -287,6 +287,10 @@ class DOIResolver:
             return scraper.scrape_wiley_supplements(response.text, final_url)
         elif "karger.com" in domain:
             return scraper.scrape_karger_supplements(response.text, final_url)
+        elif "jstage.jst.go.jp" in domain:
+            return scraper.scrape_jstage_supplements(
+                response.text, final_url, session=self.session
+            )
         elif (
             "gimjournal.org" in domain
             or "sciencedirect.com" in domain
@@ -465,6 +469,10 @@ class DOIResolver:
             supplements = scraper.scrape_wiley_supplements(html_content, final_url)
         elif "karger.com" in domain:
             supplements = scraper.scrape_karger_supplements(html_content, final_url)
+        elif "jstage.jst.go.jp" in domain:
+            supplements = scraper.scrape_jstage_supplements(
+                html_content, final_url, session=self.session
+            )
         elif any(
             d in domain for d in ["gimjournal.org", "sciencedirect.com", "elsevier.com"]
         ):

@@ -24,23 +24,32 @@ AMINO_ACID_SEQUENCE_PATTERN = rf"(?:{AMINO_ACID_PATTERN})+"
 # instead of HGVS cDNA notation.  Keep this as a separate, exact alternative:
 # ``sp``/``splice`` is only valid immediately after one residue position, not
 # after a range and not as the prefix of an arbitrary trailing annotation.
-LEGACY_SPLICE_LABEL_PATTERN = rf"(?:p\.)?{AMINO_ACID_PATTERN}\d{{1,4}}(?:splice|sp)"
+LEGACY_SPLICE_LABEL_PATTERN = rf"(?:p\.)?{AMINO_ACID_PATTERN}\d{{1,5}}(?:splice|spl|sp)"
+
+# Stop-loss extension: p.*500Argext*12, p.Ter1160Lysext*?, p.*1160ext*12
+STOP_LOSS_PATTERN = (
+    rf"(?:p\.)?(?:\*|Ter|Stop)\d{{1,5}}"
+    rf"(?:{AMINO_ACID_PATTERN})?ext(?:\*|Ter|Stop)?(?:\d+|\?)"
+)
 
 # Supported changes include substitutions/termination, frameshifts with an
-# optional changed residue and stop distance, and simple/range indels.  Examples
-# that exercise the less obvious branches:
+# optional changed residue and stop distance, stop-loss extensions, and
+# simple/range indels.  Examples that exercise the less obvious branches:
 #   p.Gly262Alafs*98       changed residue before ``fs``
 #   p.Gly24fsTer58         three-letter termination marker
 #   p.Ala100_Glu101insLys  three-letter insertion sequence
 #   p.Arg176delinsLysGly   multi-residue replacement sequence
+#   p.Arg176delins*        delins producing a stop codon
+#   p.*1160Argext*12       stop-loss readthrough extension
 PROTEIN_NOTATION_RE = re.compile(
     rf"(?:{LEGACY_SPLICE_LABEL_PATTERN}"
+    rf"|{STOP_LOSS_PATTERN}"
     rf"|(?:p\.)?{AMINO_ACID_PATTERN}"
-    r"\d{1,4}"
-    rf"(?:[_-]{AMINO_ACID_PATTERN}\d{{1,4}})?"
+    r"\d{1,5}"
+    rf"(?:[_-]{AMINO_ACID_PATTERN}\d{{1,5}})?"
     rf"(?:{AMINO_ACID_PATTERN}|[X*?=]"
-    rf"|(?:{AMINO_ACID_PATTERN})?fs(?:Ter|Stop|X|\*)?\d*"
-    rf"|delins{AMINO_ACID_SEQUENCE_PATTERN}"
+    rf"|(?:{AMINO_ACID_PATTERN})?fs(?:Ter|Stop|X|\*)?(?:\d+|\?)?"
+    rf"|delins(?:{AMINO_ACID_SEQUENCE_PATTERN}|[X*])"
     rf"|del(?:{AMINO_ACID_SEQUENCE_PATTERN})?"
     rf"|dup(?:{AMINO_ACID_SEQUENCE_PATTERN})?"
     rf"|ins(?:{AMINO_ACID_SEQUENCE_PATTERN})?))",
@@ -55,8 +64,8 @@ _AA3_TO_1 = dict(
 )
 _RESIDUE = rf"(?:{'|'.join(_AA3_TO_1)}|{AA1_PATTERN})"
 _PARTIAL_INSERTION = re.compile(
-    rf"^p\.(?P<start>[1-9]\d{{0,3}})[_-](?P<right>{_RESIDUE})"
-    rf"(?P<end>[1-9]\d{{0,3}})ins(?P<insert>(?:{_RESIDUE}){{1,10}})$",
+    rf"^p\.(?P<start>[1-9]\d{{0,4}})[_-](?P<right>{_RESIDUE})"
+    rf"(?P<end>[1-9]\d{{0,4}})ins(?P<insert>(?:{_RESIDUE}){{1,10}})$",
     re.IGNORECASE,
 )
 

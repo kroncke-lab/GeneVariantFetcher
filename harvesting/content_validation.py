@@ -20,6 +20,7 @@ JUNK_CONTENT_PATTERNS = [
     "page not found",
     "cookies must be enabled",
     "this site requires javascript",
+    "register with j-stage for free",
 ]
 
 JUNK_CONTENT_DOMAINS = {
@@ -58,14 +59,19 @@ _ABSTRACT_HEADING_RE = re.compile(r"(?im)^\s{0,3}(?:#{1,6}\s*)?abstract\s*$")
 _REFERENCES_HEADING_RE = re.compile(
     r"(?im)^\s{0,3}(?:#{1,6}\s*)?(?:references|bibliography)\s*$"
 )
+# Older Elsevier/Cardiovasc Res PDFs number their sections ("1. Introduction",
+# "2. Methods"); without the optional number every one of them read as a shell.
 _BODY_HEADING_RE = re.compile(
-    r"(?im)^\s{0,3}(?:#{1,6}\s*)?(?:"
+    r"(?im)^\s{0,3}(?:#{1,6}\s*)?(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?(?:"
     r"introduction|background|methods?|materials(?:\s+and\s+methods)?|"
     r"patients?(?:\s+and\s+methods)?|study\s+population|results?|findings|"
     r"case(?:\s+presentation|\s+report)?|discussion|conclusions?|"
     r"main\s+text|letter|correspondence"
     r")\s*$"
 )
+_NUMBERED_SECTION_RE = re.compile(r"(?m)^\s{0,3}(?:#{1,6}\s*)?(\d{1,2})\.\s+[A-Z]")
+NUMBERED_REVIEW_MIN_SECTIONS = 3
+NUMBERED_REVIEW_MIN_CHARS = 10_000
 
 
 def is_abstract_reference_shell(content: str) -> bool:
@@ -86,7 +92,17 @@ def is_abstract_reference_shell(content: str) -> bool:
     if references is None:
         return False
     between = content[abstract.end() : references.start()]
-    return _BODY_HEADING_RE.search(between) is None
+    if _BODY_HEADING_RE.search(between):
+        return False
+    # Reviews number topical sections ("1. Fulfillment of the QT hypothesis",
+    # Cardiovasc Res 15913580) that no fixed heading vocabulary covers.
+    # Converters can fold some of those headings into the line before, so
+    # count distinct section numbers rather than require 1, 2, 3 in order.
+    numbers = {m[1] for m in _NUMBERED_SECTION_RE.finditer(between)}
+    return not (
+        len(numbers) >= NUMBERED_REVIEW_MIN_SECTIONS
+        and len(between) >= NUMBERED_REVIEW_MIN_CHARS
+    )
 
 
 # Folded-supplement evidence. ``harvesting/supplement_fold.py`` appends converted
@@ -134,6 +150,41 @@ def has_substantive_supplement_content(content: str) -> bool:
         len(_SUPPLEMENT_VARIANT_TOKEN_RE.findall(tail))
         >= SUPPLEMENT_CONTENT_MIN_VARIANT_TOKENS
     )
+
+
+def publisher_shell_reason(content: str) -> str:
+    """Check the article separately from its appended supplement evidence.
+
+    A sign-in widget alone is common even on open papers. Require the
+    publisher's login navigation and absence of a recognizable article body.
+    Do not let the generated '# MAIN TEXT' header certify an article.
+    """
+    main = content
+    for marker in FOLDED_SUPPLEMENT_MARKERS:
+        main = main.partition(marker)[0]
+    if is_abstract_reference_shell(main):
+        return "abstract_reference_shell"
+    opening = main[:6000].lower()
+    # External links from literature indexes can resolve to target or reference
+    # databases. Such pages contain real variant names, but no paper body.
+    if (
+        "gtopdb is requesting financial support" in opening
+        and "gtoimmupdb view" in opening
+    ) or (
+        "mouse location" in opening
+        and "genes & markers query" in opening
+        and "jbrowse genome browser" in opening
+    ):
+        return "database_navigation"
+    if "skip to main content" in opening and "login to your account" in opening:
+        before_refs = _REFERENCES_HEADING_RE.split(main, maxsplit=1)[0]
+        if not re.search(
+            r"(?im)^\s*(?:#{1,6}\s*)?(?:\d[\d.]*\s+)?(?:methods?|materials and methods|"
+            r"patients and methods|results?|discussion|case report|case presentation)\s*$",
+            before_refs,
+        ):
+            return "publisher_login"
+    return ""
 
 
 def _is_binary_content(content: str) -> tuple[bool, str]:
@@ -188,10 +239,13 @@ def validate_content_quality(
 
     content_lower = content.lower()
 
-    if is_abstract_reference_shell(content) and not has_substantive_supplement_content(
-        content
-    ):
-        return False, "Abstract/reference shell: no substantive article body"
+    shell = publisher_shell_reason(content)
+    if shell and not has_substantive_supplement_content(content):
+        return False, {
+            "abstract_reference_shell": "Abstract/reference shell: no substantive article body",
+            "publisher_login": "Publisher login page: no substantive article body",
+            "database_navigation": "Database navigation page instead of article text",
+        }[shell]
 
     for pattern in JUNK_CONTENT_PATTERNS:
         if pattern in content_lower:

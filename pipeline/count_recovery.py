@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 
 from utils.source_layers import source_layer_tokens
+from utils.local_storage import recorded_storage_path
 
 logger = logging.getLogger(__name__)
 
@@ -1694,7 +1695,7 @@ def corpus_root() -> Path:
     """The shared corpus directory, honouring ``GVF_CORPUS_DIR``."""
     override = os.environ.get("GVF_CORPUS_DIR")
     if override:
-        return Path(override)
+        return recorded_storage_path(override)
     # ``corpus`` sits beside the ``pipeline`` package: under the repo root in
     # a checkout, under the install directory otherwise.
     return Path(__file__).resolve().parents[1] / "corpus"
@@ -1703,7 +1704,7 @@ def corpus_root() -> Path:
 def default_source_roots(db: Path | str) -> list[Path]:
     """Run-dir ``pmc_fulltext`` first, then the run dir, then the shared corpus."""
     roots: list[Path] = []
-    run_dir = Path(db).parent
+    run_dir = recorded_storage_path(db).parent
     for candidate in (run_dir / "pmc_fulltext", run_dir):
         if candidate.is_dir():
             roots.append(candidate)

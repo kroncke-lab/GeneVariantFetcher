@@ -39,6 +39,7 @@ from scripts.recall_audit.paper_disagreement_report import (  # noqa: E402
     write_markdown as write_regression_cases_markdown,
 )
 from utils.source_layers import normalize_source_layer  # noqa: E402
+from utils.local_storage import recorded_storage_path
 
 DEFAULT_GOLD_DIR = BASE_DIR / "gene_variant_fetcher_gold_standard"
 DEFAULT_RESULTS_DIR = BASE_DIR / "results"
@@ -182,7 +183,9 @@ def _maybe_adjudication_overlay(
     }:
         return {}
     default_dir = BASE_DIR / "gene_variant_fetcher_gold_standard" / "adjudications"
-    adj_dir = Path(os.environ.get("GVF_ADJUDICATIONS_DIR") or default_dir)
+    adj_dir = recorded_storage_path(
+        os.environ.get("GVF_ADJUDICATIONS_DIR") or default_dir
+    )
     overlay = load_adjudication_overlay(adj_dir / f"{gene}_review_adjudications.csv")
     if overlay:
         print(f"[{gene}] applying adjudication overlay ({len(overlay)} entries)")

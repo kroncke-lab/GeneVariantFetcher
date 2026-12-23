@@ -856,6 +856,7 @@ def _extract_captured_prompts(
     source_text: str,
     artifact: str,
     route_tool: str = "table",
+    figure: Path | None = None,
 ) -> tuple[dict, list]:
     source = tmp_path / "source.md"
     source.write_text(source_text)
@@ -874,8 +875,8 @@ def _extract_captured_prompts(
                     "artifacts_sha256": digest(artifacts),
                     "pdfs": [],
                     "pdf_sha256": {},
-                    "figures": [],
-                    "figure_sha256": {},
+                    "figures": [str(figure)] if figure else [],
+                    "figure_sha256": {str(figure): digest(figure)} if figure else {},
                 }
             ]
         },
@@ -1049,6 +1050,22 @@ def test_ocr_route_is_withheld_from_a_model_without_vision():
     """grok-4.3 rejects image input; offering ocr would fail the paper outright."""
     assert supports_images("gpt-5.6-sol")
     assert not supports_images("grok-4.3")
+
+
+def test_image_reader_receives_the_running_text_beyond_the_route_preview(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    figure = tmp_path / "pedigree.png"
+    figure.write_bytes(b"test image")
+    source = (
+        "KCNQ1 proband. " * 500 + "The final paragraph defines the pedigree symbols."
+    )
+    _, prompts = _extract_captured_prompts(
+        tmp_path, monkeypatch, source, "{}", route_tool="ocr", figure=figure
+    )
+    material = prompts[1][0]["content"]
+    assert source in material[0]["text"]
+    assert material[1]["type"] == "input_image"
 
 
 def test_truncated_json_is_distinguished_from_garbage():
@@ -1563,6 +1580,52 @@ def test_production_projection_keeps_exact_and_generic_structural_rows_distinct(
     merged = converter.merge_same_variant(rows, "RYR2")
     assert len(merged) == 2
     assert {row["variant"] for row in merged} == {row["variant"] for row in rows}
+
+
+def test_production_projection_keeps_two_nucleotide_changes_of_one_protein_change():
+    from benchmarks.codex_paper_eval import db_to_predictions as converter
+
+    def row(variant, carriers, layer="llm_text"):
+        return {
+            "variant": variant,
+            "carriers": carriers,
+            "affected": carriers,
+            "unaffected": None,
+            "source_layer": layer,
+        }
+
+    # KCNQ1 32893267 lists both alleles, each with its own carriers.
+    rows = [
+        row("p.Leu342Phe c.1023_1024delGCinsTT", 1),
+        row("p.Leu342Phe c.1024C>T", 2),
+        row("p.Tyr51* c.152dupA", 1),
+        row("p.Tyr51* c.153C>G", 1),
+    ]
+    merged = converter.merge_same_variant(rows, "KCNQ1")
+    assert sorted(r["variant"] for r in merged) == sorted(r["variant"] for r in rows)
+    assert {r["variant"]: r["carriers"] for r in merged}["p.Leu342Phe c.1024C>T"] == 2
+
+    # The same allele stored twice still collapses: once with its nucleotide
+    # change and once without, or twice with the same one.
+    twice = [
+        row("p.Leu552Ser c.1655T>C", 4),
+        row("p.L552S", None, "pubtator"),
+        row("L552S c.1655T>C", None, "regex_text"),
+    ]
+    assert len(converter.merge_same_variant(twice, "KCNH2")) == 1
+
+    # A database link, or another layer, that spells the nucleotide change
+    # differently annotates the paper's variant; it is not a second allele.
+    linked = [row("p.F29L c.87C>A", 33), row("p.Phe29Leu c.87C>G", None, "clinvar")]
+    (kept,) = converter.merge_same_variant(linked, "KCNH2")
+    assert kept["carriers"] == 33
+    both_linked = [
+        row("p.Trp154Ter c.461G>A", None, "clinvar"),
+        row("p.Trp154Ter c.462G>A", None, "clinvar"),
+    ]
+    assert len(converter.merge_same_variant(both_linked, "KCNH2")) == 1
+    layers = [row("p.F29L c.87C>A", 33), row("F29L c.87C>G", None, "regex_table")]
+    assert len(converter.merge_same_variant(layers, "KCNH2")) == 1
 
 
 def test_production_projection_binds_and_revalidates_external_trace_manifest(
@@ -2133,3 +2196,15 @@ def test_gold_digest_lineage_walks_recorded_revisions_only(tmp_path: Path):
     gold.write_text("variant,pmid\nA1V,1\nB2W,2\n")
     edited = hashlib.sha256(gold.read_bytes()).hexdigest()
     assert gold_digest_lineage(gold, log_path=log) == [edited]
+
+
+def test_single_base_hgvs_indel_and_abbreviated_exon_events_match():
+    from benchmarks.codex_paper_eval import run_eval as ev
+
+    assert ev.matches("p.Arg569ProfsTer151 c.1705dup", "c.1705dupC", "SCN5A") is True
+    assert ev.matches("p.Arg1623GlufsTer7 c.4867del", "c.4867delC", "SCN5A") is True
+    assert ev.matches("c.1705dupA", "c.1705dupC", "SCN5A") is False
+    assert ev.matches("c.1705del", "c.1705dupC", "SCN5A") is False
+    assert ev.matches("deletion of exons 6-14", "EX6-14DEL", "KCNH2") is True
+    assert ev.matches("duplication of exons 9-14", "EX9-14DUP", "KCNH2") is True
+    assert ev.matches("deletion of exons 6-14", "EX9-14DUP", "KCNH2") is False

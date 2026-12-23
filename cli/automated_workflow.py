@@ -26,6 +26,7 @@ from cli.scout import run_scout
 # Configure logging using centralized utility
 from pipeline.checkpoint import CheckpointManager, JobCheckpoint, PipelineStep
 from utils.bootstrap import initialize_runtime
+from utils.local_storage import recorded_storage_path
 from utils.logging_utils import get_logger, setup_logging
 from utils.run_manifest import RunManifestManager
 
@@ -240,6 +241,7 @@ def automated_variant_extraction_workflow(
         output_path = (
             Path(output_dir) / gene_symbol / datetime.now().strftime("%Y%m%d_%H%M%S")
         )
+    output_path = recorded_storage_path(output_path)
     output_path.mkdir(parents=True, exist_ok=True)
 
     # Set up file logging
@@ -465,6 +467,7 @@ def automated_variant_extraction_workflow(
             api_key=os.getenv("NCBI_API_KEY"),
             disease=disease,
             disease_terms=disease_terms,
+            user_synonyms=synonyms or None,
         )
 
         if not pmid_result.success:
@@ -481,9 +484,42 @@ def automated_variant_extraction_workflow(
         workflow_stats["pmids_removed_by_cap"] = pmid_result.stats.get(
             "pmids_removed_by_cap", 0
         )
+        # Which discovery scope ran (DISCOVERY_DISEASE_SCOPE) and what its
+        # synonym check decided, so the summary and manifest say how the PMID
+        # set was built.
+        workflow_stats["discovery_disease_scope"] = pmid_result.stats.get(
+            "disease_scope"
+        )
+        for key in ("synonyms_dropped_open", "alias_checks_failed"):
+            workflow_stats[f"discovery_{key}"] = pmid_result.stats.get(key, 0)
+        for key in ("pmids_second_tier", "pmids_second_tier_kept"):
+            workflow_stats[key] = pmid_result.stats.get(key, 0)
+        run_manifest.update_statistics(
+            discovery_disease_scope=workflow_stats["discovery_disease_scope"],
+            discovery_synonyms_dropped_open=workflow_stats[
+                "discovery_synonyms_dropped_open"
+            ],
+            discovery_alias_checks_failed=workflow_stats[
+                "discovery_alias_checks_failed"
+            ],
+            pmids_second_tier=workflow_stats["pmids_second_tier"],
+            pmids_second_tier_kept=workflow_stats["pmids_second_tier_kept"],
+        )
         for failed in pmid_result.data.get("failed_queries", []):
             run_manifest.add_warning(
                 f"Discovery query failed ({failed['source']}): {failed['error']}"
+            )
+        unchecked = [
+            check
+            for check in pmid_result.data.get("alias_checks", [])
+            if check.get("keep") is None
+        ]
+        if unchecked:
+            run_manifest.add_warning(
+                f"Discovery synonym check failed for {len(unchecked)} synonym(s) "
+                f"({unchecked[0].get('error')}); they were searched as the "
+                "restrict scope searches them: "
+                + ", ".join(str(check.get("alias")) for check in unchecked)
             )
         logger.info(
             f"✓ Found {pmid_result.stats.get('pubmind_count', 0)} PubMind PMIDs, "
@@ -1221,6 +1257,15 @@ def automated_variant_extraction_workflow(
                 "discovery_queries_failed", 0
             ),
             "pmids_removed_by_cap": workflow_stats.get("pmids_removed_by_cap", 0),
+            "discovery_disease_scope": workflow_stats.get("discovery_disease_scope"),
+            "discovery_synonyms_dropped_open": workflow_stats.get(
+                "discovery_synonyms_dropped_open", 0
+            ),
+            "discovery_alias_checks_failed": workflow_stats.get(
+                "discovery_alias_checks_failed", 0
+            ),
+            "pmids_second_tier": workflow_stats.get("pmids_second_tier", 0),
+            "pmids_second_tier_kept": workflow_stats.get("pmids_second_tier_kept", 0),
             "pmids_filtered_out": workflow_stats.get("pmids_filtered_out", 0),
             "pmids_passed_filters": workflow_stats.get("pmids_passed_filters", 0),
             "papers_downloaded": workflow_stats.get("papers_downloaded", 0),
@@ -1469,6 +1514,13 @@ Examples:
 
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
+
+    # --email is this run's NCBI_EMAIL, matching gvf extract and gvf-run so
+    # Settings and downstream NCBI helpers validate with the CLI address.
+    os.environ["NCBI_EMAIL"] = args.email
+    from config.settings import reset_settings_cache
+
+    reset_settings_cache()
 
     # The provider and each stage's model resolve as they do for gvf extract
     # and the gvf-run doctor: every stage this workflow runs must have its

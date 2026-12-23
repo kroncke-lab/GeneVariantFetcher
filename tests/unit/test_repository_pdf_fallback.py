@@ -90,6 +90,7 @@ def recovery(tmp_path, urls, responses, **extra):
     # Unrelated providers have no hits in these isolated download tests.
     client._openalex_candidates = lambda r: []
     client._hal_candidates = lambda r: []
+    client._europepmc_candidates = lambda r: []
     result = client.recover(
         pmid="12345678", doi=DOI, title=TITLE, output_dir=tmp_path, **extra
     )
@@ -148,6 +149,7 @@ def test_metadata_only_repository_landing_page_can_supply_public_pdf(tmp_path):
     client._unpaywall_candidates = lambda r: []
     client._openalex_candidates = lambda r: candidates
     client._hal_candidates = lambda r: []
+    client._europepmc_candidates = lambda r: []
     result = client.recover(pmid="12345678", doi=DOI, title=TITLE, output_dir=tmp_path)
     assert result.success
     assert result.candidate["discovered_on"] == landing
@@ -244,6 +246,7 @@ def test_conflicting_index_doi_is_rejected_before_download(tmp_path):
     )
     client._openalex_candidates = lambda r: []
     client._hal_candidates = lambda r: []
+    client._europepmc_candidates = lambda r: []
     result = client.recover(pmid="12345678", doi=DOI, title=TITLE, output_dir=tmp_path)
     assert not result.success
     assert not client.session.calls
@@ -471,3 +474,127 @@ def test_malformed_or_looping_redirect_keeps_next_candidate(tmp_path, headers):
     )
     assert result.success
     assert len(session.calls) == 2
+
+
+def test_europepmc_free_pdf_recovers_open_publisher_without_unpaywall(tmp_path):
+    epmc = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+    jstage_pdf = "https://www.jstage.jst.go.jp/article/circj/84/2/84_CJ-19-0720/_pdf"
+    session = Session(
+        {
+            epmc: Response(
+                epmc,
+                data={
+                    "resultList": {
+                        "result": [
+                            {
+                                "id": "31875585",
+                                "source": "MED",
+                                "doi": DOI,
+                                "title": TITLE,
+                                "fullTextUrlList": {
+                                    "fullTextUrl": [
+                                        {
+                                            "availabilityCode": "S",
+                                            "documentStyle": "doi",
+                                            "url": f"https://doi.org/{DOI}",
+                                        },
+                                        {
+                                            "availabilityCode": "F",
+                                            "documentStyle": "pdf",
+                                            "site": "Unpaywall",
+                                            "url": jstage_pdf,
+                                        },
+                                    ]
+                                },
+                            }
+                        ]
+                    }
+                },
+            ),
+            jstage_pdf: Response(jstage_pdf, body=pdf_bytes()),
+        }
+    )
+    client = RepositoryPDFRecovery(
+        email="test@example.org",
+        session=session,
+        unpaywall=SimpleNamespace(find_open_access=lambda doi: (None, "skipped")),
+    )
+    client._openalex_candidates = lambda r: []
+    client._hal_candidates = lambda r: []
+    result = client.recover(pmid="31875585", output_dir=tmp_path)
+    assert result.success
+    assert result.source_url == jstage_pdf
+    assert result.candidate["provider"] == "europe_pmc"
+    # Reuses the single core Europe PMC metadata lookup instead of calling twice.
+    assert [url for url, _ in session.calls] == [epmc, jstage_pdf]
+
+
+def test_oa_publisher_landing_discovers_extensionless_pdf_link(tmp_path):
+    landing = "https://www.jstage.jst.go.jp/article/circj/82/1/82_CJ-16-1279/_article"
+    jstage_pdf = "https://www.jstage.jst.go.jp/article/circj/82/1/82_CJ-16-1279/_pdf"
+    client = RepositoryPDFRecovery(email="test@example.org")
+    candidates = client._locations(
+        [
+            {
+                "landing_page_url": landing,
+                "pdf_url": None,
+                "is_oa": True,
+                "host_type": "publisher",
+            }
+        ],
+        "openalex",
+        "https://api.openalex.org/works/example",
+    )
+    assert any(c["url"] == landing and c["kind"] == "landing" for c in candidates)
+    session = Session(
+        {
+            landing: Response(
+                landing,
+                body=b'<html><a href="/article/circj/82/1/82_CJ-16-1279/_pdf">PDF</a></html>',
+            ),
+            jstage_pdf: Response(jstage_pdf, body=pdf_bytes()),
+        }
+    )
+    client.session = session
+    client._unpaywall_candidates = lambda r: []
+    client._openalex_candidates = lambda r: candidates
+    client._hal_candidates = lambda r: []
+    client._europepmc_candidates = lambda r: []
+    result = client.recover(pmid="28781330", doi=DOI, title=TITLE, output_dir=tmp_path)
+    assert result.success
+    assert result.source_url == jstage_pdf
+    assert result.candidate["discovered_on"] == landing
+
+
+def test_landing_url_hint_recovers_citation_pdf_url(tmp_path):
+    landing = "https://www.jstage.jst.go.jp/article/internalmedicine/52/16/52_52.0085/_article"
+    jstage_pdf = (
+        "https://www.jstage.jst.go.jp/article/internalmedicine/52/16/52_52.0085/_pdf"
+    )
+    session = Session(
+        {
+            landing: Response(
+                landing,
+                body=f'<html><meta name="citation_pdf_url" content="{jstage_pdf}"></html>'.encode(),
+            ),
+            jstage_pdf: Response(jstage_pdf, body=pdf_bytes()),
+        }
+    )
+    client = RepositoryPDFRecovery(
+        email="test@example.org",
+        session=session,
+        unpaywall=SimpleNamespace(find_open_access=lambda doi: (None, "not cached")),
+    )
+    client._openalex_candidates = lambda r: []
+    client._hal_candidates = lambda r: []
+    client._europepmc_candidates = lambda r: []
+    result = client.recover(
+        pmid="23955615",
+        doi=DOI,
+        title=TITLE,
+        output_dir=tmp_path,
+        landing_url=landing,
+    )
+    assert result.success
+    assert result.source_url == jstage_pdf
+    assert result.candidate["provider"] == "publisher_landing"

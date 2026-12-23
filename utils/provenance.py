@@ -90,6 +90,8 @@ EXTRACTOR_CODE_FILES = [
     # scientific behavior, not plumbing.
     "pipeline/variant_identity.py",
     "pipeline/source_ledger.py",
+    "pipeline/study_carrier_numerator.py",
+    "harvesting/browser_html/content_quality.py",
     # These helpers are invoked from fingerprinted extraction modules but carry
     # the scientific decisions themselves.  Hash their bodies too, otherwise a
     # helper-only edit can change counts or source selection without moving the

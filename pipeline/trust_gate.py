@@ -21,7 +21,10 @@ missense to BRCA truncating/case-control without per-gene tuning:
 - ``population_count``     the count is a population allele magnitude (gnomAD /
   MAF / allele-frequency label, or a carrier count above a population ceiling).
 - ``paper_outlier``       the carrier count is a wild outlier vs the other
-  variants in the same paper (median x k).
+  variants in the same paper (median x k). Not applied to a count a table
+  parser read from a labelled column, nor to one the gate itself finds in a
+  people-count column of the variant's own source row beside other counts of
+  the paper (``pipeline.source_row_count``).
 - ``study_type_mismatch``  a clinical carrier/affected/unaffected count from a
   review, pure functional or GWAS paper, where a per-variant count is not a
   carrier observation.
@@ -66,13 +69,31 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import sqlite3
 import statistics
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
 from pipeline.count_provenance import PATIENT_ROW_PHENOTYPE_SOURCE
+from pipeline.source_row_count import (
+    COUNT_CELL,
+    NOT_CARRIER_HEADER,
+    NOT_CARRIER_TABLE,
+    PEOPLE_HEADER,
+    ROW_BOUND_MIN_PEERS,
+    RowCount,
+    SourceRows,
+    counts_people,
+)
+from pipeline.study_carrier_numerator import (
+    CARRIER_FRACTION,
+    OTHER_SOURCE,
+    results_clauses,
+    verifies_carrier_numerator,
+)
 from pipeline.somatic_germline_qc import (
     OBSERVATION_RULE_VERSION,
     ORIGIN_LABEL_COLUMN,
@@ -92,7 +113,12 @@ DENOMINATOR_COUNT_TYPES = frozenset(
 # pipeline/count_classifier._SUSPICIOUS_LABEL_PATTERNS).
 POPULATION_LABEL_RE = re.compile(
     r"gnomad|exac|topmed|1000\s*genomes|allele\s*freq|allele\s*count|"
-    r"\bmaf\b|\ba[cn]\b|minor\s*allele|population\s*frequency|"
+    # AC / AN are written in capitals, or stand alone as the whole label.  Read
+    # without regard to case, the pattern also matched the article in a label
+    # such as "An RFLP assay for KCNQ1 c793t" and masked a four-carrier family
+    # (KCNQ1 16542208) as a population count.
+    r"\bmaf\b|(?-i:\bA[CN]\b)|^\s*a[cn]\s*$|minor\s*allele|"
+    r"population\s*frequency|"
     # "Genotype frequency" / "genotype counts (het/hom)" columns tabulate a
     # population's genotypes (ESP/ExAC-style), not a clinical carrier series
     # (SCN5A 23414114 emitted 21 counted extras from one such table).
@@ -151,6 +177,7 @@ RULE_IDS = (
     "count_is_total",
     "family_count_not_carrier",
     "population_count",
+    "population_phenotype_unverified",
     "paper_outlier",
     "study_type_mismatch",
     "negative_count",
@@ -158,7 +185,73 @@ RULE_IDS = (
     "recovered_count_unverified",
     "figure_count_unverified",
     "somatic_observation",
+    "common_polymorphism_ba1",
+    "common_polymorphism_ba1_unaffected",
+    "common_polymorphism_bs1_unaffected",
+    "common_polymorphism_rare",
+    "control_arm_polymorphism",
 )
+
+#: Gene-agnostic population-AF & control-arm polymorphism trust policies.
+#:   - ``asymmetric_gnomad`` (default): leverages gnomAD for unbiased unaffected
+#:     denominators while preserving clinical affected case counts where
+#:     supported; masks BA1 (>=5% popmax) unaffected/carriers (and all fields in
+#:     case-control/population SNP association tables), masks BS1 (1-5% popmax)
+#:     control/high-unaffected counts while preserving affected, and guards
+#:     unindexed case-control SNP tables (``unaffected_control >= 10``) by
+#:     withholding the whole observation. Affected is preserved on its own only
+#:     under a rule that needs a gnomAD frequency to fire, because gnomAD then
+#:     supplies the denominator; the control-arm guard fires without one.
+#:   - ``ba1_strict``: masks all count fields at popmax AF >= BA1 (default 0.05)
+#:     plus unindexed control-arm polymorphisms.
+#:   - ``rare_strict_001``: masks all count fields at popmax AF >= BS1 (default 0.01)
+#:     plus unindexed control-arm polymorphisms.
+#:   - ``off``: disables MAF and control-arm polymorphism rules.
+MAF_TRUST_POLICIES = frozenset(
+    {"off", "asymmetric_gnomad", "ba1_strict", "rare_strict_001"}
+)
+MAF_TRUST_POLICY_ENV = "GVF_MAF_TRUST_POLICY"
+MAF_BA1_THRESHOLD_ENV = "GVF_MAF_BA1_THRESHOLD"
+MAF_BS1_THRESHOLD_ENV = "GVF_MAF_BS1_THRESHOLD"
+DEFAULT_MAF_TRUST_POLICY = "asymmetric_gnomad"
+DEFAULT_MAF_BA1_THRESHOLD = 0.05
+DEFAULT_MAF_BS1_THRESHOLD = 0.01
+CONTROL_ARM_UNAFFECTED_FLOOR = 10
+_POPULATION_STUDY_TYPE_RE = re.compile(
+    r"\b(?:population[- ]based|biobank|community[- ]based\s+cohort|"
+    r"genome[- ]wide\s+association|gwas)\b",
+    re.IGNORECASE,
+)
+
+
+def maf_trust_policy() -> str:
+    raw = (
+        str(os.environ.get(MAF_TRUST_POLICY_ENV) or DEFAULT_MAF_TRUST_POLICY)
+        .strip()
+        .lower()
+    )
+    return raw if raw in MAF_TRUST_POLICIES else DEFAULT_MAF_TRUST_POLICY
+
+
+def maf_ba1_threshold() -> float:
+    raw = os.environ.get(MAF_BA1_THRESHOLD_ENV)
+    if raw is None or not str(raw).strip():
+        return DEFAULT_MAF_BA1_THRESHOLD
+    try:
+        return max(0.0, min(1.0, float(raw)))
+    except ValueError:
+        return DEFAULT_MAF_BA1_THRESHOLD
+
+
+def maf_bs1_threshold() -> float:
+    raw = os.environ.get(MAF_BS1_THRESHOLD_ENV)
+    if raw is None or not str(raw).strip():
+        return DEFAULT_MAF_BS1_THRESHOLD
+    try:
+        return max(0.0, min(1.0, float(raw)))
+    except ValueError:
+        return DEFAULT_MAF_BS1_THRESHOLD
+
 
 #: Roles ``pipeline.count_recovery`` may stamp on a recovered count. A value
 #: written by recovery that does NOT carry one of these has no proven per-variant
@@ -227,9 +320,16 @@ _TRUST_FIELD_BY_COUNT = {
 # unsupported field (e.g. a bad derived unaffected) while keeping the
 # well-supported affected/total counts trusted.
 REASON_FIELDS: dict[str, tuple[str, ...]] = {
+    "population_phenotype_unverified": ("affected", "unaffected", "uncertain"),
     "implied_unaffected_zero": ("unaffected",),
     "family_count_not_carrier": ("total_carriers",),
     "recovered_count_unverified": ("total_carriers", "affected", "unaffected"),
+    "common_polymorphism_ba1_unaffected": ("total_carriers", "unaffected", "uncertain"),
+    "common_polymorphism_bs1_unaffected": ("unaffected",),
+    # ``control_arm_polymorphism`` is deliberately absent: it masks the whole
+    # fact. It fires on the control-arm count alone, so it can fire on a variant
+    # gnomAD does not hold. Keeping the case count while masking the controls
+    # then leaves a numerator with no denominator from the paper or from gnomAD.
 }
 
 
@@ -244,13 +344,23 @@ def _fields_masked_by(reason: str) -> tuple[str, ...]:
     return REASON_FIELDS.get(reason, COUNT_TRUST_FIELDS)
 
 
-def rule_version(*, figure_promotion: bool = False) -> str:
+def rule_version(
+    *,
+    figure_promotion: bool = False,
+    maf_policy: Optional[str] = None,
+    ba1_threshold: Optional[float] = None,
+    bs1_threshold: Optional[float] = None,
+) -> str:
     """Short content hash of the rule set + thresholds, so a stored fact's
     ``trust_rule_version`` pins the exact generation of rules that tiered it.
 
     It also pins the versions of the code whose output the rules read (the
-    somatic-versus-germline label, the figure corroboration audit) and whether
-    corroborated figure fills were let into the trusted projection."""
+    somatic-versus-germline label, the figure corroboration audit), whether
+    corroborated figure fills were let into the trusted projection, and the
+    active MAF/polymorphism trust policy."""
+    eff_policy = maf_policy if maf_policy is not None else maf_trust_policy()
+    eff_ba1 = ba1_threshold if ba1_threshold is not None else maf_ba1_threshold()
+    eff_bs1 = bs1_threshold if bs1_threshold is not None else maf_bs1_threshold()
     payload = json.dumps(
         {
             "rules": RULE_IDS,
@@ -259,10 +369,17 @@ def rule_version(*, figure_promotion: bool = False) -> str:
             "outlier_k": OUTLIER_K,
             "outlier_floor": OUTLIER_ABS_FLOOR,
             "source_supported_table_layers": sorted(SOURCE_SUPPORTED_TABLE_LAYERS),
+            "row_bound_min_peers": ROW_BOUND_MIN_PEERS,
+            "row_bound_count_cell": COUNT_CELL.pattern,
+            "row_bound_people_header": PEOPLE_HEADER.pattern,
+            "row_bound_not_carrier_header": NOT_CARRIER_HEADER.pattern,
+            "row_bound_not_carrier_table": NOT_CARRIER_TABLE.pattern,
             "population_label_re": POPULATION_LABEL_RE.pattern,
             "study_type_mismatch_designs": sorted(STUDY_TYPE_MISMATCH_DESIGNS),
             "population_study_designs": sorted(POPULATION_STUDY_DESIGNS),
             "population_study_carrier_floor": POPULATION_STUDY_CARRIER_FLOOR,
+            "population_carrier_numerator": CARRIER_FRACTION.pattern,
+            "population_carrier_excluded_context": OTHER_SOURCE.pattern,
             "patient_row_phenotype_source": PATIENT_ROW_PHENOTYPE_SOURCE,
             "unaffected_expected_designs": sorted(UNAFFECTED_EXPECTED_DESIGNS),
             "unaffected_expected_ascertainments": sorted(
@@ -280,18 +397,18 @@ def rule_version(*, figure_promotion: bool = False) -> str:
             },
             "figure_corroboration_version": FIGURE_CORROBORATION_VERSION,
             "figure_count_promotion": bool(figure_promotion),
+            "maf_trust_policy": eff_policy,
+            "maf_ba1_threshold": eff_ba1,
+            "maf_bs1_threshold": eff_bs1,
+            "control_arm_unaffected_floor": CONTROL_ARM_UNAFFECTED_FLOOR,
         },
         sort_keys=True,
     )
-    # tg6: an explicitly labelled, code-parsed per-variant table cell outranks
-    # the within-paper median heuristic.  The outlier rule remains active for
-    # prose, model-authored tables, and unlabelled/ambiguous count columns.
-    # tg7: an observation the somatic-versus-germline check labelled
-    # tumour-only has every count field masked.
-    # tg8: a figure fill stamped corroborated is trusted only while promotion
-    # is on for this gate run, and only with a valid audit record of the
-    # current audit version (rule allowed for that field, supporting quote).
-    return "tg8-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+    # tg11: gene-agnostic gnomAD popmax MAF (ACMG BA1/BS1) & control-arm
+    # polymorphism gating. Supports asymmetric gnomAD-aware masking (unaffected
+    # and pooled carriers quarantined while clinical affected cases stay
+    # auditable) alongside strict BA1 / rare-only policies.
+    return "tg11-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
 def _as_int(value: Any) -> Optional[int]:
@@ -383,6 +500,12 @@ def evaluate_fact(
     *,
     origin_label: Optional[str] = None,
     figure_promotion: bool = False,
+    source_bound_numerator: bool = False,
+    source_bound_row_count: bool = False,
+    gnomad_af_popmax: Optional[float] = None,
+    maf_policy: Optional[str] = None,
+    ba1_threshold: Optional[float] = None,
+    bs1_threshold: Optional[float] = None,
 ) -> list[str]:
     """Return the sorted reason codes a single count fact trips (empty = clean).
 
@@ -396,6 +519,9 @@ def evaluate_fact(
     ``figure_promotion``: whether corroborated figure fills may be trusted in
     this evaluation (``FIGURE_COUNT_PROMOTION_ENABLED`` at gate time); off,
     every figure fill is masked whatever its stamp.
+    ``source_bound_row_count``: the gate found this carrier count in a
+    people-count column of the variant's own table row in the source file,
+    with other counts of the paper in the same column (``_row_bound_outliers``).
     """
     provenance = provenance or {}
     paper_stats = paper_stats or {}
@@ -541,7 +667,14 @@ def evaluate_fact(
         and carriers >= POPULATION_STUDY_CARRIER_FLOOR
         and not audited_patient_row_partition
     ):
-        reasons.add("population_count")
+        # A genotype-specific numerator in the original Results establishes
+        # only carriers. The other fields keep their previous population mask.
+        # A population label or an allele-scale magnitude above still masks all.
+        reasons.add(
+            "population_phenotype_unverified"
+            if source_bound_numerator and ctype == "per_variant_carrier"
+            else "population_count"
+        )
 
     # study_type_mismatch: clinical carrier/penetrance counts from review /
     # functional / GWAS papers are soft-quarantined (still auditable).
@@ -553,13 +686,188 @@ def evaluate_fact(
 
     # paper_outlier: carrier count is a wild outlier vs the paper's other rows.
     # A code-parsed, explicitly labelled per-variant table cell is primary
-    # source evidence and outranks this distributional triage signal.
+    # source evidence and outranks this distributional triage signal.  So does
+    # a count the gate has placed in the same source column as the paper's
+    # other counts: it is that column's tail, not a number of another kind.
     if _paper_outlier_triggered(counts, paper_stats) and not (
-        _source_supported_table_carrier(provenance)
+        _source_supported_table_carrier(provenance) or source_bound_row_count
     ):
         reasons.add("paper_outlier")
 
+    # Gene-agnostic common-polymorphism (gnomAD popmax AF) and control-arm SNP
+    # association gating. Preserves raw values in SQLite while keeping common
+    # polymorphism / healthy-control association tables out of the rare-disease
+    # trusted projection (especially unaffected & pooled carrier counts, since
+    # gnomAD supplies unbiased unaffected counts for high-MAF alleles).
+    eff_policy = maf_policy if maf_policy is not None else maf_trust_policy()
+    if eff_policy != "off":
+        eff_ba1 = ba1_threshold if ba1_threshold is not None else maf_ba1_threshold()
+        eff_bs1 = bs1_threshold if bs1_threshold is not None else maf_bs1_threshold()
+        unaff_role = str(provenance.get("unaffected_count_type") or "").strip().lower()
+        is_control_arm = unaff_role == "unaffected_control"
+        study_type_text = str(study_context.get("study_type") or "")
+        is_pop_study_text = bool(
+            not design
+            and study_type_text
+            and _POPULATION_STUDY_TYPE_RE.search(study_type_text)
+        )
+        if (
+            is_pop_study_text
+            and carriers is not None
+            and carriers >= POPULATION_STUDY_CARRIER_FLOOR
+            and not audited_patient_row_partition
+        ):
+            reasons.add("population_count")
+        is_assoc_design = (
+            design in (POPULATION_STUDY_DESIGNS | {"case_control"}) or is_pop_study_text
+        )
+        af_val: Optional[float] = None
+        if gnomad_af_popmax is not None:
+            try:
+                af_val = float(gnomad_af_popmax)
+            except (TypeError, ValueError):
+                af_val = None
+
+        # AF-independent control-arm polymorphism guard: catches unindexed
+        # case-control SNP genotype tables (e.g., 53% of healthy controls) even
+        # when the variant is absent from gnomAD. Masks every count field of the
+        # row (see REASON_FIELDS): the case arm of a genotype table is not a
+        # count to keep once its control arm is withheld.
+        if (
+            is_control_arm
+            and unaffected is not None
+            and unaffected >= CONTROL_ARM_UNAFFECTED_FLOOR
+        ):
+            reasons.add("control_arm_polymorphism")
+
+        if af_val is not None:
+            if eff_policy == "ba1_strict":
+                if af_val >= eff_ba1:
+                    reasons.add("common_polymorphism_ba1")
+            elif eff_policy == "rare_strict_001":
+                if af_val >= eff_bs1:
+                    reasons.add("common_polymorphism_rare")
+            elif eff_policy == "asymmetric_gnomad":
+                if af_val >= eff_ba1:
+                    # BA1 (>=5% popmax): unaffected & pooled carrier counts are
+                    # redundant with gnomAD. Mask all fields when the row comes
+                    # from a control-arm/case-control/population table or carries
+                    # control/unaffected counts; preserve direct clinical case
+                    # affected counts on case-only observations.
+                    if (
+                        is_control_arm
+                        or is_assoc_design
+                        or affected is None
+                        or (unaffected is not None and unaffected > 0)
+                    ):
+                        reasons.add("common_polymorphism_ba1")
+                    else:
+                        reasons.add("common_polymorphism_ba1_unaffected")
+                elif af_val >= eff_bs1:
+                    # BS1 (1%-5% popmax): preserve clinical affected cases, but
+                    # suppress redundant literature unaffected counts when they
+                    # are control-arm or large (>=10 unaffected carriers).
+                    if is_control_arm or (
+                        unaffected is not None
+                        and unaffected >= CONTROL_ARM_UNAFFECTED_FLOOR
+                    ):
+                        reasons.add("common_polymorphism_bs1_unaffected")
+
     return sorted(reasons)
+
+
+def _row_bound_outliers(
+    conn: sqlite3.Connection,
+    rows: list[dict[str, Any]],
+    facts: dict[tuple[int, str, int], dict[str, Any]],
+    paper_stats: dict[str, dict[str, Any]],
+) -> set[int]:
+    """Outlier facts whose count the source file places in a carrier column.
+
+    Returns the ``penetrance_id`` of each fact that trips the magnitude
+    predicate and whose count is (1) exactly one cell of a table row naming
+    only that variant, (2) under a header that counts people, in a table with
+    no control or population marker, and (3) in the same column as at least
+    ``ROW_BOUND_MIN_PEERS`` other counts of the paper, each placed the same
+    way in its own variant's row and none of them an outlier.  Every step is
+    read from the source file here.  The model's declared label and role are not consulted
+    beyond the per-variant role it must also claim, and a paper whose source
+    file is missing keeps the mask.
+    """
+    by_pmid: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_pmid.setdefault(str(r.get("pmid")), []).append(r)
+
+    def binding(r: dict[str, Any], source: SourceRows) -> Optional[RowCount]:
+        value = _as_int(r.get("carriers"))
+        fact = facts.get((int(r["variant_id"]), str(r["pmid"]), value or 0))
+        role = ""
+        try:
+            declared = json.loads(r.get("count_provenance") or "{}")
+            if isinstance(declared, dict):
+                role = str(declared.get("carriers_count_type") or "")
+        except (TypeError, ValueError, json.JSONDecodeError):
+            pass
+        role = (role or str(r.get("carriers_role") or "")).strip().lower()
+        if (
+            value is None
+            or role != "per_variant_carrier"
+            or not fact
+            or fact["fact_type"] != "total_carriers_observed"
+            or fact["provenance_kind"] != "explicit"
+            or not fact["evidence_quote"]
+        ):
+            return None
+        var_cols = {row[1] for row in conn.execute("PRAGMA table_info(variants)")}
+        struct_col = (
+            "structural_description" if "structural_description" in var_cols else "NULL"
+        )
+        legacy_col = "legacy_notation" if "legacy_notation" in var_cols else "NULL"
+        identity = conn.execute(
+            f"SELECT gene_symbol, protein_notation, cdna_notation, {struct_col}, {legacy_col} "
+            "FROM variants WHERE variant_id=?",
+            (r["variant_id"],),
+        ).fetchone()
+        if not identity or not identity[0]:
+            return None
+        return source.bind(
+            fact["evidence_quote"],
+            value,
+            identity[0],
+            identity[1],
+            identity[2],
+            structural_description=identity[3],
+            legacy_notation=identity[4],
+        )
+
+    kept: set[int] = set()
+    for pmid, paper_rows in by_pmid.items():
+        stats = paper_stats.get(pmid)
+        outliers = [r for r in paper_rows if _paper_outlier_triggered(r, stats)]
+        source_file = next(
+            (r["source_file"] for r in paper_rows if r.get("source_file")), ""
+        )
+        if not outliers or not source_file:
+            continue
+        source = SourceRows.read(str(source_file), pmid)
+        if not source.lines:
+            continue
+        outlier_ids = {r["penetrance_id"] for r in outliers}
+        peers = [
+            found
+            for r in paper_rows
+            if r["penetrance_id"] not in outlier_ids and (found := binding(r, source))
+        ]
+        for r in outliers:
+            found = binding(r, source)
+            if (
+                found
+                and counts_people(found)
+                and sum(peer.same_column(found) for peer in peers)
+                >= ROW_BOUND_MIN_PEERS
+            ):
+                kept.add(r["penetrance_id"])
+    return kept
 
 
 def decide_tier(reasons: list[str]) -> str:
@@ -587,7 +895,12 @@ def _paper_carrier_stats(
 
 
 def apply_trust_gate(
-    db_path: str | Path, *, figure_promotion: Optional[bool] = None
+    db_path: str | Path,
+    *,
+    figure_promotion: Optional[bool] = None,
+    maf_policy: Optional[str] = None,
+    ba1_threshold: Optional[float] = None,
+    bs1_threshold: Optional[float] = None,
 ) -> dict[str, Any]:
     """Tier every ``penetrance_data`` fact in the DB. Soft-quarantine only: sets
     ``trust_tier`` / ``trust_reasons`` / ``trust_rule_version``; never NULLs a
@@ -596,8 +909,10 @@ def apply_trust_gate(
     The paper gate must still run afterward to validate their payload hash.
     ``figure_promotion`` (None = the ``FIGURE_COUNT_PROMOTION_ENABLED``
     setting, default off) decides whether corroborated figure fills may be
-    trusted in this run. Returns ``{trusted, quarantine, by_reason,
-    rule_version, figure_count_promotion}``.
+    trusted in this run. ``maf_policy`` (None = ``GVF_MAF_TRUST_POLICY``,
+    default ``asymmetric_gnomad``) selects the gnomAD popmax AF & control-arm
+    polymorphism strategy. Returns ``{trusted, quarantine, by_reason,
+    rule_version, figure_count_promotion, maf_trust_policy}``.
     """
     db_path = str(db_path)
     promote = (
@@ -605,7 +920,15 @@ def apply_trust_gate(
         if figure_promotion is None
         else bool(figure_promotion)
     )
-    version = rule_version(figure_promotion=promote)
+    eff_policy = maf_policy if maf_policy is not None else maf_trust_policy()
+    eff_ba1 = ba1_threshold if ba1_threshold is not None else maf_ba1_threshold()
+    eff_bs1 = bs1_threshold if bs1_threshold is not None else maf_bs1_threshold()
+    version = rule_version(
+        figure_promotion=promote,
+        maf_policy=eff_policy,
+        ba1_threshold=eff_ba1,
+        bs1_threshold=eff_bs1,
+    )
     conn = sqlite3.connect(db_path)
     try:
         conn.row_factory = sqlite3.Row
@@ -636,6 +959,7 @@ def apply_trust_gate(
             "study_type",
             "cohort_source",
             "population",
+            "source_file",
         ):
             if col in em_cols:
                 study_select.append(f"em.{col} AS {col}")
@@ -663,6 +987,20 @@ def apply_trust_gate(
         )
         role_sql = ",\n                       ".join(role_select)
 
+        # Optional gnomAD population AF columns from vf_enrichment (populated by
+        # scripts/enrich_from_variantfeatures.py when VariantFeatures carries
+        # annotations_population). Tolerate legacy DBs without vf_enrichment.
+        vf_join = ""
+        vf_select = "NULL AS gnomad_af_global, NULL AS gnomad_af_popmax"
+        if "vf_enrichment" in tables:
+            vf_cols = {r[1] for r in conn.execute("PRAGMA table_info(vf_enrichment)")}
+            if {"gnomad_af_global", "gnomad_af_popmax"} <= vf_cols:
+                vf_join = "LEFT JOIN vf_enrichment ve ON ve.variant_id = pd.variant_id"
+                vf_select = (
+                    "ve.gnomad_af_global AS gnomad_af_global, "
+                    "ve.gnomad_af_popmax AS gnomad_af_popmax"
+                )
+
         rows = [
             dict(r)
             for r in conn.execute(
@@ -682,7 +1020,8 @@ def apply_trust_gate(
                        vp.source_layer         AS variant_paper_source_layer,
                        vp.source_location      AS variant_paper_source_location,
                        {role_sql},
-                       {study_sql}
+                       {study_sql},
+                       {vf_select}
                 FROM penetrance_data pd
                 LEFT JOIN variant_papers vp
                        ON vp.variant_id = pd.variant_id AND vp.pmid = pd.pmid
@@ -693,6 +1032,7 @@ def apply_trust_gate(
                               FROM extraction_metadata em2
                               WHERE em2.pmid = pd.pmid
                           )
+                {vf_join}
                 """
             )
         ]
@@ -719,11 +1059,15 @@ def apply_trust_gate(
                 "provenance_kind",
             }
             if required <= fact_cols:
+                quote_expr = (
+                    "evidence_quote" if "evidence_quote" in fact_cols else "NULL"
+                )
                 for fact in conn.execute(
-                    """
+                    f"""
                     SELECT variant_id, pmid, fact_type, fact_value,
                            source_location, source_table, source_row,
-                           source_column, source_layer, provenance_kind
+                           source_column, source_layer, provenance_kind,
+                           {quote_expr} AS evidence_quote
                     FROM fact_provenance
                     WHERE fact_type IN ('total_carriers_observed', 'patient_count')
                     ORDER BY variant_id, pmid,
@@ -741,13 +1085,19 @@ def apply_trust_gate(
                     carrier_fact_provenance.setdefault(key, dict(fact))
 
         paper_stats = _paper_carrier_stats(rows)
+        source_clauses = lru_cache(maxsize=8)(results_clauses)
+        row_bound = _row_bound_outliers(
+            conn, rows, carrier_fact_provenance, paper_stats
+        )
         stats: dict[str, Any] = {
             "trusted": 0,
             "quarantine": 0,
             "by_reason": {},
             "paper_outlier_source_supported": 0,
+            "paper_outlier_row_bound": len(row_bound),
             "rule_version": version,
             "figure_count_promotion": promote,
+            "maf_trust_policy": eff_policy,
         }
         updates: list[tuple[str, str, str, str, str, int]] = []
         for r in rows:
@@ -796,6 +1146,48 @@ def apply_trust_gate(
                 "study_type": r.get("study_type"),
             }
             pmid_stats = paper_stats.get(str(r.get("pmid")))
+            source_bound_numerator = False
+            if (
+                carrier_value is not None
+                and POPULATION_STUDY_CARRIER_FLOOR
+                <= carrier_value
+                <= POPULATION_CARRIER_CEILING
+                and r.get("study_design") in {"cohort_population", "cohort_biobank"}
+                and provenance.get("carriers_count_type") == "per_variant_carrier"
+                and fact
+                and fact["fact_type"] == "total_carriers_observed"
+                and fact["provenance_kind"] == "explicit"
+                and fact["source_layer"] == "llm_text"
+                and fact["evidence_quote"]
+                and r.get("source_file")
+            ):
+                var_cols_n = {
+                    row[1] for row in conn.execute("PRAGMA table_info(variants)")
+                }
+                s_col_n = (
+                    "structural_description"
+                    if "structural_description" in var_cols_n
+                    else "NULL"
+                )
+                l_col_n = (
+                    "legacy_notation" if "legacy_notation" in var_cols_n else "NULL"
+                )
+                identity = conn.execute(
+                    f"SELECT gene_symbol, protein_notation, cdna_notation, {s_col_n}, {l_col_n} "
+                    "FROM variants WHERE variant_id=?",
+                    (r["variant_id"],),
+                ).fetchone()
+                if identity:
+                    source_bound_numerator = verifies_carrier_numerator(
+                        source_clauses(r["source_file"], str(r["pmid"])),
+                        fact["evidence_quote"],
+                        carrier_value,
+                        identity[0],
+                        identity[1],
+                        identity[2],
+                        structural_description=identity[3],
+                        legacy_notation=identity[4],
+                    )
             if _paper_outlier_triggered(r, pmid_stats) and (
                 _source_supported_table_carrier(provenance)
             ):
@@ -807,6 +1199,12 @@ def apply_trust_gate(
                 study_context=study_context,
                 origin_label=r.get("origin_label"),
                 figure_promotion=promote,
+                source_bound_numerator=source_bound_numerator,
+                source_bound_row_count=r["penetrance_id"] in row_bound,
+                gnomad_af_popmax=r.get("gnomad_af_popmax"),
+                maf_policy=eff_policy,
+                ba1_threshold=eff_ba1,
+                bs1_threshold=eff_bs1,
             )
             existing_reasons: list[str] = []
             try:
@@ -885,12 +1283,13 @@ def apply_trust_gate(
         conn.commit()
         logger.info(
             "trust gate: %d trusted, %d quarantined (%s), "
-            "%d source-supported table outlier(s) retained, figure count "
-            "promotion %s [%s]",
+            "%d source-supported table outlier(s) and %d row-bound outlier(s) "
+            "retained, figure count promotion %s [%s]",
             stats["trusted"],
             stats["quarantine"],
             stats["by_reason"],
             stats["paper_outlier_source_supported"],
+            stats["paper_outlier_row_bound"],
             "on" if promote else "off",
             version,
         )

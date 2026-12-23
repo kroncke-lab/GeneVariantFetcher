@@ -1,5 +1,9 @@
 # Extraction-blinded paper evaluation
 
+When the checkout’s `output/` is a link to external working storage, new default production scaffolds place raw runs and frozen paper payloads there. The versioned manifest stays in the checkout.
+
+On the configured Mac, `.gvf/workstation-storage.json` pins the output directory, mount point and APFS volume UUID. Restore the configured SanDisk mount and output link before creating a default run. Explicit `--runs-dir` destinations use their own storage.
+
 This harness compares paper-reading protocols on a fixed, gold-value-blinded
 paper set. `prepare` may use gold only to determine PMID eligibility under the
 recorded identity or count rule. Extraction is finalized and locked before
@@ -112,6 +116,94 @@ Create a new scaffold instead of bypassing its source-fingerprint check if code
 changes before extraction. The setup refuses multiple completed per-gene runs,
 backup DBs, missing or zero-call trace manifests, and any DB other than
 `RUN_STATUS.active_db`.
+
+## Source-verified cardiac full-paper comparison
+
+The November 2026 count benchmark contains 50 unique cardiac papers. Each has
+an existing human annotation and a matching numeric observation located in the
+supplied article or table. The additional BRCA2 review has its own
+collaborator-approved reference and a distinct review-reported evidence task.
+The roster, per-paper source hashes and scoring commands are in the
+[experiment directory](../../docs/evidence/fulltext_cardiac_20261130/SCORING.md).
+
+Run these methods from the checkout on a mounted corpus. Give each run its own
+output directory. The standalone readers send the complete frozen Markdown
+packet and record its digest.
+
+Use the pre-existing files under `corpus/<GENE>/<PMID>/` for this comparison.
+The cardiac references live in `gene_variant_fetcher_gold_standard/normalized/`.
+The BRCA2 roster is `brca2_2_collaborator_reviewed_20260811.tsv`; its seven
+eligible rows and source aliases are traceable to the local human adjudications.
+Extraction sends only paper material to model providers. Regrading saved
+predictions uses the files on disk. The [source verification](../../docs/evidence/fulltext_cardiac_20261130/local_sources.json)
+binds each paper to both mounted copies of the local corpus.
+
+```sh
+panel=docs/evidence/fulltext_cardiac_20261130/manifest.strict.json
+.venv/bin/python -m benchmarks.codex_paper_eval.whole_paper_gvf \
+  --manifest "$panel" --run-dir validation_runs/strict50-gvf
+.venv/bin/python -m benchmarks.codex_paper_eval.whole_paper_codex \
+  --manifest "$panel" --output validation_runs/strict50-codex \
+  --model gpt-6.2-astra --effort ultra
+.venv/bin/python -m benchmarks.codex_paper_eval.whole_paper_azure \
+  "$panel" validation_runs/strict50-azure --model gpt-6.2-astra --effort max
+```
+
+The Codex reader accepts `--cli` for the installed binary with access to Astra
+Ultra. Azure uses `AZURE_AI_API_BASE` and `AZURE_AI_API_KEY` from the environment
+or the local `.env`. The Azure Responses deployment reports `max` as its
+highest accepted effort. Its receipts record the effective setting and retain
+incomplete responses and token usage. For `whole_paper_azure` only, the
+review-reported secondary prompt can be selected with
+`--guidance-file benchmarks/codex_paper_eval/prompts/review_reported.txt`.
+
+### Batch runs and the Sol max reader
+
+`effort_panel.py` is the resumable batch runner over `whole_paper_azure`. It
+checks every packet and rendered prompt against the manifest hashes before the
+first call, runs one or more reasoning efforts per paper, keeps every attempt's
+receipt, and retries once at a 96,000-token output cap when a response stops at
+the 32,000 cap. A manifest holds one target gene per PMID, so a paper read for
+two genes needs two manifests and two output directories.
+
+```sh
+.venv/bin/python -m benchmarks.codex_paper_eval.effort_panel \
+  docs/evidence/fulltext_cardiac_effort_20261201/all150.json \
+  validation_runs/sol150-rerun --model gpt-6.2-sol --efforts max --workers 2
+```
+
+GPT-6.2 Sol at `max` is the reader measured on 150 cardiac papers on
+2026-12-01 and the candidate for a corpus run
+([evaluation](../../docs/evidence/fulltext_cardiac_effort_20261201/README.md),
+[readiness checks](../../docs/evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md)).
+`structured_azure.py` holds the typed compact schema used to recover catalog
+papers whose free-form response failed validation. A paid run of more than a
+pilot waits for the gates in [`TASKS.md`](../../TASKS.md).
+
+The opt-in `--prompt-version v3` reader captures the study's printed
+target-disease partition, individual carrier evidence and the exact wording of
+adjacent phenotypes. Supply `--target-disease "Brugada syndrome"` for a
+single endpoint, or set `target_disease` on each paper in a mixed manifest.
+The selected endpoint is bound to the request on disk. Without an explicit
+endpoint, v3 uses the primary disease assessed by the study when it can be
+identified. The batch runner requires the manifest's `prompt_sha256` to match
+the selected version and endpoint. The Azure reader also accepts
+`--structured-output` to request the typed format for the selected version.
+
+To export a saved V3 paper, run the following command from the checkout.
+
+```sh
+.venv/bin/python -m benchmarks.codex_paper_eval.export_whole_paper \
+  MANIFEST.json READER_RUN EXPORT_DIR --pmid PMID
+```
+
+The command verifies the source hash and saved Azure receipt, reconstructs
+the original standard V3 prompt, and checks the manifest's optional prompt
+hash and disease label. It replays quote grounding, VariantFeatures
+clearance and the trust gate in a fresh SQLite database and prints the path
+to `trusted.json`, which contains every trusted variant and its retained
+phenotype context. Omit `--pmid` for a single-paper manifest.
+Use `--vf-db PATH` to select a local VariantFeatures database.
 
 ## Standard comparison set: 50 papers (48 cardiac + 2 collaborator-reviewed BRCA2)
 

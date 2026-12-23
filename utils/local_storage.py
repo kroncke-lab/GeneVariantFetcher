@@ -42,6 +42,36 @@ _ANCHORS = tuple(
 )
 
 
+_RETIRED_STORAGE = (
+    (Path("/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus"), "corpus"),
+    (
+        Path("/Volumes/Ezekers/ResearchData/variantFeatures/data"),
+        "../variantFeatures/data",
+    ),
+    (Path("/Volumes/Seagate 4TB/ResearchData/GeneVariantFetcher/results"), "results"),
+    (
+        Path("/Volumes/Seagate 4TB/ResearchData/GeneVariantFetcher/benchmarks"),
+        "benchmarks",
+    ),
+)
+
+
+def recorded_storage_path(value: str | Path) -> Path:
+    """Open a saved workstation source path through the current checkout links.
+
+    Older selections keep their original path strings as SHA-256 map keys.
+    Translate only when accessing files, including when a backup is mounted.
+    """
+    path = Path(value)
+    for old_root, repo_dir in _RETIRED_STORAGE:
+        if path.is_relative_to(old_root):
+            suffix = path.relative_to(old_root)
+            if ".." in suffix.parts:
+                raise ValueError(f"Invalid saved storage path: {path}")
+            return Path(os.path.normpath(_ANCHORS[-1] / repo_dir / suffix))
+    return path
+
+
 class LocalStorageError(Exception):
     """Raised when a write would create local storage that belongs on an external volume."""
 

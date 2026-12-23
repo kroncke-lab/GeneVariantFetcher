@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 # DOI prefixes known to be Wiley
 WILEY_DOI_PREFIXES = (
     "10.1002/",  # Wiley main prefix
+    "10.1046/",  # Legacy Blackwell journals
     "10.1111/",  # Wiley-Blackwell
     "10.1113/",  # The Physiological Society (Wiley)
     "10.1096/",  # FASEB Journal (Wiley)

@@ -199,6 +199,8 @@ Table 1. RYR2 probands and the phenotype of their parents
         ),
         # A dated diagnosis of a named condition; a blank or NA there is no
         # information either way.
+        ("Phenotype", "Polymorphism", None),
+        ("Phenotype", "common polymorphism", None),
         ("Age at diagnosis of LQTS (years)", "1 day", "affected"),
         ("Age at diagnosis of LQTS (years)", "13", "affected"),
         ("Age of diagnosis of breast cancer", "39", "affected"),

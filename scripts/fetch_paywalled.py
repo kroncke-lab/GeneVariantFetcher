@@ -8,6 +8,10 @@ text instead of a paywall stub.
 
 Usage::
 
+    # Unattended publisher APIs only. Supply the DOI for each PMID.
+    python -m scripts.fetch_paywalled --api-only --input pmid_doi.csv \\
+        --output ./fresh_staging
+
     # Custom PMID list.
     python -m scripts.fetch_paywalled --pmid 15840476 --pmid 10973849 \\
         --output ./out --no-headless
@@ -34,18 +38,27 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import logging
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 # Path bootstrap so `python scripts/fetch_paywalled.py` works without -m.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+# Importing the harvesting package also imports LiteLLM. Its startup price
+# lookup must stay local for this CLI, even for --dry-run and --help.
+if __name__ == "__main__" or "--api-only" in sys.argv:
+    os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
 
 import requests  # noqa: E402
 
@@ -83,6 +96,7 @@ from harvesting.springer_api import SpringerAPIClient  # noqa: E402
 from harvesting.supplement_scraper import SupplementScraper  # noqa: E402
 from harvesting.wiley_api import WileyAPIClient  # noqa: E402
 from pipeline.source_quality import SUPPLEMENT_SURFACE_STATUS_MARKER  # noqa: E402
+from utils.doi import clean_doi  # noqa: E402
 from utils.pubmed_utils import get_doi_from_pmid  # noqa: E402
 
 
@@ -1130,7 +1144,9 @@ def parse_pmid_doi_overrides(raw: List[str]) -> Dict[str, str]:
     return out
 
 
-def read_pmid_csv(path: Path) -> Tuple[List[str], Dict[str, str]]:
+def read_pmid_csv(
+    path: Path, *, strict: bool = False
+) -> Tuple[List[str], Dict[str, str]]:
     """Read PMID and optional DOI columns from a recovery CSV."""
     pmids: List[str] = []
     doi_overrides: Dict[str, str] = {}
@@ -1160,6 +1176,15 @@ def read_pmid_csv(path: Path) -> Tuple[List[str], Dict[str, str]]:
             pmids.append(pmid)
             doi = (row.get(doi_col) or "").strip() if doi_col else ""
             if doi:
+                if (
+                    strict
+                    and pmid in doi_overrides
+                    and (
+                        clean_doi(doi_overrides[pmid]).casefold()
+                        != clean_doi(doi).casefold()
+                    )
+                ):
+                    raise ValueError(f"Conflicting DOI values for PMID {pmid}")
                 doi_overrides[pmid] = doi
     return pmids, doi_overrides
 
@@ -1620,9 +1645,222 @@ def write_auth_status(
     return status
 
 
+class _SinglePassElsevier(ElsevierAPIClient):
+    """Render each XML element once even if the converter revisits a subsection."""
+
+    def xml_to_markdown(self, xml_content: str) -> Optional[str]:
+        self._sections: set[ET.Element] = set()
+        try:
+            return super().xml_to_markdown(xml_content)
+        finally:
+            self._sections.clear()
+
+    def _process_section(
+        self, section_elem: ET.Element, level: int = 3, **kwargs: Any
+    ) -> str:
+        # The parent walks .//section AND recursively visits each direct child.
+        # Compare element identity, preserving distinct rows with identical text.
+        if section_elem in self._sections:
+            return ""
+        self._sections.add(section_elem)
+        return super()._process_section(section_elem, level, **kwargs)
+
+
+class _PublisherSession(requests.Session):
+    """Scope each credential to its HTTPS API host, including on redirects."""
+
+    def __init__(self, host: str):
+        super().__init__()
+        self.host = host
+        self.status = None
+
+    def send(self, request, **kwargs):
+        url = urlsplit(request.url)
+        if url.scheme != "https" or url.netloc != self.host:
+            self.status = "redirect_outside_api"
+            raise requests.RequestException(self.status)
+        response = super().send(request, **kwargs)
+        self.status = response.status_code
+        return response
+
+
+_API_LABELS = {
+    "elsevier": "Elsevier Article Retrieval API",
+    "wiley": "Wiley TDM API",
+    "springer": "Springer OpenAccess API",
+}
+
+
+def _api_publisher(doi: str) -> Optional[str]:
+    if ElsevierAPIClient.is_elsevier_doi(doi):
+        return "elsevier"
+    if WileyAPIClient.is_wiley_doi(doi):
+        return "wiley"
+    if SpringerAPIClient.is_springer_doi(doi):
+        return "springer"
+    return None
+
+
+def _api_client(publisher: str, stack: ExitStack):
+    # Reuse each client's rate limiter across its entire queue. Never share
+    # cookies, headers or the browser/EZproxy session across publishers.
+    key = os.environ.get(publisher.upper() + "_API_KEY")
+    if publisher == "elsevier":
+        return _SinglePassElsevier(
+            api_key=key,
+            insttoken=os.environ.get("ELSEVIER_INSTTOKEN"),
+            session=stack.enter_context(_PublisherSession("api.elsevier.com")),
+        )
+    if publisher == "wiley":
+        return WileyAPIClient(
+            api_key=key,
+            session=stack.enter_context(_PublisherSession("api.wiley.com")),
+        )
+    return SpringerAPIClient(
+        api_key=key,
+        session=stack.enter_context(_PublisherSession("api.springernature.com")),
+    )
+
+
+def _fetch_api_only(row: Dict, publisher: str, client: Any, output_dir: Path) -> None:
+    from scripts.reader_source_screen import screen_packet
+
+    pmid, doi = row["pmid"], row["doi"]
+    if not client.is_available:
+        row["reason"] = "missing_api_key"
+        return
+    row["outcome"] = "api_failed"
+    client.session.status = None
+    try:
+        if publisher == "wiley":
+            markdown, _ = client.fetch_fulltext(doi=doi, try_web_scraping=False)
+        elif publisher == "elsevier":
+            markdown, _ = client.fetch_fulltext(doi=doi)
+        else:
+            # Metadata is not a full-text recovery. Avoid a second API call.
+            xml, _ = client.get_fulltext_by_doi(doi)
+            markdown = client.jats_to_markdown(xml) if xml else None
+    except Exception as exc:
+        # Neither provider errors nor request URLs are safe to persist verbatim.
+        row["reason"] = type(exc).__name__
+        return
+    finally:
+        row["api_status"] = client.session.status
+    if not markdown:
+        row["reason"] = (
+            "no_usable_body" if row["api_status"] == 200 else "request_failed"
+        )
+        return
+
+    screen = screen_packet(markdown)
+    row["screen_action"] = screen["action"]
+    row["screen_reason"] = screen["reason"]
+    valid, reason = validate_article_content(markdown)
+    if not valid or screen["action"] == "hold":
+        row.update(
+            outcome="api_rejected", reason=reason if not valid else screen["reason"]
+        )
+        return
+    row["sha256"] = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    if screen["action"] != "pass":
+        # Keep the body for manual inspection outside the discoverable
+        # FULL_CONTEXT namespace, and do not mark the fetch successful.
+        target = output_dir / "review" / f"{pmid}.md"
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(markdown, encoding="utf-8")
+        row.update(outcome="api_review", reason=screen["reason"], path=str(target))
+        return
+    row.update(
+        _write_publisher_api_result(
+            pmid=pmid,
+            doi=doi,
+            output_dir=output_dir,
+            final_url="",
+            markdown=markdown,
+            reason=reason,
+            publisher=row["strategy"],
+            source_label=_API_LABELS[publisher],
+            outcome=f"success_via_{publisher}_api",
+            supplement_markdown="",
+            supplements_downloaded=0,
+        )
+    )
+
+
+def _run_api_only(
+    pmids: List[str],
+    overrides: Dict[str, str],
+    output_dir: Path,
+    allow: Optional[List[str]],
+    dry_run: bool,
+) -> int:
+    rows = []
+    paused = set()
+    clients = {}
+    with ExitStack() as stack:
+        for pmid in pmids:
+            doi = clean_doi(overrides.get(pmid))
+            publisher = _api_publisher(doi)
+            row = dict(
+                pmid=pmid,
+                doi=doi,
+                strategy=f"{publisher}_api" if publisher else "",
+                outcome="skipped",
+                chars=0,
+                final_url="",
+                supp_files=0,
+                supplements_downloaded=0,
+            )
+            if not doi:
+                row["reason"] = "missing_doi"
+            elif not re.fullmatch(r"10\.\d{4,9}/[^\s?#]+", doi) or ".." in doi.split(
+                "/"
+            ):
+                row["reason"] = "invalid_doi"
+            elif not publisher:
+                row["reason"] = "unsupported_publisher"
+            elif allow and publisher not in allow:
+                row["reason"] = "publisher_not_selected"
+            elif publisher in paused:
+                row["reason"] = "publisher_paused"
+            elif dry_run:
+                row["outcome"] = "planned"
+            else:
+                if publisher not in clients:
+                    clients[publisher] = _api_client(publisher, stack)
+                _fetch_api_only(row, publisher, clients[publisher], output_dir)
+                if row.get("api_status") in (401, 429):
+                    paused.add(publisher)
+            print(pmid, row["strategy"], row["outcome"], row.get("reason", ""))
+            rows.append(row)
+            if not dry_run:
+                partial = output_dir / "summary.json.tmp"
+                partial.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+                partial.replace(output_dir / "summary.json")
+    success = sum(r["outcome"] in FETCH_SUCCESS_OUTCOMES for r in rows)
+    if dry_run:
+        print(
+            f"Planned {sum(r['outcome'] == 'planned' for r in rows)}/{len(rows)} PMIDs."
+        )
+        return 0
+    print(f"Overall: {success}/{len(rows)} PMIDs succeeded.")
+    return 0 if success == len(rows) else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--api-only",
+        action="store_true",
+        help="Use only supplied DOI mappings and publisher APIs. No PubMed lookup, "
+        "Chrome, web scraping, supplements or other fallbacks. Use a fresh output directory.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="With --api-only, print the DOI routing plan without network or file writes.",
     )
     parser.add_argument(
         "--pmid",
@@ -1687,7 +1925,7 @@ def main() -> int:
         "--allow",
         action="append",
         default=None,
-        help="Strategy NAME to allow (repeat). Default: all registered strategies.",
+        help="Strategy NAME to allow (repeat). With --api-only: elsevier, wiley, springer.",
     )
     parser.add_argument(
         "--no-chrome-channel",
@@ -1749,15 +1987,32 @@ def main() -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
+    if args.dry_run and not args.api_only:
+        parser.error("--dry-run requires --api-only")
+    if args.api_only:
+        if args.auth_url or args.stealth or args.browser_profile_dir or args.profile:
+            parser.error("Browser options cannot be combined with --api-only")
+        if set(args.allow or []) - _API_LABELS.keys():
+            parser.error("Use --allow elsevier, wiley, or springer with --api-only")
+        # Springer uses a query parameter for the API key.
+        logging.getLogger("urllib3.connectionpool").setLevel(logging.WARNING)
+
     input_pmids: List[str] = []
     input_overrides: Dict[str, str] = {}
     if args.input:
-        input_pmids, input_overrides = read_pmid_csv(args.input.expanduser())
+        try:
+            input_pmids, input_overrides = read_pmid_csv(
+                args.input.expanduser(), strict=args.api_only
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
 
     pmids: List[str] = []
     pmids.extend(input_pmids)
     if args.pmid:
         pmids.extend(args.pmid)
+    if args.api_only and not pmids and not args.input:
+        pmids.extend(parse_pmid_doi_overrides(args.pmid_doi))
     if not pmids:
         parser.error("Provide at least one PMID via --input or --pmid.")
     pmids = list(dict.fromkeys(str(p).strip() for p in pmids if str(p).strip()))
@@ -1765,6 +2020,14 @@ def main() -> int:
     overrides = parse_pmid_doi_overrides(args.pmid_doi)
     overrides = {**input_overrides, **overrides}
     output_dir: Path = args.output.resolve()
+    if args.api_only:
+        if not pmids or not all(re.fullmatch(r"[0-9]+", p) for p in pmids):
+            parser.error("--api-only requires numeric PMIDs")
+        if not args.dry_run:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            if any(output_dir.iterdir()):
+                parser.error("--api-only requires a new or empty output directory")
+        return _run_api_only(pmids, overrides, output_dir, args.allow, args.dry_run)
     output_dir.mkdir(parents=True, exist_ok=True)
     # A reused or interrupted output directory must not retain a completed
     # success manifest from an earlier attempt. Partial-result inference below

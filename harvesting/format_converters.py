@@ -303,23 +303,19 @@ class FormatConverter:
                 rows.append(cells)
         return self._table_lines_to_markdown(rows)
 
+    def _jats_table_headings(self, wrapper: ET.Element) -> list[str]:
+        parts = []
+        for child in wrapper:
+            tag = self._xml_local_name(child.tag)
+            if tag in {"label", "caption"}:
+                text = self._clean_cell_text("".join(child.itertext()))
+                if text:
+                    parts.append(f"### {text}" if tag == "label" else text)
+        return parts
+
     def _jats_table_wrap_to_markdown(self, table_wrap: ET.Element) -> str:
-        """Render a JATS ``<table-wrap>`` label/caption/body as markdown."""
-        parts: List[str] = []
-
-        label = ""
-        caption = ""
-        for child in list(table_wrap):
-            local = self._xml_local_name(child.tag)
-            if local == "label":
-                label = self._clean_cell_text("".join(child.itertext()))
-            elif local == "caption":
-                caption = self._clean_cell_text("".join(child.itertext()))
-
-        if label:
-            parts.append(f"### {label}")
-        if caption:
-            parts.append(caption)
+        """Keep a table's heading, data and qualifying notes together."""
+        parts = self._jats_table_headings(table_wrap)
 
         for elem in table_wrap.iter():
             if self._xml_local_name(elem.tag) != "table":
@@ -327,6 +323,27 @@ class FormatConverter:
             table_md = self._xml_table_to_markdown(elem)
             if table_md:
                 parts.append(table_md)
+
+        for child in table_wrap:
+            if self._xml_local_name(child.tag) == "table-wrap-foot":
+                # Keep each printed footnote label with its paragraphs; an
+                # fn-group is just a container for several independent notes.
+                pending = list(child)
+                while pending:
+                    note = pending.pop(0)
+                    if self._xml_local_name(note.tag) == "fn-group":
+                        pending[0:0] = list(note)
+                        continue
+                    if self._xml_local_name(note.tag) == "fn":
+                        text = (note.text or "") + "".join(
+                            " " + "".join(part.itertext()) + " " + (part.tail or "")
+                            for part in note
+                        )
+                    else:
+                        text = "".join(note.itertext())
+                    text = self._clean_cell_text(text)
+                    if text:
+                        parts.append(text)
 
         if not parts:
             return ""
@@ -343,21 +360,6 @@ class FormatConverter:
                 parts.append(self._xml_text_excluding_blocks(child, excluded))
             parts.append(child.tail or "")
         return self._clean_cell_text(" ".join(parts))
-
-    def _jats_paragraph_to_markdown(self, paragraph: ET.Element) -> str:
-        """Render a paragraph plus block tables embedded by older JATS."""
-
-        parts: List[str] = []
-        text = self._xml_text_excluding_blocks(paragraph, {"table-wrap", "fig"})
-        if text:
-            parts.append(text)
-        for element in paragraph.iter():
-            if self._xml_local_name(element.tag) != "table-wrap":
-                continue
-            table_md = self._jats_table_wrap_to_markdown(element)
-            if table_md:
-                parts.append(table_md.strip())
-        return "\n\n".join(parts) + ("\n\n" if parts else "")
 
     def _jats_main_article(self, root: ET.Element) -> ET.Element | None:
         """Return the deposited article, never a nested decision/sub-article."""
@@ -389,18 +391,73 @@ class FormatConverter:
         )
 
     def _html_table_to_markdown(self, table) -> str:
-        """Convert a BeautifulSoup ``<table>`` node to markdown."""
-        rows: List[List[str]] = []
+        """Convert an HTML table, retaining the full heading above each column."""
+        rows = []
+        header_rows = []
+        in_header = True
         for tr in table.find_all("tr"):
+            if tr.find_parent("table") is not table:
+                continue
             cells = tr.find_all(["th", "td"], recursive=False)
             if not cells:
-                cells = tr.find_all(["th", "td"])
+                continue
+            has_column_heads = all(cell.name == "th" for cell in cells)
+            follows_group = header_rows and any(
+                cell.has_attr("colspan") or cell.has_attr("rowspan")
+                for cell in header_rows[-1]
+            )
+            if in_header and (
+                tr.find_parent("thead") is not None
+                or (has_column_heads and (not header_rows or follows_group))
+            ):
+                header_rows.append(cells)
+                continue
+            in_header = False
             row = [
                 self._clean_cell_text(cell.get_text(" ", strip=True)) for cell in cells
             ]
             if any(row):
                 rows.append(row)
+        if header_rows:
+            rows.insert(0, self._html_column_headers(header_rows))
         return self._table_lines_to_markdown(rows)
+
+    def _html_column_headers(self, header_rows) -> List[str]:
+        """Resolve HTML header spans into one ordered path per data column."""
+        grid = [{} for _ in header_rows]
+        for level, cells in enumerate(header_rows):
+            column = 0
+            for cell in cells:
+                while column in grid[level]:
+                    column += 1
+                try:
+                    width = min(1000, max(1, int(cell.get("colspan", 1))))
+                except (TypeError, ValueError):
+                    width = 1
+                try:
+                    height = int(cell.get("rowspan", 1))
+                except (TypeError, ValueError):
+                    height = 1
+                # In HTML a zero rowspan extends to the end of its row group.
+                end_level = (
+                    len(grid) if height == 0 else min(len(grid), level + max(1, height))
+                )
+                label = self._clean_cell_text(cell.get_text(" ", strip=True))
+                for covered in grid[level:end_level]:
+                    for idx in range(column, column + width):
+                        covered[idx] = label
+                column += width
+
+        width = 1 + max((max(row) for row in grid if row), default=-1)
+        headers = []
+        for column in range(width):
+            parts = []
+            for row in grid:
+                name = row.get(column, "")
+                if name and (not parts or parts[-1] != name):
+                    parts.append(name)
+            headers.append(" / ".join(parts))
+        return headers
 
     def _doc_html_to_markdown(self, html: str) -> str:
         """Convert an HTML rendering of a legacy ``.doc`` to markdown.
@@ -512,85 +569,58 @@ class FormatConverter:
                 abstract_text = "".join(abstract_elem.itertext()).strip()
                 markdown += f"{abstract_text}\n\n"
 
-            def process_section(sec, level: int = 3):
-                """Recursively process <sec> elements preserving hierarchy."""
+            rendered_tables = set()
+            table_blocks = {"table-wrap", "table-wrap-group"}
+            excluded = {"sub-article", "response", "ref-list"}
+
+            def render_children(parent, level=3, *, tables_only=False):
                 nonlocal markdown
-
-                title_elem = self._xml_first_local(sec, "title", direct=True)
-                if title_elem is not None:
-                    sec_title = "".join(title_elem.itertext()).strip()
-                    markdown += f"{'#' * level} {sec_title}\n\n"
-
-                for child in sec:
+                for child in parent:
                     tag = self._xml_local_name(child.tag)
-                    if tag == "p":
-                        markdown += self._jats_paragraph_to_markdown(child)
-                    elif tag == "table-wrap":
+                    if tag in excluded:
+                        continue
+                    if tag == "table-wrap":
                         table_md = self._jats_table_wrap_to_markdown(child)
-                        if table_md:
+                        table_id = child.get("id")
+                        # Deposits can repeat the same table in the body and
+                        # floats. A caption-only occurrence must never suppress
+                        # the data-bearing version with the same ID.
+                        key = (table_id, table_md)
+                        if table_md and (not table_id or key not in rendered_tables):
                             markdown += table_md
-                    elif tag == "sec":
-                        process_section(child, min(level + 1, 6))
+                            if table_id:
+                                rendered_tables.add(key)
+                    elif tag == "table-wrap-group":
+                        for heading in self._jats_table_headings(child):
+                            markdown += f"{heading}\n\n"
+                        render_children(child, level, tables_only=True)
+                    elif tag == "sec" and not tables_only:
+                        title = self._xml_first_local(child, "title", direct=True)
+                        if title is not None:
+                            markdown += (
+                                f"{'#' * level} {''.join(title.itertext()).strip()}\n\n"
+                            )
+                        render_children(child, min(level + 1, 6))
+                    elif tag == "p" and not tables_only:
+                        text = self._xml_text_excluding_blocks(
+                            child, table_blocks | excluded | {"fig"}
+                        )
+                        if text:
+                            markdown += f"{text}\n\n"
+                        render_children(child, level, tables_only=True)
+                    elif tag not in {"title", "label", "caption"}:
+                        render_children(
+                            child,
+                            level,
+                            tables_only=tables_only
+                            or tag == "fig"
+                            or self._xml_local_name(parent.tag) == "sec",
+                        )
 
-            body_elem = self._xml_first_local(article, "body", direct=True)
-            if body_elem is not None:
-                sections = [
-                    child
-                    for child in list(body_elem)
-                    if self._xml_local_name(child.tag) == "sec"
-                ]
-
-                if sections:
-                    for sec in sections:
-                        process_section(sec)
-                else:
-                    # Some PMC XML files use <p> directly under <body> without <sec> wrappers
-                    for child in list(body_elem):
-                        tag = self._xml_local_name(child.tag)
-                        if tag == "p":
-                            markdown += self._jats_paragraph_to_markdown(child)
-                        elif tag == "table-wrap":
-                            table_md = self._jats_table_wrap_to_markdown(child)
-                            if table_md:
-                                markdown += table_md
-                        else:
-                            for elem in child.iter():
-                                if elem is child:
-                                    continue
-                                elem_tag = self._xml_local_name(elem.tag)
-                                if elem_tag == "p":
-                                    # The descendant walk will render nested
-                                    # table-wrap blocks separately.  Emit only
-                                    # the paragraph's inline text here so an
-                                    # embedded table is not duplicated.
-                                    paragraph_text = self._xml_text_excluding_blocks(
-                                        elem, {"table-wrap", "fig"}
-                                    )
-                                    if paragraph_text:
-                                        markdown += f"{paragraph_text}\n\n"
-                                elif elem_tag == "table-wrap":
-                                    table_md = self._jats_table_wrap_to_markdown(elem)
-                                    if table_md:
-                                        markdown += table_md
-
-            # Some NIH Author Manuscript JATS deposits place full article
-            # tables in <back> rather than inline in <body>. Keep those rows in
-            # the canonical text; caption-only extraction is not enough for
-            # variant compendia tables.
-            back_elem = self._xml_first_local(article, "back", direct=True)
-            if back_elem is not None:
-                emitted_table_ids = set()
-                for table_wrap in back_elem.iter():
-                    if self._xml_local_name(table_wrap.tag) != "table-wrap":
-                        continue
-                    table_id = table_wrap.attrib.get("id")
-                    if table_id and table_id in emitted_table_ids:
-                        continue
-                    table_md = self._jats_table_wrap_to_markdown(table_wrap)
-                    if table_md:
-                        markdown += table_md
-                        if table_id:
-                            emitted_table_ids.add(table_id)
+            for container in article:
+                tag = self._xml_local_name(container.tag)
+                if tag in {"body", "back", "floats-group"}:
+                    render_children(container, tables_only=tag != "body")
 
             return markdown
         except Exception as e:
@@ -691,9 +721,11 @@ class FormatConverter:
             Markdown formatted tables
         """
         try:
+            from pipeline.packet_compaction import compact_markdown_tables
             from utils.spreadsheet_tables import excel_markdown
 
-            return excel_markdown(Path(file_path))
+            md = excel_markdown(Path(file_path))
+            return compact_markdown_tables(md)[0]
         except Exception as e:
             print(f"    Error converting Excel {file_path}: {e}")
             return f"[Error converting Excel file: {e}]\n\n"
@@ -710,23 +742,31 @@ class FormatConverter:
         """
         if self.markitdown:
             try:
+                from pipeline.packet_compaction import compact_markdown_tables
+
                 result = self.markitdown.convert(str(file_path))
-                return result.text_content
+                if result.text_content.strip():
+                    return compact_markdown_tables(result.text_content)[0]
             except Exception as e:
                 print(f"    Error converting DOCX with markitdown {file_path}: {e}")
-                return f"[Error converting DOCX file: {e}]\n\n"
-        else:
-            try:
-                from docx import Document
+        try:
+            from docx import Document
+            from docx.table import Table
 
-                doc = Document(file_path)
-                text = "\n\n".join(
-                    [para.text for para in doc.paragraphs if para.text.strip()]
-                )
-                return text + "\n\n"
-            except Exception as e:
-                print(f"    Error converting DOCX {file_path}: {e}")
-                return f"[Error converting DOCX file: {e}]\n\n"
+            blocks = []
+            for item in Document(file_path).iter_inner_content():
+                if isinstance(item, Table):
+                    rows = [
+                        [" ".join(cell.text.split()) for cell in row.cells]
+                        for row in item.rows
+                    ]
+                    blocks.append(self._table_lines_to_markdown(rows))
+                elif item.text.strip():
+                    blocks.append(item.text)
+            return "\n\n".join(blocks) + "\n\n"
+        except Exception as e:
+            print(f"    Error converting DOCX {file_path}: {e}")
+            return f"[Error converting DOCX file: {e}]\n\n"
 
     def doc_to_markdown(self, file_path: Path) -> str:
         """
@@ -1433,24 +1473,13 @@ class FormatConverter:
 
         # Convert tables to markdown
         for tbl_idx, table in enumerate(soup.find_all("table"), 1):
-            rows = []
-            for tr in table.find_all("tr"):
-                cells = [
-                    re.sub(r"\s+", " ", td.get_text(" ", strip=True)).replace(
-                        "|", "\\|"
-                    )
-                    for td in tr.find_all(["th", "td"])
-                ]
-                if any(cells):
-                    rows.append(cells)
-            if rows:
-                max_cols = max(len(r) for r in rows)
-                padded = [r + [""] * (max_cols - len(r)) for r in rows]
+            markdown = self._html_table_to_markdown(table)
+            if markdown:
                 cap = table.find("caption")
                 cap_text = cap.get_text(" ", strip=True) if cap else ""
                 if cap_text:
                     parts.append(f"##### Table {tbl_idx}: {cap_text}")
-                parts.append(self._table_lines_to_markdown(padded))
+                parts.append(markdown)
             table.decompose()  # remove so it's not duplicated in body text below
 
         # Remaining body text

@@ -49,11 +49,52 @@ def test_population_count_by_label_and_by_ceiling():
     assert "population_count" in by_ceiling
 
 
+@pytest.mark.parametrize(
+    "label, masked",
+    [
+        ("AC", True),
+        ("AN", True),
+        ("gnomAD AC/AN", True),
+        ("ac", True),
+        (" an ", True),
+        ("Het AC (ExAC)", True),
+        # The article "an" is not the allele-number abbreviation.
+        ("(B) An RFLP assay for KCNQ1 c793t.", False),
+        ("Carriers in an extended pedigree", False),
+        ("n (%)", False),
+    ],
+)
+def test_population_label_reads_ac_and_an_as_abbreviations_only(label, masked):
+    reasons = evaluate_fact(
+        {"carriers": 4}, provenance={"carriers_column_label": label}
+    )
+    assert ("population_count" in reasons) is masked
+
+
 def test_paper_outlier():
     stats = {"carriers_median": 4, "carriers_n": 5}
     assert "paper_outlier" in evaluate_fact({"carriers": 92}, paper_stats=stats)
     # near the median -> not an outlier
     assert evaluate_fact({"carriers": 6}, paper_stats=stats) == []
+
+
+def test_row_bound_count_outranks_the_outlier_rule_and_nothing_else():
+    stats = {"carriers_median": 4, "carriers_n": 5}
+    assert (
+        evaluate_fact({"carriers": 92}, paper_stats=stats, source_bound_row_count=True)
+        == []
+    )
+    # The row check answers the magnitude heuristic only: a population label, a
+    # denominator role and impossible arithmetic still mask the count.
+    assert evaluate_fact(
+        {"carriers": 92, "affected": 95},
+        provenance={
+            "carriers_column_label": "gnomAD allele count",
+            "carriers_count_type": "cohort_total",
+        },
+        paper_stats=stats,
+        source_bound_row_count=True,
+    ) == ["arith_inconsistent", "count_is_total", "population_count"]
 
 
 def test_paper_outlier_needs_enough_rows():
@@ -121,10 +162,11 @@ def test_multiple_reasons_accumulate():
 def test_rule_version_is_stable_and_tagged():
     # tg7 masks observations the somatic-versus-germline check labelled
     # tumour-only; tg8 trusts a corroborated figure fill only with a valid audit
-    # record. The prefix is bumped deliberately so stored facts pin those
+    # record. tg9 can verify a carrier numerator in its original Results.
+    # The prefix is bumped deliberately so stored facts pin those
     # decisions.
     version = trust_gate.rule_version()
-    assert version.startswith("tg8-")
+    assert version.startswith("tg11-")
     assert version == trust_gate.rule_version()
 
 
@@ -284,7 +326,7 @@ def test_apply_trust_gate_soft_quarantines_and_preserves_counts(tmp_path):
     assert stats["trusted"] == 1
     assert stats["quarantine"] == 1
     assert stats["by_reason"].get("population_count") == 1
-    assert stats["rule_version"].startswith("tg8-")
+    assert stats["rule_version"].startswith("tg11-")
 
     conn = sqlite3.connect(db)
     try:
@@ -399,6 +441,84 @@ def test_apply_trust_gate_masks_family_count_only_from_carrier_total(tmp_path):
         "total_carriers": "quarantine",
         "unaffected": "trusted",
         "uncertain": "trusted",
+    }
+
+
+def test_control_arm_polymorphism_withholds_the_whole_observation(tmp_path):
+    """A quarantine removes an observation or leaves it whole.
+
+    PMID 26401487 Table 10 gives SCN5A S1074R genotype counts for 46 probands,
+    69 relatives and 150 controls: 29 case carriers, 80 control carriers. The
+    variant is not in gnomAD, so the control-arm guard is the only rule that
+    fires. Masking the 80 controls while trusting the 29 cases left a numerator
+    with no denominator from the paper or from gnomAD.
+    """
+    counts = {"carriers": 159, "affected": 29, "unaffected": 80, "uncertain": 50}
+    provenance = {
+        "carriers_count_type": "per_variant_carrier",
+        "affected_count_type": "case",
+        "unaffected_count_type": "unaffected_control",
+    }
+    assert evaluate_fact(
+        counts, provenance, gnomad_af_popmax=None, maf_policy="asymmetric_gnomad"
+    ) == ["control_arm_polymorphism"]
+    assert set(trust_gate._fields_masked_by("control_arm_polymorphism")) == set(
+        trust_gate.COUNT_TRUST_FIELDS
+    )
+
+    db = str(tmp_path / "t.db")
+    conn = create_database_schema(db)
+    try:
+        _seed(conn, 1, "26401487", counts, provenance)
+        # Same paper, a family-ascertained row with no control arm: untouched.
+        _seed(conn, 2, "26401487", {"carriers": 5, "affected": 3, "unaffected": 2})
+        conn.commit()
+    finally:
+        conn.close()
+
+    stats = apply_trust_gate(db, maf_policy="asymmetric_gnomad")
+    assert stats["by_reason"].get("control_arm_polymorphism") == 1
+
+    conn = sqlite3.connect(db)
+    try:
+        rows = {
+            r[0]: r[1:]
+            for r in conn.execute(
+                "SELECT penetrance_id, affected_count, unaffected_count, "
+                "trust_tier, field_trust FROM penetrance_data"
+            )
+        }
+    finally:
+        conn.close()
+    # Raw counts are never rewritten; only the trusted projection changes.
+    assert rows[1][:2] == (29, 80)
+    assert rows[1][2] == "quarantine"
+    masked = json.loads(rows[1][3])
+    assert {field for field, state in masked.items() if state != "trusted"} == set(
+        trust_gate.COUNT_TRUST_FIELDS
+    )
+    assert rows[2][2] == "trusted"
+
+
+def test_reasons_that_keep_affected_but_mask_unaffected_are_enumerated():
+    """Keeping affected while masking unaffected needs a stated justification.
+
+    Add a reason here only with the source of the denominator that replaces
+    the masked count.
+    """
+    asymmetric = {
+        reason
+        for reason in set(trust_gate.RULE_IDS) | set(trust_gate.REASON_FIELDS)
+        if "unaffected" in trust_gate._fields_masked_by(reason)
+        and "affected" not in trust_gate._fields_masked_by(reason)
+    }
+    assert asymmetric == {
+        # Masks a zero nobody reported; no observed carrier is dropped.
+        "implied_unaffected_zero",
+        # Both fire only at a gnomAD popmax frequency of 1% or more, so gnomAD
+        # supplies the unaffected denominator.
+        "common_polymorphism_ba1_unaffected",
+        "common_polymorphism_bs1_unaffected",
     }
 
 
@@ -741,4 +861,200 @@ def test_figure_corroboration_constants_match_count_repair():
     assert (
         trust_gate.OBSERVATION_RULE_VERSION
         == somatic_germline_qc.OBSERVATION_RULE_VERSION
+    )
+
+
+def test_population_numerator_is_bound_to_a_primary_source_and_masks_phenotypes(
+    tmp_path,
+):
+    from benchmarks.codex_paper_eval.db_to_predictions import rows_for_gene
+
+    db = tmp_path / "cohort.db"
+    source = tmp_path / "111_FULL_CONTEXT.md"
+    quote = "73 carriers among 1,204 participants"
+    source.write_text(
+        f"### Results\nThe p.V1M variant was observed in our cohort ({quote})."
+    )
+    conn = create_database_schema(str(db))
+    try:
+        _seed(
+            conn,
+            1,
+            "111",
+            {"carriers": 73, "affected": 20, "unaffected": 0},
+            {"carriers_count_type": "per_variant_carrier"},
+        )
+        conn.execute("UPDATE variant_papers SET source_layer='llm_text'")
+        conn.execute(
+            "INSERT INTO extraction_metadata (pmid, study_design, source_file) VALUES ('111','cohort_biobank',?)",
+            (str(source),),
+        )
+        conn.execute(
+            """
+            INSERT INTO fact_provenance
+            (fact_hash, variant_id, pmid, fact_type, fact_value, source_layer, provenance_kind, evidence_quote)
+            VALUES ('test', 1, '111', 'total_carriers_observed', '73', 'llm_text', 'explicit', ?)
+        """,
+            (quote,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    first = apply_trust_gate(db)
+    assert first["by_reason"]["population_phenotype_unverified"] == 1
+    from pipeline.paper_final_check_gate import apply_paper_final_check_gate
+
+    apply_paper_final_check_gate(db)
+    rows, _ = rows_for_gene(db, {"111"}, set(), trust_mode="trusted")
+    row = rows["111"][0]
+    assert (row["carriers"], row["affected"], row["unaffected"]) == (73, None, None)
+    assert row["source_verified_carrier_numerator"] is True
+    # The archived quote is insufficient after the actual source changes.
+    source.write_text("### Results\nAn unrelated allele was studied.")
+    assert apply_trust_gate(db)["by_reason"]["population_count"] == 1
+
+
+@pytest.mark.parametrize(
+    "heading,statement,quote,value",
+    [
+        (
+            "Discussion",
+            "The p.V1M variant had 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "The p.V1M variant had 73 carriers among 1,204 people in gnomAD.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "Previous studies of p.V1M found 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "We found p.V1M and p.T6I in 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "We found p.T6I in 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "We found p.V1M in 73 families among 1,204 people.",
+            "73 families among 1,204 people",
+            73,
+        ),
+        (
+            "Results",
+            "For p.V1M, 73 alleles among 1,204 chromosomes were observed.",
+            "73 alleles among 1,204 chromosomes",
+            73,
+        ),
+        (
+            "Results",
+            "We found p.V1M in 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            1204,
+        ),
+        (
+            "Results",
+            "We found p.V1M in 73 carriers among 1,204 people.",
+            "74 carriers among 1,204 people",
+            74,
+        ),
+        (
+            "Results",
+            "We found p.V1M in 73 carriers among 1,204 people.",
+            "73 carriers among 1,204 people",
+            173,
+        ),
+        (
+            "Results",
+            "We estimated 73 carriers among 1,204 people with p.V1M.",
+            "73 carriers among 1,204 people",
+            73,
+        ),
+    ],
+)
+def test_population_numerator_rejects_unbound_role_or_source(
+    tmp_path, heading, statement, quote, value
+):
+    from pipeline.study_carrier_numerator import (
+        results_clauses,
+        verifies_carrier_numerator,
+    )
+
+    source = tmp_path / "112_FULL_CONTEXT.md"
+    source.write_text(f"### {heading}\n{statement}")
+    assert not verifies_carrier_numerator(
+        results_clauses(str(source), "112"), quote, value, "KCNH2", "p.V1M", None
+    )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "We did not find p.V1M in 73 carriers among 1,204 people.",
+        "We could have found p.V1M in 73 carriers among 1,204 people.",
+        "We detected p.V1M in 173 carriers among 1,204 people.",
+        "#### Prior cohort\nThe p.V1M variant had 73 carriers among 1,204 people.",
+        "An invited subgroup for p.V1M had 73 carriers among 1,204 people.",
+    ],
+)
+def test_source_numerator_excludes_qualified_results_and_substring_counts(
+    tmp_path, statement
+):
+    from pipeline.study_carrier_numerator import (
+        results_clauses,
+        verifies_carrier_numerator,
+    )
+
+    source = tmp_path / "113_FULL_CONTEXT.md"
+    source.write_text("### Results\n" + statement)
+    assert not verifies_carrier_numerator(
+        results_clauses(str(source), "113"),
+        "73 carriers among 1,204 people",
+        73,
+        "KCNH2",
+        "p.V1M",
+        None,
+    )
+
+
+def test_source_verified_numerator_keeps_its_own_allele_and_evidence_on_merge():
+    from benchmarks.codex_paper_eval.db_to_predictions import merge_same_variant
+
+    rows = [
+        {
+            "variant": "V6M c.5G>A",
+            "carriers": None,
+            "affected": None,
+            "unaffected": None,
+            "source_layer": "regex_table",
+            "source_location": "Reference catalog",
+        },
+        {
+            "variant": "p.V6M c.16G>A",
+            "carriers": 73,
+            "affected": None,
+            "unaffected": None,
+            "source_layer": "llm_text",
+            "source_location": "Clinical cohort Results",
+            "source_verified_carrier_numerator": True,
+        },
+    ]
+    (row,) = merge_same_variant(rows, "KCNH2")
+    assert (row["variant"], row["carriers"], row["source_location"]) == (
+        "p.V6M c.16G>A",
+        73,
+        "Clinical cohort Results",
     )

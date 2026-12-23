@@ -42,6 +42,30 @@ def test_source_quality_accepts_long_non_fallback_markdown(tmp_path):
     assert is_reusable_fulltext_source(source) is True
 
 
+def test_source_quality_rejects_pdf_glyph_code_text(tmp_path):
+    # KCNH2 15176425: a readable publisher cover, then fonts with no Unicode map.
+    source = tmp_path / "15176425_FULL_CONTEXT.md"
+    source.write_text(
+        "Annals of Medicine\n\nFour potassium channel mutations account for 73%\n\n"
+        + "(cid:2) (cid:7)(cid:8)(cid:8)(cid:9)(cid:3)(cid:10) (cid:11)(cid:12) " * 300,
+        encoding="utf-8",
+    )
+
+    assert is_usable_fulltext_source(source) is False
+    assert is_reusable_fulltext_source(source) is False
+
+
+def test_source_quality_keeps_text_with_a_few_glyph_codes(tmp_path):
+    source = tmp_path / "123_FULL_CONTEXT.md"
+    source.write_text(
+        "# MAIN TEXT\n\nTable 1 symbol (cid:3) marks probands.\n"
+        + ("methods results discussion variants. " * 80),
+        encoding="utf-8",
+    )
+
+    assert is_usable_fulltext_source(source) is True
+
+
 def test_source_quality_rejects_large_abstract_reference_shell(tmp_path):
     source = tmp_path / "123_FULL_CONTEXT.md"
     source.write_text(

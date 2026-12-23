@@ -116,6 +116,8 @@ def test_provenance_tracks_post_extraction_scientific_mutators():
         "pipeline/count_recovery.py",
         "pipeline/count_repair.py",
         "pipeline/trust_gate.py",
+        "pipeline/study_carrier_numerator.py",
+        "harvesting/browser_html/content_quality.py",
         "pipeline/phenotype_count_guard.py",
         "pipeline/patient_row_phenotype.py",
         "pipeline/phenotype_cells.py",

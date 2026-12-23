@@ -19,6 +19,7 @@ from types import MappingProxyType
 from typing import Iterable, Mapping, Optional
 
 from utils.env_utils import local_data_discovery_disabled
+from utils.local_storage import recorded_storage_path
 
 logger = logging.getLogger(__name__)
 
@@ -227,7 +228,7 @@ def default_variantfeatures_db_path() -> Optional[Path]:
         value = os.environ.get(key)
         if not value:
             continue
-        configured = Path(value).expanduser()
+        configured = recorded_storage_path(Path(value).expanduser())
         if configured.is_file():
             return configured
         # Explicitly configured but unreadable — typically the external volume
@@ -675,7 +676,7 @@ def _load_variantfeatures_metadata(
 
 def _resolve_variantfeatures_db(variantfeatures_db: str | None) -> Optional[Path]:
     if variantfeatures_db:
-        path = Path(variantfeatures_db).expanduser()
+        path = recorded_storage_path(Path(variantfeatures_db).expanduser())
         return path if path.is_file() else None
     return default_variantfeatures_db_path()
 

@@ -120,7 +120,8 @@ def test_range_duplication_keeps_a_run_longer_than_the_range(raw):
 
 
 def test_unparsed_protein_fall_through_drops_the_presentation_prefix():
-    assert normalize_variant("p.Gln1507_Pro1509del", "SCN5A") == "GLN1507_PRO1509DEL"
+    assert normalize_variant("p.Gln1507_Pro1509del", "SCN5A") == "Q1507_P1509del"
+    assert normalize_variant("p.CustomUnparsed123", "SCN5A") == "CUSTOMUNPARSED123"
 
 
 # ---------------------------------------------------------------------------

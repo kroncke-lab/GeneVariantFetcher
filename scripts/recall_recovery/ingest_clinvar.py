@@ -97,7 +97,7 @@ def resolve_gene_id(gene: str, email: str, api_key: str) -> Optional[str]:
     try:
         r = requests.get(NCBI_ESEARCH, params=params, timeout=30)
     except Exception as exc:
-        logger.warning("Gene ID lookup failed for %s: %s", gene, exc)
+        logger.warning("Gene ID lookup failed for %s (%s)", gene, type(exc).__name__)
         return None
     if r.status_code != 200:
         return None
@@ -135,6 +135,7 @@ def variants_for_pmid(
         _throttle(api_key)
 
         all_variants: list[tuple[Optional[str], Optional[str], str]] = []
+        batch_failed = False
         for batch_start in range(0, len(ids), 200):
             batch = ids[batch_start : batch_start + 200]
             params2 = {
@@ -143,10 +144,29 @@ def variants_for_pmid(
                 "retmode": "json",
                 **_eutils_params(email, api_key),
             }
-            r2 = requests.get(NCBI_ESUMMARY, params=params2, timeout=30)
+            try:
+                r2 = requests.get(NCBI_ESUMMARY, params=params2, timeout=30)
+            except Exception as exc:
+                logger.warning(
+                    "ClinVar esummary failed for PMID %s (%s)",
+                    pmid,
+                    type(exc).__name__,
+                )
+                batch_failed = True
+                break
             if r2.status_code != 200:
-                continue
-            data = r2.json().get("result", {})
+                logger.warning(
+                    "ClinVar esummary returned status %d for PMID %s",
+                    r2.status_code,
+                    pmid,
+                )
+                batch_failed = True
+                break
+            try:
+                data = r2.json().get("result", {})
+            except ValueError:
+                batch_failed = True
+                break
             for vid in batch:
                 info = data.get(vid)
                 if not info:
@@ -163,6 +183,9 @@ def variants_for_pmid(
                 if cdna or protein:
                     all_variants.append((cdna, protein, title))
             _throttle(api_key)
+        if batch_failed:
+            time.sleep(2 * (attempt + 1))
+            continue
         return all_variants
     return None
 
@@ -189,7 +212,7 @@ def find_nonhuman_pubmed_pmids(
         try:
             response = requests.get(NCBI_ESUMMARY, params=params, timeout=30)
         except Exception as exc:
-            logger.warning("PubMed scope preflight failed: %s", exc)
+            logger.warning("PubMed scope preflight failed (%s)", type(exc).__name__)
             continue
         if response.status_code != 200:
             logger.warning(
@@ -327,7 +350,8 @@ def main() -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    load_dotenv()
+    if not os.environ.get("GVF_SKIP_DOTENV"):
+        load_dotenv()
 
     gene = args.gene.upper()
     db_path = Path(args.db)
@@ -350,80 +374,107 @@ def main() -> int:
 
     con = sqlite3.connect(str(db_path))
     con.row_factory = sqlite3.Row
-    ensure_source_layer_column(con)
+    try:
+        ensure_source_layer_column(con)
 
-    excluded_pmids = db_paper_scope_exclusions(con)
-    purged = purge_excluded_paper_evidence(con)
-    if purged:
+        excluded_pmids = db_paper_scope_exclusions(con)
+        purged = purge_excluded_paper_evidence(con)
+        if purged:
+            logger.warning(
+                "Purged %d evidence link(s) from %d paper-scope exclusion(s)",
+                purged,
+                len(excluded_pmids),
+            )
+        if con.in_transaction:
+            con.commit()
+
+        pmids = (
+            load_gold_pmids(gold_path)
+            if args.pmid_source == "gold" and gold_path
+            else load_db_pmids(con, gene)
+        )
+        pmids -= set(excluded_pmids)
+        pubmed_scope_excluded = find_nonhuman_pubmed_pmids(pmids, gene, email, api_key)
+        if pubmed_scope_excluded:
+            logger.warning(
+                "PubMed title preflight rejected %d non-human target-ortholog paper(s): %s",
+                len(pubmed_scope_excluded),
+                ", ".join(sorted(pubmed_scope_excluded)),
+            )
+            pmids -= pubmed_scope_excluded
+        logger.info("%s PMIDs: %d", args.pmid_source.upper(), len(pmids))
+
+        added = 0
+        failed_pmids = 0
+        if not con.in_transaction:
+            con.execute("BEGIN")
+        for i, pmid in enumerate(sorted(pmids), 1):
+            if i % 30 == 0:
+                logger.info("  progress: %d / %d", i, len(pmids))
+            res = variants_for_pmid(pmid, gene, email, api_key)
+            if res is None:
+                failed_pmids += 1
+                continue
+            if not res:
+                continue
+            if not ensure_paper(con, pmid, gene, allow_stub=args.allow_stub_papers):
+                continue
+            for cdna, protein, title in res:
+                vid = ensure_variant(con, gene, cdna, protein)
+                existing = con.execute(
+                    """SELECT source_layer, observed_source_layers,
+                              source_location, additional_notes
+                       FROM variant_papers WHERE variant_id=? AND pmid=?""",
+                    (vid, pmid),
+                ).fetchone()
+                if existing:
+                    # An older DB may not have populated source_layer. Infer the
+                    # extraction origin from its persisted evidence; corroboration
+                    # by ClinVar must not retroactively become the primary origin.
+                    primary, observed = add_source_layer_witness(
+                        source_layer=existing["source_layer"],
+                        observed_source_layers=existing["observed_source_layers"],
+                        witness_layer="clinvar",
+                        source_location=existing["source_location"],
+                        additional_notes=existing["additional_notes"],
+                    )
+                    con.execute(
+                        """UPDATE variant_papers
+                           SET source_layer=?, observed_source_layers=?
+                           WHERE variant_id=? AND pmid=?""",
+                        (primary, observed, vid, pmid),
+                    )
+                else:
+                    con.execute(
+                        """INSERT INTO variant_papers
+                           (variant_id, pmid, source_location, additional_notes,
+                            key_quotes, source_layer, observed_source_layers)
+                           VALUES (?, ?, 'ClinVar (PMID citation)', ?, ?,
+                                   'clinvar', 'clinvar')""",
+                        (vid, pmid, title, json.dumps([])),
+                    )
+                    added += 1
+        if pmids and failed_pmids == len(pmids):
+            if con.in_transaction:
+                con.rollback()
+            logger.error(
+                "ClinVar lookup failed for all %d PMID(s); refusing to report 0 added",
+                len(pmids),
+            )
+            return 1
+        if failed_pmids:
+            logger.error(
+                "ClinVar lookup failed for %d of %d PMID(s)",
+                failed_pmids,
+                len(pmids),
+            )
         con.commit()
-        logger.warning(
-            "Purged %d evidence link(s) from %d paper-scope exclusion(s)",
-            purged,
-            len(excluded_pmids),
-        )
-
-    pmids = (
-        load_gold_pmids(gold_path)
-        if args.pmid_source == "gold" and gold_path
-        else load_db_pmids(con, gene)
-    )
-    pmids -= set(excluded_pmids)
-    pubmed_scope_excluded = find_nonhuman_pubmed_pmids(pmids, gene, email, api_key)
-    if pubmed_scope_excluded:
-        logger.warning(
-            "PubMed title preflight rejected %d non-human target-ortholog paper(s): %s",
-            len(pubmed_scope_excluded),
-            ", ".join(sorted(pubmed_scope_excluded)),
-        )
-        pmids -= pubmed_scope_excluded
-    logger.info("%s PMIDs: %d", args.pmid_source.upper(), len(pmids))
-
-    added = 0
-    con.execute("BEGIN")
-    for i, pmid in enumerate(sorted(pmids), 1):
-        if i % 30 == 0:
-            logger.info("  progress: %d / %d", i, len(pmids))
-        res = variants_for_pmid(pmid, gene, email, api_key)
-        if not res:
-            continue
-        if not ensure_paper(con, pmid, gene, allow_stub=args.allow_stub_papers):
-            continue
-        for cdna, protein, title in res:
-            vid = ensure_variant(con, gene, cdna, protein)
-            existing = con.execute(
-                """SELECT source_layer, observed_source_layers,
-                          source_location, additional_notes
-                   FROM variant_papers WHERE variant_id=? AND pmid=?""",
-                (vid, pmid),
-            ).fetchone()
-            if existing:
-                # An older DB may not have populated source_layer. Infer the
-                # extraction origin from its persisted evidence; corroboration
-                # by ClinVar must not retroactively become the primary origin.
-                primary, observed = add_source_layer_witness(
-                    source_layer=existing["source_layer"],
-                    observed_source_layers=existing["observed_source_layers"],
-                    witness_layer="clinvar",
-                    source_location=existing["source_location"],
-                    additional_notes=existing["additional_notes"],
-                )
-                con.execute(
-                    """UPDATE variant_papers
-                       SET source_layer=?, observed_source_layers=?
-                       WHERE variant_id=? AND pmid=?""",
-                    (primary, observed, vid, pmid),
-                )
-            else:
-                con.execute(
-                    """INSERT INTO variant_papers
-                       (variant_id, pmid, source_location, additional_notes,
-                        key_quotes, source_layer, observed_source_layers)
-                       VALUES (?, ?, 'ClinVar (PMID citation)', ?, ?,
-                               'clinvar', 'clinvar')""",
-                    (vid, pmid, title, json.dumps([])),
-                )
-                added += 1
-    con.commit()
+    except Exception:
+        if con.in_transaction:
+            con.rollback()
+        raise
+    finally:
+        con.close()
     logger.info("Added %d variant_papers across %d PMIDs", added, len(pmids))
     print(
         json.dumps(
@@ -431,6 +482,7 @@ def main() -> int:
                 "gene": gene,
                 "added": added,
                 "pmids": len(pmids),
+                "failed_pmids": failed_pmids,
                 "paper_scope_excluded_pmids": len(excluded_pmids),
                 "pubmed_scope_excluded_pmids": len(pubmed_scope_excluded),
                 "paper_scope_links_purged": purged,
@@ -438,6 +490,8 @@ def main() -> int:
             }
         )
     )
+    if failed_pmids:
+        return 1
     return 0
 
 

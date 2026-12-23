@@ -72,16 +72,17 @@ from utils.variant_normalizer import (
 setup_logging(level=logging.INFO)
 logger = get_logger(__name__)
 
-CDNA_COORDINATE = r"\d+(?:[+-]\d+)?"
+CDNA_COORDINATE = r"[\*-]?\d+(?:[+-](?:\d+|\?))?"
 CDNA_RANGE = rf"{CDNA_COORDINATE}(?:_(?:c\.)?{CDNA_COORDINATE})?"
 CDNA_INDEL_PAYLOAD = r"(?:[ACGT]*|\d{1,6})"
 CDNA_NOTATION_RE = re.compile(
     rf"^c\.{CDNA_RANGE}[ACGT]>[ACGT]$"
     rf"|^c\.{CDNA_RANGE}(?:del|dup){CDNA_INDEL_PAYLOAD}$"
     rf"|^c\.{CDNA_RANGE}ins[ACGT]+$"
-    rf"|^c\.{CDNA_RANGE}del[ACGT]*ins[ACGT]+$"
-    r"|^IVS\d+[+-]\d+[ACGT]>[ACGT]$"
-    r"|^IVS\d+[+-]\d+(?:del|dup|ins)[ACGT]*$",
+    rf"|^c\.{CDNA_RANGE}del(?:[ACGT]*|\d{{1,6}})ins[ACGT]+$"
+    rf"|^c\.{CDNA_COORDINATE}[ACGT]+\[\d+\]$"
+    r"|^IVS\d+(?:as|ds)?[+-]?\d+[ACGT]>[ACGT]$"
+    r"|^IVS\d+(?:as|ds)?[+-]?\d+(?:del|dup|ins)[ACGT0-9]*(?:ins[ACGT]+)?$",
     re.IGNORECASE,
 )
 
@@ -92,6 +93,10 @@ VARIANT_CLASS_VALUES = frozenset(
         "nonsense",
         "frameshift",
         "inframe_indel",
+        "synonymous",
+        "start_loss",
+        "stop_loss",
+        "utr_regulatory",
         "splice",
         "deep_intronic",
         "large_deletion",
@@ -1103,6 +1108,20 @@ def upgrade_database_schema(conn: sqlite3.Connection) -> None:
     # rewrite would be a guess.
     for column, declaration in COUNT_ROLE_COLUMNS:
         ensure_column("penetrance_data", column, declaration)
+    # Each document is a single source-backed interpretation. Keep distinct
+    # extractions separate even if they use the same person labels or variant.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS variant_phenotype_context (
+            variant_id INTEGER NOT NULL,
+            pmid TEXT NOT NULL,
+            context_json TEXT NOT NULL,
+            hold_affected INTEGER NOT NULL,
+            hold_unaffected INTEGER NOT NULL,
+            PRIMARY KEY (variant_id, pmid, context_json),
+            FOREIGN KEY (variant_id, pmid) REFERENCES variant_papers(variant_id, pmid)
+                ON DELETE CASCADE
+        ) WITHOUT ROWID
+    """)
     conn.commit()
 
 
@@ -2355,11 +2374,25 @@ def _compatible_penetrance_merge(
     return merged
 
 
+def phenotype_evidence_digest(extraction_data: dict) -> str:
+    """Bind the adapter's verified rows to the exact source packet and publication."""
+    payload = [
+        extraction_data["paper_metadata"]["pmid"],
+        extraction_data["extraction_metadata"]["source_sha256"],
+        extraction_data["variants"],
+    ]
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+
 def insert_variant_data(
     cursor: sqlite3.Cursor,
     pmid: str,
     variant_data: Dict[str, Any],
     preserve_existing_evidence: bool = False,
+    *,
+    verified_phenotype_context: bool = False,
 ) -> Optional[int]:
     """
     Insert variant and all associated data.
@@ -2499,6 +2532,31 @@ def insert_variant_data(
         variant_data=variant_data,
         source_layer=source_layer,
     )
+    context = variant_data.get("phenotype_context")
+    aff_withheld = variant_data.get("unverified_primary_affected") is True
+    una_withheld = variant_data.get("unverified_primary_unaffected") is True
+    if verified_phenotype_context and (
+        context is not None or aff_withheld or una_withheld
+    ):
+        if context is not None and not isinstance(context, dict):
+            raise ValueError("phenotype_context must be a JSON object")
+        primary = variant_data.get("penetrance_data") or {}
+        cursor.execute(
+            """INSERT INTO variant_phenotype_context
+               (variant_id, pmid, context_json, hold_affected, hold_unaffected)
+               VALUES (?, ?, ?, ?, ?) ON CONFLICT (variant_id, pmid, context_json)
+               DO UPDATE SET hold_affected = MAX(hold_affected, excluded.hold_affected),
+                             hold_unaffected = MAX(hold_unaffected, excluded.hold_unaffected)""",
+            (
+                variant_id,
+                pmid,
+                json.dumps(context, sort_keys=True, allow_nan=False),
+                aff_withheld
+                or (context is not None and primary.get("affected_count") is None),
+                una_withheld
+                or (context is not None and primary.get("unaffected_count") is None),
+            ),
+        )
 
     # Insert penetrance data
     penetrance = variant_data.get("penetrance_data", {})
@@ -2964,6 +3022,8 @@ def migrate_extraction_file(
     json_file: Path,
     auto_repair: bool = True,
     replace_existing_paper: bool = True,
+    *,
+    verified_phenotype_documents: frozenset[str] = frozenset(),
 ) -> Tuple[bool, str]:
     """
     Migrate a single extraction JSON file to the database.
@@ -3008,6 +3068,14 @@ def migrate_extraction_file(
         # If still invalid after repair, fail
         if not is_valid:
             return False, f"Validation failed for {json_file.name}: {errors}"
+        # Ordinary extraction JSON cannot authorize its own secondary claims.
+        # These hashes travel from the validating adapter outside the file.
+        verified_context = bool(
+            verified_phenotype_documents
+            and (extraction_data.get("extraction_metadata") or {}).get("source_sha256")
+            and phenotype_evidence_digest(extraction_data)
+            in verified_phenotype_documents
+        )
 
         # Insert paper metadata
         insert_paper_metadata(
@@ -3044,6 +3112,7 @@ def migrate_extraction_file(
                 pmid,
                 variant,
                 preserve_existing_evidence=not replace_existing_paper,
+                verified_phenotype_context=verified_context,
             )
 
         # Insert extraction metadata
@@ -3056,39 +3125,60 @@ def migrate_extraction_file(
 
         # Always insert extraction metadata (at minimum we have pmid and source_file)
         if extraction_meta or source_file:
-            cursor.execute(
-                """
-                INSERT INTO extraction_metadata (
-                    pmid, total_variants_found, extraction_confidence,
-                    study_type, study_design, ascertainment, cohort_source,
-                    population, study_summary,
-                    challenges, notes, extraction_timestamp, source_type, abstract_only,
-                    source_file, model_used, paper_scope_exclusion_reason
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-                (
-                    pmid,
-                    extraction_meta.get("total_variants_found"),
-                    extraction_meta.get("extraction_confidence"),
-                    extraction_meta.get("study_type"),
-                    extraction_meta.get("study_design"),
-                    extraction_meta.get("ascertainment"),
-                    extraction_meta.get("cohort_source"),
-                    extraction_meta.get("population"),
-                    extraction_meta.get("study_summary"),
-                    json.dumps(extraction_meta.get("challenges", [])),
-                    extraction_meta.get("notes"),
-                    datetime.now().isoformat(),
-                    extraction_meta.get("source_type"),
-                    1 if extraction_meta.get("abstract_only") else 0,
-                    source_file,
-                    extraction_meta.get("model_used"),
-                    metadata_paper_scope_exclusion_reason(extraction_meta),
-                ),
-            )
+            meta_match = {
+                "pmid": pmid,
+                "source_file": source_file,
+                "model_used": extraction_meta.get("model_used"),
+                "study_type": extraction_meta.get("study_type"),
+                "study_design": extraction_meta.get("study_design"),
+                "ascertainment": extraction_meta.get("ascertainment"),
+            }
+            if replace_existing_paper or not _row_exists(
+                cursor, "extraction_metadata", meta_match
+            ):
+                cursor.execute(
+                    """
+                    INSERT INTO extraction_metadata (
+                        pmid, total_variants_found, extraction_confidence,
+                        study_type, study_design, ascertainment, cohort_source,
+                        population, study_summary,
+                        challenges, notes, extraction_timestamp, source_type, abstract_only,
+                        source_file, model_used, paper_scope_exclusion_reason
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    (
+                        pmid,
+                        extraction_meta.get("total_variants_found"),
+                        extraction_meta.get("extraction_confidence"),
+                        extraction_meta.get("study_type"),
+                        extraction_meta.get("study_design"),
+                        extraction_meta.get("ascertainment"),
+                        extraction_meta.get("cohort_source"),
+                        extraction_meta.get("population"),
+                        extraction_meta.get("study_summary"),
+                        json.dumps(extraction_meta.get("challenges", [])),
+                        extraction_meta.get("notes"),
+                        datetime.now().isoformat(),
+                        extraction_meta.get("source_type"),
+                        1 if extraction_meta.get("abstract_only") else 0,
+                        source_file,
+                        extraction_meta.get("model_used"),
+                        metadata_paper_scope_exclusion_reason(extraction_meta),
+                    ),
+                )
 
         # Insert tables processed
         for table in extraction_data.get("tables_processed", []):
+            table_match = {
+                "pmid": pmid,
+                "table_name": table.get("table_name"),
+                "table_caption": table.get("table_caption"),
+                "variants_extracted": table.get("variants_extracted"),
+            }
+            if not replace_existing_paper and _row_exists(
+                cursor, "tables_processed", table_match
+            ):
+                continue
             cursor.execute(
                 """
                 INSERT INTO tables_processed (
@@ -3115,6 +3205,8 @@ def migrate_extraction_directory(
     conn: sqlite3.Connection,
     extraction_dir: Path,
     replace_existing_paper: bool = True,
+    *,
+    verified_phenotype_documents: frozenset[str] = frozenset(),
 ) -> Dict[str, Any]:
     """
     Migrate all extraction JSON files from a directory.
@@ -3164,6 +3256,7 @@ def migrate_extraction_directory(
                 cursor,
                 json_file,
                 replace_existing_paper=replace_existing_paper,
+                verified_phenotype_documents=verified_phenotype_documents,
             )
             if success:
                 cursor.execute(f"RELEASE SAVEPOINT {savepoint}")

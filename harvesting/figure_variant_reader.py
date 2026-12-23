@@ -42,8 +42,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from config.settings import get_settings
-from harvesting.figure_text_extractor import call_responses_api_vision
+from harvesting.figure_text_extractor import (
+    call_responses_api_vision,
+    call_responses_api_vision_with_status,
+)
 from utils.env_utils import get_env_bool
+from utils.redact import redact_exception, redact_sensitive_text
+from utils.vision_image import image_to_data_url
 from utils.llm_trace import (
     OUTCOME_DISCARDED,
     OUTCOME_ERROR,
@@ -199,6 +204,12 @@ class FigureReadResult:
     #: or ``caption_triage:<matched keyword>``. Distinct from ``error`` — a
     #: skip is a deliberate cost decision, not a failure.
     skipped: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        # A message-less exception (e.g. TimeoutError()) must never become a
+        # falsy empty-string error that looks like a clean figure read.
+        if self.error is not None and not str(self.error).strip():
+            self.error = "unknown_error"
 
     @property
     def ok(self) -> bool:
@@ -488,7 +499,9 @@ def read_images(
             digest = hashlib.sha256(img.read_bytes()).hexdigest()
         except Exception as exc:
             report.per_figure.append(
-                FigureReadResult(image_path=str(img), error=f"read_image: {exc}")
+                FigureReadResult(
+                    image_path=str(img), error=f"read_image: {redact_exception(exc)}"
+                )
             )
             continue
         first_name = seen_digests.get(digest)
@@ -516,7 +529,7 @@ def read_images(
         # gene and pmid, so dropping it collapsed every figure read for every
         # paper into a single gene-level group.
         result = _read_one(img, gene, model, pmid=pmid)
-        if not result.error:
+        if result.ok:
             # Claim the digest only once a read actually succeeded. Recording it
             # first meant one transient provider failure suppressed every
             # byte-identical copy, where the pre-dedup behaviour still had a
@@ -577,19 +590,7 @@ def _uses_responses_api(model: str) -> bool:
 
 
 def _image_to_data_url(image_path: Path) -> str:
-    ext = image_path.suffix.lower()
-    mime = {
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".png": "image/png",
-        ".gif": "image/gif",
-        ".webp": "image/webp",
-        ".tiff": "image/tiff",
-        ".tif": "image/tiff",
-        ".bmp": "image/bmp",
-    }.get(ext, "image/png")
-    b64 = base64.b64encode(image_path.read_bytes()).decode()
-    return f"data:{mime};base64,{b64}"
+    return image_to_data_url(image_path)
 
 
 def _parse_response_status(text: str) -> tuple[List[Dict[str, Any]], str]:
@@ -650,11 +651,6 @@ def _sanitize_figure_phenotype_counts(
 def _read_one(
     image_path: Path, gene: str, model: str, *, pmid: str = ""
 ) -> FigureReadResult:
-    try:
-        data_url = _image_to_data_url(image_path)
-    except Exception as exc:
-        return FigureReadResult(image_path=str(image_path), error=f"read_image: {exc}")
-
     prompt = _VARIANT_PROMPT.format(gene=gene)
     responses_path = _uses_responses_api(model)
 
@@ -669,14 +665,27 @@ def _read_one(
         ),
         llm_attempt_ledger(),
     ):
+        try:
+            data_url = _image_to_data_url(image_path)
+        except Exception as exc:
+            return FigureReadResult(
+                image_path=str(image_path),
+                error=f"read_image: {redact_exception(exc)}",
+            )
         trace_id: Optional[str] = None
+        incomplete_reason: Optional[str] = None
         try:
             if responses_path:
-                raw = _call_responses_api(data_url, model, prompt)
+                raw, incomplete_reason = _call_responses_api_with_status(
+                    data_url, model, prompt
+                )
             else:
-                raw = _call_chat_completions(data_url, model, prompt)
+                raw, incomplete_reason = _call_chat_completions_with_status(
+                    data_url, model, prompt
+                )
             trace_id = note_llm_attempt(last_llm_trace(), role="figure_variant_read")
         except Exception as exc:
+            safe_error = redact_exception(exc)
             trace_id = note_llm_attempt(last_llm_trace(), role="figure_variant_read")
             note_llm_outcome(trace_id, OUTCOME_ERROR)
             _record_figure_variant_decision(
@@ -685,15 +694,26 @@ def _read_one(
                 model,
                 variant_count=0,
                 decision_source="call_failed",
-                error=str(exc),
+                error=safe_error,
             )
-            return FigureReadResult(image_path=str(image_path), error=str(exc))
+            return FigureReadResult(image_path=str(image_path), error=safe_error)
 
         variants, status = _parse_response_status(raw)
-        if status == "unparseable":
+        error: Optional[str] = None
+        if incomplete_reason:
+            error = f"truncated:{incomplete_reason}"
+            note_llm_outcome(
+                trace_id,
+                OUTCOME_PARSE_FAILED if status == "unparseable" else OUTCOME_DISCARDED,
+            )
+            decision_source = "truncated_response"
+            variants = []
+        elif status == "unparseable":
+            error = "unparseable_response"
             note_llm_outcome(trace_id, OUTCOME_PARSE_FAILED)
             decision_source = "unparseable_response"
         elif status == "empty_output":
+            error = "empty_output"
             note_llm_outcome(trace_id, OUTCOME_DISCARDED)
             decision_source = "empty_output"
         elif not variants:
@@ -709,11 +729,14 @@ def _read_one(
             model,
             variant_count=len(variants),
             decision_source=decision_source,
+            error=error,
             variants=[
                 str(v.get("variant") or v.get("notation") or "") for v in variants
             ],
         )
-        return FigureReadResult(image_path=str(image_path), variants=variants)
+        return FigureReadResult(
+            image_path=str(image_path), variants=variants, error=error
+        )
 
 
 def _record_figure_variant_decision(
@@ -747,7 +770,9 @@ def _record_figure_variant_decision(
     )
 
 
-def _call_chat_completions(data_url: str, model: str, prompt: str) -> str:
+def _call_chat_completions_with_status(
+    data_url: str, model: str, prompt: str
+) -> tuple[str, Optional[str]]:
     response = litellm_completion(
         model=model,
         messages=[
@@ -763,12 +788,30 @@ def _call_chat_completions(data_url: str, model: str, prompt: str) -> str:
         max_tokens=2048,
         **build_reasoning_effort_kwargs(model, get_settings().vision_reasoning_effort),
     )
-    return (response.choices[0].message.content or "").strip()
+    choice = response.choices[0]
+    text = (choice.message.content or "").strip()
+    finish_reason = getattr(choice, "finish_reason", None)
+    incomplete = "length" if finish_reason == "length" else None
+    return text, incomplete
+
+
+def _call_chat_completions(data_url: str, model: str, prompt: str) -> str:
+    text, _incomplete = _call_chat_completions_with_status(data_url, model, prompt)
+    return text
+
+
+def _call_responses_api_with_status(
+    data_url: str, model: str, prompt: str
+) -> tuple[str, Optional[str]]:
+    # Shared with the OCR module: usage-counter aliasing for cost visibility,
+    # token-cap retry-at-low-effort, and incomplete-status surfacing live in
+    # one place.
+    return call_responses_api_vision_with_status(
+        prompt, data_url, model, attempt_role="figure_variant_read"
+    )
 
 
 def _call_responses_api(data_url: str, model: str, prompt: str) -> str:
-    # Shared with the OCR module: usage-counter aliasing for cost visibility
-    # and the token-cap retry-at-low-effort live in one place.
     return call_responses_api_vision(
         prompt, data_url, model, attempt_role="figure_variant_read"
     )

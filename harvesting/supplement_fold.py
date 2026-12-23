@@ -260,6 +260,10 @@ def _expand_pending_archives(
     return expanded
 
 
+#: Public name for callers that only ask "could this file be folded as text?".
+CONVERTIBLE_SUFFIXES = frozenset(_CONVERTIBLE_SUFFIXES)
+
+
 def _convertible_files(supplements_dir: Path) -> list[Path]:
     if not supplements_dir.is_dir():
         return []
@@ -495,11 +499,14 @@ def fold_supplements_into_full_context(
     *,
     supplements_dir: Optional[Path] = None,
     converter: Any = None,
+    preserve_embedded_only: bool = False,
 ) -> Optional[Path]:
     """Fold on-disk supplements for ``pmid`` into its FULL_CONTEXT (idempotent).
 
     Returns the FULL_CONTEXT path when it was (re)written, otherwise ``None``
-    (no FULL_CONTEXT present, or no convertible supplements found).
+    (no FULL_CONTEXT present, or no convertible supplements found). A manual
+    delivery can add to a packet without delivering its older attachments;
+    preserve_embedded_only retains the previous text for those absent files.
     """
     full_context = harvest_dir / f"{pmid}_FULL_CONTEXT.md"
     if not full_context.is_file():
@@ -584,6 +591,14 @@ def fold_supplements_into_full_context(
         missing_old_labels = (
             _supplement_labels(old_block) - replacement_labels - omitted_labels
         )
+        if missing_old_labels and preserve_embedded_only:
+            present = {file.name.casefold() for file in _convertible_files(supp_dir)}
+            carried = _carry_forward_blocks(
+                old_block, sorted(missing_old_labels - present)
+            )
+            if carried:
+                md = (md + "\n\n" + carried).strip()
+                missing_old_labels -= _supplement_labels(carried)
         if missing_old_labels:
             logger.warning(
                 "refusing supplement re-fold for PMID %s: replacement omits %s",

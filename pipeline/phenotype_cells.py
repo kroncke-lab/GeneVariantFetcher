@@ -334,7 +334,8 @@ _FILLER_RE = re.compile(
     r"recorded|specified)|n\s*/\s*[ad]|n\.?\s?[ad]\.?|n\.?r\.?|nan|null|"
     r"none\s+reported|no\s+(?:data|information)|missing|pending|vus|vous|uv|"
     r"(?:variant\s+of\s+)?(?:uncertain|unknown)\s+significance|"
-    r"(?:likely\s+)?(?:pathogenic|benign)|(?:mutation\s+|variant\s+)?carriers?|"
+    r"(?:likely\s+)?(?:pathogenic|benign)|(?:(?:common|rare|benign)\s+)?"
+    r"polymorphism|(?:mutation\s+|variant\s+)?carriers?|"
     r"heterozygous|homozygous|het|hom|no|n|none|nil|negative|neg|absent)$",
     re.IGNORECASE,
 )

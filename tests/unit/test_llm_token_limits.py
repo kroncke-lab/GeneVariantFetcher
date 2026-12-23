@@ -96,3 +96,11 @@ def test_responses_reasoning_param_gate():
     # Non-OpenAI model or no effort -> no fragment (body unchanged).
     assert build_responses_reasoning_param("azure_ai/grok-4.3", "high") == {}
     assert build_responses_reasoning_param("gpt-5.5", None) == {}
+
+
+def test_azure_astra_62_responses_preserves_provider_max():
+    assert build_responses_reasoning_param("azure_ai/gpt-6.2-astra", "max") == {
+        "reasoning": {"effort": "max"}
+    }
+    with pytest.raises(ValueError, match="Unsupported Azure Astra"):
+        build_responses_reasoning_param("gpt-6.2-astra", "ultra")

@@ -200,15 +200,29 @@ def validate_protein_variant(
     is no concrete residue to check or no reference sequence is available, so the
     gate is safe to run on every gene.
     """
-    parsed = parse_reference_residue(protein_notation)
-    if parsed is None:
-        return ReferenceVerdict("unknown", "no_reference_residue_in_notation")
-    ref_aa, pos = parsed
-
     if sequence is None:
         sequence = load_reference_protein(gene, cache_dir=cache_dir)
     if not sequence:
         return ReferenceVerdict("unknown", "no_reference_sequence")
+
+    # Stop-loss readthrough extensions legitimately sit at the terminal stop codon
+    # (position == len(sequence) + 1), e.g. p.*1160Argext*12 on a 1,159-aa protein.
+    if re.match(
+        r"^\s*(?:p\.?\s*)?(?:\*|Ter|Stop)\d+.*ext", str(protein_notation), re.I
+    ):
+        m_sl = re.search(r"(\d+)", str(protein_notation))
+        if m_sl and int(m_sl.group(1)) == len(sequence) + 1:
+            return ReferenceVerdict(
+                "ok",
+                "stop_loss_terminal_codon",
+                expected="*",
+                observed="*",
+            )
+
+    parsed = parse_reference_residue(protein_notation)
+    if parsed is None:
+        return ReferenceVerdict("unknown", "no_reference_residue_in_notation")
+    ref_aa, pos = parsed
 
     if pos > len(sequence):
         return ReferenceVerdict(

@@ -780,3 +780,73 @@ def test_doc_to_markdown_keeps_good_markitdown_text(tmp_path):
     )
 
     assert converter.doc_to_markdown(doc) == good
+
+
+def test_docx_fallback_keeps_clinical_rows_between_caption_and_footnote(
+    tmp_path, converter
+):
+    from docx import Document
+
+    path = tmp_path / "supplement.docx"
+    doc = Document()
+    doc.add_paragraph("Table S4")
+    table = doc.add_table(rows=2, cols=2)
+    for row, values in zip(
+        table.rows, [("Variant", "Participants"), ("p.Ala1Val", "4")]
+    ):
+        for cell, value in zip(row.cells, values):
+            cell.text = value
+    doc.add_paragraph("Counts are genotype-positive people.")
+    doc.save(path)
+    converter.markitdown = None
+    result = converter.docx_to_markdown(path)
+    assert (
+        result.index("Table S4")
+        < result.index("| p.Ala1Val | 4 |")
+        < result.index("Counts are")
+    )
+
+
+def test_html_supplement_preserves_merged_header_paths_and_blank_children(
+    converter, tmp_path
+):
+    p = tmp_path / "matrix.html"
+    p.write_text("""
+    <table><thead>
+    <tr><th rowspan="2">Measurement</th><th colspan="2">Gene A</th>
+    <th colspan="2">Gene B</th><th rowspan="2"></th></tr>
+    <tr><th>Variant A1</th><th></th><th>Variant B1</th><th>Variant B2</th></tr>
+    </thead><tbody><tr><th>Carriers</th><td>2</td><td>3</td><td>5</td><td>7</td><td></td></tr>
+    </tbody></table>""")
+    result = converter.html_supplement_to_markdown(p)
+    assert (
+        "| Measurement | Gene A / Variant A1 | Gene A | Gene B / Variant B1 | Gene B / Variant B2 |  |"
+        in result
+    )
+    assert "| Carriers | 2 | 3 | 5 | 7 |  |" in result
+
+
+def test_html_header_rowspan_in_the_middle_reserves_its_child_column(
+    converter, tmp_path
+):
+    p = tmp_path / "subjects.html"
+    p.write_text("""
+    <table><tr><th>Cases</th><th rowspan="2">Subjects</th><th colspan="2">Controls</th></tr>
+    <tr><th>Carriers</th><th>Carriers</th><th>Tested</th></tr>
+    <tr><td>2</td><td>12</td><td>3</td><td>50</td></tr></table>""")
+    result = converter.html_supplement_to_markdown(p)
+    assert (
+        "| Cases / Carriers | Subjects | Controls / Carriers | Controls / Tested |"
+        in result
+    )
+    assert "| 2 | 12 | 3 | 50 |" in result
+
+
+def test_html_table_preserves_data_rows_styled_as_headers(converter, tmp_path):
+    p = tmp_path / "all-bold.html"
+    p.write_text("""
+    <table><tr><th>Variant</th><th>People</th></tr>
+    <tr><th>p.Ala1Val</th><th>3</th></tr></table>""")
+    result = converter.html_supplement_to_markdown(p)
+    assert "| Variant | People |" in result
+    assert "| p.Ala1Val | 3 |" in result

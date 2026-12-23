@@ -815,6 +815,36 @@ def test_failed_discovery_queries_and_cap_removals_are_counted_warnings(
     )
 
 
+def test_failed_synonym_checks_are_a_counted_warning(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        gvf_run,
+        "step_extract",
+        _extract_writing(
+            {
+                "statistics": {
+                    "pmids_discovered": 40,
+                    "discovery_queries_total": 9,
+                    "discovery_queries_failed": 0,
+                    "pmids_removed_by_cap": 0,
+                    "discovery_disease_scope": "union",
+                    "discovery_alias_checks_failed": 3,
+                    "papers_extracted": 3,
+                }
+            }
+        ),
+    )
+
+    rc, run_dir = _run(tmp_path)
+
+    status = _status(run_dir)
+    assert rc == 0  # the synonyms were still searched, as restrict searches them
+    assert status["stage_warnings"][0] == (
+        "discovery synonym check failed for 3 synonym(s); they were searched as "
+        "DISCOVERY_DISEASE_SCOPE=restrict searches them "
+        "(see TESTGENE_pmids_alias_checks.json)"
+    )
+
+
 def test_a_run_without_discovery_adds_no_discovery_line(tmp_path):
     run_dir = tmp_path / "run"
     run_dir.mkdir()

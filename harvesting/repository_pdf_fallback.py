@@ -74,6 +74,18 @@ def _public_url(url: str) -> bool:
         return "." in host
 
 
+def is_repository_cover_page(page: str) -> bool:
+    """A repository's citation or rights sheet is not the deposited article."""
+    low = page.lower()
+    return (
+        ("to cite this version" in low and "hal id:" in low)
+        or "this is the peer reviewed version of" in low
+        or ("document version" in low and "link to publication" in low)
+        or ("general rights" in low and "download date" in low)
+        or ("disclaimer/complaints regulations" in low and "download date" in low)
+    )
+
+
 def article_identity(pages: list[str], title: str, doi: str) -> tuple[bool, str]:
     """Match the article header, not its bibliography or a repository cover."""
     expected = _title_keys(title)
@@ -82,13 +94,7 @@ def article_identity(pages: list[str], title: str, doi: str) -> tuple[bool, str]
     for page in pages[:3]:
         # Repository citation/licence covers identify a record, not its attached
         # article. Verify the article page as the independent witness.
-        low = page.lower()
-        if (
-            ("to cite this version" in low and "hal id:" in low)
-            or "this is the peer reviewed version of" in low
-            or ("document version" in low and "link to publication" in low)
-            or ("general rights" in low and "download date" in low)
-        ):
+        if is_repository_cover_page(page):
             continue
         # Do not split on the word 'Background' inside an article title.
         heading = re.search(
@@ -116,13 +122,22 @@ class RepositoryPDFRecovery:
         self.unpaywall = unpaywall or UnpaywallClient(email, session=self.session)
         self.max_seconds = max_seconds
 
-    def recover(self, *, pmid: str, output_dir: Path, doi=None, title=None):
+    def recover(
+        self,
+        *,
+        pmid: str,
+        output_dir: Path,
+        doi=None,
+        title=None,
+        landing_url: str | None = None,
+    ):
         result = RepositoryPDFResult(
             pmid=str(pmid), doi=_normalized_doi(doi), title=title or ""
         )
         self.deadline = time.monotonic() + self.max_seconds
         self.asset_requests = 0
         self.visited = set()
+        self._epmc_record = None
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
         try:
@@ -130,11 +145,17 @@ class RepositoryPDFRecovery:
             if not result.doi:
                 result.error = "no DOI resolved from bibliographic metadata"
                 return result
-            for provider in (
+            providers = [
                 self._unpaywall_candidates,
                 self._openalex_candidates,
                 self._hal_candidates,
-            ):
+                self._europepmc_candidates,
+            ]
+            if landing_url and _public_url(landing_url):
+                providers.append(
+                    lambda r, url=landing_url: self._landing_hint_candidates(r, url)
+                )
+            for provider in providers:
                 if time.monotonic() >= self.deadline:
                     break
                 for candidate in provider(result):
@@ -190,6 +211,7 @@ class RepositoryPDFRecovery:
             "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
             {
                 "query": f"EXT_ID:{result.pmid} AND SRC:MED",
+                "resultType": "core",
                 "format": "json",
                 "pageSize": 1,
             },
@@ -204,6 +226,7 @@ class RepositoryPDFRecovery:
                 raise ValueError("PMID metadata conflicts with supplied DOI")
             result.doi = result.doi or resolved
             result.title = result.title or record.get("title", "")
+            self._epmc_record = record
 
     def _bound(self, data, result):
         title = data.get("title") or data.get("display_name") or ""
@@ -302,6 +325,90 @@ class RepositoryPDFRecovery:
         )
         return candidates
 
+    def _europepmc_candidates(self, result):
+        """Extract open-access PDF/landing links from Europe PMC core metadata."""
+        url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+        record = self._epmc_record
+        if record is None and result.pmid:
+            data = self._json(
+                url,
+                {
+                    "query": f"EXT_ID:{result.pmid} AND SRC:MED",
+                    "resultType": "core",
+                    "format": "json",
+                    "pageSize": 1,
+                },
+                result,
+                "europe_pmc",
+            )
+            for item in data.get("resultList", {}).get("result", []):
+                if str(item.get("id")) == result.pmid and item.get("source") == "MED":
+                    record = item
+                    self._epmc_record = item
+                    break
+        if not record:
+            return []
+        if not self._bound(
+            {"doi": record.get("doi"), "title": record.get("title")}, result
+        ):
+            return []
+        raw_urls = (record.get("fullTextUrlList") or {}).get("fullTextUrl") or []
+        candidates = []
+        seen = set()
+        for entry in raw_urls:
+            if not isinstance(entry, dict):
+                continue
+            code = str(entry.get("availabilityCode") or "").strip().upper()
+            style = str(entry.get("documentStyle") or "").strip().lower()
+            target = str(entry.get("url") or "").strip()
+            if code not in {"F", "OA"} or style == "abs" or not _public_url(target):
+                continue
+            if target in seen:
+                continue
+            if style == "pdf":
+                kind = "pdf"
+            elif style in {"html", "doi"} and not any(
+                skip in target.lower()
+                for skip in ("pubmed.ncbi.nlm.nih.gov", "europepmc.org")
+            ):
+                kind = "landing"
+            else:
+                continue
+            seen.add(target)
+            candidates.append(
+                {
+                    "url": target,
+                    "provider": "europe_pmc",
+                    "metadata_url": url,
+                    "repository_record": target,
+                    "site": entry.get("site"),
+                    "kind": kind,
+                    "repository": False,
+                }
+            )
+        candidates.sort(key=lambda c: c["kind"] != "pdf")
+        result.attempts.append(
+            {
+                "provider": "europe_pmc",
+                "status": "indexed_locations",
+                "candidates": candidates,
+            }
+        )
+        return candidates
+
+    @staticmethod
+    def _landing_hint_candidates(result, landing_url: str):
+        return [
+            {
+                "url": landing_url,
+                "provider": "publisher_landing",
+                "metadata_url": f"https://doi.org/{result.doi}",
+                "repository_record": landing_url,
+                "kind": "landing",
+                "repository": False,
+            }
+        ]
+
     @staticmethod
     def _locations(locations, provider, metadata_url):
         candidates = []
@@ -309,6 +416,10 @@ class RepositoryPDFRecovery:
             repository = (
                 loc.get("host_type") == "repository"
                 or (loc.get("source") or {}).get("type") == "repository"
+            )
+            is_oa_landing = bool(loc.get("is_oa")) or (
+                str(loc.get("oa_status") or "").strip().lower()
+                in {"gold", "bronze", "hybrid", "green"}
             )
             pdf = loc.get("pdf_url") or loc.get("url_for_pdf")
             landing = loc.get("landing_page_url") or loc.get("url_for_landing_page")
@@ -321,9 +432,14 @@ class RepositoryPDFRecovery:
             }
             if pdf:
                 candidates.append({**common, "url": pdf, "kind": "pdf"})
-            # Metadata-only repository records can link publicly readable PDFs
-            # even when an index's OA flag or direct PDF field is stale.
-            if landing and repository and "pubmed.ncbi.nlm.nih.gov" not in landing:
+            # Metadata-only repository records and open-access publisher landing
+            # pages can expose publicly readable PDFs via citation_pdf_url even
+            # when an index's direct PDF field is missing or stale.
+            if (
+                landing
+                and (repository or is_oa_landing)
+                and "pubmed.ncbi.nlm.nih.gov" not in landing
+            ):
                 candidates.append({**common, "url": landing, "kind": "landing"})
         return sorted(
             candidates, key=lambda c: (c["kind"] != "pdf", not c["repository"])
@@ -392,12 +508,18 @@ class RepositoryPDFRecovery:
                 for anchor in soup.select("a[href]"):
                     href = anchor["href"]
                     label = anchor.get_text(" ", strip=True).lower()
-                    if ".pdf" in urlparse(href).path.lower() or label in {
-                        "download",
-                        "download pdf",
-                        "full text",
-                        "view/open",
-                    }:
+                    path_low = urlparse(href).path.lower().rstrip("/")
+                    if (
+                        ".pdf" in path_low
+                        or path_low.endswith(("/_pdf", "/pdf"))
+                        or label
+                        in {
+                            "download",
+                            "download pdf",
+                            "full text",
+                            "view/open",
+                        }
+                    ):
                         links.append(urljoin(final_url, href))
                 result.attempts.append(
                     {

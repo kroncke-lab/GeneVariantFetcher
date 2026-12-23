@@ -518,6 +518,17 @@ _EXTERNAL_REPOSITORY = (
     r"\s+\S{0,20}\s*\b(?:databases?|registr(?:y|ies)|repositories|resources?)\b)"
 )
 
+# The identity is the object observed in an external resource. A mere
+# database column or comparative frequency does not establish its origin.
+_EXTERNAL_VARIANT_ORIGIN_RE = re.compile(
+    rf"\b(?:variants?|mutations?|(?:nonsynonymous|synonymous|sequence|"
+    rf"nucleotide|amino[- ]acid)\s+changes?)\b(?P<description>[^.;|]{{0,100}}?)"
+    rf"\b(?:from|(?:observed|identified|detected|found|reported|listed|"
+    rf"catalog(?:ued|ed))\s+(?:in|by))\s+(?:the\s+)?"
+    rf"(?:{_EXTERNAL_REPOSITORY}|\b(?:exome\s+variant\s+server|(?-i:EVS))\b)",
+    re.IGNORECASE,
+)
+
 # The study's own cohort, stated in the caption. When a caption says the table
 # is this study's, no repository phrasing elsewhere in it should delete the
 # rows: "catalogue of mutations found in the present study and their frequency
@@ -1888,12 +1899,78 @@ class ExpertExtractor(BaseLLMCaller):
         ):
             return None
 
+        # Exported spreadsheets sometimes place the caption in the first
+        # header, with the remaining header cells empty or named "Unnamed: N".
+        # A public catalog listed there describes the identities' source.
+        # A reference column in a table of study participants does not.
+        header_cells = (
+            headers_value.split("|")
+            if isinstance(headers_value, str)
+            else headers_value
+        )
+        catalog_caption = caption
+        if header_cells and all(
+            not str(h).strip() or re.fullmatch(r"Unnamed:\s*\d+", str(h).strip(), re.I)
+            for h in header_cells[1:]
+        ):
+            catalog_caption += " " + str(header_cells[0])
+        origin = _EXTERNAL_VARIANT_ORIGIN_RE.search(catalog_caption)
+        observed_in_study_column = False
+        catalog_used_as_annotation = False
+        if origin and not re.search(_PRESENT_STUDY_CAPTION, catalog_caption, re.I):
+            annotation = re.search(
+                r"\b(?:frequenc\w*|annotations?|classifications?|significance|scores?|"
+                r"accessions?|predictions?|identifiers?|absent|absence|not|missing|"
+                r"excluded|filtered|undetected|compared|comparison)\b",
+                origin["description"],
+                re.I,
+            )
+            catalog_used_as_annotation = bool(annotation)
+            clinical_column = any(
+                re.search(
+                    r"\b(?:patients?|probands?|subjects?|participants?|individuals?|carriers?|cases?)\b|"
+                    r"\b(?:this|our|study)\s+cohort\b",
+                    str(h),
+                    re.I,
+                )
+                for h in header_cells
+            )
+            if not annotation and not clinical_column:
+                return "secondary_study_table"
+            if clinical_column:
+                from pipeline.table_router import _split_pipe_row
+
+                target_row = self._table_candidate_target_evidence(evidence).strip()
+                cells = (
+                    _split_pipe_row(target_row) if target_row.startswith("|") else []
+                )
+                if len(cells) == len(header_cells):
+                    study_cells = [
+                        cell.strip()
+                        for name, cell in zip(header_cells, cells)
+                        if re.fullmatch(
+                            r"(?:our|this study(?:'s)?|study|current)\s+"
+                            r"(?:cases?|carriers?|cohort|participants?|patients?|probands?)"
+                            r"(?:\s*\(n\))?",
+                            str(name).strip(),
+                            re.I,
+                        )
+                    ]
+                    if study_cells and all(
+                        re.fullmatch(r"0|none|absent|no", v, re.I) for v in study_cells
+                    ):
+                        return "secondary_study_table"
+                    observed_in_study_column = any(
+                        re.fullmatch(r"[1-9]\d*|yes|present", v, re.I)
+                        for v in study_cells
+                    )
+
         # A caption that claims the table for this study is not a compilation,
         # even when it also mentions a repository. Only the repository-shaped
         # rules below defer to this: an explicit "previously reported" or
         # "Author, year" table stays rejected regardless of the phrasing, since
         # those describe the rows themselves rather than an annotation column.
-        present_study_caption = bool(
+        present_study_caption = observed_in_study_column or bool(
             re.search(_PRESENT_STUDY_CAPTION, caption, re.IGNORECASE)
         )
 
@@ -1916,12 +1993,16 @@ class ExpertExtractor(BaseLLMCaller):
             # scanner cannot bind an identity to one side of that comparison,
             # so the whole table must stay out of additive deterministic rows.
             return "secondary_study_table"
-        if not present_study_caption and re.search(
-            r"\b(?:total|all|catalog(?:ue|ed)?|compil(?:ation|ed))\b"
-            r".{0,120}\b(?:variants?|mutations?)\b.{0,120}"
-            rf"{_EXTERNAL_REPOSITORY}",
-            f"{caption} {headers}",
-            re.IGNORECASE,
+        if (
+            not present_study_caption
+            and not catalog_used_as_annotation
+            and re.search(
+                r"\b(?:total|all|catalog(?:ue|ed)?|compil(?:ation|ed))\b"
+                r".{0,120}\b(?:variants?|mutations?)\b.{0,120}"
+                rf"{_EXTERNAL_REPOSITORY}",
+                f"{caption} {headers}",
+                re.IGNORECASE,
+            )
         ):
             # The repository must be an EXTERNAL one. A bare "registry" or
             # "database" is not a secondary-study signal in this literature:
@@ -2593,6 +2674,65 @@ class ExpertExtractor(BaseLLMCaller):
         }
         return selected, overflow
 
+    def _bind_unlabelled_catalog_rows(
+        self,
+        variants: List[dict],
+        target_gene: Optional[str],
+        document_text: Optional[str],
+    ) -> List[dict]:
+        """Require the actual table row as evidence before inheriting its external origin."""
+
+        def unlabelled(row: dict) -> bool:
+            return (
+                not row.get("source_table_caption")
+                and str(row.get("source_location", "")).startswith(
+                    "Table (regex extraction), block "
+                )
+                and bool(row.get("evidence_quote"))
+            )
+
+        if (
+            not target_gene
+            or not document_text
+            or not any(unlabelled(v) for v in variants)
+        ):
+            return variants
+        if not _EXTERNAL_VARIANT_ORIGIN_RE.search(document_text):
+            return variants
+
+        # The loose regex scanner can lose a split Word caption and a wrapped
+        # header. Its quoted row is still exact. Never borrow a caption if an
+        # identical row also appears under a first-party or unresolved caption.
+        captions = {}
+        conflicting = set()
+        for bound in self._parse_markdown_table_variants(document_text, target_gene):
+            quote = self._table_candidate_target_evidence(
+                bound.get("evidence_quote", "")
+            ).strip()
+            if not quote:
+                continue
+            if self._secondary_study_table_reason(bound) != "secondary_study_table":
+                conflicting.add(quote)
+                continue
+            caption = bound.get("source_table_caption") or ""
+            if not _EXTERNAL_VARIANT_ORIGIN_RE.search(caption):
+                conflicting.add(quote)
+                continue
+            captions[quote] = (caption, bound.get("source_table_headers") or [])
+
+        result = []
+        for row in variants:
+            quote = str(row.get("evidence_quote") or "").strip()
+            if unlabelled(row) and quote in captions and quote not in conflicting:
+                caption, headers = captions[quote]
+                row = {
+                    **row,
+                    "source_table_caption": caption,
+                    "source_table_headers": headers,
+                }
+            result.append(row)
+        return result
+
     def _merge_table_variants_with_overflow_qc(
         self,
         extracted_data: dict,
@@ -2603,6 +2743,9 @@ class ExpertExtractor(BaseLLMCaller):
         document_text: Optional[str] = None,
     ) -> dict:
         """Merge table candidates; when over cap, merge in bounded chunks with QC."""
+        table_variants = self._bind_unlabelled_catalog_rows(
+            table_variants, target_gene, document_text
+        )
         eligible, skipped = self._filter_table_candidates_for_current_study(
             table_variants,
             target_gene=target_gene,
@@ -2718,7 +2861,9 @@ class ExpertExtractor(BaseLLMCaller):
         """
         from pipeline.table_router import (
             _gene_section_divider,
+            _genes_labelled_by,
             _infer_unnamed_gene_column,
+            _normalize_header,
             _split_pipe_row,
         )
         from utils.gene_metadata import gene_alias_regex, known_gene_aliases
@@ -2730,6 +2875,7 @@ class ExpertExtractor(BaseLLMCaller):
         section_scope: set = set()
         carried_row_scope: set = set()
         gene_column_idx: Optional[int] = None
+        genotype_idx: Optional[int] = None
         grouped_header_scopes: list[set[str]] = []
         in_table = False
 
@@ -2831,7 +2977,15 @@ class ExpertExtractor(BaseLLMCaller):
                     (
                         idx
                         for idx, header in enumerate(cells)
-                        if self._header_matches(header, self.VARIANT_GENE_HEADERS)
+                        if self._is_gene_column_header(header)
+                    ),
+                    None,
+                )
+                genotype_idx = next(
+                    (
+                        idx
+                        for idx, name in enumerate(cells)
+                        if _normalize_header(name) == "genotype"
                     ),
                     None,
                 )
@@ -2914,6 +3068,14 @@ class ExpertExtractor(BaseLLMCaller):
                     gene_column = _gene_section_divider([gene_cell])
                     carried_row_scope = {gene_column} if gene_column else set()
                 gene_column_scope = set(carried_row_scope)
+            if (
+                not gene_column_scope
+                and genotype_idx is not None
+                and genotype_idx < len(cells)
+            ):
+                # A printed genetic subtype can name a gene, while a zygosity
+                # or a variant under the same header says nothing about scope.
+                gene_column_scope = _genes_labelled_by(cells[genotype_idx], "")
 
             for idx, cell in enumerate(cells):
                 own = cell_genes[idx]
@@ -3126,14 +3288,13 @@ class ExpertExtractor(BaseLLMCaller):
     # cDNA: point, simple indel, range indel, delins, and legacy IVS splice
     # (scanner stores IVS into cdna_notation; table parser already emits delins).
     CDNA_NOTATION_RE = re.compile(
-        r"^c\.\d+(?:[+-]\d+)?[ACGT]>[ACGT]$"
-        r"|^c\.\d+(?:[+-]\d+)?(?:del|dup|ins)[ACGT]*$"
-        r"|^c\.\d+(?:[+-]\d+)?_\d+(?:[+-]\d+)?(?:del|dup|ins)[ACGT]*$"
-        r"|^c\.\d+(?:_\d+)?(?:del|dup|ins)[ACGT]*$"
-        r"|^c\.\d+(?:_\d+)?del[ACGT]*ins[ACGT]+$"
-        r"|^c\.\d+(?:[+-]\d+)?del[ACGT]*ins[ACGT]+$"
-        r"|^IVS\d+[+-]\d+[ACGT]>[ACGT]$"
-        r"|^IVS\d+[+-]\d+(?:del|dup|ins)[ACGT]*$",
+        r"^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?[ACGT]>[ACGT]$"
+        r"|^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?(?:del|dup|ins)(?:[ACGT]*|\d{1,6})$"
+        r"|^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?(?:del|dup|ins)(?:[ACGT]*|\d{1,6})$"
+        r"|^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?(?:_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?)?del(?:[ACGT]*|\d{1,6})ins[ACGT]+$"
+        r"|^c\.[\*-]?\d+(?:[+-]\d+)?[ACGT]+\[\d+\]$"
+        r"|^IVS\d+(?:as|ds)?[+-]?\d+[ACGT]>[ACGT]$"
+        r"|^IVS\d+(?:as|ds)?[+-]?\d+(?:del|dup|ins)[ACGT0-9]*(?:ins[ACGT]+)?$",
         re.IGNORECASE,
     )
     STRUCTURAL_ONLY_VARIANT_CLASSES = frozenset(
@@ -3196,6 +3357,7 @@ class ExpertExtractor(BaseLLMCaller):
             if (v.get("cdna_notation") or "").strip()
             or (v.get("protein_notation") or "").strip()
             or (v.get("legacy_notation") or "").strip()
+            or (v.get("genomic_position") or "").strip()
             # A structural event is legitimately notation-free ("duplication of
             # exons 8-10"), so it must survive on the same predicate the
             # malformed-notation guard below already uses.
@@ -3319,10 +3481,16 @@ class ExpertExtractor(BaseLLMCaller):
             # a row that still has another valid identity.
             protein = v.get("protein_notation") or ""
 
-            # Check position validity (for protein variants)
+            # Check position validity (for protein variants; allow stop-loss at length + 1)
             if protein and protein_length:
                 position = normalizer.extract_position(protein)
-                if position and position > protein_length:
+                is_stop_loss = bool(
+                    re.match(
+                        r"^(?:p\.)?(?:\*|Ter|Stop)\d+.*ext", protein, re.IGNORECASE
+                    )
+                )
+                max_pos_allowed = protein_length + 1 if is_stop_loss else protein_length
+                if position and position > max_pos_allowed:
                     position_invalid_count += 1
                     if len(position_examples) < 5:
                         position_examples.append(f"{protein} (pos={position})")
@@ -3398,12 +3566,13 @@ class ExpertExtractor(BaseLLMCaller):
         "protein mutation",
         "missense",
     }
-    VARIANT_GENE_HEADERS = {
-        "gene",
-        "gene symbol",
-        "genesymbol",
-        "symbol",
-    }
+
+    @staticmethod
+    def _is_gene_column_header(header: str) -> bool:
+        # "Generation", "Genetic variant" and "General comments" are not
+        # gene columns. Comparing their cells with a gene name loses every row.
+        return bool(re.search(r"\b(?:genes?|genesymbol|symbols?)\b", header, re.I))
+
     VARIANT_COUNT_HEADERS = {
         "patient",
         "patients",
@@ -4173,7 +4342,7 @@ class ExpertExtractor(BaseLLMCaller):
             return set()
 
         symbols: set[str] = set()
-        for match in self.TABLE_LABEL_GENE_RE.finditer(label.upper()):
+        for match in self.TABLE_LABEL_GENE_RE.finditer(label):
             token = match.group(0)
             if token in self.TABLE_LABEL_GENE_STOPWORDS:
                 continue
@@ -4222,11 +4391,12 @@ class ExpertExtractor(BaseLLMCaller):
         from pipeline.table_router import _gene_symbol_tokens
 
         symbols: set[str] = set()
-        for match in self.TABLE_LABEL_CONTEXTUAL_GENE_RE.finditer(label.upper()):
+        for match in self.TABLE_LABEL_CONTEXTUAL_GENE_RE.finditer(label):
             for raw_token in match.groups():
                 token = (raw_token or "").strip()
                 if (
                     not token
+                    or token != token.upper()
                     or token in self.TABLE_LABEL_GENE_STOPWORDS
                     or token.startswith(("LQT", "SQT"))
                     or token not in _gene_symbol_tokens(token)
@@ -5347,6 +5517,7 @@ class ExpertExtractor(BaseLLMCaller):
 
         from pipeline.table_router import (
             _cell_mentions_target_gene,
+            _genes_labelled_by,
             _gene_symbol_tokens,
             _gene_section_divider,
             _infer_unnamed_gene_column,
@@ -5485,6 +5656,26 @@ class ExpertExtractor(BaseLLMCaller):
                         else ""
                     )
                     active_table_label = local_table_label or queued_table_label
+                    preceding_line = next(
+                        (
+                            line.strip()
+                            for line in reversed(
+                                lines[max(0, line_number - 5) : line_number - 1]
+                            )
+                            if line.strip()
+                        ),
+                        "",
+                    )
+                    control_table = any(
+                        re.search(
+                            r"\bcontrol variants?\b|\bvariants? (?:found|identified|observed) in "
+                            r"(?:(?:healthy|unaffected) )?controls\b",
+                            label,
+                            re.IGNORECASE,
+                        )
+                        for label in (active_table_label, preceding_line)
+                        if not label.startswith("|")
+                    )
                     active_header_line = line.strip()
                     active_headers = parts
                     normalized_active_headers = [
@@ -5521,8 +5712,10 @@ class ExpertExtractor(BaseLLMCaller):
                             and "type" not in name_lower
                         ):
                             header_mapping["protein"] = idx
-                        if self._header_matches(name, self.VARIANT_GENE_HEADERS):
+                        if self._is_gene_column_header(name):
                             header_mapping["gene"] = idx
+                        if _normalize_header(name) == "genotype":
+                            header_mapping["genotype"] = idx
                         if (
                             _normalize_header(name)
                             in self.VARIANT_CLASSIFICATION_HEADERS
@@ -5780,7 +5973,6 @@ class ExpertExtractor(BaseLLMCaller):
             patient_count_raw = get_col("count")
             affected_raw = get_col("affected")
             unaffected_raw = get_col("unaffected")
-            row_subject_raw = get_col("row_subject")
 
             # Gene-grouped tables often use a rowspan-like gene cell: name the
             # gene once, leave continuation rows blank, then name the next gene.
@@ -5800,15 +5992,21 @@ class ExpertExtractor(BaseLLMCaller):
                 ):
                     continue
 
-            row_text = " ".join(cells)
+            elif subtype := _genes_labelled_by(get_col("genotype"), gene_symbol):
+                if subtype != {gene_symbol.strip().upper()}:
+                    continue
             if not table_label_matches_target(active_table_label):
                 continue
-            row_control_like = bool(
-                re.search(
-                    r"\b(rare control|common polymorphism|polymorphism|control variant)\b",
-                    row_text,
-                    re.IGNORECASE,
-                )
+            # A modifier or variant classification can be a polymorphism in an
+            # affected patient. Only the study's control-status field can label
+            # a numbered observation as control.
+            row_status = (
+                get_col("status") if len(cells) == len(active_headers) else None
+            )
+            control_label = (row_status or "").strip().casefold()
+            row_control_like = control_label in {"rare control", "control variant"} or (
+                control_label in {"polymorphism", "common polymorphism"}
+                and control_table
             )
 
             # Validate actual cell values. Header cues alone are not enough:
@@ -5854,28 +6052,6 @@ class ExpertExtractor(BaseLLMCaller):
             affected_count = parsed_count_columns("affected", affected_raw)
             unaffected_count = parsed_count_columns("unaffected", unaffected_raw)
             inferred_one_carrier = False
-
-            # Fallback: use last cell if it looks numeric
-            if (
-                patient_count is None
-                and affected_count is None
-                and unaffected_count is None
-                and patient_count_raw is None
-                and row_subject_raw is None
-                and not annotation_only_table
-                and cells
-            ):
-                tail = cells[-1]
-                tail_idx = len(cells) - 1
-                # Never a column the header rule refused as a carrier count
-                # (a population frequency, a count of earlier reports).
-                if tail.isdigit() and not (
-                    tail_idx < len(normalized_active_headers)
-                    and _is_non_variant_count_header(
-                        normalized_active_headers[tail_idx], normalized_active_headers
-                    )
-                ):
-                    patient_count = int(tail)
 
             # A count cell printing several numbers ("1/2/12": found in cases,
             # found in all, tested) is a count this parser does not read; its
@@ -5926,7 +6102,12 @@ class ExpertExtractor(BaseLLMCaller):
             ):
                 patient_count = affected_count + unaffected_count
 
-            if row_control_like and patient_count is not None:
+            if (
+                row_control_like
+                and patient_count is not None
+                and affected_count in (None, 0)
+                and unaffected_count in (None, patient_count)
+            ):
                 affected_count = 0
                 unaffected_count = patient_count
 
@@ -7120,10 +7301,9 @@ class ExpertExtractor(BaseLLMCaller):
 
             # Pattern for frameshift with X or Ter: fs + digits + X/Ter
             # e.g., p.Gly24fs+34X -> p.Gly24fs*34, p.Gly24fsTer58 -> p.Gly24fs*58
-            protein = re.sub(r"(fs\+?)(\d*)X$", r"\1*\2", protein)
-            protein = re.sub(
-                r"(fs\+?)(\d*)Ter$", r"\1*\2", protein, flags=re.IGNORECASE
-            )
+            protein = re.sub(r"fs\+?(\d*)X$", r"fs*\1", protein)
+            protein = re.sub(r"fs\+?(\d*)Ter$", r"fs*\1", protein, flags=re.IGNORECASE)
+            protein = re.sub(r"fs/(\d+)X?$", r"fs*\1", protein, flags=re.IGNORECASE)
             protein = re.sub(r"(fs)\*(\d+)X$", r"\1*\2", protein)
 
             # Handle cases where frameshift shows as fs*NUMBER or fsX NUMBER
@@ -8816,13 +8996,6 @@ Return strict JSON with this schema:
             parsed_variants = self._parse_markdown_table_variants(
                 scanner_text, paper.gene_symbol
             )
-            # The same carrier cohort is often restated across a mutation-list
-            # table and a later clinical-characteristics table.  The router path
-            # already deduplicates table candidates by normalized identity; make
-            # the large-table short circuit obey the same contract instead of
-            # writing multiple penetrance rows that downstream summaries add.
-            parsed_variants = self._dedupe_table_variants(parsed_variants)
-            markdown_table_variants = parsed_variants
             short_circuit_variants, short_circuit_skips = (
                 self._filter_table_candidates_for_current_study(
                     parsed_variants,
@@ -8830,6 +9003,17 @@ Return strict JSON with this schema:
                     document_text=scanner_text,
                 )
             )
+            # Attribute observations before merging equal allele names. An
+            # external catalogue can precede a current-study table for the same
+            # variant. Its row must never displace that primary observation.
+            short_circuit_variants = self._dedupe_table_variants(short_circuit_variants)
+            markdown_table_variants = short_circuit_variants
+            if short_circuit_skips:
+                # The later hint filter audits rejected rows as well. Put the
+                # eligible sightings first when retaining a copy for that path.
+                markdown_table_variants = self._dedupe_table_variants(
+                    [*short_circuit_variants, *parsed_variants]
+                )
             if self._allow_deterministic_table_short_circuit(
                 short_circuit_variants,
                 paper_census,

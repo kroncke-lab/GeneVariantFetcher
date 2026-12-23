@@ -698,3 +698,17 @@ def test_fetch_one_hands_article_identity_to_both_enrichment_paths(
     expected = (_ARTICLE_DOI, "Long-QT syndrome family screening")
     assert seen["write_outputs"] == expected
     assert seen["pmc_fallback"] == expected
+
+
+def test_subscription_preview_with_long_references_is_not_a_recovered_body():
+    from harvesting.browser_html.content_quality import validate_article_content
+
+    abstract = "The study reports the R123W variant in patients. " * 15
+    references = "Methods and results in previous case series. " * 230
+    access = "\n### Access this article\n\n### Buy Now\n"
+    preview = f"### Abstract\n{abstract}{access}\n### References\n{references}"
+    assert not validate_article_content(preview)[0]
+
+    # Publisher navigation can coexist with a real licensed article.
+    full = preview.replace(access, f"\n### Results\n{abstract * 7}{access}")
+    assert validate_article_content(full)[0]

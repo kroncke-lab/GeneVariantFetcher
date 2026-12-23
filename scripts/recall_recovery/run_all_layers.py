@@ -58,6 +58,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from utils.redact import redact_sensitive_text  # noqa: E402
+
 logger = logging.getLogger("run_all_layers")
 
 # Exit status after every progression artifact was written but at least one
@@ -67,11 +69,89 @@ EXIT_LAYER_FAILURES = 3
 LAYERS = ("clinvar", "pubtator", "figures")
 
 
+CHILD_OUTPUT_TAIL_CHARS = 2000
+CHILD_SUMMARY_MAX_CHARS = 300
+
+
 def _exit_error(script: str, result: subprocess.CompletedProcess) -> Optional[str]:
     """Describe a nonzero child exit, or None when the child succeeded."""
     if result.returncode == 0:
         return None
     return f"{script} exited {result.returncode}"
+
+
+def _summarize_child_output(
+    stderr: str, stdout: str, max_chars: int = CHILD_SUMMARY_MAX_CHARS
+) -> str:
+    """Return the last non-empty line of child stderr (or stdout fallback)."""
+    for stream in (stderr, stdout):
+        lines = [line.strip() for line in (stream or "").splitlines() if line.strip()]
+        if lines:
+            line = lines[-1]
+            if len(line) > max_chars:
+                return "..." + line[-(max_chars - 3) :]
+            return line
+    return ""
+
+
+def _child_failure_detail(
+    layer: str,
+    script: str,
+    result: subprocess.CompletedProcess,
+    *,
+    error: Optional[str] = None,
+    tail_chars: int = CHILD_OUTPUT_TAIL_CHARS,
+    include_stdout: bool = True,
+) -> dict:
+    """Build a redacted structured failure record from a failed child subprocess."""
+    stderr = redact_sensitive_text((getattr(result, "stderr", "") or "").strip())
+    stdout = (
+        redact_sensitive_text((getattr(result, "stdout", "") or "").strip())
+        if include_stdout
+        else ""
+    )
+    safe_error = redact_sensitive_text(error or f"{script} exited {result.returncode}")
+    return {
+        "layer": layer,
+        "script": script,
+        "returncode": result.returncode,
+        "error": safe_error,
+        "summary": _summarize_child_output(stderr, stdout),
+        "stderr_tail": stderr[-tail_chars:],
+        "stdout_tail": stdout[-tail_chars:],
+        "_stderr": stderr,
+        "_stdout": stdout,
+    }
+
+
+def _persist_failure_detail(outdir: Path, detail: dict) -> dict:
+    """Persist redacted full captured child output to disk and strip internal keys."""
+    record = {k: v for k, v in detail.items() if not k.startswith("_")}
+    full_stderr = redact_sensitive_text(detail.get("_stderr") or "")
+    full_stdout = redact_sensitive_text(detail.get("_stdout") or "")
+    if full_stderr or full_stdout:
+        err_dir = outdir / "layer_errors"
+        safe_layer = "".join(
+            ch if ch.isalnum() or ch in ("-", "_") else "_"
+            for ch in str(record.get("layer") or "layer")
+        )
+        safe_script = "".join(
+            ch if ch.isalnum() or ch in ("-", "_") else "_"
+            for ch in Path(str(record.get("script") or "child")).stem
+        )
+        log_path = err_dir / f"{safe_layer}_{safe_script}.log"
+        parts: list[str] = []
+        if full_stderr:
+            parts.append("=== STDERR ===\n" + full_stderr + "\n")
+        if full_stdout:
+            parts.append("=== STDOUT ===\n" + full_stdout + "\n")
+        try:
+            err_dir.mkdir(parents=True, exist_ok=True)
+            log_path.write_text("\n".join(parts), encoding="utf-8")
+            record["log"] = str(log_path)
+        except OSError as exc:
+            logger.warning("Could not write %s: %s", log_path, exc)
+    return record
 
 
 # ---------------------------------------------------------------------------
@@ -84,6 +164,9 @@ def score_layer(
     db: Path,
     gold: Path,
     outdir: Path,
+    *,
+    label: str = "scoring",
+    failure_details: Optional[list[dict]] = None,
 ) -> tuple[dict, Optional[str]]:
     """Run the recall suite; return (aggregate-recall dict, error or None)."""
     outdir.mkdir(parents=True, exist_ok=True)
@@ -121,7 +204,21 @@ def score_layer(
     result = subprocess.run(cmd, capture_output=True, text=True)
     error = _exit_error("run_recall_suite.py", result)
     if error:
-        logger.error("run_recall_suite.py failed: %s", result.stderr[-400:])
+        # Omit scorer stdout from persisted failure artifacts so recall/gold
+        # output cannot leak into recovery diagnostics.
+        detail = _child_failure_detail(
+            label,
+            "run_recall_suite.py",
+            result,
+            error=error,
+            include_stdout=False,
+        )
+        logger.error(
+            "run_recall_suite.py failed: %s",
+            detail["stderr_tail"] or error,
+        )
+        if failure_details is not None:
+            failure_details.append(detail)
         return {}, error
     summary_path = outdir / "summary.json"
     if not summary_path.exists():
@@ -153,11 +250,17 @@ def run_clinvar(gene: str, db: Path, gold: Optional[Path], pmid_source: str) -> 
         cmd.extend(["--gold", str(gold)])
     logger.info("clinvar → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
-    logger.debug("stdout: %s", result.stdout)
+    logger.debug("stdout: %s", redact_sensitive_text(result.stdout))
     error = _exit_error("ingest_clinvar.py", result)
     if error:
-        logger.error("ingest_clinvar failed: %s", result.stderr[-400:])
-        return {"added": None, "error": error}
+        detail = _child_failure_detail(
+            "clinvar", "ingest_clinvar.py", result, error=error
+        )
+        logger.error(
+            "ingest_clinvar failed: %s",
+            detail["stderr_tail"] or detail["stdout_tail"] or error,
+        )
+        return {"added": None, "error": error, "failure_detail": detail}
     try:
         return json.loads(result.stdout.strip().splitlines()[-1])
     except Exception:
@@ -179,11 +282,17 @@ def run_pubtator(gene: str, db: Path, gold: Optional[Path], pmid_source: str) ->
         cmd.extend(["--gold", str(gold)])
     logger.info("pubtator → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
-    logger.debug("stdout: %s", result.stdout)
+    logger.debug("stdout: %s", redact_sensitive_text(result.stdout))
     error = _exit_error("ingest_pubtator.py", result)
     if error:
-        logger.error("ingest_pubtator failed: %s", result.stderr[-400:])
-        return {"added": None, "error": error}
+        detail = _child_failure_detail(
+            "pubtator", "ingest_pubtator.py", result, error=error
+        )
+        logger.error(
+            "ingest_pubtator failed: %s",
+            detail["stderr_tail"] or detail["stdout_tail"] or error,
+        )
+        return {"added": None, "error": error, "failure_detail": detail}
     try:
         return json.loads(result.stdout.strip().splitlines()[-1])
     except Exception:
@@ -229,10 +338,17 @@ def run_figures(gene: str, db: Path, pmc_dir: Optional[Path], out: Path) -> dict
         cmd.append("--pedigrees")
     logger.info("figures → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
-    logger.debug("stdout (tail): %s", result.stdout[-600:])
+    logger.debug("stdout (tail): %s", redact_sensitive_text(result.stdout[-600:]))
     error = _exit_error("extract_figure_variants.py", result)
+    detail = None
     if error:
-        logger.error("extract_figure_variants failed: %s", result.stderr[-400:])
+        detail = _child_failure_detail(
+            "figures", "extract_figure_variants.py", result, error=error
+        )
+        logger.error(
+            "extract_figure_variants failed: %s",
+            detail["stderr_tail"] or detail["stdout_tail"] or error,
+        )
     summary_path = out / "summary.json"
     info = (
         json.loads(summary_path.read_text())
@@ -241,6 +357,7 @@ def run_figures(gene: str, db: Path, pmc_dir: Optional[Path], out: Path) -> dict
     )
     if error:
         info["error"] = error
+        info["failure_detail"] = detail
     return info
 
 
@@ -276,11 +393,18 @@ def run_v12_merge(gene: str, db: Path, gold: Path, v12_db: Path) -> dict:
     logger.info("v12_merge → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
     Path(gold_pmids_path).unlink(missing_ok=True)
-    info = {"stdout_tail": result.stdout[-400:]}
+    info = {"stdout_tail": redact_sensitive_text(result.stdout[-400:])}
     error = _exit_error("merge_v12_db.py", result)
     if error:
-        logger.error("merge_v12_db failed: %s", result.stderr[-400:])
+        detail = _child_failure_detail(
+            "v12_merge", "merge_v12_db.py", result, error=error
+        )
+        logger.error(
+            "merge_v12_db failed: %s",
+            detail["stderr_tail"] or detail["stdout_tail"] or error,
+        )
         info["error"] = error
+        info["failure_detail"] = detail
     return info
 
 
@@ -393,17 +517,31 @@ def main() -> int:
 
     progression: list[dict] = []
     failures: list[str] = []
+    failure_details: list[dict] = []
 
     def layer_failed(name: str, info: dict) -> None:
         if info.get("error"):
             failures.append(f"{name} layer: {info['error']}")
+            detail = info.get("failure_detail")
+            if isinstance(detail, dict):
+                failure_details.append(_persist_failure_detail(outdir, detail))
 
     def record(label: str, extra: Optional[dict] = None) -> None:
         recall: dict = {}
         if scoring_enabled and gold:
-            recall, error = score_layer(gene, db, gold, outdir / f"score_{label}")
+            score_details: list[dict] = []
+            recall, error = score_layer(
+                gene,
+                db,
+                gold,
+                outdir / f"score_{label}",
+                label=label,
+                failure_details=score_details,
+            )
             if error:
                 failures.append(f"{label} scoring: {error}")
+                for detail in score_details:
+                    failure_details.append(_persist_failure_detail(outdir, detail))
         row = {
             "layer": label,
             **{
@@ -458,6 +596,7 @@ def main() -> int:
         "scoring_enabled": scoring_enabled,
         "progression": progression,
         "failures": failures,
+        "failure_details": failure_details,
     }
     (outdir / "progression.json").write_text(json.dumps(summary, indent=2))
 

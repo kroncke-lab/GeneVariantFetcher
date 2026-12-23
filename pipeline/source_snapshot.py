@@ -12,6 +12,8 @@ import json
 import shutil
 from pathlib import Path
 
+from utils.local_storage import recorded_storage_path
+
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -23,7 +25,7 @@ def freeze_sources(papers: list[dict], output_dir: Path) -> Path:
     records = []
     for paper in papers:
         gene, pmid = paper["gene"], str(paper["pmid"])
-        source = Path(paper["source"])
+        source = recorded_storage_path(paper["source"])
         expected = paper.get("source_sha256")
         if expected and file_sha256(source) != expected:
             raise ValueError(f"source changed before freezing: {gene}/{pmid}")

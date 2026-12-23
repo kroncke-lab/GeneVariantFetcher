@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any, MutableMapping
 
+from utils.protein_notation import AA1_PATTERN
+
 
 LEGACY_NOTATION_GENES = frozenset({"BRCA1", "BRCA2"})
 
@@ -60,12 +62,47 @@ def normalize_legacy_notation(value: Any) -> str | None:
 _PROTEIN_FRAMESHIFT_RE = re.compile(
     r"^(?P<ref>[ACDEFGHIKLMNPQRSTVWY])(?P<pos>\d{1,5})fs(?:[xX*]\d{0,4})?$"
 )
+# A residue range (``1795_1796insD``, ``64_70delPASPAAP``) and a duplication
+# (``391dupS``, ``360_361dupKQ``) are the same label class: the 2009 long-QT
+# compendium (KCNQ1/SCN5A 19716085) prints its amino-acid indels this way.  A
+# ``p.`` prefix is accepted and dropped: with no reference residue the token
+# is still not HGVS.
 _PROTEIN_LEGACY_INDEL_RE = re.compile(
-    r"^(?P<pos>\d{1,5})(?P<op>(?i:ins|del))(?P<aa>[A-Z]{1,6})$"
+    r"^(?:[pP]\.)?(?P<pos>\d{1,5}(?:_\d{1,5})?)(?P<op>(?i:ins|del|dup))"
+    rf"(?P<aa>{AA1_PATTERN}{{1,12}})$"
 )
 # N is the universal nucleotide wildcard; a payload spelled only in these
 # letters is a nucleotide indel (or ambiguous), never a protein-level one.
 _NUCLEOTIDES = frozenset("ACGTN")
+# A stop codon named by position alone (``593stop``, KCNH2 11854117): a
+# protein-level label with no reference residue.
+_POSITION_ONLY_STOP_RE = re.compile(r"^\d{1,5}(?:(?i:stop|ter|x)|\*)$")
+
+
+def protein_legacy_label(value: Any) -> str | None:
+    """Return a source-only protein-level label, or ``None``.
+
+    Two shapes qualify: a residue-position amino-acid indel
+    ``<pos>[_<pos>](ins|del|dup)<AA>`` whose payload is not spelled only in
+    nucleotide letters, and a stop codon named by position alone.  Neither is a nucleotide
+    coordinate in any gene, so the label never takes a ``c.`` prefix and no
+    reference residue is filled in.
+    """
+
+    token = re.sub(r"\s+", "", str(value or "").strip())
+    indel = _PROTEIN_LEGACY_INDEL_RE.fullmatch(token)
+    if indel:
+        payload = indel.group("aa")
+        # DELINS is a single operation. Its INS must never be read as
+        # amino-acid letters following DEL in an uppercase nucleotide label.
+        if indel.group("op").lower() == "del" and payload.startswith("INS"):
+            return None
+        if set(payload) <= _NUCLEOTIDES:
+            return None
+        return f"{indel.group('pos')}{indel.group('op').lower()}{payload}"
+    if _POSITION_ONLY_STOP_RE.fullmatch(token):
+        return token
+    return None
 
 
 def promote_source_only_protein_identity(
@@ -100,13 +137,10 @@ def promote_source_only_protein_identity(
         identity = f"{fs.group('ref')}{fs.group('pos')}fsX"
         variant["protein_notation"] = identity
         return identity
-    indel = _PROTEIN_LEGACY_INDEL_RE.fullmatch(token)
-    if indel:
-        payload = indel.group("aa")
-        if set(payload.upper()) <= _NUCLEOTIDES:
-            return None
-        identity = f"{indel.group('pos')}{indel.group('op').lower()}{payload}"
-        variant["legacy_notation"] = identity
+    if _PROTEIN_LEGACY_INDEL_RE.fullmatch(token):
+        identity = protein_legacy_label(token)
+        if identity:
+            variant["legacy_notation"] = identity
         return identity
     return None
 
@@ -144,7 +178,9 @@ def preserve_source_only_legacy_identity(
     string in ``source_notation``, the fabricated cDNA value is cleared even
     when the row also has a real protein/genomic identity. Bare strict indels
     are treated as legacy only for genes whose historical nomenclature uses
-    them (currently BRCA1/BRCA2); for other genes they remain cDNA.
+    them (currently BRCA1/BRCA2); for other genes they remain cDNA.  A
+    protein-level label (``1795insD``, ``593stop``) that is the row's only
+    identity is kept in every gene.
     """
 
     effective_gene = gene_symbol or variant.get("gene_symbol")
@@ -153,6 +189,13 @@ def preserve_source_only_legacy_identity(
     genomic = str(variant.get("genomic_position") or "").strip()
     structural = str(variant.get("structural_description") or "").strip()
     cdna = re.sub(r"\s+", "", str(variant.get("cdna_notation") or "").strip())
+    protein_label = protein_legacy_label(variant.get("legacy_notation"))
+    if protein_label and not (protein or cdna or genomic or structural):
+        # A protein-level label is the row's only identity and is no
+        # nucleotide coordinate in any gene.  The gene rules below would clear
+        # it, and the loader would then drop the whole variant as nameless.
+        variant["legacy_notation"] = protein_label
+        return protein_label
     source_legacy = normalize_legacy_notation(variant.get("source_notation"))
     explicit_legacy = normalize_legacy_notation(variant.get("legacy_notation"))
     bare_cdna_legacy = normalize_legacy_notation(cdna)
@@ -161,16 +204,21 @@ def preserve_source_only_legacy_identity(
     )
 
     if not legacy_gene and effective_gene:
-        # Prefixless simple indels are common omitted-prefix HGVS in non-BRCA
-        # literature. Keeping them in a BIC-only field would hide real BMPR2
-        # variants from publication. Promote only the same strict token; never
-        # infer a coordinate from free text.
+        # A bare hyphen range could become a false intronic offset, and
+        # a base count alone is not a sequence. Preserve those legacy forms
+        # verbatim instead of assigning an unsupported coordinate system.
         source_identity = explicit_legacy or source_legacy or bare_cdna_legacy
         if source_identity and (
             not cdna
             or bare_cdna_legacy
             or cdna.casefold() == f"c.{source_identity}".casefold()
         ):
+            if not cdna.lower().startswith("c.") and re.search(
+                r"^\d+-\d+|(?:del|dup|ins)\d", source_identity, re.IGNORECASE
+            ):
+                variant["cdna_notation"] = None
+                variant["legacy_notation"] = source_identity
+                return source_identity
             variant["cdna_notation"] = f"c.{source_identity}"
         variant["legacy_notation"] = None
         return None

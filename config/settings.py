@@ -810,6 +810,25 @@ class Settings(BaseSettings):
             "<gene>_pmids_over_cap.txt"
         ),
     )
+    discovery_disease_scope: str = Field(
+        default="union",
+        validation_alias="DISCOVERY_DISEASE_SCOPE",
+        description=(
+            "How PubMed discovery uses the run's disease terms (union|restrict). "
+            "'restrict': every query names every synonym and carries the disease "
+            "clause when there are disease terms, the discovery before 'union'. "
+            "'union' (default): restrict's queries, plus second-tier queries "
+            "whose PMIDs rank after every other PMID under MAX_PAPERS_PER_SOURCE, "
+            "so the cap keeps every PMID restrict keeps. A synonym is named with "
+            "the symbol without the disease clause only when at least 1% of its "
+            "PubMed records also name the symbol (two counts per synonym, listed "
+            "in <gene>_pmids_alias_checks.json; synonyms given with --synonym are "
+            "not checked). With disease terms, the second tier is the four "
+            "keyword queries without the clause, naming the symbol and the kept "
+            "synonyms. Without them, the first tier names the kept synonyms and "
+            "the second tier the dropped ones."
+        ),
+    )
 
     # Genetic Data Scout Configuration
     scout_enabled: bool = Field(
@@ -1106,6 +1125,20 @@ class Settings(BaseSettings):
         if v <= 0:
             raise ValueError("count recovery limits must be positive")
         return v
+
+    @field_validator("discovery_disease_scope")
+    @classmethod
+    def _validate_discovery_disease_scope(cls, v: str) -> str:
+        """Normalize the discovery disease scope; reject unknown scopes early."""
+        v_norm = str(v or "").strip().lower()
+        if v_norm == "":
+            return "union"
+        allowed = {"union", "restrict"}
+        if v_norm not in allowed:
+            raise ValueError(
+                f"discovery_disease_scope must be one of {sorted(allowed)}; got {v!r}"
+            )
+        return v_norm
 
     @field_validator("reference_validation_policy")
     @classmethod

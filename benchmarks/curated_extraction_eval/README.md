@@ -140,7 +140,7 @@ unique papers = 105 gene-paper entries** (the count `manifest.csv` reports).
 | Metric | Cardiac profile (73 papers) | Eight-gene diagnostic (105 entries) |
 |---|---:|---:|
 | PMIDs | 98.6% (72/73) | 99.0% (104/105) |
-| Variant rows | 89.7% (2435/2714) | 90.0% (2752/3059) |
+| Variant rows | 89.8% (2436/2714) | 90.0% (2752/3059) |
 | **Unique variants** | **92.0% (1584/1721)** | **92.1% (1888/2050)** |
 | Patients / Affected / Unaffected | 93.9% / 93.2% / 98.0% | 93.3% / 92.0% / 98.4% |
 | Carriers MAE | 0.339 | 0.488 |

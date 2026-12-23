@@ -196,12 +196,14 @@ def isolated_settings(request, monkeypatch):
     from utils import bootstrap
 
     if _is_live_test(request):
+        monkeypatch.delenv("GVF_SKIP_DOTENV", raising=False)
         for name, value in dotenv_values(REPO_ROOT / ".env").items():
             if value is not None and name not in os.environ:
                 monkeypatch.setenv(name, value)
     else:
         monkeypatch.setitem(Settings.model_config, "env_file", None)
         monkeypatch.setattr(bootstrap, "PROJECT_ENV_FILE", None)
+        monkeypatch.setenv("GVF_SKIP_DOTENV", "1")
         for name in _settings_env_names().union(
             MODEL_ROUTING_ENV_VARS, RUNTIME_ENV_VARS
         ):

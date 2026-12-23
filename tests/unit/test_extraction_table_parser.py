@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from pipeline.extraction import ExpertExtractor, _deterministic_study_summary
 from utils.models import ExtractionResult, Paper
 
@@ -134,7 +136,7 @@ def test_table_regex_skips_off_target_gene_column_rows():
     assert "R18Q" in proteins
     # The fall-through normalization strips the presentation-only p. prefix so
     # the range-del stays comparable to matcher forms.
-    assert "GLN1507_PRO1509DEL" in proteins
+    assert "Q1507_P1509del" in proteins
     assert "c.53G>A" in cdnas
     assert "c.4519_4527delCAGAAGCCC" in cdnas
     assert "G1036D" not in proteins
@@ -2977,3 +2979,281 @@ def test_table_cdna_identity_keeps_trailing_digits_as_coordinate():
         None,
         None,
     )
+
+
+def test_subtype_in_genotype_column_scopes_one_allele_to_its_gene():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    text = """
+Table 1. Sequence variants in the probands
+| Genotype | Protein change | Number of carriers |
+|---|---|---|
+| LQT1 | R101W | 2 |
+| LQT2 | G202A | 3 |
+| Heterozygous | V303A | 1 |
+"""
+    for gene, own, other in [("KCNQ1", "R101W", "G202A"), ("KCNH2", "G202A", "R101W")]:
+        variants = extractor._parse_markdown_table_variants(text, gene)
+        assert {row["protein_notation"] for row in variants} == {own, "V303A"}
+        assert extractor._source_gene_attribution(text)[own] == {gene}
+        assert gene not in extractor._source_gene_attribution(text)[other]
+
+
+def test_genetic_variant_header_is_not_a_gene_filter():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    text = """
+Table 1. KCNH2 variant carriers
+| Generation | Genetic variant | Number of carriers |
+|---|---|---|
+| II | R101W | 3 |
+| III | V303A | 2 |
+"""
+    rows = extractor._parse_markdown_table_variants(text, "KCNH2")
+    assert [(v["protein_notation"], v["patients"]["count"]) for v in rows] == [
+        ("R101W", 3),
+        ("V303A", 2),
+    ]
+
+
+def test_polymorphism_in_variant_class_does_not_make_the_carrier_unaffected():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    for heading in ("Classification", "Notes", "Status"):
+        text = f"""
+Table 1. Sequence variants in affected families
+| Protein | Patients | Affected | {heading} |
+|---|---|---|---|
+| R101W | 3 | 2 | Polymorphism |
+"""
+        row = extractor._parse_markdown_table_variants(text, "KCNH2")[0]
+        assert row["penetrance_data"] == {
+            "total_carriers_observed": 3,
+            "affected_count": 2,
+            "unaffected_count": None,
+        }
+        assert row["patients"]["phenotype"] != "unaffected control"
+
+
+def test_last_numeric_column_is_not_a_carrier_count():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    for heading in ("Mean QTc (ms)", "Exon", "Year"):
+        text = f"""
+Table 1. KCNH2 variants
+| Nucleotide change | Protein | {heading} |
+|---|---|---|
+| c.301A>T | R101W | 510 |
+"""
+        row = extractor._parse_markdown_table_variants(text, "KCNH2")[0]
+        assert row["patients"]["count"] != 510
+        assert row["penetrance_data"]["total_carriers_observed"] != 510
+
+
+def test_embedded_spreadsheet_catalog_caption_excludes_external_identity_rows():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    row = {
+        "source_location": "Supplemental Table S4",
+        "source_table_headers": [
+            "Supplemental Table S4. Variants within GENE1 exon 3 from ClinVar",
+            "Unnamed: 1",
+            "",
+        ],
+        "evidence_quote": "| c.107G>A | p.Gly36Asp |",
+    }
+    assert extractor._secondary_study_table_reason(row) == "secondary_study_table"
+    # Direct headings and workbook banner cells have the same meaning.
+    row["source_table_caption"] = "Variants from HGMD and LOVD"
+    row["source_table_headers"] = ["Gene", "Variant", "ClinVar accession"]
+    assert extractor._secondary_study_table_reason(row) == "secondary_study_table"
+
+
+@pytest.mark.parametrize(
+    "caption,headers",
+    [
+        (
+            "Variants in the cohort with allele frequencies from gnomAD",
+            ["Gene", "Variant", "MAF"],
+        ),
+        ("Variants with additional annotations from ClinVar", ["Gene", "Variant"]),
+        ("Variants from ClinVar investigated in our cohort", ["Gene", "Variant"]),
+        ("Variants from ClinVar", ["Gene", "Variant", "Study participants (n)"]),
+        ("Variants from ClinVar", ["Gene", "Variant", "Carriers (n)"]),
+        (
+            "Variants from the national familial arrhythmia registry",
+            ["Gene", "Variant"],
+        ),
+        ("Study variants", ["Variant", "Source", "ClinVar accession"]),
+    ],
+)
+def test_named_catalog_attribution_keeps_primary_and_mixed_tables(caption, headers):
+    extractor = ExpertExtractor(models=["gpt-4"])
+    assert (
+        extractor._secondary_study_table_reason(
+            {
+                "source_table_caption": caption,
+                "source_table_headers": headers,
+                "evidence_quote": "| c.107G>A | p.Gly36Asp |",
+            }
+        )
+        is None
+    )
+
+
+def test_public_catalog_with_a_primary_cohort_column_checks_its_own_row():
+    extractor = ExpertExtractor(models=["gpt-4"])
+    v = {
+        "source_table_caption": "All variants from ClinVar",
+        "source_table_headers": ["Variant", "Our cohort (n)"],
+        "evidence_quote": "Target row: | c.107G>A | 2 |\nNext row: | c.210G>T | 0 |",
+    }
+    assert extractor._secondary_study_table_reason(v) is None
+    v["evidence_quote"] = "Previous row: | c.107G>A | 2 |\nTarget row: | c.210G>T | 0 |"
+    assert extractor._secondary_study_table_reason(v) == "secondary_study_table"
+
+
+@pytest.mark.parametrize(
+    "caption",
+    [
+        "Nonsynonymous changes observed in EVS one to five times",
+        "Sequence changes found in the Exome Variant Server",
+        "Mutations catalogued by ClinVar",
+        "Rare missense variants listed in gnomAD",
+    ],
+)
+def test_caption_attributes_table_identities_to_named_external_resource(caption):
+    extractor = ExpertExtractor(models=["test-model"])
+    row = {
+        "source_table_caption": caption,
+        "source_table_headers": ["Genotype", "cDNA", "Protein", "PolyPhen"],
+        "evidence_quote": "Target row: | AG=1 | c.49G>A | p.D17N | probable |",
+    }
+    assert extractor._secondary_study_table_reason(row) == "secondary_study_table"
+
+
+@pytest.mark.parametrize(
+    "caption",
+    [
+        "Variants not observed in EVS",
+        "All variants not observed in EVS",
+        "All variants not observed in gnomAD",
+        "All variants with allele frequencies reported in EVS",
+        "Rare variants absent from the Exome Variant Server",
+        "Mutations identified in our cohort and observed in gnomAD",
+        "Variants with allele frequencies reported in the Exome Variant Server",
+        "Sequence changes observed in EVs",  # extracellular vesicles
+        "Nonsynonymous changes observed in the department's screening registry",
+    ],
+)
+def test_external_frequency_absence_annotation_or_local_registry_preserves_rows(
+    caption,
+):
+    extractor = ExpertExtractor(models=["test-model"])
+    assert (
+        extractor._secondary_study_table_reason({"source_table_caption": caption})
+        is None
+    )
+
+
+def test_mixed_external_observation_table_retains_only_evidenced_study_row():
+    extractor = ExpertExtractor(models=["test-model"])
+    rows = [
+        {
+            "gene_symbol": "RYR2",
+            "protein_notation": label,
+            "source_table_caption": "Nonsynonymous changes observed in EVS",
+            "source_table_headers": ["Protein", "Our cohort (n)", "EVS frequency"],
+            "evidence_quote": quote,
+        }
+        for label, quote in [
+            (
+                "D17N",
+                "Target row: | D17N | 2 | 0.001 |\nNext row: | K18R | 0 | 0.002 |",
+            ),
+            (
+                "K18R",
+                "Previous row: | D17N | 2 | 0.001 |\nTarget row: | K18R | 0 | 0.002 |",
+            ),
+        ]
+    ]
+    eligible, skipped = extractor._filter_table_candidates_for_current_study(rows)
+    assert [r["protein_notation"] for r in eligible] == ["D17N"]
+    assert [(r["variant"], r["reason"]) for r in skipped] == [
+        ("K18R", "secondary_study_table")
+    ]
+
+
+def test_named_resource_table_does_not_displace_current_cohort_observation():
+    extractor = ExpertExtractor(models=["test-model"], tier_threshold=0)
+    text = """
+Table 1. Sequence changes identified in the Exome Variant Server
+| Genotype | cDNA change | Protein change | PolyPhen |
+|---|---|---|---|
+| AG=1 | c.49G>A | p.D17N | possible |
+| AG=2 | c.53A>G | p.K18R | possible |
+
+Table 2. RYR2 mutations found in our patients
+| cDNA change | Protein change | Patients |
+|---|---|---|
+| c.49G>A | p.D17N | 2 |
+"""
+    parsed = extractor._parse_markdown_table_variants(text, "RYR2")
+    eligible, skipped = extractor._filter_table_candidates_for_current_study(
+        parsed, target_gene="RYR2", document_text=text
+    )
+    assert len(parsed) == 3
+    assert [v["protein_notation"] for v in eligible] == ["p.D17N"]
+    assert eligible[0]["penetrance_data"]["total_carriers_observed"] == 2
+    assert [v["reason"] for v in skipped] == ["secondary_study_table"] * 2
+    full_text = text + (
+        "\nParticipants were screened for RYR2 variants in this study. " * 25
+    )
+    result = extractor._attempt_extraction(
+        Paper(
+            pmid="1",
+            title="Clinical RYR2 screening",
+            gene_symbol="RYR2",
+            full_text=full_text,
+        ),
+        "test-model",
+        full_text,
+        estimated_variants=200,
+    )
+    assert result.model_used == "deterministic-table-parser"
+    assert len(result.extracted_data["variants"]) == 1
+    retained = result.extracted_data["variants"][0]
+    assert retained["protein_notation"] == "p.D17N"
+    assert retained["penetrance_data"]["total_carriers_observed"] == 2
+
+
+def test_additive_regex_rows_bind_split_word_database_caption_before_emission():
+    extractor = ExpertExtractor(models=["test-model"])
+    body = """
+Table 1. Mutations found in our RYR2 patients
+
+| Genotype | cDNA change | Protein change | Prediction |
+|---|---|---|---|
+| AG=1 | c.49G>A | p.(D17N) | possible |
+
+Table
+2: Nonsynonymous changes observed in EVS
+
+| Genotype | cDNA
+ change | Protein
+ change | Prediction |
+|---|---|---|---|
+| AG=1 | c.49G>A | p.(D17N) | possible |
+| AG=2 | c.53A>G | p.(K18R) | possible |
+"""
+    loose = extractor._extract_variants_from_tables(body, "RYR2")
+    assert any(
+        "Table (regex extraction), block " in r["source_location"] for r in loose
+    )
+    merged = extractor._merge_table_variants_with_overflow_qc(
+        {"variants": [], "extraction_metadata": {}},
+        loose,
+        "1",
+        target_gene="RYR2",
+        document_text=body,
+    )
+    assert merged["variants"]
+    assert {v.get("cdna_notation") for v in merged["variants"]} == {"c.49G>A"}
+    skipped = merged["extraction_metadata"]["table_merge_skipped"]
+    assert {v["reason"] for v in skipped} == {"secondary_study_table"}
+    assert all("c.53A>G" in v["quote"] for v in skipped)

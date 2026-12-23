@@ -89,7 +89,9 @@ from utils.local_storage import (
     external_path_state,
     external_volume_name,
     local_storage_allowed,
+    recorded_storage_path,
 )
+from utils.redact import redact_sensitive_text
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -400,6 +402,14 @@ def institutional_auth_status() -> dict:
     }
 
 
+def _has_separate_corpus_override() -> bool:
+    override = os.environ.get("GVF_CORPUS_DIR", "").strip()
+    if not override:
+        return False
+    path = recorded_storage_path(Path(override).expanduser())
+    return not path.absolute().is_relative_to(REPO_ROOT / "corpus")
+
+
 def _apply_local_storage_checks(status: dict) -> None:
     """Fold external-storage link state into a doctor status dict.
 
@@ -419,9 +429,8 @@ def _apply_local_storage_checks(status: dict) -> None:
         name: external_path_state(name) for name in EXTERNAL_PATHS
     }
     notes = status.setdefault("local_storage_notes", [])
-    corpus_override = os.environ.get("GVF_CORPUS_DIR", "").strip()
     for name, state in status["local_storage"].items():
-        if name == "corpus" and corpus_override:
+        if name == "corpus" and _has_separate_corpus_override():
             # A deliberate path override bypasses the repo-local corpus link;
             # its target may legitimately start absent and be created by the
             # corpus builder.
@@ -1204,11 +1213,11 @@ def step_extract(
     # directory (or an explicit resume outside output_dir) must never win by mtime.
     resume_path = resume_dir or os.environ.get("GVF_RESUME_DIR")
     if resume_path:
-        run_dir = Path(resume_path).expanduser()
+        run_dir = recorded_storage_path(Path(resume_path).expanduser())
         run_dir.mkdir(parents=True, exist_ok=True)
         logger.info("Resuming from %s", run_dir)
     else:
-        gene_root = Path(output_dir).expanduser() / gene
+        gene_root = recorded_storage_path(Path(output_dir).expanduser()) / gene
         gene_root.mkdir(parents=True, exist_ok=True)
         run_dir = gene_root / datetime.now().strftime("%Y%m%d_%H%M%S")
         try:
@@ -1427,6 +1436,7 @@ def _discovery_issues(run_dir: Path, gene: str) -> list[str]:
         failed = int(stats.get("discovery_queries_failed") or 0)
         total = int(stats.get("discovery_queries_total") or 0)
         capped = int(stats.get("pmids_removed_by_cap") or 0)
+        unchecked = int(stats.get("discovery_alias_checks_failed") or 0)
     except (TypeError, ValueError):
         return ["workflow summary has unreadable discovery counts"]
     issues = []
@@ -1439,6 +1449,12 @@ def _discovery_issues(run_dir: Path, gene: str) -> list[str]:
         issues.append(
             f"discovery cap removed {capped} PMID(s), listed in "
             f"{gene}_pmids_over_cap.txt"
+        )
+    if unchecked:
+        issues.append(
+            f"discovery synonym check failed for {unchecked} synonym(s); they "
+            "were searched as DISCOVERY_DISEASE_SCOPE=restrict searches them "
+            f"(see {gene}_pmids_alias_checks.json)"
         )
     return issues
 
@@ -1474,6 +1490,33 @@ def _read_json_object(path: Path) -> dict:
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
+
+
+def _last_nonempty_line(text: str, max_chars: int = 300) -> str:
+    """Return the final non-empty line of subprocess output, capped in length."""
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if not lines:
+        return ""
+    line = lines[-1]
+    if len(line) > max_chars:
+        return "..." + line[-(max_chars - 3) :]
+    return line
+
+
+def _index_layer_failure_details(details: object) -> dict[str, dict]:
+    """Map progression.json failure strings to structured failure details."""
+    indexed: dict[str, dict] = {}
+    if not isinstance(details, list):
+        return indexed
+    for item in details:
+        if not isinstance(item, dict):
+            continue
+        layer = str(item.get("layer") or "").strip()
+        error = str(item.get("error") or "").strip()
+        if layer and error:
+            indexed.setdefault(f"{layer} layer: {error}", item)
+            indexed.setdefault(f"{layer} scoring: {error}", item)
+    return indexed
 
 
 def step_layers(
@@ -1516,22 +1559,72 @@ def step_layers(
 
     logger.info("layers → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    stderr = redact_sensitive_text((getattr(result, "stderr", "") or "").strip())
+    stdout = redact_sensitive_text((getattr(result, "stdout", "") or "").strip())
+    stderr_log: Optional[Path] = None
+    if result.returncode != 0 and stderr:
+        try:
+            outdir.mkdir(parents=True, exist_ok=True)
+            stderr_log = outdir / "run_all_layers.stderr.log"
+            stderr_log.write_text(stderr + "\n", encoding="utf-8")
+        except OSError as exc:
+            logger.warning(
+                "Could not write %s: %s", outdir / "run_all_layers.stderr.log", exc
+            )
+            stderr_log = None
+
     progression = outdir / "progression.json"
     if result.returncode == EXIT_CHILD_INCOMPLETE and progression.is_file():
-        failures = _read_json_object(progression).get("failures") or [
+        prog_data = _read_json_object(progression)
+        failures = prog_data.get("failures") or [
             f"run_all_layers.py exited {result.returncode}"
         ]
+        detail_index = _index_layer_failure_details(prog_data.get("failure_details"))
+        surfaced_detail = False
         for failure in failures:
-            logger.error("recovery layer failed: %s", failure)
+            detail = detail_index.get(str(failure))
+            summary = redact_sensitive_text(
+                str((detail or {}).get("summary") or "").strip()
+            )
+            safe_failure = redact_sensitive_text(str(failure))
+            formatted = f"{safe_failure} — {summary}" if summary else safe_failure
+            logger.error("recovery layer failed: %s", formatted)
+            if detail:
+                excerpt = redact_sensitive_text(
+                    str(
+                        detail.get("stderr_tail") or detail.get("stdout_tail") or ""
+                    ).strip()
+                )
+                if excerpt:
+                    surfaced_detail = True
+                    logger.error(
+                        "recovery layer child output (%s):\n%s",
+                        detail.get("script") or detail.get("layer") or safe_failure,
+                        excerpt,
+                    )
+                if detail.get("log"):
+                    logger.error("recovery layer error log: %s", detail["log"])
             if stage_failures is not None:
-                stage_failures.append(f"recovery layers: {failure}")
+                stage_failures.append(f"recovery layers: {formatted}")
+        if not surfaced_detail and (stderr or stdout):
+            logger.error(
+                "recovery layers stderr/stdout:\n%s",
+                (stderr or stdout)[-2000:],
+            )
+        if stderr_log is not None:
+            logger.error("recovery layers driver stderr saved to: %s", stderr_log)
         return outdir / "progression.csv"
     if result.returncode != 0:
-        logger.error("recovery layers failed: %s", result.stderr[-400:])
+        excerpt = (stderr or stdout)[-2000:]
+        logger.error("recovery layers failed: %s", excerpt)
+        if stderr_log is not None:
+            logger.error("recovery layers driver stderr saved to: %s", stderr_log)
+        summary = _last_nonempty_line(stderr or stdout)
         if stage_failures is not None:
-            stage_failures.append(
-                f"recovery layers (run_all_layers.py) exited {result.returncode}"
-            )
+            msg = f"recovery layers (run_all_layers.py) exited {result.returncode}"
+            if summary:
+                msg = f"{msg} — {summary}"
+            stage_failures.append(msg)
         # Don't hand back a progression.csv path the failed run never produced.
         return None
     return outdir / "progression.csv"
@@ -1851,7 +1944,10 @@ def step_source_recovery(
     # into os.environ, or its model calls land outside this run's trace tree.
     refresh_result = subprocess.run(refresh_cmd, capture_output=True, text=True)
     if refresh_result.returncode not in (0, EXIT_CHILD_INCOMPLETE):
-        logger.error("source-recovery refresh failed: %s", refresh_result.stderr[-800:])
+        logger.error(
+            "source-recovery refresh failed: %s",
+            redact_sensitive_text((getattr(refresh_result, "stderr", "") or "")[-800:]),
+        )
         if stage_failures is not None:
             stage_failures.append(
                 f"source-recovery refresh (refresh_run_db.py) exited "
@@ -1875,11 +1971,35 @@ def step_source_recovery(
     refresh_data = _read_json_object(refresh_summary)
     # The refresh exits EXIT_CHILD_INCOMPLETE for rolled-back imports (the
     # final DB import check reports those) or failed recovery layers.
-    layer_failures = (refresh_data.get("recovery") or {}).get("failures") or []
+    recovery_data = refresh_data.get("recovery") or {}
+    layer_failures = recovery_data.get("failures") or []
+    detail_index = _index_layer_failure_details(recovery_data.get("failure_details"))
     for failure in layer_failures:
-        logger.error("source-recovery refresh recovery layer failed: %s", failure)
+        detail = detail_index.get(str(failure))
+        summary = redact_sensitive_text(
+            str((detail or {}).get("summary") or "").strip()
+        )
+        safe_failure = redact_sensitive_text(str(failure))
+        formatted = f"{safe_failure} — {summary}" if summary else safe_failure
+        logger.error("source-recovery refresh recovery layer failed: %s", formatted)
+        if detail:
+            excerpt = redact_sensitive_text(
+                str(
+                    detail.get("stderr_tail") or detail.get("stdout_tail") or ""
+                ).strip()
+            )
+            if excerpt:
+                logger.error(
+                    "source-recovery refresh child output (%s):\n%s",
+                    detail.get("script") or detail.get("layer") or safe_failure,
+                    excerpt,
+                )
+            if detail.get("log"):
+                logger.error("source-recovery refresh error log: %s", detail["log"])
         if stage_failures is not None:
-            stage_failures.append(f"source-recovery refresh recovery layers: {failure}")
+            stage_failures.append(
+                f"source-recovery refresh recovery layers: {formatted}"
+            )
     if (
         refresh_result.returncode == EXIT_CHILD_INCOMPLETE
         and not refresh_data.get("incomplete")
@@ -1993,6 +2113,7 @@ def _run_summary(
             "in_database": _count_papers(db),
         },
         "institutional_access": institutional_access,
+        "manual_downloads": integrity.get("manual_downloads"),
         "somatic_check": somatic_check,
         "stage_failures": len(stage_failures),
         "stage_warnings": len(stage_warnings),
@@ -2207,6 +2328,10 @@ def step_report(
             lines.append(
                 f"- Papers not acquired, with the reason: `{run_dir / NOT_ACQUIRED_CSV}`"
             )
+        handoff = run_summary.get("manual_downloads") or {}
+        if handoff.get("total"):
+            lines.append(f"- Manual downloads — {handoff['message']}")
+            lines.append(f"- Current manual queue — `{handoff['queue_csv']}`")
         if run_summary.get("somatic_check"):
             lines.append(
                 "- Somatic-versus-germline check: "
@@ -2342,10 +2467,9 @@ def step_report(
             "dangling": "✗",
             "absent": "–",
         }
-        corpus_override = os.environ.get("GVF_CORPUS_DIR", "").strip()
         lines.append("External storage:")
         for name, state in storage.items():
-            if name == "corpus" and corpus_override:
+            if name == "corpus" and _has_separate_corpus_override():
                 # The doctor does not check the repo-local link under an
                 # override, so the report does not mark it either.
                 lines.append(f"  - {name}/: – (GVF_CORPUS_DIR override)")
@@ -2583,7 +2707,7 @@ def step_corpus_sync(
     cmd = [sys.executable, str(builder), "--apply", "--roots", str(run_dir)]
     corpus_override = os.environ.get("GVF_CORPUS_DIR", "").strip()
     if corpus_override:
-        cmd += ["--out", corpus_override]
+        cmd += ["--out", str(recorded_storage_path(corpus_override))]
     if gene:
         cmd += ["--assume-gene", gene, "--gene", gene]
     try:
@@ -3560,7 +3684,9 @@ def _run_gvf_pipeline(
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    output = Path(output).expanduser()
+    output = recorded_storage_path(Path(output).expanduser())
+    if pmid_file is not None:
+        pmid_file = recorded_storage_path(pmid_file)
     output.mkdir(parents=True, exist_ok=True)
 
     # Honor the --email flag as NCBI_EMAIL so the documented cold-start command
@@ -4387,11 +4513,30 @@ def _run_gvf_pipeline(
             "threshold": integ.threshold,
             "degraded": bool(integ.degraded and institutional_run),
         }
-        if integ.abstract_only_pmids:
+        if integ.abstract_only_pmids or (run_dir / NOT_ACQUIRED_CSV).is_file():
             not_acquired = _write_not_acquired(
                 run_dir, integ.abstract_only_pmids, institutional_access["mode"]
             )
             integrity_status["not_acquired_csv"] = str(not_acquired)
+        try:
+            from cli.manual_downloads import prepare_manual_downloads
+
+            handoff = prepare_manual_downloads(
+                run_dir, abstract_only_pmids=integ.abstract_only_pmids
+            )
+            integrity_status["manual_downloads"] = {
+                "queue_csv": str(handoff.queue_csv),
+                "total": handoff.total,
+                "workbook": str(handoff.workbook) if handoff.workbook else None,
+                "message": handoff.message,
+            }
+            if handoff.total:
+                logger.info("Manual downloads — %s", handoff.message)
+        except Exception as exc:  # An unreadable returned form must not stop the audit.
+            logger.warning("Manual download handoff unavailable: %s", exc)
+            stage_warnings.append(
+                f"manual download handoff unavailable: {error_text(exc)}"
+            )
         # Cross-check the on-disk scan against the authoritative finalized
         # ledger (the papers extraction actually produced records for). These
         # measure different things — files present versus bytes parsed — and a

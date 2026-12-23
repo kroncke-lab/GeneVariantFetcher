@@ -248,7 +248,9 @@ def build(panel_path: Path, out: Path) -> dict[str, Any]:
     if len(selected) != len(config["papers"]):
         raise ValueError("panel must select unique PMIDs")
     if not (REPO / "corpus").is_symlink() or not (REPO / "corpus").is_dir():
-        raise ValueError("mount Ezekers: corpus must be the existing reachable symlink")
+        raise ValueError(
+            "Mount the volume targeted by the existing corpus symlink before running the audit."
+        )
     all_papers, selected_papers, selected_rows, extras, inventory = [], [], [], [], []
     runs, seen, stage_probes = [], set(), []
     hashes = {str(panel_path.relative_to(REPO)): difference.sha256(panel_path)}

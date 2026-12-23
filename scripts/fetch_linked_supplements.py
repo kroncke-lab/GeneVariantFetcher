@@ -49,6 +49,9 @@ if str(REPO) not in sys.path:
 from harvesting.supplement_fold import (  # noqa: E402
     fold_supplements_into_full_context,
 )
+from harvesting.supplement_integrity import (  # noqa: E402
+    classify_supplement_file,
+)
 from harvesting.supplement_link_resolver import (  # noqa: E402
     ZIP_MAGIC,
     ResolutionReport,
@@ -123,8 +126,14 @@ def _files_on_disk(paper_dir: Path, pmid: str) -> set[str]:
     names: set[str] = set()
     for supp_dir in paper_dir.glob(f"{pmid}_supplements"):
         for path in supp_dir.rglob("*"):
-            if path.is_file() and not path.name.startswith("."):
-                names.add(path.name.lower())
+            if not path.is_file() or path.name.startswith("."):
+                continue
+            # Some older HTTP 200 responses contain XML errorBean text under
+            # a .zip filename, and a proxy login page can sit under a .pdf
+            # one. Keep the original for audit but retry the link.
+            if classify_supplement_file(path)[0]:
+                continue
+            names.add(path.name.lower())
     return names
 
 

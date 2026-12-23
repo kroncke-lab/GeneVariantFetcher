@@ -493,10 +493,45 @@ def extract_sqlite_data(
     _variants_cols = (
         table_info["variants"].columns if "variants" in table_info else set()
     )
-    variant_key = "COALESCE(v.protein_notation, v.cdna_notation, v.genomic_position"
+    variant_key = "COALESCE(v.protein_notation, v.cdna_notation"
+    if "legacy_notation" in _variants_cols:
+        variant_key += ", v.legacy_notation"
+    variant_key += ", v.genomic_position"
     if "structural_description" in _variants_cols:
         variant_key += ", v.structural_description"
     variant_key += ")"
+
+    struct_select_sql = (
+        "v.structural_description"
+        if "structural_description" in _variants_cols
+        else "NULL AS structural_description"
+    )
+    legacy_select_sql = (
+        "v.legacy_notation"
+        if "legacy_notation" in _variants_cols
+        else "NULL AS legacy_notation"
+    )
+    genomic_select_sql = (
+        "v.genomic_position"
+        if "genomic_position" in _variants_cols
+        else "NULL AS genomic_position"
+    )
+    has_vfe = "vf_enrichment" in table_info
+    vfe_cols = table_info["vf_enrichment"].columns if has_vfe else set()
+    vfe_join_sql = (
+        "LEFT JOIN vf_enrichment vfe ON vfe.variant_id = v.variant_id AND vfe.matched = 1"
+        if (has_vfe and "matched" in vfe_cols)
+        else ""
+    )
+    vfe_select_sql = (
+        "vfe.canonical_hgvs_p AS vf_canonical_hgvs_p, vfe.canonical_hgvs_c AS vf_canonical_hgvs_c"
+        if (
+            vfe_join_sql
+            and "canonical_hgvs_p" in vfe_cols
+            and "canonical_hgvs_c" in vfe_cols
+        )
+        else "NULL AS vf_canonical_hgvs_p, NULL AS vf_canonical_hgvs_c"
+    )
 
     pd_columns = (
         table_info["penetrance_data"].columns
@@ -577,6 +612,9 @@ def extract_sqlite_data(
         has_vp_additional_notes = (
             has_vp and "additional_notes" in table_info["variant_papers"].columns
         )
+        has_vp_source_notation = (
+            has_vp and "source_notation" in table_info["variant_papers"].columns
+        )
 
         pd_join = (
             "LEFT JOIN penetrance_data pd "
@@ -612,13 +650,19 @@ def extract_sqlite_data(
                 "additional_notes" if has_vp_additional_notes else None
             ),
         )
+        vp_src_col = (
+            "GROUP_CONCAT(DISTINCT source_notation) AS source_notation"
+            if has_vp_source_notation
+            else "NULL AS source_notation"
+        )
         vp_layer_cte = (
             f""",
         vp_layer AS (
             SELECT
                 pmid,
                 variant_id,
-                GROUP_CONCAT(DISTINCT {vp_layer_expr}) AS source_layer
+                GROUP_CONCAT(DISTINCT {vp_layer_expr}) AS source_layer,
+                {vp_src_col}
             FROM variant_papers
             GROUP BY pmid, variant_id
         )"""
@@ -632,6 +676,9 @@ def extract_sqlite_data(
         )
         layer_select_expr = (
             "COALESCE(vp.source_layer, 'llm_text')" if has_vp else "'llm_text'"
+        )
+        vp_source_select_expr = (
+            "vp.source_notation" if has_vp else "NULL AS source_notation"
         )
 
         def combined_count_expr(pd_column: str, field: str, ir_column: str) -> str:
@@ -660,6 +707,11 @@ def extract_sqlite_data(
             v.gene_symbol,
             v.protein_notation,
             v.cdna_notation,
+            {legacy_select_sql},
+            {genomic_select_sql},
+            {struct_select_sql},
+            {vp_source_select_expr},
+            {vfe_select_sql},
             {layer_select_expr} AS source_layer,
             {combined_count_expr("total_carriers_observed", "total_carriers", "carriers_total")} AS carriers_total,
             {combined_count_expr("affected_count", "affected", "affected_count")} AS affected_count,
@@ -667,6 +719,7 @@ def extract_sqlite_data(
             {combined_count_expr("uncertain_count", "uncertain", "uncertain_count")} AS uncertain_count
         FROM all_links al
         JOIN variants v ON al.variant_id = v.variant_id
+        {vfe_join_sql}
         {pd_join}
         {ir_join}
         {vp_join}
@@ -690,6 +743,11 @@ def extract_sqlite_data(
                 v.gene_symbol,
                 v.protein_notation,
                 v.cdna_notation,
+                {legacy_select_sql},
+                {genomic_select_sql},
+                {struct_select_sql},
+                NULL as source_notation,
+                {vfe_select_sql},
                 'llm_text' as source_layer,
                 {pd_count_expr("total_carriers_observed", "total_carriers")} as carriers_total,
                 {pd_count_expr("affected_count", "affected")} as affected_count,
@@ -697,6 +755,7 @@ def extract_sqlite_data(
                 {pd_count_expr("uncertain_count", "uncertain")} as uncertain_count
             FROM penetrance_data pd
             JOIN variants v ON pd.variant_id = v.variant_id
+            {vfe_join_sql}
         """
         logger.info("Executing penetrance_data query")
         df = pd.read_sql_query(query, conn)
@@ -710,6 +769,11 @@ def extract_sqlite_data(
                 v.gene_symbol,
                 v.protein_notation,
                 v.cdna_notation,
+                {legacy_select_sql},
+                {genomic_select_sql},
+                {struct_select_sql},
+                NULL as source_notation,
+                {vfe_select_sql},
                 'llm_text' as source_layer,
                 COUNT(*) as carriers_total,
                 SUM(CASE WHEN ir.affected_status = 'affected' THEN 1 END) as affected_count,
@@ -717,6 +781,7 @@ def extract_sqlite_data(
                 SUM(CASE WHEN ir.affected_status = 'uncertain' THEN 1 END) as uncertain_count
             FROM individual_records ir
             JOIN variants v ON ir.variant_id = v.variant_id
+            {vfe_join_sql}
             GROUP BY ir.pmid, v.variant_id
         """
         logger.info("Executing individual_records aggregation query")
@@ -730,6 +795,14 @@ def extract_sqlite_data(
         )
         has_vp_additional_notes = (
             "additional_notes" in table_info["variant_papers"].columns
+        )
+        has_vp_source_notation = (
+            "source_notation" in table_info["variant_papers"].columns
+        )
+        vp_src_expr = (
+            "vp.source_notation"
+            if has_vp_source_notation
+            else "NULL AS source_notation"
         )
         layer_expr = source_layer_sql_case(
             "vp.source_location" if has_vp_source_location else "NULL",
@@ -745,6 +818,11 @@ def extract_sqlite_data(
                 v.gene_symbol,
                 v.protein_notation,
                 v.cdna_notation,
+                {legacy_select_sql},
+                {genomic_select_sql},
+                {struct_select_sql},
+                {vp_src_expr},
+                {vfe_select_sql},
                 {layer_expr} as source_layer,
                 NULL as carriers_total,
                 NULL as affected_count,
@@ -752,6 +830,7 @@ def extract_sqlite_data(
                 NULL as uncertain_count
             FROM variant_papers vp
             JOIN variants v ON vp.variant_id = v.variant_id
+            {vfe_join_sql}
         """
         logger.info("Executing variant_papers query (no counts available)")
         df = pd.read_sql_query(query, conn)
@@ -913,10 +992,35 @@ def normalize_variant(variant: str) -> str:
     # Only strip when the extent is unambiguous (an explicit range, a single
     # deleted base, or a bare base-count). Insertions are NEVER stripped — the
     # inserted sequence IS the variant's content. Notation-only, gene-agnostic.
+    # Normalize cDNA tokens (intronic indels, coding hyphen ranges, arrows, spaces).
     if variant.lower().startswith("c."):
-        collapsed = re.sub(r"_c\.", "_", variant)  # repair c.5042_c.5043 -> c.5042_5043
+        collapsed = re.sub(r"\s+", "", variant)
+        collapsed = collapsed.replace("->", ">").replace("→", ">")
+        collapsed = re.sub(r"_c\.", "_", collapsed, flags=re.IGNORECASE)
+        collapsed = collapsed.rstrip(";")
+        # Repair unambiguous multi-base coding hyphen ranges (c.3005-3012delCCAGCTGG)
+        m_hr = re.match(
+            r"^(c\.)(\d+)-(\d+)(del|dup|ins)([ACGT]+)$",
+            collapsed,
+            re.IGNORECASE,
+        )
+        if m_hr:
+            s_i, e_i = int(m_hr.group(2)), int(m_hr.group(3))
+            op_l, bases = m_hr.group(4).lower(), m_hr.group(5)
+            if e_i == s_i + 1 or (
+                e_i > s_i and op_l in {"del", "dup"} and (e_i - s_i + 1) == len(bases)
+            ):
+                collapsed = f"{m_hr.group(1)}{s_i}_{e_i}{op_l}{bases}"
+        # Normalize base letters on SNVs to uppercase
+        m_snv = re.match(
+            r"^(c\.[\*-]?\d+(?:[+-]\d+)?)([ACGT])>([ACGT])$",
+            collapsed,
+            re.IGNORECASE,
+        )
+        if m_snv:
+            return f"{m_snv.group(1)}{m_snv.group(2).upper()}>{m_snv.group(3).upper()}"
         m = re.match(
-            r"^(c\.\d+(?:_\d+)?)(del|dup)([0-9]+|[ACGTacgt]+)$",
+            r"^(c\.[\*-]?\d+(?:[+-]\d+)?(?:_[\*-]?\d+(?:[+-]\d+)?)?)(del|dup)([0-9]+|[ACGTacgt]+)$",
             collapsed,
             re.IGNORECASE,
         )
@@ -928,7 +1032,11 @@ def normalize_variant(variant: str) -> str:
                 or (suffix.isalpha() and len(suffix) == 1)  # single deleted base
             )
             if unambiguous:
-                variant = f"{m.group(1)}{m.group(2)}"
+                variant = f"{m.group(1)}{m.group(2).lower()}"
+            else:
+                variant = f"{m.group(1)}{m.group(2).lower()}{suffix.upper()}"
+        else:
+            variant = collapsed
 
     return variant
 
@@ -965,12 +1073,63 @@ def to_canonical_form(variant: str) -> Optional[str]:
         return None
 
     v = str(variant).strip()
+    v = normalize_unicode(v).rstrip(";").strip()
+    # Strip bracketed cDNA/annotation suffixes on curated protein labels, e.g.
+    # "Y171X[513 C>G]", "DELF340[DELCTT1017-1019]", "P400FS/62[INSC1201-1202]"
+    # without touching HGVS repeat notation ("c.1910AGA[1]") or "c.[...]".
+    if not v.lower().startswith("c."):
+        v = re.sub(r"\[[^\]]+\]\s*$", "", v).strip()
+    # Unwrap HGVS predicted-consequence parentheses: p.(Asn57_Gly91del) -> p.Asn57_Gly91del
+    m_pred = re.fullmatch(r"p\.\((.+)\)", v, re.IGNORECASE)
+    if m_pred:
+        v = f"p.{m_pred.group(1)}"
 
     # Strip p. prefix
     if v.lower().startswith("p."):
-        v = v[2:]
+        v = v[2:].strip()
 
-    # --- Numeric in-frame deletion with deleted residues: 73-73 DEL AAP -> P73Del ---
+    # --- Start-loss: Met1? / M1? -> M1? ---
+    if re.fullmatch(r"(?:Met|M)1\?", v, re.IGNORECASE):
+        return "M1?"
+
+    # --- Stop-loss extension: *500Argext*12, Ter1160Lysext*? -> *500Rext*12 ---
+    m = re.fullmatch(
+        r"(?:\*|Ter|Stop)(\d+)([A-Z][a-z]{2}|[A-Za-z])?ext(?:\*|Ter|Stop)?(\d+|\?)",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        alt_raw = m.group(2) or ""
+        alt = ""
+        if alt_raw:
+            alt = (
+                alt_raw.upper()
+                if len(alt_raw) == 1
+                else (AA_3_TO_1.get(alt_raw.title()) or "")
+            )
+        return f"*{m.group(1)}{alt}ext*{m.group(3)}"
+
+    # --- Synonymous '=': Gly189= / G189= -> G189G ---
+    m = re.fullmatch(r"([A-Z][a-z]{2}|[A-Za-z])(\d+)=", v)
+    if m:
+        r_raw = m.group(1)
+        ref = r_raw.upper() if len(r_raw) == 1 else AA_3_TO_1.get(r_raw.title())
+        if ref and ref != "*":
+            return f"{ref}{m.group(2)}{ref}"
+
+    # --- Prefix-del / prefix-delta single residue: DEL F4853, DELF340, ΔE1784, delPhe1617 ---
+    m = re.fullmatch(
+        r"(?:del|Δ|∆|delta)\s*-?\s*([A-Z][a-z]{2}|[A-Za-z])(\d+)",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        r_raw = m.group(1)
+        ref = r_raw.upper() if len(r_raw) == 1 else AA_3_TO_1.get(r_raw.title())
+        if ref and ref != "*":
+            return f"{ref}{m.group(2)}Del"
+
+    # --- Numeric in-frame deletion with deleted residues: 73-73 DEL AAP -> P73Del, 340delF -> F340Del ---
     m = re.match(
         r"^(\d+)(?:[-_](\d+))?\s*del\s*([A-Z]+)$",
         v,
@@ -979,13 +1138,34 @@ def to_canonical_form(variant: str) -> Optional[str]:
     if m:
         position = m.group(2) or m.group(1)
         deleted = m.group(3).upper()
-        return f"{deleted[-1]}{position}Del"
+        # Exclude bare cDNA deletions (e.g. 1382delA / 453delC / 643delG) where
+        # the residue is a single nucleotide base and no p. prefix was present.
+        if (
+            str(variant).strip().lower().startswith("p.")
+            or len(deleted) > 1
+            or deleted not in {"A", "C", "G", "T"}
+        ):
+            return f"{deleted[-1]}{position}Del"
 
-    # --- Numeric in-frame insertion with inserted residues: 392INSW -> W392Ins ---
+    # --- Reversed-order insertion: INS EY 4657-4658 -> 4657_4658InsEY ---
+    m = re.fullmatch(
+        r"ins\s+([A-Z]+)\s+(\d+)\s*[-_]\s*(\d+)",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        return f"{m.group(2)}_{m.group(3)}Ins{m.group(1).upper()}"
+
+    # --- Numeric in-frame insertion with inserted residues: 392INSW -> W392Ins, 1795insD -> D1795Ins ---
     m = re.match(r"^(\d+)\s*ins\s*([A-Z]+)$", v, re.IGNORECASE)
     if m:
         inserted = m.group(2).upper()
-        return f"{inserted[0]}{m.group(1)}Ins"
+        if (
+            str(variant).strip().lower().startswith("p.")
+            or len(inserted) > 1
+            or inserted not in {"A", "C", "G", "T"}
+        ):
+            return f"{inserted[0]}{m.group(1)}Ins"
 
     # --- Numeric in-frame duplication with residues: 391DUPS -> S391dup ---
     # Mirrors the position-first del/ins lanes above; some curators write the
@@ -995,9 +1175,54 @@ def to_canonical_form(variant: str) -> Optional[str]:
         duplicated = m.group(2).upper()
         return f"{duplicated[0]}{m.group(1)}dup"
 
+    # --- Delins (HGVS & slash legacy): Met801_Asn803delinsSer, 801_803DELMSN/INSS -> 801_803delinsS ---
+    m = re.fullmatch(
+        r"(?:([A-Z][a-z]{2}|[A-Za-z]))?(\d+)(?:[_-](?:([A-Z][a-z]{2}|[A-Za-z]))?(\d+))?"
+        r"del(?:[A-Za-z]+)?/?ins([A-Za-z*]+)",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        p1, p2, ins_raw = m.group(2), m.group(4), m.group(5)
+        ins_1 = ""
+        if ins_raw in {"*", "X", "x"}:
+            ins_1 = "X"
+        elif re.fullmatch(r"(?:[A-Z][a-z]{2})+", ins_raw):
+            parts = [
+                AA_3_TO_1.get(t.title()) for t in re.findall(r"[A-Z][a-z]{2}", ins_raw)
+            ]
+            if all(parts):
+                ins_1 = "".join("X" if p == "*" else p for p in parts)  # type: ignore[misc]
+        else:
+            ins_1 = ins_raw.upper()
+        if ins_1:
+            span = f"{p1}_{p2}" if p2 else p1
+            return f"{span}delins{ins_1}"
+
+    # --- Three-letter range duplication: Ile54_Pro56dup -> I54_P56dup ---
+    m = re.match(
+        r"^([A-Z][a-z]{2})(\d+)[_-]([A-Z][a-z]{2})(\d+)-?dup([A-Z]*)\d*$",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        ref1 = AA_3_TO_1.get(m.group(1).title())
+        ref2 = AA_3_TO_1.get(m.group(3).title())
+        if ref1 and ref2:
+            return f"{ref1}{m.group(2)}_{ref2}{m.group(4)}dup"
+
+    # --- Single-letter range duplication: I54_P56DUP -> I54_P56dup ---
+    m = re.match(
+        r"^([A-Z])(\d+)[_-]([A-Z])(\d+)-?dup([A-Z]*)\d*$",
+        v,
+        re.IGNORECASE,
+    )
+    if m:
+        return f"{m.group(1).upper()}{m.group(2)}_{m.group(3).upper()}{m.group(4)}dup"
+
     # --- Three-letter range deletion: Gln1507_Pro1509del -> Q1507_P1509Del ---
     m = re.match(
-        r"^([A-Z][a-z]{2})(\d+)[_-]([A-Z][a-z]{2})(\d+)del([A-Z]*)\d*$",
+        r"^([A-Z][a-z]{2})(\d+)[_-]([A-Z][a-z]{2})(\d+)-?del([A-Z]*)\d*$",
         v,
         re.IGNORECASE,
     )
@@ -1007,9 +1232,9 @@ def to_canonical_form(variant: str) -> Optional[str]:
         if ref1 and ref2:
             return f"{ref1}{m.group(2)}_{ref2}{m.group(4)}Del{m.group(5).upper()}"
 
-    # --- Single-letter range deletion: K1505_Q1507DEL -> K1505_Q1507Del ---
+    # --- Single-letter range deletion: K1505_Q1507DEL, N57_G91DEL35 -> K1505_Q1507Del ---
     m = re.match(
-        r"^([A-Z])(\d+)[_-]([A-Z])(\d+)del([A-Z]*)\d*$",
+        r"^([A-Z])(\d+)[_-]([A-Z])(\d+)-?del([A-Z]*)\d*$",
         v,
         re.IGNORECASE,
     )
@@ -1019,8 +1244,8 @@ def to_canonical_form(variant: str) -> Optional[str]:
             f"{m.group(3).upper()}{m.group(4)}Del{m.group(5).upper()}"
         )
 
-    # --- Numeric protein insertion: 4944_4945INSH -> 4944_4945InsH ---
-    m = re.match(r"^(\d+)_(\d+)ins([A-Z][A-Za-z]{0,2})$", v, re.IGNORECASE)
+    # --- Numeric protein insertion: 4944_4945INSH, 4657-4658 INS EY -> 4944_4945InsH ---
+    m = re.match(r"^(\d+)[_-](\d+)\s*ins\s*([A-Z][A-Za-z]*)$", v, re.IGNORECASE)
     if m:
         inserted = m.group(3)
         if len(inserted) == 3 and inserted.title() in AA_3_TO_1:
@@ -1028,6 +1253,17 @@ def to_canonical_form(variant: str) -> Optional[str]:
         else:
             inserted = inserted.upper()
         return f"{m.group(1)}_{m.group(2)}Ins{inserted}"
+
+    # --- Partial numeric-residue range insertion: 1570_F1571insI -> 1570_1571InsI ---
+    m = re.fullmatch(r"(\d+)[_-]([A-Za-z]{1,3})(\d+)ins([A-Za-z]+)", v, re.IGNORECASE)
+    if m:
+        ins_raw = m.group(4)
+        ins_1 = (
+            AA_3_TO_1[ins_raw.title()]
+            if len(ins_raw) == 3 and ins_raw.title() in AA_3_TO_1
+            else ins_raw.upper()
+        )
+        return f"{m.group(1)}_{m.group(3)}Ins{ins_1}"
 
     # --- Residue-anchored range insertion: Y1795_E1796insD,
     #     Tyr1795_Glu1796insAsp -> Y1795_E1796InsD. HGVS writes the flanking
@@ -1062,13 +1298,20 @@ def to_canonical_form(variant: str) -> Optional[str]:
         if ref1 and ref2 and inserted:
             return f"{ref1}{m.group(2)}_{ref2}{m.group(4)}Ins{inserted}"
 
+    # --- Three-letter stop MUST run before 3-letter missense (AA_3_TO_1['Ter']=='*') ---
+    m = re.match(r"^([A-Z][a-z]{2})(\d+)(?:Ter|\*|Stop)$", v, re.IGNORECASE)
+    if m:
+        ref = AA_3_TO_1.get(m.group(1).title())
+        if ref and ref != "*":
+            return f"{ref}{m.group(2)}X"
+
     # --- Three-letter missense with trailing *: Ala429Pro* -> A429P ---
     m = re.match(r"^([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2})\*$", v)
     if m:
         ref = AA_3_TO_1.get(m.group(1))
         alt = AA_3_TO_1.get(m.group(3))
         if ref and alt:
-            return f"{ref}{m.group(2)}{alt}"
+            return f"{ref}{m.group(2)}{'X' if alt == '*' else alt}"
 
     # --- Three-letter missense: Ala561Val -> A561V ---
     m = re.match(r"^([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2})$", v)
@@ -1076,22 +1319,23 @@ def to_canonical_form(variant: str) -> Optional[str]:
         ref = AA_3_TO_1.get(m.group(1))
         alt = AA_3_TO_1.get(m.group(3))
         if ref and alt:
-            return f"{ref}{m.group(2)}{alt}"
+            return f"{ref}{m.group(2)}{'X' if alt == '*' else alt}"
 
     # --- Three-letter frameshift: Ala121Leufs*12, Pro926AlafsTer14 -> A121fsX ---
     m = re.match(
-        r"^([A-Z][a-z]{2})(\d+)(?:[A-Z][a-z]{2})?"
-        r"fs(?:Ter\d*|[/+]\*?\d+|[\*X]?\d*)$",
+        r"^([A-Z][a-z]{2})(\d+)(?:[A-Z][a-z]{2})?\s*"
+        r"fs(?:Ter\d*|Stop\d*|[/+][\*X]?\d+[X\*]?|[\*X]?\d*[X\*]?)$",
         v,
+        re.IGNORECASE,
     )
     if m:
-        ref = AA_3_TO_1.get(m.group(1))
-        if ref:
+        ref = AA_3_TO_1.get(m.group(1).title())
+        if ref and ref != "*":
             return f"{ref}{m.group(2)}fsX"
 
-    # --- Single-letter frameshift: A282fs, V131fs/185, K897fs+*49 -> A282fsX ---
+    # --- Single-letter frameshift: A282fs, V131fs/185, P400FS/62X, L163FS/X236, S333CFS/129X ---
     m = re.match(
-        r"^([A-Z])(\d+)[A-Z]?fs(?:Ter\d*|[/+]\*?\d+|[\*X]?\d*)$",
+        r"^([A-Z])(\d+)[A-Z]?\s*fs(?:Ter\d*|Stop\d*|[/+][\*X]?\d+[X\*]?|[\*X]?\d*[X\*]?)?$",
         v,
         re.IGNORECASE,
     )
@@ -1105,53 +1349,46 @@ def to_canonical_form(variant: str) -> Optional[str]:
         if ref:
             return f"{ref}{m.group(2)}fsX"
 
-    # --- Three-letter stop: Glu807Ter, Arg1014* -> E807X ---
-    m = re.match(r"^([A-Z][a-z]{2})(\d+)(?:Ter|\*|Stop)$", v)
+    # --- Single-letter stop: E807*, C39*, R864Stop -> E807X ---
+    m = re.match(r"^([A-Z])(\d+)(?:\*|Stop|Ter)$", v, re.IGNORECASE)
     if m:
-        ref = AA_3_TO_1.get(m.group(1))
-        if ref:
-            return f"{ref}{m.group(2)}X"
+        return f"{m.group(1).upper()}{m.group(2)}X"
 
-    # --- Single-letter stop: E807*, C39* -> E807X ---
-    m = re.match(r"^([A-Z])(\d+)[\*]$", v)
+    # --- Three-letter del (tolerating space): Gly628del -> G628Del ---
+    m = re.match(r"^([A-Z][a-z]{2})(\d+)\s*(del)$", v, re.IGNORECASE)
     if m:
-        return f"{m.group(1)}{m.group(2)}X"
-
-    # --- Three-letter del: Gly628del -> G628Del ---
-    m = re.match(r"^([A-Z][a-z]{2})(\d+)(del)$", v, re.IGNORECASE)
-    if m:
-        ref = AA_3_TO_1.get(m.group(1))
+        ref = AA_3_TO_1.get(m.group(1).title())
         if ref:
             return f"{ref}{m.group(2)}Del"
 
-    # --- Single-letter del: A671del -> A671Del ---
-    m = re.match(r"^([A-Z])(\d+)(del)$", v, re.IGNORECASE)
+    # --- Single-letter del (tolerating space: N4736 DEL): A671del -> A671Del ---
+    m = re.match(r"^([A-Z])(\d+)\s*(del)$", v, re.IGNORECASE)
     if m:
-        return f"{m.group(1)}{m.group(2)}Del"
+        return f"{m.group(1).upper()}{m.group(2)}Del"
 
     # --- Three-letter dup: Ile82dup -> I82dup ---
-    m = re.match(r"^([A-Z][a-z]{2})(\d+)(dup)$", v, re.IGNORECASE)
+    m = re.match(r"^([A-Z][a-z]{2})(\d+)\s*(dup)$", v, re.IGNORECASE)
     if m:
-        ref = AA_3_TO_1.get(m.group(1))
+        ref = AA_3_TO_1.get(m.group(1).title())
         if ref:
             return f"{ref}{m.group(2)}dup"
 
     # --- Single-letter dup: I82dup -> I82dup ---
-    m = re.match(r"^([A-Z])(\d+)(dup)$", v, re.IGNORECASE)
+    m = re.match(r"^([A-Z])(\d+)\s*(dup)$", v, re.IGNORECASE)
     if m:
         return f"{m.group(1).upper()}{m.group(2)}dup"
 
     # --- Three-letter ins: Gly189ins -> G189Ins ---
-    m = re.match(r"^([A-Z][a-z]{2})(\d+)(ins)$", v, re.IGNORECASE)
+    m = re.match(r"^([A-Z][a-z]{2})(\d+)\s*(ins)$", v, re.IGNORECASE)
     if m:
-        ref = AA_3_TO_1.get(m.group(1))
+        ref = AA_3_TO_1.get(m.group(1).title())
         if ref:
             return f"{ref}{m.group(2)}Ins"
 
     # --- Single-letter ins: G189ins -> G189Ins ---
-    m = re.match(r"^([A-Z])(\d+)(ins)$", v, re.IGNORECASE)
+    m = re.match(r"^([A-Z])(\d+)\s*(ins)$", v, re.IGNORECASE)
     if m:
-        return f"{m.group(1)}{m.group(2)}Ins"
+        return f"{m.group(1).upper()}{m.group(2)}Ins"
 
     # --- Single-letter stop with X (already canonical) ---
     m = re.match(r"^([A-Z])(\d+)X$", v)
@@ -1163,86 +1400,85 @@ def to_canonical_form(variant: str) -> Optional[str]:
     if m:
         return v
 
-    # --- Splice: A715sp (already canonical) ---
-    m = re.match(r"^([A-Z])(\d+)sp$", v, re.IGNORECASE)
+    # --- Splice protein labels: A715sp, L799splice, Q530SPL, A344/SP, SP/A344A, A344A/SPLICE ---
+    m = re.fullmatch(
+        r"(?:(?:sp|spl|splice)/([A-Z])(\d+)\1?|([A-Z])(\d+)\3?/?(?:splice|spl|sp))",
+        v,
+        re.IGNORECASE,
+    )
     if m:
-        return f"{m.group(1)}{m.group(2)}sp"
+        ref = (m.group(1) or m.group(3) or "").upper()
+        pos = m.group(2) or m.group(4)
+        return f"{ref}{pos}sp"
 
-    # --- Three-letter splice: Ala715sp -> A715sp ---
-    m = re.match(r"^([A-Z][a-z]{2})(\d+)sp$", v, re.IGNORECASE)
+    # --- Three-letter splice: Ala715sp, Gln530splice -> A715sp ---
+    m = re.fullmatch(r"([A-Z][a-z]{2})(\d+)(?:splice|spl|sp)", v, re.IGNORECASE)
     if m:
-        ref = AA_3_TO_1.get(m.group(1))
+        ref = AA_3_TO_1.get(m.group(1).title())
         if ref:
             return f"{ref}{m.group(2)}sp"
 
-    # --- IVS notation: pass through (gene-agnostic IVS↔IVS matching; v1) ---
-    if v.upper().startswith("IVS"):
+    # --- IVS notation: pass through normalized (gene-agnostic IVS<->IVS matching) ---
+    if re.match(r"^IVS\s*\d+", v, re.IGNORECASE):
+        compact_ivs = re.sub(r"\s+", "", v)
+        compact_ivs = compact_ivs.replace("->", ">").replace("→", ">")
         m = re.match(
-            r"^IVS(\d+)([+\-]\d+)([ACGT])>([ACGT])$",
-            v,
+            r"^IVS(\d+)(as|ds)?([+\-])?(\d+)([ACGT])(?:>|/)([ACGT])$",
+            compact_ivs,
             re.IGNORECASE,
         )
         if m:
-            return (
-                f"IVS{m.group(1)}{m.group(2)}{m.group(3).upper()}>{m.group(4).upper()}"
-            )
+            n, site, sign, off, r_b, a_b = m.groups()
+            sign = sign or ("-" if (site or "").lower() == "as" else "+")
+            return f"IVS{n}{sign}{off}{r_b.upper()}>{a_b.upper()}"
         m = re.match(
-            r"^IVS(\d+)([+\-]\d+)(del|dup|ins)([ACGT]*)$",
-            v,
+            r"^IVS(\d+)(as|ds)?([+\-])?(\d+)(del|dup|ins)([ACGT0-9]*)$",
+            compact_ivs,
             re.IGNORECASE,
         )
         if m:
-            return (
-                f"IVS{m.group(1)}{m.group(2)}{m.group(3).lower()}{m.group(4).upper()}"
-            )
-        return v.upper() if v.upper().startswith("IVS") else v
+            n, site, sign, off, op, seq = m.groups()
+            sign = sign or ("-" if (site or "").lower() == "as" else "+")
+            return f"IVS{n}{sign}{off}{op.lower()}{seq.upper()}"
+        return compact_ivs.upper()
+
+    # --- Base-first intronic splice SNV: T1945+6C -> c.1945+6T>C ---
+    m = re.fullmatch(r"([ACGT])(\d+[+-]\d+)([ACGT])", v, re.IGNORECASE)
+    if m:
+        return f"c.{m.group(2)}{m.group(1).upper()}>{m.group(3).upper()}"
+
+    # --- Bare spaced intronic SNV: 14298+2 T>C -> c.14298+2T>C ---
+    m = re.fullmatch(
+        r"(\d+[+-]\d+)\s*([ACGT])\s*(?:>|->|→)\s*([ACGT])", v, re.IGNORECASE
+    )
+    if m:
+        return f"c.{m.group(1)}{m.group(2).upper()}>{m.group(3).upper()}"
+
+    # --- Bare numeric dup: 14361DUP -> c.14361dup ---
+    m = re.fullmatch(r"(\d{3,6})\s*dup([ACGT]*)", v, re.IGNORECASE)
+    if m:
+        return f"c.{m.group(1)}dup"
 
     # --- cDNA delins: c.123_456delAGinsT -> c.123_456delinsT (collapse deleted bases) ---
     m = re.match(
-        r"^c\.(\d+)(?:_(\d+))?del([ACGT]*)ins([ACGT]+)$",
-        v,
+        r"^c\.(\d+(?:[+-]\d+)?)(?:_(?:c\.)?(\d+(?:[+-]\d+)?))?del(?:[ACGT]*|\d+)ins([ACGT]+)$",
+        re.sub(r"\s+", "", v),
         re.IGNORECASE,
     )
     if m:
         pos = m.group(1) if not m.group(2) else f"{m.group(1)}_{m.group(2)}"
-        return f"c.{pos}delins{m.group(4).upper()}"
+        return f"c.{pos}delins{m.group(3).upper()}"
 
-    # --- Structural keys: del:exon3-5, dup:exon2, del:wholegene ---
-    m = re.match(
-        r"^(del|dup):(?:exon(\d+)(?:-(\d+))?|wholegene)$",
-        v,
-        re.IGNORECASE,
-    )
-    if m:
-        op = m.group(1).lower()
-        if m.group(0).lower().endswith("wholegene"):
-            return f"{op}:wholegene"
-        e1, e2 = m.group(2), m.group(3)
-        if e2:
-            return f"{op}:exon{e1}-{e2}"
-        return f"{op}:exon{e1}"
+    # --- Structural keys: del:exon3-5, dup:exon2, EXON 3 DELETION, EX6-14DEL, whole-gene ---
+    from utils.structural_alleles import parse_exon_event, parse_whole_gene_event
 
-    # Free-text structural descriptions → structural keys when parseable
-    m = re.search(
-        r"(?:deletion|del)\s+of\s+exons?\s*(\d+)(?:\s*[-–—to]+\s*(\d+))?",
-        v,
-        re.IGNORECASE,
-    )
-    if m:
-        if m.group(2):
-            return f"del:exon{m.group(1)}-{m.group(2)}"
-        return f"del:exon{m.group(1)}"
-    m = re.search(
-        r"(?:duplication|dup)\s+of\s+exons?\s*(\d+)(?:\s*[-–—to]+\s*(\d+))?",
-        v,
-        re.IGNORECASE,
-    )
-    if m:
-        if m.group(2):
-            return f"dup:exon{m.group(1)}-{m.group(2)}"
-        return f"dup:exon{m.group(1)}"
-    if re.search(r"whole[\s-]?gene\s+del", v, re.IGNORECASE):
-        return "del:wholegene"
+    exon_ev = parse_exon_event(v)
+    if exon_ev:
+        op, first, last = exon_ev
+        return f"{op}:exon{first}-{last}" if first != last else f"{op}:exon{first}"
+    wg_ev = parse_whole_gene_event(v)
+    if wg_ev:
+        return wg_ev
 
     # Could not canonicalize
     return None
@@ -1389,7 +1625,14 @@ def get_variant_forms(variant: str, gene: Optional[str] = None) -> Set[str]:
     if gene:
         from utils.structural_alleles import expand_structural_keys
 
-        forms.update(expand_structural_keys(str(variant), gene))
+        for s_key in expand_structural_keys(str(variant), gene):
+            forms.add(s_key)
+            s_canon = to_canonical_form(s_key)
+            if s_canon:
+                forms.add(s_canon)
+            s_norm = normalize_variant(s_key)
+            if s_norm:
+                forms.add(s_norm)
 
     # Add canonical form (the most important for matching)
     canonical = to_canonical_form(variant)
@@ -1397,6 +1640,75 @@ def get_variant_forms(variant: str, gene: Optional[str] = None) -> Set[str]:
         forms.add(canonical)
         # Also add p.-prefixed canonical
         forms.add(f"p.{canonical}")
+        if gene:
+            from utils.structural_alleles import expand_structural_keys
+
+            for s_key in expand_structural_keys(canonical, gene):
+                forms.add(s_key)
+                s_c = to_canonical_form(s_key)
+                if s_c:
+                    forms.add(s_c)
+
+    # Shared position+residue key for protein insertions so 1795insD, P.1795INSD,
+    # 1795_1796insD, and p.Tyr1795_Glu1796insAsp (or 1570insI and P.1570_F1571INSI)
+    # converge cleanly without colliding across positions or inserted residues.
+    for probe in (canonical or "", str(variant or "")):
+        if not probe:
+            continue
+        m_ins_r = re.fullmatch(
+            r"(?:p\.)?[A-Z]?(\d+)(?:_[A-Z]?(\d+))?Ins([A-Z]+)",
+            probe.strip(),
+            re.IGNORECASE,
+        )
+        if m_ins_r:
+            forms.add(f"ins:{m_ins_r.group(1)}:{m_ins_r.group(3).upper()}")
+        m_ins_s = re.fullmatch(
+            r"([A-Z])(\d+)Ins",
+            probe.strip(),
+            re.IGNORECASE,
+        )
+        if m_ins_s:
+            # e.g. D1795Ins (from 1795insD) -> ins:1795:D
+            forms.add(f"ins:{m_ins_s.group(2)}:{m_ins_s.group(1).upper()}")
+        # Single-position cDNA insertion equivalence: c.1570insG <-> c.1570_1571insG
+        m_cins = re.fullmatch(
+            r"c\.(\d+)(?:_(\d+))?ins([ACGT]+)",
+            re.sub(r"\s+", "", probe),
+            re.IGNORECASE,
+        )
+        if m_cins:
+            pos1 = int(m_cins.group(1))
+            pos2 = int(m_cins.group(2)) if m_cins.group(2) else None
+            seq = m_cins.group(3).upper()
+            if pos2 is None:
+                forms.add(f"c.{pos1}_{pos1 + 1}ins{seq}")
+            elif pos2 == pos1 + 1:
+                forms.add(f"c.{pos1}ins{seq}")
+        # Codon-only stops (593stop, 951X) resolved against target RefSeq protein
+        if gene:
+            m_cstop = re.fullmatch(
+                r"(?:p\.)?(\d+)(?:stop|\*|X)", probe.strip(), re.IGNORECASE
+            )
+            if m_cstop:
+                from pipeline.reference_validation import load_reference_protein
+
+                seq = load_reference_protein(gene)
+                pos_i = int(m_cstop.group(1))
+                if seq and 1 <= pos_i <= len(seq):
+                    forms.add(f"{seq[pos_i - 1]}{pos_i}X")
+            # SCN5A Q1077 splice-isoform bridge (-1 aa for pos > 1077; -3 nt for cDNA > 3231)
+            if gene.upper() == "SCN5A":
+                m_q1077 = re.fullmatch(
+                    r"([A-Z])(\d+)(X|fsX|Del|dup|[A-Z])", probe.strip()
+                )
+                if m_q1077:
+                    pos_i = int(m_q1077.group(2))
+                    if 1078 <= pos_i <= 2016:
+                        forms.add(
+                            f"q1077:{m_q1077.group(1)}{pos_i - 1}{m_q1077.group(3)}"
+                        )
+                    if 1077 <= pos_i <= 2015:
+                        forms.add(f"q1077:{m_q1077.group(1)}{pos_i}{m_q1077.group(3)}")
 
     # Try amino acid conversions on normalized form
     converted_1 = convert_aa_3_to_1(normalized)
@@ -1949,6 +2261,7 @@ def aggregate_sqlite_data(df: pd.DataFrame) -> Dict[Tuple[str, str], Dict[str, A
                 "pmid": pmid,
                 "variant_raw": variant_raw,
                 "variant_norm": variant_key,
+                "gene_symbol": row.get("gene_symbol"),
                 "carriers_total": 0,
                 "affected_count": 0,
                 "unaffected_count": 0,
@@ -1957,10 +2270,38 @@ def aggregate_sqlite_data(df: pd.DataFrame) -> Dict[Tuple[str, str], Dict[str, A
                 "unaffected_count_present": False,
                 "protein_notation": row.get("protein_notation"),
                 "cdna_notation": row.get("cdna_notation"),
+                "legacy_notation": row.get("legacy_notation"),
+                "genomic_position": row.get("genomic_position"),
+                "structural_description": row.get("structural_description"),
+                "source_notation": row.get("source_notation"),
+                "vf_canonical_hgvs_p": row.get("vf_canonical_hgvs_p"),
+                "vf_canonical_hgvs_c": row.get("vf_canonical_hgvs_c"),
                 "source_layer": source_layer,
             }
-        elif source_layer != aggregated[key].get("source_layer"):
-            aggregated[key]["source_layer"] = "mixed"
+        else:
+            if source_layer != aggregated[key].get("source_layer"):
+                aggregated[key]["source_layer"] = "mixed"
+            for aux_field in (
+                "gene_symbol",
+                "protein_notation",
+                "cdna_notation",
+                "legacy_notation",
+                "genomic_position",
+                "structural_description",
+                "source_notation",
+                "vf_canonical_hgvs_p",
+                "vf_canonical_hgvs_c",
+            ):
+                cur_val = aggregated[key].get(aux_field)
+                new_val = row.get(aux_field)
+                if (
+                    cur_val is None or pd.isna(cur_val) or not str(cur_val).strip()
+                ) and (
+                    new_val is not None
+                    and not pd.isna(new_val)
+                    and str(new_val).strip()
+                ):
+                    aggregated[key][aux_field] = new_val
 
         # Aggregate counts (handle None values)
         for target in ("carriers_total", "affected_count", "unaffected_count"):
@@ -1977,7 +2318,7 @@ def aggregate_sqlite_data(df: pd.DataFrame) -> Dict[Tuple[str, str], Dict[str, A
 
 
 _INDEL_CANONICAL_RE = re.compile(
-    r"^(?:[A-Z]\d+(?:_[A-Z]\d+)?(?:fsX|Del|Ins|dup)|\d+_\d+Ins[A-Z]+)$",
+    r"^(?:[A-Z]\d+(?:_[A-Z]\d+)?(?:fsX|Del|Ins|dup)|\d+(?:_\d+)?(?:Ins|Del|dup)[A-Z]*|\d+(?:_\d+)?delins[A-Z*]+)$",
     re.IGNORECASE,
 )
 # Match indel tokens in cDNA notation. "dup", "del", "ins", and "fs" may be
@@ -2019,10 +2360,10 @@ def _cdna_implied_codon(cdna: Optional[str]) -> Optional[int]:
 
 
 def _protein_codon_from_canonical(canonical: Optional[str]) -> Optional[int]:
-    """Extract the protein codon position from a canonical form like R281fsX."""
+    """Extract the protein codon position from a canonical form like R281fsX or 4944_4945InsH."""
     if not canonical:
         return None
-    m = re.match(r"^[A-Z](\d+)", canonical)
+    m = re.match(r"^(?:[A-Z])?(\d+)", canonical)
     if not m:
         return None
     try:
@@ -2034,9 +2375,15 @@ def _protein_codon_from_canonical(canonical: Optional[str]) -> Optional[int]:
 # Coding-region cDNA substitution (requires literal c. prefix + base>base, so
 # intronic forms like c.703+1G>A are not mistaken for a coding position).
 _CDNA_SUBSTITUTION_RE = re.compile(r"c\.\s*(\d+)\s*[ACGTacgt]\s*>\s*[ACGTacgt]")
+# Intronic splice cDNA substitution: c.2592+3G>A -> exon boundary position 2592
+_CDNA_INTRONIC_SPLICE_RE = re.compile(
+    r"c\.\s*(\d+)\s*[+-]\s*\d+\s*(?:[ACGTacgt]\s*>\s*[ACGTacgt]|(?:del|dup|ins))",
+    re.IGNORECASE,
+)
 # Canonical protein substitution / nonsense like Y51X, Y111C, P117L (single
 # residue, not an indel/frameshift, which are handled by the indel bridge).
 _PROTEIN_SUBSTITUTION_CANON_RE = re.compile(r"^[A-Z](\d+)[A-Z*X]$")
+_PROTEIN_SPLICE_CANON_RE = re.compile(r"^([A-Z])(\d+)sp$", re.IGNORECASE)
 
 
 def _cdna_substitution_codon(cdna: Optional[str]) -> Optional[int]:
@@ -2051,6 +2398,17 @@ def _cdna_substitution_codon(cdna: Optional[str]) -> Optional[int]:
     except ValueError:
         return None
     return (pos + 2) // 3 if pos > 0 else None
+
+
+def _cdna_splice_flanking_codon(cdna: Optional[str]) -> Optional[int]:
+    """Flanking codon of an intronic splice cDNA (c.2592+3G>A -> 864) or coding SNV."""
+    if not cdna:
+        return None
+    m = _CDNA_INTRONIC_SPLICE_RE.search(cdna)
+    if m:
+        pos = int(m.group(1))
+        return (pos + 2) // 3 if pos > 0 else None
+    return _cdna_substitution_codon(cdna)
 
 
 def _protein_substitution_codon(canonical: Optional[str]) -> Optional[int]:
@@ -2072,26 +2430,28 @@ def _protein_substitution_codon(canonical: Optional[str]) -> Optional[int]:
 def _find_cdna_protein_bridge(
     excel_entry: Dict[str, Any],
     available: List[Tuple[Tuple[str, str], Dict[str, Any]]],
+    gene: Optional[str] = None,
 ) -> Optional[Tuple[Tuple[str, str], Dict[str, Any]]]:
     """
-    Find a SQLite candidate whose cDNA indel notation implies the same protein
-    codon as the gold protein indel.
-
-    Gold protein notation like R281fsX maps to codon 281; an LLM-extracted
-    cDNA dup/del/ins at base 841-843 maps to the same codon. The matcher
-    otherwise sees only the raw cDNA string and misses the equivalence.
-
-    Returns the matching (sqlite_key, sqlite_entry) or None.
+    Find a SQLite candidate whose cDNA notation implies the same protein codon
+    as the gold protein event (or vice versa), covering indels, frameshifts,
+    nonsense-from-frameshift, substitutions, and splice-site protein labels.
     """
-    excel_raw = excel_entry.get("variant_raw", "")
+    excel_raw = str(excel_entry.get("variant_raw", "") or "")
     excel_canonical = to_canonical_form(excel_raw)
 
-    # Protein gold -> cDNA SQLite bridge.
+    # 1. Protein indel/frameshift gold -> cDNA indel SQLite bridge (exact codon first, then unique ±1).
     target_codon = None
-    if _is_indel_canonical(excel_canonical):
-        target_codon = _protein_codon_from_canonical(excel_canonical)
-
+    if _is_indel_canonical(excel_canonical) or re.match(
+        r"^(?:p\.)?\d+(?:_\d+)?(?:del|dup|ins)[A-Z]+$", excel_raw.strip(), re.I
+    ):
+        target_codon = _protein_codon_from_canonical(excel_canonical) or (
+            int(re.search(r"\d+", excel_raw).group(0))
+            if re.search(r"\d+", excel_raw)
+            else None
+        )
         if target_codon is not None:
+            near_hits: List[Tuple[Tuple[str, str], Dict[str, Any]]] = []
             for sqlite_key, entry in available:
                 cdna = entry.get("cdna_notation")
                 if not cdna or not isinstance(cdna, str):
@@ -2101,22 +2461,35 @@ def _find_cdna_protein_bridge(
                     start, end = protein_range
                     if start <= target_codon <= end:
                         return (sqlite_key, entry)
-
+                    if start - 1 <= target_codon <= end + 1:
+                        near_hits.append((sqlite_key, entry))
+                        continue
                 implied = _cdna_implied_codon(cdna)
                 if implied is None:
                     continue
-                # Exact codon match. A frameshift caused by a single-base indel at
-                # codon N starts at codon N; tolerate ±0 by default to keep precision
-                # high — the diagnosis only reports recoverable matches at the right
-                # codon.
                 if implied == target_codon:
                     return (sqlite_key, entry)
+                if abs(implied - target_codon) <= 1:
+                    near_hits.append((sqlite_key, entry))
+            if len(near_hits) == 1:
+                return near_hits[0]
 
-    # Protein-substitution / nonsense gold -> cDNA-substitution SQLite bridge.
-    # Gold like Y51X or P117L maps to a codon; a stored cDNA SNV (e.g. c.153C>A)
-    # implies the same codon and is the SAME variant in cDNA notation. Require a
-    # UNIQUE cDNA candidate at that codon on this PMID to avoid mispairing the
-    # two distinct substitutions that can share a codon (e.g. R190W vs R190Q).
+    # 2. Protein-splice gold (D864SP, L799SP, Q530SPL, A344/SP) -> intronic/synonymous cDNA DB.
+    m_pspl = _PROTEIN_SPLICE_CANON_RE.match(excel_canonical or "")
+    if m_pspl:
+        spl_codon = int(m_pspl.group(2))
+        spl_cands = []
+        for sqlite_key, entry in available:
+            cdna = entry.get("cdna_notation")
+            if not isinstance(cdna, str) or not cdna.strip():
+                continue
+            c_cod = _cdna_splice_flanking_codon(cdna)
+            if c_cod is not None and abs(c_cod - spl_codon) <= 1:
+                spl_cands.append((sqlite_key, entry))
+        if len(spl_cands) == 1:
+            return spl_cands[0]
+
+    # 3. Protein-substitution / nonsense gold -> cDNA SQLite bridge.
     if target_codon is None:
         sub_codon = _protein_substitution_codon(excel_canonical)
         if sub_codon is not None:
@@ -2128,27 +2501,84 @@ def _find_cdna_protein_bridge(
             ]
             if len(sub_cands) == 1:
                 return sub_cands[0]
+            # Nonsense gold (e.g. V215X) from a frameshift cDNA deletion/insertion
+            # creating an immediate stop at the exact same codon (c.643delG -> 215).
+            if excel_canonical and excel_canonical.endswith("X"):
+                fs_stop_cands = [
+                    (sqlite_key, entry)
+                    for sqlite_key, entry in available
+                    if isinstance(entry.get("cdna_notation"), str)
+                    and _cdna_implied_codon(entry.get("cdna_notation")) == sub_codon
+                ]
+                if len(fs_stop_cands) == 1:
+                    return fs_stop_cands[0]
 
-    # cDNA gold -> protein SQLite bridge. This is the reverse case: SQLite may
-    # prefer protein_notation as its display key even though the stored cDNA
-    # notation, or an equivalent protein frameshift, is what the gold row uses.
+    # 4. cDNA gold -> protein SQLite bridge (reverse direction).
     excel_range = _cdna_indel_protein_positions(str(excel_raw))
-    if not excel_range:
-        return None
-    start, end = excel_range
-    for sqlite_key, entry in available:
-        for protein in (entry.get("protein_notation"), entry.get("variant_raw")):
-            protein_canonical = to_canonical_form(str(protein or ""))
-            protein_info = _protein_indel_position(protein_canonical or "")
-            if not protein_info:
-                continue
-            _, protein_pos, _ = protein_info
-            # HGVS protein frameshift positions can be one codon before the
-            # first changed cDNA codon when the nucleotide event falls at a
-            # codon boundary. Keep this narrow to avoid cross-position matches.
-            if start - 1 <= protein_pos <= end + 1:
-                return (sqlite_key, entry)
+    if excel_range:
+        start, end = excel_range
+        for sqlite_key, entry in available:
+            for protein in (entry.get("protein_notation"), entry.get("variant_raw")):
+                protein_canonical = to_canonical_form(str(protein or ""))
+                protein_info = _protein_indel_position(protein_canonical or "")
+                if protein_info:
+                    _, protein_pos, _ = protein_info
+                    if start - 1 <= protein_pos <= end + 1:
+                        return (sqlite_key, entry)
+                # Frameshift cDNA gold (c.2602delC -> codon 868) vs immediate-stop protein (L868X).
+                if (
+                    protein_canonical
+                    and protein_canonical.endswith("X")
+                    and not protein_canonical.endswith("fsX")
+                ):
+                    p_cod = _protein_substitution_codon(protein_canonical)
+                    if p_cod is not None and start <= p_cod <= end:
+                        return (sqlite_key, entry)
+
+    # 5. Range-indel shorthand bridge: gold names only start residue of a multi-residue
+    # in-frame del/dup (e.g. I642del vs p.Ile642_Val644del, I54ins vs p.Ile54_Pro56dup).
+    # Require exact start residue + exact start position + unique candidate on PMID.
+    if excel_canonical:
+        m_short = re.fullmatch(r"([A-Z])(\d+)(Del|Ins|dup)", excel_canonical)
+        if m_short:
+            s_aa, s_pos, s_op = (
+                m_short.group(1),
+                m_short.group(2),
+                m_short.group(3).lower(),
+            )
+            op_group = {"del": {"del"}, "ins": {"ins", "dup"}, "dup": {"dup", "ins"}}[
+                s_op
+            ]
+            range_hits = []
+            for sqlite_key, entry in available:
+                for p_field in (
+                    entry.get("protein_notation"),
+                    entry.get("variant_raw"),
+                ):
+                    pc = to_canonical_form(str(p_field or ""))
+                    if not pc:
+                        continue
+                    m_rng = re.fullmatch(
+                        r"([A-Z])(\d+)_[A-Z]\d+(Del|Ins|dup)[A-Z]*", pc, re.I
+                    )
+                    if (
+                        m_rng
+                        and m_rng.group(1) == s_aa
+                        and m_rng.group(2) == s_pos
+                        and m_rng.group(3).lower() in op_group
+                    ):
+                        range_hits.append((sqlite_key, entry))
+                        break
+            if len(range_hits) == 1:
+                return range_hits[0]
+
     return None
+
+
+_COREP_NOTE_RE = re.compile(
+    r"\([^)]*\b(?:co-?reported|along\s+with|compound\s+het|in\s+(?:cis|trans)\s+with)\b[^)]*\)",
+    re.IGNORECASE,
+)
 
 
 def _entry_variant_forms(entry: Dict[str, Any], gene: Optional[str] = None) -> Set[str]:
@@ -2156,13 +2586,38 @@ def _entry_variant_forms(entry: Dict[str, Any], gene: Optional[str] = None) -> S
 
     forms: Set[str] = set()
     row_gene = gene or (str(entry["gene_symbol"]) if entry.get("gene_symbol") else None)
-    for variant_field in ("variant_raw", "protein_notation", "cdna_notation"):
+    has_protein = bool(
+        entry.get("protein_notation")
+        and not pd.isna(entry.get("protein_notation"))
+        and str(entry.get("protein_notation")).strip()
+    )
+    fields: List[str] = [
+        "variant_raw",
+        "protein_notation",
+        "cdna_notation",
+        "structural_description",
+        "legacy_notation",
+        "genomic_position",
+        "source_notation",
+    ]
+    if not has_protein:
+        fields.append("vf_canonical_hgvs_p")
+    fields.append("vf_canonical_hgvs_c")
+    for variant_field in fields:
         value = entry.get(variant_field)
         if value is None or pd.isna(value):
             continue
         text = str(value).strip()
         if not text:
             continue
+        if variant_field == "source_notation":
+            text = _COREP_NOTE_RE.sub("", text).strip()
+            if not text:
+                continue
+        if variant_field in ("vf_canonical_hgvs_p", "vf_canonical_hgvs_c"):
+            text = re.sub(r"^(?:ENSP|ENST|NP_|NM_)[0-9A-Za-z.]+:", "", text).strip()
+            if not text or text in {"p.?", "p.(?)", "p.=", "p.(=)"}:
+                continue
         forms.update(get_variant_forms(text, row_gene))
     return forms
 
@@ -2261,7 +2716,7 @@ def compare_data(
                 break
 
         if row is None:
-            bridge = _find_cdna_protein_bridge(excel_entry, available)
+            bridge = _find_cdna_protein_bridge(excel_entry, available, gene=gene)
             if bridge:
                 sqlite_key, entry = bridge
                 consumed_sqlite_keys.add(sqlite_key)

@@ -232,15 +232,65 @@ def figure_counts(additional_notes: Optional[str]) -> dict:
     return {f: blob[f] for f in COUNT_COLUMNS if _is_count(blob.get(f))}
 
 
+def _merged_counts_violate_closure(counts: dict, fills: dict) -> bool:
+    """Return True when adopting *fills* onto *counts* breaks carrier arithmetic closure.
+
+    Guards against figure reads (e.g. a 3-person pedigree) overwriting or filling
+    missing sub-fields on a row that already holds a smaller non-null text/table
+    carrier total (or an ``uncertain`` count whose sum with the fill exceeds
+    ``carriers``), which would otherwise force ``trust_gate`` to quarantine the
+    entire row under ``arith_inconsistent``.
+    """
+    merged = {
+        "carriers": counts.get("carriers")
+        if counts.get("carriers") is not None
+        else fills.get("carriers"),
+        "affected": counts.get("affected")
+        if counts.get("affected") is not None
+        else fills.get("affected"),
+        "unaffected": counts.get("unaffected")
+        if counts.get("unaffected") is not None
+        else fills.get("unaffected"),
+        "uncertain": counts.get("uncertain"),
+    }
+    carriers = merged["carriers"]
+    if carriers is None:
+        return False
+    affected = merged["affected"]
+    unaffected = merged["unaffected"]
+    uncertain = merged["uncertain"]
+    if affected is not None and affected > carriers:
+        return True
+    if unaffected is not None and unaffected > carriers:
+        return True
+    part_sum = (affected or 0) + (unaffected or 0) + (uncertain or 0)
+    if part_sum > carriers:
+        return True
+    return False
+
+
 def adopt_figure_counts(
     counts: dict, notes: Optional[str], layer: Optional[str]
 ) -> dict:
-    """Fill null counts from the figure reader's own serialized reading."""
+    """Fill null counts from the figure reader's own serialized reading.
+
+    Refuses to adopt fills that would violate arithmetic closure against counts
+    the row already carries from text/table extraction.
+    """
     if "figure" not in source_layer_tokens(layer):
         return {}
-    return {
+    fills = {
         f: value for f, value in figure_counts(notes).items() if counts.get(f) is None
     }
+    if not fills:
+        return {}
+    has_existing = any(
+        counts.get(k) is not None
+        for k in ("carriers", "affected", "unaffected", "uncertain")
+    )
+    if has_existing and _merged_counts_violate_closure(counts, fills):
+        return {}
+    return fills
 
 
 def pedigree_roster(additional_notes: Optional[str]) -> Optional[dict]:
@@ -1007,6 +1057,14 @@ def apply_count_repair(
             if "observed_source_layers" in variant_paper_columns
             else "vp.source_layer"
         )
+        pd_columns = {
+            r[1] for r in cur.execute("PRAGMA table_info(penetrance_data)").fetchall()
+        }
+        uncertain_expr = (
+            "pd.uncertain_count AS uncertain"
+            if "uncertain_count" in pd_columns
+            else "NULL AS uncertain"
+        )
         # Driven from variant_papers, not penetrance_data. A penetrance row only
         # exists once some count was already non-null (harvesting/
         # migrate_to_sqlite.py), so the figure rows this pass exists to rescue
@@ -1020,6 +1078,7 @@ def apply_count_repair(
                               pd.total_carriers_observed AS carriers,
                               pd.affected_count          AS affected,
                               pd.unaffected_count        AS unaffected,
+                              {uncertain_expr},
                               vp.additional_notes AS additional_notes,
                               vp.source_layer     AS source_layer,
                               {observed_layer_expr} AS observed_source_layers,
@@ -1071,6 +1130,7 @@ def apply_count_repair(
                 summary["ambiguous_variant_papers"] += 1
                 continue
             counts = {f: row[f] for f in COUNT_COLUMNS}
+            counts["uncertain"] = row["uncertain"]
             fills, conflict = figure_fills(
                 counts, row["additional_notes"], row["observed_source_layers"]
             )

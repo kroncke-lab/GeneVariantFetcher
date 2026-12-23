@@ -33,6 +33,7 @@ from cli.gvf_run import (
 from cli.reharvest import reharvest_command
 from cli.scout import run_scout
 from utils.bootstrap import initialize_runtime
+from utils.local_storage import recorded_storage_path
 
 __all__ = [
     "automated_variant_extraction_workflow",
@@ -65,6 +66,77 @@ def _read_pmid_file(path: Path) -> list[str]:
     return tokens
 
 
+@app.command("manual-downloads")
+def manual_downloads_command(
+    run_dir: Annotated[
+        Path,
+        typer.Argument(exists=True, file_okay=False, help="Existing GVF run directory"),
+    ],
+    incoming: Annotated[
+        Optional[Path],
+        typer.Option(
+            exists=True,
+            file_okay=False,
+            help="Folder of returned <PMID>.pdf files and optional <PMID>_S1.* supplements",
+        ),
+    ] = None,
+    batch_size: Annotated[
+        int, typer.Option(min=1, help="Papers per new volunteer workbook")
+    ] = 7,
+    access: Annotated[
+        str,
+        typer.Option(
+            help="Choose all, library (institutional access), or browser (publisher verification or denial)"
+        ),
+    ] = "all",
+    retry_blocked: Annotated[
+        bool,
+        typer.Option(
+            "--retry-blocked",
+            help="Prepare a batch of previously blocked papers for a helper with different library access",
+        ),
+    ] = False,
+) -> None:
+    """Hand articles missed by bulk downloading to a helper, or import their returns."""
+    from cli.manual_downloads import MANUAL_QUEUE_CSV, prepare_manual_downloads
+
+    if access not in {"all", "library", "browser"}:
+        raise typer.BadParameter(
+            "Choose all, library, or browser", param_hint="--access"
+        )
+    run_dir = run_dir.resolve()
+    if not (run_dir / "pmc_fulltext").is_dir():
+        raise typer.BadParameter(
+            "Expected a GVF run directory containing pmc_fulltext/"
+        )
+    try:
+        result = 0
+        if incoming is not None:
+            from cli.fetch_manager import run_fetch_manager
+
+            queue = run_dir / MANUAL_QUEUE_CSV
+            if not queue.exists():
+                prepare_manual_downloads(
+                    run_dir,
+                    batch_size=batch_size,
+                    retry_blocked=retry_blocked,
+                    access=access,
+                )
+            result = run_fetch_manager(queue, incoming=incoming)
+        handoff = prepare_manual_downloads(
+            run_dir, batch_size=batch_size, retry_blocked=retry_blocked, access=access
+        )
+        typer.echo(handoff.message)
+        receipt = handoff.queue_csv.with_name("manual_source_override.csv")
+        if incoming is not None and receipt.is_file():
+            typer.echo(f"Converted papers for staged extraction refresh: {receipt}")
+    except (OSError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    if result:
+        raise typer.Exit(result)
+
+
 def _parse_pmid_arg(arg: str) -> list[str]:
     """Parse a --pmids argument: '@path/to/file.txt' or 'pmid1,pmid2,...'.
 
@@ -73,7 +145,7 @@ def _parse_pmid_arg(arg: str) -> list[str]:
     file headers and stray whitespace pass through cleanly.
     """
     if arg.startswith("@"):
-        raw_tokens = _read_pmid_file(Path(arg[1:]).expanduser())
+        raw_tokens = _read_pmid_file(recorded_storage_path(Path(arg[1:]).expanduser()))
     else:
         raw_tokens = [tok.strip() for tok in arg.split(",")]
 
@@ -865,6 +937,7 @@ def dashboard_command(
     corpus_dir = _Path(
         corpus or _os.environ.get("GVF_CORPUS_DIR") or (_Path.cwd() / "corpus")
     ).expanduser()
+    corpus_dir = recorded_storage_path(corpus_dir)
     if not corpus_dir.is_dir():
         typer.echo(f"⚠️  corpus dir not found: {corpus_dir}", err=True)
         raise typer.Exit(1)
@@ -874,9 +947,13 @@ def dashboard_command(
             typer.echo(f"⚠️  --db must be GENE=path, got {spec!r}", err=True)
             raise typer.Exit(1)
         g, p = spec.split("=", 1)
-        db_map[g.upper()] = _Path(p).expanduser()
+        db_map[g.upper()] = recorded_storage_path(_Path(p).expanduser())
 
-    out_dir = _Path(out).expanduser() if out else corpus_dir / "dashboard"
+    out_dir = (
+        recorded_storage_path(_Path(out).expanduser())
+        if out
+        else corpus_dir / "dashboard"
+    )
     stats = generate_dashboard(
         out_dir=out_dir,
         corpus_dir=corpus_dir,

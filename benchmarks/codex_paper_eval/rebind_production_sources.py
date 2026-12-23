@@ -32,6 +32,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from utils.local_storage import recorded_storage_path  # noqa: E402
 from benchmarks.codex_paper_eval.production_run import (  # noqa: E402
     ProductionRunError,
     resolve_active_gene_run,
@@ -88,7 +89,7 @@ def extraction_source(
         raise SystemExit(
             f"extraction record lacks source path/SHA for {gene}:{pmid}: {record}"
         )
-    source = Path(raw_source)
+    source = recorded_storage_path(raw_source)
     if not source.is_absolute():
         candidates = (gene_run / source, REPO / source)
         source = next((path for path in candidates if path.is_file()), candidates[-1])

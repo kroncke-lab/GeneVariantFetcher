@@ -35,7 +35,7 @@ from pipeline.table_cohort_phenotype import (
 CASE_SOURCE = """
 # MAIN TEXT
 
-Table 2. Summary of putative LQT2-associated mutations in KCNH2
+Table 2. Summary of KCNH2 mutations in patients with LQT2
 
 | Region | Nucleotide | Variant | Mutation Type | No. of patients |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Control variants found in 2,600 reference alleles
 
 ### Table 4
 
-Compendium of Brugada syndrome-associated SCN5A mutations
+Compendium of SCN5A mutations in individuals diagnosed with Brugada syndrome
 
 | Region | Nucleotide change | Coding effect | No. of unrelated individuals | Testing center |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ def table_row(
     carriers=3,
     affected=None,
     unaffected=None,
-    source_table="Table 2. Summary of putative LQT2-associated mutations in KCNH2",
+    source_table="Table 2. Summary of KCNH2 mutations in patients with LQT2",
     headers=("Region", "Nucleotide", "Variant", "Mutation Type", "No. of patients"),
     count_label="No. of patients",
     parser="markdown_table",
@@ -191,7 +191,8 @@ def test_parser_case_copy_is_stamped_instead_of_cleared():
 def test_bare_table_label_resolves_to_descriptive_caption():
     caption = expand_caption("Table 4", COMPENDIUM_SOURCE)
     assert (
-        caption == "Table 4 Compendium of Brugada syndrome-associated SCN5A mutations"
+        caption
+        == "Table 4 Compendium of SCN5A mutations in individuals diagnosed with Brugada syndrome"
     )
     assert expand_caption("Table 2", COMPENDIUM_SOURCE).endswith(
         "Control variants found in 2,600 reference alleles"
@@ -266,7 +267,7 @@ def test_disease_caption_with_people_column_is_a_case_series():
 
 def test_disease_caption_with_bare_number_column_refuses():
     cohort = classify_table_cohort(
-        "Table 3. BrS-associated SCN5A mutations", "Number", ["Variant", "Number"]
+        "Table 3. SCN5A mutations in BrS", "Number", ["Variant", "Number"]
     )
     assert cohort.role is None
     assert cohort.reason == "disease_caption_without_people_noun"
@@ -495,7 +496,7 @@ def test_model_authored_rows_and_existing_phenotypes_are_untouched():
             "affected_count": None,
             "unaffected_count": None,
         },
-        "source_location": "Table 2. Summary of putative LQT2-associated mutations in KCNH2",
+        "source_location": "Table 2. Summary of KCNH2 mutations in patients with LQT2",
         "source_layer": "llm_table",
         "count_provenance": {
             "carriers_column_label": "No. of patients",
@@ -860,6 +861,46 @@ def test_mutation_roster_patient_header_needs_table_local_disease_context():
     )
 
 
+def test_an_association_between_disease_and_variant_does_not_diagnose_carriers():
+    for caption in (
+        "Table 3 Summary of KCNH2 LQT2-associated variants",
+        "Brugada syndrome–related mutations in patients",
+        "Compendium of Brugada syndrome-associated SCN5A mutations",
+        "Variants associated with long QT syndrome in patients",
+        "LQT2-associated variants in patients referred for suspected LQTS",
+    ):
+        for label in ("No. of patients", IMPLICIT_ROW_CARRIER_LABEL):
+            decision = classify_table_cohort(
+                caption, label, paper=TITLE_CONTEXT, allow_title_tier=True
+            )
+            assert decision.role is None
+            assert decision.reason == "variant_association_without_case_ascertainment"
+    assert (
+        classify_table_cohort(
+            "Patient series", "No. of patients with LQT2-associated variants"
+        ).role
+        is None
+    )
+
+
+def test_independent_case_or_control_ascertainment_survives_variant_association():
+    caption = "Table 3. LQT2-associated variants"
+    assert classify_table_cohort(caption, "Number of LQTS patients").role == "case"
+    assert (
+        classify_table_cohort(
+            caption + " in patients with LQTS", "No. of patients"
+        ).role
+        == "case"
+    )
+    assert (
+        classify_table_cohort(
+            "LQTS patients carrying LQT2-associated variants", "No. of patients"
+        ).role
+        == "case"
+    )
+    assert classify_table_cohort(caption, "No. of controls").role == "control"
+
+
 def test_unresolved_router_patient_catalogue_does_not_certify_a_copy():
     row = table_row(
         source_table="Table T4",
@@ -1142,6 +1183,55 @@ def test_title_tier_certifies_a_count_column_when_the_caption_names_no_cohort():
     )
     refused = derive(extraction(named), "", title=PROBAND_TITLE, allow_title_tier=True)
     assert refused["variants"][0]["penetrance_data"]["affected_count"] is None
+
+
+def test_title_tier_certifies_patient_count_column_consistently_with_bare_n():
+    referral_title = (
+        "Compendium of cardiac channel mutations in 541 consecutive unrelated "
+        "patients referred for long QT syndrome genetic testing"
+    )
+    referral_ctx = paper_context("", title=referral_title, sentences=False)
+    assert referral_ctx.from_title is True
+
+    # Bare label with title ascertainment certifies "No. of patients" just like "n".
+    cohort = classify_table_cohort(
+        "Table 3",
+        "No. of patients",
+        paper=referral_ctx,
+        allow_title_tier=True,
+    )
+    assert cohort.role == "case"
+    assert cohort.tier == TIER_TITLE
+    assert cohort.reason == "title_ascertainment"
+
+    # Without title tier (or with a sentence-only context), "No. of patients" still refuses.
+    assert (
+        classify_table_cohort("Table 3", "No. of patients", paper=referral_ctx).reason
+        == "patient_count_without_disease_context"
+    )
+    sentence_only = PaperContext(
+        quote="Patients with LQTS were studied.", from_title=False
+    )
+    assert (
+        classify_table_cohort(
+            "Table 3",
+            "No. of patients",
+            paper=sentence_only,
+            allow_paper_tier=True,
+            allow_title_tier=True,
+        ).reason
+        == "patient_count_without_disease_context"
+    )
+    # A caption naming its own cohort without disease still refuses.
+    assert (
+        classify_table_cohort(
+            "Table 5. Mutations (44 patients, 47 mutations)",
+            "No. of patients",
+            paper=referral_ctx,
+            allow_title_tier=True,
+        ).reason
+        == "patient_count_without_disease_context"
+    )
 
 
 def test_archived_coding_effect_label_is_read_as_one_carrier_per_row():

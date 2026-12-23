@@ -6,17 +6,26 @@ This module provides functionality to:
 2. Select synonyms automatically by source (automatic_synonym_selection);
    there is no interactive selection
 3. Return selected synonyms for use in PubMed searches
+4. Check which aliases name the gene often enough in PubMed to be searched
+   without a disease clause (check_aliases_for_open_search)
 """
 
 import logging
 import time
-from dataclasses import dataclass
-from typing import List, Optional, Set
+from dataclasses import asdict, dataclass
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set
 
 import requests
 from requests.adapters import HTTPAdapter, Retry
 
+from .collector import build_gene_query
+
 logger = logging.getLogger(__name__)
+
+# Share of the PubMed records naming an alias (title or abstract) that must
+# also name the gene symbol before discovery searches the alias without a
+# disease clause.
+MIN_ALIAS_SYMBOL_SHARE = 0.01
 
 
 class SynonymFinderError(Exception):
@@ -30,6 +39,31 @@ class GeneSynonym:
     term: str
     source: str  # e.g., "official_symbol", "alias", "other_designations"
     gene_id: Optional[int] = None
+
+
+@dataclass
+class AliasCheck:
+    """Whether discovery may search one alias without the disease clause.
+
+    ``keep`` is True for an alias the check keeps, False for one it drops, and
+    None for one it could not check (``error`` then holds the failed count's
+    error). ``records`` counts the PubMed records naming the alias in title or
+    abstract and ``with_symbol`` those that also name the gene symbol; either
+    is None when it was not counted. ``symbol_records`` counts the records
+    naming the gene symbol: it is counted once, only when the check drops an
+    alias, and is None otherwise.
+    """
+
+    alias: str
+    keep: Optional[bool]
+    reason: str
+    records: Optional[int] = None
+    with_symbol: Optional[int] = None
+    error: Optional[str] = None
+    symbol_records: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
 
 
 class SynonymFinder:
@@ -234,6 +268,55 @@ class SynonymFinder:
             logger.error("Failed to fetch gene summary for ID %s: %s", gene_id, e)
             raise SynonymFinderError(f"Gene summary fetch failed: {e}") from e
 
+    def count_pubmed_records(self, term: str) -> int:
+        """Number of PubMed records matching ``term``: an ESearch for no IDs.
+
+        PubMed reports a backend failure ("Search Backend failed") as an
+        ``ERROR`` field in an HTTP 200 reply, and now and then sends a reply
+        that is not JSON. Either is asked for again, up to ``retry_attempts``
+        replies in all, after 1, 2, then at most 5 seconds, as
+        ``PubMedClient`` retries an ``ERROR`` reply. The last such reply, a
+        reply without a usable count, and a failed request raise
+        ``SynonymFinderError``.
+        """
+        params = {"db": "pubmed", "term": term, "retmax": 0, "retmode": "json"}
+        if self.email:
+            params["email"] = self.email
+        if self.api_key:
+            params["api_key"] = self.api_key
+
+        attempts = max(1, self.retry_attempts)
+        result: Dict[str, Any] = {}
+        for attempt in range(1, attempts + 1):
+            response = self._request(f"{self.BASE_URL}/esearch.fcgi", params)
+            try:
+                result = response.json().get("esearchresult") or {}
+                problem = (
+                    f"PubMed ESearch error: {result['ERROR']}"
+                    if result.get("ERROR")
+                    else None
+                )
+            except ValueError as e:
+                problem = f"PubMed count reply is not JSON: {e}"
+            if problem is None:
+                break
+            logger.warning(
+                "PubMed count failed (attempt %d/%d) for %s: %s",
+                attempt,
+                attempts,
+                term,
+                problem,
+            )
+            if attempt == attempts:
+                raise SynonymFinderError(problem)
+            time.sleep(min(5, 2 ** (attempt - 1)))
+        try:
+            return int(result["count"])
+        except (KeyError, TypeError, ValueError) as e:
+            raise SynonymFinderError(
+                f"PubMed ESearch returned no usable count: {result.get('count')!r}"
+            ) from e
+
     def _request(self, url: str, params: dict) -> requests.Response:
         """
         Make an HTTP request with retry logic.
@@ -322,3 +405,112 @@ def automatic_synonym_selection(
         ", ".join(result) if result else "(none)",
     )
     return result
+
+
+def check_aliases_for_open_search(
+    gene_symbol: str,
+    aliases: Sequence[str],
+    count: Callable[[str], int],
+    *,
+    min_symbol_share: float = MIN_ALIAS_SYMBOL_SHARE,
+) -> List[AliasCheck]:
+    """Decide which aliases discovery may search without a disease clause.
+
+    ``count`` returns the number of PubMed records matching a query. For each
+    alias it is asked for the records naming the alias in title or abstract,
+    then for those that also name ``gene_symbol``. An alias is kept when at
+    least ``min_symbol_share`` of its records name the symbol, and dropped
+    otherwise: an abbreviation that also means something else (SCN5A's "IVF",
+    BRCA2's "FAD", BRCA1's "IRIS") shares a record with the symbol about once
+    in a thousand or less, a name for the gene several times in a hundred or
+    more (hERG for KCNH2: about six). Searched without the disease clause, a
+    dropped alias would bring in mostly unrelated papers. An alias no record
+    names is kept, since it adds nothing, and its second count is skipped.
+
+    The share is of the alias's records, so an alias with more than
+    ``1 / min_symbol_share`` times the symbol's records is always dropped,
+    even when it is the gene's usual name and the official symbol is rare
+    (STING for STING1). When the check drops an alias, the symbol's records
+    are counted, once, and set on every check as ``symbol_records``, so a
+    dropped alias with more records than the symbol can be reported.
+
+    Every check is independent of PubMed's answer for any other alias, except
+    for failures: when a count fails (after ``count``'s own retries), that
+    alias and every alias not yet checked are left undecided (``keep`` None),
+    each with the error recorded, and no other count is sent, so a PubMed
+    outage costs one failed count rather than one per alias.
+
+    Returns one ``AliasCheck`` per alias, in input order.
+    """
+    checks: List[AliasCheck] = []
+    failure: Optional[str] = None
+    symbol_term = build_gene_query(gene_symbol)
+    for alias in aliases:
+        if not alias or not alias.strip():
+            checks.append(
+                AliasCheck(alias=alias, keep=True, reason="blank: names nothing")
+            )
+            continue
+        if failure is not None:
+            checks.append(
+                AliasCheck(
+                    alias=alias,
+                    keep=None,
+                    reason="not checked: an earlier PubMed count failed",
+                    error=failure,
+                )
+            )
+            continue
+        records: Optional[int] = None
+        alias_term = build_gene_query(alias)
+        try:
+            records = count(alias_term)
+            if records == 0:
+                checks.append(
+                    AliasCheck(
+                        alias=alias,
+                        keep=True,
+                        reason="no PubMed record names it",
+                        records=0,
+                    )
+                )
+                continue
+            with_symbol = count(f"({alias_term}) AND ({symbol_term})")
+        except Exception as exc:  # noqa: BLE001 - recorded; discovery continues
+            failure = f"{type(exc).__name__}: {exc}"
+            checks.append(
+                AliasCheck(
+                    alias=alias,
+                    keep=None,
+                    reason="not checked: its PubMed count failed",
+                    records=records,
+                    error=failure,
+                )
+            )
+            continue
+        share = with_symbol / records
+        keep = share >= min_symbol_share
+        checks.append(
+            AliasCheck(
+                alias=alias,
+                keep=keep,
+                reason=(
+                    f"{with_symbol:,} of {records:,} records also name "
+                    f"{gene_symbol} ({share:.2%}; "
+                    f"{'at least' if keep else 'below'} {min_symbol_share * 100:g}%)"
+                ),
+                records=records,
+                with_symbol=with_symbol,
+            )
+        )
+    if failure is None and any(check.keep is False for check in checks):
+        try:
+            symbol_records = count(symbol_term)
+        except Exception as exc:  # noqa: BLE001 - only reporting depends on it
+            logger.info(
+                "Could not count the PubMed records naming %s: %s", gene_symbol, exc
+            )
+        else:
+            for check in checks:
+                check.symbol_records = symbol_records
+    return checks

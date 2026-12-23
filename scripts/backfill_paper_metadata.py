@@ -37,6 +37,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from utils.env_utils import local_data_discovery_disabled  # noqa: E402
+from utils.local_storage import recorded_storage_path
 
 # ESummary-derivable columns (also sourced from local abstract/artifact caches).
 COLS = ("first_author", "journal", "publication_date", "doi", "pmc_id")
@@ -257,16 +258,18 @@ def run_backfill(
         from pipeline.steps import _resolve_corpus_dir
 
         corpus = _resolve_corpus_dir()
+    else:
+        corpus = recorded_storage_path(corpus)
     if roots is None:
         roots = (
             []
             if local_data_discovery_disabled()
             else [REPO / "results", REPO / "validation_runs"]
         )
-    abstracts = build_abstract_map(roots)
+    abstracts = build_abstract_map([recorded_storage_path(root) for root in roots])
     selected_pmids: set[str] = set()
     for db in dbs:
-        db_path = Path(db).expanduser()
+        db_path = recorded_storage_path(Path(db).expanduser())
         if db_path.exists():
             selected_pmids.update(db_pmids(db_path))
     artifacts = build_artifact_map(corpus, selected_pmids)
@@ -275,7 +278,7 @@ def run_backfill(
     if fetch_missing:
         candidates: set[str] = set()
         for db in dbs:
-            p = Path(db).expanduser()
+            p = recorded_storage_path(Path(db).expanduser())
             if p.exists():
                 candidates |= set(
                     pmids_missing_after_local(db_pmids(p), abstracts, artifacts)
@@ -284,7 +287,7 @@ def run_backfill(
 
     results: Dict[str, Dict[str, int]] = {}
     for db in dbs:
-        p = Path(db).expanduser()
+        p = recorded_storage_path(Path(db).expanduser())
         if not p.exists():
             continue
         results[db] = backfill_db(p, abstracts, artifacts, fetched)

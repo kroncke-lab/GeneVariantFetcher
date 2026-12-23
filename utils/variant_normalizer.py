@@ -223,8 +223,8 @@ KCNH2_VARIANT_ALIASES = {
     "A422T": ["A422T", "p.Ala422Thr", "Ala422Thr", "c.1264G>A"],
     "R784W": ["R784W", "p.Arg784Trp", "Arg784Trp", "c.2350C>T"],
     "Y611H": ["Y611H", "p.Tyr611His", "Tyr611His", "c.1831T>C"],
-    # Common splice variants
-    "c.2398+1G>A": ["c.2398+1G>A", "IVS10+1G>A"],
+    # Common splice variants (NM_000238.4 exon boundaries)
+    "c.2398+1G>A": ["c.2398+1G>A", "IVS9+1G>A"],
     "c.1129-1G>A": ["c.1129-1G>A", "IVS5-1G>A"],
 }
 
@@ -295,22 +295,24 @@ def _lookup_alias(variant: str, gene: str = "KCNH2") -> Optional[str]:
     return None
 
 
-# IVS to cDNA splice notation mapping for KCNH2
-# This is a partial list - in practice would need full gene coordinates
+# Legacy KCNH2 donor-boundary map retained for backwards-compatible imports;
+# authoritative IVS<->cDNA conversion uses gvf_data/reference_sequences/exon_maps.json
+# via utils.structural_alleles.ivs_to_cdna() for ALL mapped genes.
 KCNH2_IVS_MAP = {
-    "IVS1": "c.175",
-    "IVS2": "c.453",
-    "IVS3": "c.575",
-    "IVS4": "c.787",
-    "IVS5": "c.1129",
-    "IVS6": "c.1351",
-    "IVS7": "c.1592",
-    "IVS8": "c.1759",
-    "IVS9": "c.2006",
-    "IVS10": "c.2398",
-    "IVS11": "c.2599",
-    "IVS12": "c.2769",
-    "IVS13": "c.3040",
+    "IVS1": "c.76",
+    "IVS2": "c.307",
+    "IVS3": "c.472",
+    "IVS4": "c.916",
+    "IVS5": "c.1128",
+    "IVS6": "c.1514",
+    "IVS7": "c.1945",
+    "IVS8": "c.2145",
+    "IVS9": "c.2398",
+    "IVS10": "c.2592",
+    "IVS11": "c.2692",
+    "IVS12": "c.2965",
+    "IVS13": "c.3107",
+    "IVS14": "c.3303",
 }
 
 # Patterns for variant parsing
@@ -341,14 +343,23 @@ PROTEIN_PATTERNS = [
 ]
 
 CDNA_PATTERNS = [
-    # c.1234A>G
-    re.compile(r"^c\.(\d+)([ACGT])>([ACGT])$"),
-    # c.1234delA, c.1234dupG
-    re.compile(r"^c\.(\d+)(del|dup|ins)([ACGT]*)$", re.IGNORECASE),
-    # c.1234_1235delAG
-    re.compile(r"^c\.(\d+)_(\d+)(del|dup|ins)([ACGT]*)$", re.IGNORECASE),
-    # c.1234delAGinsT / c.1234_1235delAGinsT (delins)
-    re.compile(r"^c\.(\d+)(?:_(\d+))?del([ACGT]*)ins([ACGT]+)$", re.IGNORECASE),
+    # c.1234A>G, c.-25G>A (5' UTR), c.*12C>T (3' UTR)
+    re.compile(r"^c\.[\*-]?\d+([ACGT])>([ACGT])$"),
+    # c.1234delA, c.1234dupG, c.-25delA, c.*12dupG
+    re.compile(r"^c\.[\*-]?\d+(del|dup|ins)([ACGT]*)$", re.IGNORECASE),
+    # c.1234_1235delAG, c.169-?_273+?del, c.169-198_273+823del1126
+    re.compile(
+        r"^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?"
+        r"(del|dup|ins)([ACGT0-9]*)$",
+        re.IGNORECASE,
+    ),
+    # c.1234delAGinsT / c.1234_1235delAGinsT / c.169-22924_273+14653del37682insCAT
+    re.compile(
+        r"^c\.[\*-]?\d+(?:[+-](?:\d+|\?))?"
+        r"(?:_(?:c\.)?[\*-]?\d+(?:[+-](?:\d+|\?))?)?"
+        r"del([ACGT0-9]*)ins([ACGT]+)$",
+        re.IGNORECASE,
+    ),
     # c.1234+1G>A (intronic - donor)
     re.compile(r"^c\.(\d+[\+]\d+)([ACGT])>([ACGT])$"),
     # c.1234-1G>A (intronic - acceptor)
@@ -380,15 +391,28 @@ _CDNA_HYPHEN_RANGE_RE = re.compile(
 
 
 def _repair_hyphen_range(cleaned: str) -> str:
-    """Rewrite ``c.N-<N+1><op>`` to ``c.N_<N+1><op>``; otherwise return as-is."""
+    """Rewrite unambiguous hyphenated coding indel ranges to HGVS underscore.
+
+    Rewrites ``c.N-<N+1><op>`` (adjacent coordinates) AND multi-base coding
+    ranges ``c.N-M(del|dup)<bases>`` when ``N < M`` and ``len(bases) == M - N + 1``
+    (e.g. ``c.3005-3012delCCAGCTGG`` -> ``c.3005_3012delCCAGCTGG``). Bare wide
+    spans without explicit matching bases (``c.100-200del``) fail closed.
+    """
     match = _CDNA_HYPHEN_RANGE_RE.match(cleaned)
     if not match:
         return cleaned
     prefix, start, end, op, bases = match.groups()
-    if int(end) != int(start) + 1:
-        # Not adjacent: cannot distinguish a range from an intronic offset.
-        return cleaned
-    return f"{prefix}{start}_{end}{op}{bases}"
+    s_int, e_int = int(start), int(end)
+    if e_int == s_int + 1:
+        return f"{prefix}{start}_{end}{op}{bases}"
+    if (
+        e_int > s_int
+        and bases
+        and op.lower() in {"del", "dup"}
+        and (e_int - s_int + 1) == len(bases)
+    ):
+        return f"{prefix}{start}_{end}{op}{bases}"
+    return cleaned
 
 
 def _preprocess_cdna_token(variant: str) -> str:
@@ -407,6 +431,7 @@ def _preprocess_cdna_token(variant: str) -> str:
     from utils.source_text import normalize_source_text, split_glued_notation
 
     cleaned = _CDNA_DASH_RE.sub("-", normalize_source_text(variant))
+    cleaned = cleaned.replace("->", ">").replace("→", ">")
     # Collapsing whitespace joins a token the converter wrapped mid-allele, but
     # it must not join two alleles that a zero-width joiner had glued: the
     # shared policy turns that joiner into a space precisely so they separate,
@@ -558,6 +583,45 @@ class VariantNormalizer:
         v = re.sub(r"/[\+\-]$", "", v)  # /+, /-
         v = v.strip()
 
+        # Start-loss: p.Met1?, M1?
+        m = re.match(r"^(?:Met|M)1\?$", v, re.IGNORECASE)
+        if m:
+            return "M1?"
+
+        # Stop-loss extension: p.*500Argext*12, p.Ter1160Lysext*?, *500Rext*12
+        m = re.match(
+            r"^(?:\*|Ter|Stop)(\d+)([A-Z][a-z]{2}|[A-Za-z])?ext(?:\*|Ter|Stop)?(\d+|\?)$",
+            v,
+            re.IGNORECASE,
+        )
+        if m:
+            pos = m.group(1)
+            alt_raw = m.group(2) or ""
+            alt = ""
+            if alt_raw:
+                alt = (
+                    alt_raw.upper()
+                    if len(alt_raw) == 1
+                    else (AA_MAP_REVERSE.get(alt_raw.capitalize()) or "")
+                )
+            return f"*{pos}{alt}ext*{m.group(3)}"
+
+        # Prefix-delta / prefix-del single-residue deletion: ΔE1784, delE1784, delPhe1617
+        m = re.match(
+            r"^(?:Δ|∆|delta|del)\s*-?\s*([A-Z][a-z]{2}|[A-Za-z])(\d+)$",
+            v,
+            re.IGNORECASE,
+        )
+        if m:
+            ref_raw = m.group(1)
+            ref = (
+                ref_raw.upper()
+                if len(ref_raw) == 1
+                else AA_MAP_REVERSE.get(ref_raw.capitalize())
+            )
+            if ref:
+                return f"{ref}{m.group(2)}del"
+
         # HGVS synonymous notation: p.Asn961= and N961= both mean N961N.
         m = re.match(r"^([A-Za-z])(\d+)=$", v, re.IGNORECASE)
         if m:
@@ -580,14 +644,14 @@ class VariantNormalizer:
                 alt = "X"
             return f"{ref}{pos}{alt}"
 
-        # Three-letter: Ala561Val, Arg864Ter, Arg864*
+        # Three-letter: Ala561Val, Arg864Ter, Arg864Stop, Arg864*
         m = re.match(
-            r"^([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|\*|Ter|X)$", v, re.IGNORECASE
+            r"^([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|\*|Ter|Stop|X)$", v, re.IGNORECASE
         )
         if m:
             ref = AA_MAP_REVERSE.get(m.group(1).capitalize())
             alt_raw = m.group(3)
-            if alt_raw.upper() in ["*", "TER", "X"]:
+            if alt_raw.upper() in ["*", "TER", "STOP", "X"]:
                 alt = "X"
             else:
                 alt = AA_MAP_REVERSE.get(alt_raw.capitalize())
@@ -596,11 +660,13 @@ class VariantNormalizer:
 
         # === FRAMESHIFT STANDARDIZATION ===
         # All frameshift variants → REFposfsX (drop position after fs)
-        # Patterns: fs*46, fsX10, fs*10, fs, fsXNN, fs+NX, fsTerN
+        # Patterns: fs*46, fsX10, fs*10, fs, fsXNN, fs+NX, fs/NX, fsTerN
 
         # Pattern 1: Three-letter with frameshift: Ala193fs*46, Gly262Alafs*98, Arg518fs*
         m = re.match(
-            r"^([A-Z][a-z]{2})(\d+)(?:[A-Z][a-z]{2})?fs[\*X]?\d*$", v, re.IGNORECASE
+            r"^([A-Z][a-z]{2})(\d+)(?:[A-Z][a-z]{2})?fs(?:Ter|Stop|[+/\*X])*\d*[X\*]?$",
+            v,
+            re.IGNORECASE,
         )
         if m:
             ref = AA_MAP_REVERSE.get(m.group(1).capitalize())
@@ -608,9 +674,9 @@ class VariantNormalizer:
                 return f"{ref}{m.group(2)}fsX"
 
         # Pattern 2: Single-letter with frameshift, with or without the new AA:
-        # A193fsX, A193fs*46, M815Wfs*10, S1722YfsTer4.
+        # A193fsX, A193fs*46, M815Wfs*10, S1722YfsTer4, P400fs/62X, L163fs/X236.
         m = re.match(
-            r"^([A-Za-z])(\d+)(?:[A-Za-z])?fs(?:[\*X]\d*|Ter\d*)?$",
+            r"^([A-Za-z])(\d+)(?:[A-Za-z])?fs(?:(?:Ter|Stop|[+/\*X])*\d*[X\*]?)?$",
             v,
             re.IGNORECASE,
         )
@@ -637,6 +703,54 @@ class VariantNormalizer:
             ref = AA_MAP_REVERSE.get(m.group(1).capitalize())
             if ref:
                 return f"{ref}{m.group(2)}X"
+
+        # Pattern 6: Three-letter & single-letter del/dup/ins/delins
+        # e.g. p.Glu1784del -> E1784del, p.Lys55_Ala57del -> K55_A57del,
+        # p.Arg176delinsLysGly -> R176delinsKG, p.Glu1784dup -> E1784dup
+        m = re.match(
+            r"^([A-Z][a-z]{2}|[A-Za-z])(\d+)"
+            r"(?:_([A-Z][a-z]{2}|[A-Za-z])(\d+))?"
+            r"(delins|del|dup|ins)"
+            r"((?:[A-Z][a-z]{2})+|[ACDEFGHIKLMNPQRSTVWYX\*]+)?$",
+            v,
+            re.IGNORECASE,
+        )
+        if m:
+            r1_raw, pos1, r2_raw, pos2, op, seq_raw = m.groups()
+            r1 = (
+                r1_raw.upper()
+                if len(r1_raw) == 1
+                else AA_MAP_REVERSE.get(r1_raw.capitalize())
+            )
+            r2 = None
+            if r2_raw:
+                r2 = (
+                    r2_raw.upper()
+                    if len(r2_raw) == 1
+                    else AA_MAP_REVERSE.get(r2_raw.capitalize())
+                )
+            if r1 and (not r2_raw or r2):
+                op_l = op.lower()
+                seq_norm = ""
+                if seq_raw:
+                    if re.fullmatch(r"(?:[A-Z][a-z]{2})+", seq_raw):
+                        parts = [
+                            AA_MAP_REVERSE.get(tok.capitalize())
+                            for tok in re.findall(r"[A-Z][a-z]{2}", seq_raw)
+                        ]
+                        if all(parts):
+                            seq_norm = "".join(parts)  # type: ignore[arg-type]
+                    else:
+                        seq_norm = seq_raw.upper()
+                if pos2 and r2:
+                    if op_l == "dup":
+                        range_norm = normalize_duplication(v)
+                        if range_norm:
+                            return range_norm
+                    return f"{r1}{pos1}_{r2}{pos2}{op_l}{seq_norm}"
+                if op_l in ("del", "dup") and not seq_norm:
+                    return f"{r1}{pos1}{op_l}"
+                return f"{r1}{pos1}{op_l}{seq_norm}"
 
         # Stop variants: R864sp, R864stop, R864Ter
         m = re.match(r"^([A-Za-z])(\d+)(sp|stop|Ter)$", v, re.IGNORECASE)
@@ -759,11 +873,17 @@ class VariantNormalizer:
             gene_list = "/".join(sorted(hotspot_genes))
             return True, f"Known hotspot in non-target gene(s): {gene_list}"
 
-        # Check position against protein length
-        m = re.match(r"^[A-Z](\d+)", single)
+        # Check position against protein length (allow stop-loss at length + 1)
+        m = re.match(r"^([A-Z\*])(\d+)", single)
         if m:
-            pos = int(m.group(1))
-            if self.protein_length and pos > self.protein_length:
+            pos = int(m.group(2))
+            is_stop_loss = single.startswith("*") and "ext*" in single.lower()
+            max_pos = (
+                self.protein_length + 1
+                if (self.protein_length and is_stop_loss)
+                else self.protein_length
+            )
+            if max_pos and pos > max_pos:
                 return (
                     True,
                     f"Position {pos} exceeds {self.gene_symbol} length ({self.protein_length})",
@@ -947,21 +1067,39 @@ def structural_variant_identity(description: Any) -> str:
         return f"{op}:exon{exon1}{f'-{exon2}' if exon2 else ''}"
 
     exon_event = re.search(
-        r"\b(deletion|del|duplication|dup)\s+of\s+exons?\s*"
-        r"(\d+)(?:\s*(?:-|to)\s*(\d+))?\b",
+        r"\b(deletion|del|duplication|dup)(?:\s*\(\s*|\s+(?:(?:of|involving|encompassing|spanning(?:\s+from)?)\s+)?(?:[a-z0-9-]+\s+){0,2})ex(?:ons?)?\s*"
+        r"(\d+)(?:\s*(?:-|_|to|through)\s*(?:ex(?:ons?)?\s*)?(\d+))?\s*\)?",
         text,
     )
-    if exon_event:
+    if exon_event and not re.search(r"\bex(?:ons?)?\s*\d+\s+ivs\b", text):
         op = "del" if exon_event.group(1) in {"deletion", "del"} else "dup"
         exon1, exon2 = exon_event.group(2), exon_event.group(3)
         return f"{op}:exon{exon1}{f'-{exon2}' if exon2 else ''}"
 
+    exon_tail = re.search(
+        r"\bex(?:ons?)?\s*(\d+)(?:\s*(?:-|_|to|through)\s*(?:ex(?:ons?)?\s*)?(\d+))?\s*_?\s*(?!ivs\b)(deletion|del|duplication|dup)\b",
+        text,
+    )
+    if exon_tail:
+        op = "del" if exon_tail.group(3) in {"deletion", "del"} else "dup"
+        exon1, exon2 = exon_tail.group(1), exon_tail.group(2)
+        return f"{op}:exon{exon1}{f'-{exon2}' if exon2 else ''}"
+
     if re.search(
-        r"\b(?:(?:whole[- ]gene|entire gene)\s+(?:deletion|del)"
-        r"|(?:deletion|del)\s+of\s+(?:the\s+)?(?:whole|entire)\s+gene)\b",
+        r"\b(?:(?:whole[- ]gene|entire gene|complete)\s+(?:deletion|del)"
+        r"|(?:deletion|del)\s+of\s+(?:the\s+)?(?:whole|entire|complete)\s+gene"
+        r"|[a-z][a-z0-9]{2,9}\s+gene\s+(?:deletion|del))\b",
         text,
     ):
         return "del:wholegene"
+
+    if re.search(
+        r"\b(?:(?:whole[- ]gene|entire gene|complete)\s+(?:duplication|dup)"
+        r"|(?:duplication|dup)\s+of\s+(?:the\s+)?(?:whole|entire|complete)\s+gene"
+        r"|[a-z][a-z0-9]{2,9}\s+gene\s+(?:duplication|dup))\b",
+        text,
+    ):
+        return "dup:wholegene"
 
     return text
 
@@ -1056,32 +1194,42 @@ def normalize_variant(variant: str, gene_symbol: str = "KCNH2") -> str:
     v_upper = variant.upper()
     v_lower = variant.lower()
 
-    # Handle IVS notation (splice variants)
+    # Handle IVS notation (splice variants) using authoritative exon_maps.json
+    # for every mapped gene; falls back to normalized IVS notation when unmapped.
     ivs_match = re.match(
-        r"^IVS(\d+)([\+\-]\d+)([ACGT])>([ACGT])$", variant, re.IGNORECASE
+        r"^IVS\s*(\d+)\s*(?:(as|ds)\s*)?([\+\-])?\s*(\d+)\s*"
+        r"([ACGT]\s*(?:>|->|/|→)\s*[ACGT]|(?:del|dup|ins)[ACGT0-9]*(?:ins[ACGT]+)?)$",
+        variant,
+        re.IGNORECASE,
     )
     if ivs_match:
-        ivs_num, offset, ref, alt = ivs_match.groups()
-        # Try to convert to c. notation using gene-specific map. KCNH2 has a
-        # hardcoded map; other genes get raw IVS notation back (still a
-        # well-formed canonical form for comparison).
-        if gene_symbol.upper() == "KCNH2":
-            base_pos = KCNH2_IVS_MAP.get(f"IVS{ivs_num}")
-            if base_pos:
-                return f"{base_pos}{offset}{ref.upper()}>{alt.upper()}"
-        return f"IVS{ivs_num}{offset}{ref.upper()}>{alt.upper()}"
+        from utils.structural_alleles import ivs_to_cdna
+
+        converted = ivs_to_cdna(variant, gene_symbol)
+        if converted:
+            return converted
+        ivs_num, site, sign, off, change = ivs_match.groups()
+        sign = sign or ("-" if (site or "").lower() == "as" else "+")
+        change_norm = re.sub(r"\s+", "", change).replace("->", ">").replace("→", ">")
+        if re.fullmatch(r"[ACGT]/[ACGT]", change_norm, re.IGNORECASE):
+            change_norm = change_norm.replace("/", ">").upper()
+        elif re.fullmatch(r"[ACGT]>[ACGT]", change_norm, re.IGNORECASE):
+            change_norm = change_norm.upper()
+        return f"IVS{ivs_num}{sign}{off}{change_norm}"
 
     # === RULE 4: Protein variant detection ===
     # Try normalize_to_single_letter first - it handles most cases now
 
-    # Check for protein-like patterns: p.XXX, Ala123Val, A123V, frameshifts
+    # Check for protein-like patterns: p.XXX, Ala123Val, A123V, frameshifts,
+    # start/stop-loss, synonymous =, prefix-del/delta
     is_protein_like = (
         v_lower.startswith("p.")
         or re.match(r"^[A-Z][a-z]{2}\d+", variant, re.IGNORECASE)
-        or re.match(r"^[A-Za-z]\d+[A-Za-z\*X]$", variant, re.IGNORECASE)
-        or re.match(r"^[A-Za-z]\d+=$", variant, re.IGNORECASE)
+        or re.match(r"^[A-Za-z]\d+[A-Za-z\*X\?=]$", variant, re.IGNORECASE)
         or re.match(r"^[A-Za-z]\d+fs", variant, re.IGNORECASE)
         or re.match(r"^[A-Za-z]\d+(stop|sp|ter)$", variant, re.IGNORECASE)
+        or re.match(r"^(?:\*|Ter|Stop)\d+.*ext", variant, re.IGNORECASE)
+        or re.match(r"^(?:Δ|∆|delta|del)\s*-?\s*[A-Za-z]", variant, re.IGNORECASE)
     )
 
     if is_protein_like:

@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from pipeline.trust_gate import _fields_masked_by
+
 logger = logging.getLogger(__name__)
 
 COUNT_FIELDS = ("total_carriers", "affected", "unaffected", "uncertain")
@@ -35,7 +37,7 @@ FIELD_ALIASES = {
     "uncertain_count": "uncertain",
 }
 PFC_REASON_PREFIX = "paper_final_check:"
-COMPOSE_POLICY_VERSION = "pfcg3"
+COMPOSE_POLICY_VERSION = "pfcg4"
 SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2}
 ENFORCEABLE_REASON_CODES = frozenset(
     {
@@ -300,12 +302,23 @@ def apply_paper_final_check_gate(
                 and not base_reasons
             )
             base_quarantine = bool(base_reasons or legacy_quarantine)
+            # Rebuild the same structural mask as the first gate. A reason
+            # about the phenotype cannot mask an independently supported total.
+            masked_fields = (
+                set(COUNT_FIELDS)
+                if legacy_quarantine
+                else {
+                    field
+                    for reason in base_reasons
+                    for field in _fields_masked_by(reason)
+                }
+            )
             states[int(row["penetrance_id"])] = {
                 "variant_id": int(row["variant_id"]),
                 "pmid": str(row.get("pmid")),
                 "reasons": set(base_reasons),
                 "field_trust": {
-                    field: "quarantine" if base_quarantine else "trusted"
+                    field: "quarantine" if field in masked_fields else "trusted"
                     for field in COUNT_FIELDS
                 },
                 "sources": {"legacy" if legacy_quarantine else "structural"}

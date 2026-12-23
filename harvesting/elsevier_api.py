@@ -388,10 +388,39 @@ class ElsevierAPIClient:
                     body_elem = root.find(".//{*}originalText")
 
             if body_elem is not None:
-                # Process sections
-                # Note: We strip namespace prefixes (like ce:) earlier in the code,
-                # so we search for plain element names. The wildcard {*} handles
-                # any remaining namespace URIs that weren't stripped.
+                # Render body in document order, preserving direct <para>/<p>
+                # children of <body>/<sections> (common in letters/short reports)
+                # alongside <section>/<sec> nodes without duplicating nested ones.
+                seen_sections: set[ET.Element] = set()
+                body_chunks: List[str] = []
+
+                def _local_tag(elem: ET.Element) -> str:
+                    tag = elem.tag
+                    if "}" in tag:
+                        tag = tag.rsplit("}", 1)[1]
+                    return tag.lower()
+
+                def _render_container(container: ET.Element) -> None:
+                    emitted_top_para = False
+                    for child in list(container):
+                        tag = _local_tag(child)
+                        if tag in ("para", "p", "simple-para"):
+                            ptxt = self._extract_text(child)
+                            if ptxt:
+                                if not emitted_top_para:
+                                    body_chunks.append("### Content\n\n")
+                                    emitted_top_para = True
+                                body_chunks.append(f"{ptxt}\n\n")
+                        elif tag in ("section", "sec"):
+                            smd = self._process_section(child, seen=seen_sections)
+                            if smd:
+                                body_chunks.append(smd)
+                        elif tag == "sections":
+                            _render_container(child)
+
+                _render_container(body_elem)
+
+                # Safety net: pick up any deeper sections not yet rendered
                 sections = body_elem.findall(".//section")
                 if not sections:
                     sections = body_elem.findall(".//{*}section")
@@ -399,12 +428,13 @@ class ElsevierAPIClient:
                     sections = body_elem.findall(".//sec")
                 if not sections:
                     sections = body_elem.findall(".//{*}sec")
+                for section in sections:
+                    section_md = self._process_section(section, seen=seen_sections)
+                    if section_md:
+                        body_chunks.append(section_md)
 
-                if sections:
-                    for section in sections:
-                        section_md = self._process_section(section)
-                        if section_md:
-                            markdown += section_md
+                if body_chunks:
+                    markdown += "".join(body_chunks)
                 else:
                     # No sections found, extract all text from body
                     body_text = self._extract_text(body_elem)
@@ -501,17 +531,29 @@ class ElsevierAPIClient:
             .strip()
         )
 
-    def _process_section(self, section_elem: ET.Element, level: int = 3) -> str:
+    def _process_section(
+        self,
+        section_elem: ET.Element,
+        level: int = 3,
+        *,
+        seen: Optional[set[ET.Element]] = None,
+    ) -> str:
         """
         Process a section element and convert to markdown.
 
         Args:
             section_elem: XML element representing a section
             level: Heading level for this section (default: 3)
+            seen: Optional set of already-rendered section elements to prevent
+                duplicate output across nested ``.//section`` traversals.
 
         Returns:
             Markdown string for this section
         """
+        if seen is not None:
+            if section_elem in seen:
+                return ""
+            seen.add(section_elem)
         markdown = ""
 
         # Get section title
@@ -551,7 +593,7 @@ class ElsevierAPIClient:
             nested_sections = section_elem.findall("./{*}sec")
 
         for nested in nested_sections:
-            markdown += self._process_section(nested, level + 1)
+            markdown += self._process_section(nested, level + 1, seen=seen)
 
         return markdown
 

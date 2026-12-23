@@ -413,6 +413,24 @@ def test_scn5a_q1077_isoform_bridge_is_narrow_and_fail_closed():
     assert (
         enrich.scn5a_q1077_isoform_key("SCN5A", "P.G1319V", 2015, residues) == "G1318V"
     )
+    assert (
+        enrich.scn5a_q1077_isoform_key("SCN5A", "p.Gly1319Val", 2015, residues)
+        == "G1318V"
+    )
+    assert (
+        enrich.scn5a_q1077_isoform_key("SCN5A", "p.Met1319Val", 2015, residues) is None
+    )
+    # The long-isoform key also covers synonymous calls, for cDNA checks only.
+    assert (
+        enrich.scn5a_q1077_long_isoform_key("SCN5A", "G1319G", 2015, residues)
+        == "G1318G"
+    )
+    assert (
+        enrich.scn5a_q1077_long_isoform_key("SCN5A", "M1319V", 2015, residues) is None
+    )
+    assert (
+        enrich.scn5a_q1077_long_isoform_key("SCN5A", "G1319del", 2015, residues) is None
+    )
     assert enrich.scn5a_q1077_isoform_key("SCN5A", "G1319X", 2015, residues) == "G1318*"
     assert enrich.scn5a_q1077_isoform_key("SCN5A", "E1078V", 2015, residues) == "E1077V"
     assert enrich.scn5a_q1077_isoform_key("SCN5A", "W2016X", 2015, residues) == "W2015*"
@@ -461,7 +479,13 @@ def test_scn5a_q1077_enrichment_preserves_identity_and_other_gene_precedence(
           (4, 'SCN5A_MANE', 'SCN5A', 'missense_variant', 'c.6044A>G',
            'p.Ile2015Val', 2015, 'I', 'V', 1, 1),
           (5, 'OTHER_MANE', 'KCNH2', 'missense_variant', 'c.3956G>T',
-           'p.Gly1319Val', 1319, 'G', 'V', 1, 1);
+           'p.Gly1319Val', 1319, 'G', 'V', 1, 1),
+          (6, 'NM_000335.5', 'SCN5A', 'inframe_deletion', 'c.4844TCT[1]',
+           'p.Phe1616del', 1616, NULL, NULL, 1, 1),
+          (7, 'NM_000335.5', 'SCN5A', 'missense_variant', NULL,
+           'p.Phe1616Val', 1616, 'F', 'V', 1, 1),
+          (8, 'NM_000335.5', 'SCN5A', 'missense_variant', NULL,
+           'p.Ser1617Val', 1617, 'S', 'V', 1, 1);
         """
     )
     con.commit()
@@ -480,7 +504,9 @@ def test_scn5a_q1077_enrichment_preserves_identity_and_other_gene_precedence(
         INSERT INTO variants VALUES (2, 'SCN5A', NULL, 'G1319W');
         INSERT INTO variants VALUES (3, 'SCN5A', NULL, 'G1319del');
         INSERT INTO variants VALUES (4, 'SCN5A', NULL, 'M1319A');
-        INSERT INTO variant_papers VALUES (1, '1'), (2, '1'), (3, '1'), (4, '1');
+        INSERT INTO variants VALUES (5, 'SCN5A', NULL, 'p.F1617del');
+        INSERT INTO variants VALUES (6, 'SCN5A', 'c.300_312del', 'p.F1617del');
+        INSERT INTO variant_papers VALUES (1, '1'), (2, '1'), (3, '1'), (4, '1'), (5, '1'), (6, '1');
         """
     )
     con.commit()
@@ -512,7 +538,14 @@ def test_scn5a_q1077_enrichment_preserves_identity_and_other_gene_precedence(
     }
     con.close()
 
-    assert identities == {1: "G1319V", 2: "G1319W", 3: "G1319del", 4: "M1319A"}
+    assert identities == {
+        1: "G1319V",
+        2: "G1319W",
+        3: "G1319del",
+        4: "M1319A",
+        5: "p.F1617del",
+        6: "p.F1617del",
+    }
     # Exact shifted variant: canonical VF identity is attached, but the source
     # identity is not rewritten. The other-gene G1319 match cannot preempt the
     # biologically proven same-gene coordinate bridge.
@@ -529,6 +562,461 @@ def test_scn5a_q1077_enrichment_preserves_identity_and_other_gene_precedence(
     # coordinate reference remains an ordinary novel in-range allele.
     assert rows[3][3] == "residue_offset_suspect"
     assert rows[4][3] == "novel_in_range"
+    assert rows[5] == (
+        0,
+        "protein_known_isoform_deletion",
+        None,
+        "known_isoform_offset",
+    )
+    assert rows[6][3] == "residue_offset_suspect"
+
+
+def _allele(cdna, ref, pos, alt, af=None, popmax=None):
+    return {
+        "hgvs_c": f"ENST_MANE:{cdna}",
+        "hgvs_p": None,
+        "aa_ref": ref,
+        "aa_pos": pos,
+        "aa_alt": alt,
+        "gnomad_af_global": af,
+        "gnomad_af_popmax": popmax,
+    }
+
+
+def test_protein_label_with_several_alleles_takes_the_most_frequent_and_says_so():
+    """KCNQ1 K393N is c.1179G>C (not in gnomAD) and c.1179G>T (AF 0.0011).
+
+    The warehouse lists G>C first. Keeping the first allele gave every K393N
+    report a population frequency of zero.
+    """
+    meta = {
+        50799: _allele("c.1179G>C", "K", 393, "N"),
+        50800: _allele("c.1179G>T", "K", 393, "N", af=0.001094, popmax=0.007975),
+        50900: _allele("c.1180A>G", "T", 394, "A"),
+    }
+    candidates = enrich.protein_candidates(meta)
+    assert candidates["K393N"] == [50800, 50799]
+    assert candidates["T394A"] == [50900]
+
+    protein_only = enrich.choose_protein_allele("K393N", None, candidates, meta)
+    assert protein_only == enrich.AlleleChoice(
+        50800, (50799, 50800), (enrich.MULTI_ALLELE_PROTEIN,), False
+    )
+    # The paper's own cDNA outranks frequency, in either letter case, and a row
+    # it settles is not ambiguous.
+    for cdna in ("c.1179G>C", "c.1179g>c"):
+        assert enrich.choose_protein_allele("K393N", cdna, candidates, meta) == (
+            enrich.AlleleChoice(50799, (), (), False)
+        )
+    # A cDNA that names neither allele settles nothing.
+    assert (
+        enrich.choose_protein_allele("K393N", "c.1178A>T", candidates, meta)
+        == protein_only
+    )
+    assert enrich.choose_protein_allele("T394A", None, candidates, meta) == (
+        enrich.AlleleChoice(50900, (), (), False)
+    )
+
+
+def test_alleles_with_no_population_data_keep_warehouse_order_and_stay_flagged():
+    meta = {
+        7: _allele("c.5848G>C", "V", 1950, "L"),
+        3: _allele("c.5848G>T", "V", 1950, "L"),
+    }
+    candidates = enrich.protein_candidates(meta)
+    assert candidates["V1950L"] == [7, 3]
+    assert enrich.choose_protein_allele("V1950L", None, candidates, meta) == (
+        enrich.AlleleChoice(7, (3, 7), (enrich.MULTI_ALLELE_PROTEIN,), False)
+    )
+
+
+def test_scn5a_tandem_residue_is_read_on_the_more_frequent_coordinate():
+    """S1103Y fits two alleles of the 2,015-aa reference.
+
+    Read as printed it is c.3308C>A, one allele in gnomAD. Read on the
+    2,016-aa isoform it is reference S1102Y, c.3305C>A, rs7626962, popmax 8%.
+    The paper's c.3308C>A fits both readings, so it cannot decide.
+    """
+    meta = {
+        63277: _allele("c.3308C>A", "S", 1103, "Y", af=6.6e-06, popmax=2.4e-05),
+        63268: _allele("c.3305C>A", "S", 1102, "Y", af=0.0226, popmax=0.0826),
+    }
+    candidates = enrich.protein_candidates(meta)
+    tandem = enrich.AlleleChoice(
+        63268, (63268, 63277), (enrich.SCN5A_Q1077_TANDEM,), True
+    )
+    for cdna in (None, "c.3308C>A", "c.3308c>a"):
+        assert (
+            enrich.choose_protein_allele(
+                "S1103Y", cdna, candidates, meta, q1077del_reference=True
+            )
+            == tandem
+        )
+    # Without proof of the 2,015-aa reference the neighbour is never consulted.
+    assert enrich.choose_protein_allele("S1103Y", None, candidates, meta) == (
+        enrich.AlleleChoice(63277, (), (), False)
+    )
+    # The printed position wins a tie, and the row stays flagged.
+    no_data = {
+        vid: {**row, "gnomad_af_global": None, "gnomad_af_popmax": None}
+        for vid, row in meta.items()
+    }
+    assert enrich.choose_protein_allele(
+        "S1103Y", None, candidates, no_data, q1077del_reference=True
+    ) == enrich.AlleleChoice(63277, (63268, 63277), (enrich.SCN5A_Q1077_TANDEM,), False)
+    # The printed position also wins when it is the more frequent reading.
+    swapped = {
+        63277: {**meta[63277], "gnomad_af_global": 0.01},
+        63268: {**meta[63268], "gnomad_af_global": 0.001},
+    }
+    assert (
+        enrich.choose_protein_allele(
+            "S1103Y", None, candidates, swapped, q1077del_reference=True
+        ).vf_id
+        == 63277
+    )
+
+
+def test_a_population_count_takes_every_allele_of_a_protein_label():
+    """The count for K393N is both nucleotide changes, whatever cDNA a row has."""
+    meta = {
+        50799: _allele("c.1179G>C", "K", 393, "N"),
+        50800: _allele("c.1179G>T", "K", 393, "N", af=0.001094, popmax=0.007975),
+        50900: _allele("c.1180A>G", "T", 394, "A"),
+    }
+    candidates = enrich.protein_candidates(meta)
+    assert enrich.protein_label_alleles("K393N", candidates, meta) == (
+        enrich.ProteinAlleles((50800, 50799), enrich.PRINTED_POSITION)
+    )
+    assert enrich.protein_label_alleles("T394A", candidates, meta).vf_ids == (50900,)
+    assert enrich.protein_label_alleles("A1G", candidates, meta) == (
+        enrich.ProteinAlleles((), enrich.PRINTED_POSITION)
+    )
+
+
+def test_scn5a_label_alleles_follow_the_numbering_the_reference_proves():
+    meta = {
+        # Tandem serines at 1102 and 1103: S1103Y fits both readings.
+        63277: _allele("c.3308C>A", "S", 1103, "Y", af=6.6e-06),
+        63268: _allele("c.3305C>A", "S", 1102, "Y", af=0.0226),
+        63269: _allele("c.3305C>T", "S", 1102, "F", af=0.001),
+        # Residue 1784 of the 2,016-aa isoform is E1783 of the reference, and
+        # the reference has no glutamate at 1784.
+        69380: _allele("c.5347G>A", "E", 1783, "K", af=1e-05),
+        69381: _allele("c.5350A>C", "K", 1784, "Q"),
+    }
+    residues = {1102: {"S"}, 1103: {"S"}, 1783: {"E"}, 1784: {"K"}}
+    candidates = enrich.protein_candidates(meta)
+
+    def read(label, **kwargs):
+        return enrich.protein_label_alleles(
+            label, candidates, meta, residues=residues, **kwargs
+        )
+
+    # Without proof of the 2,015-aa reference the label is read as printed.
+    assert read("S1103Y") == enrich.ProteinAlleles((63277,), enrich.PRINTED_POSITION)
+    assert read("E1784K") == enrich.ProteinAlleles((), enrich.PRINTED_POSITION)
+    # Proven long numbering: the alleles one position lower.
+    assert read("E1784K", q1077del_reference=True) == enrich.ProteinAlleles(
+        (69380,), enrich.SCN5A_Q1077_LONG_NUMBERING
+    )
+    # Tandem residue: the reading with more population weight.
+    assert read("S1103Y", q1077del_reference=True) == enrich.ProteinAlleles(
+        (63268,), enrich.SCN5A_Q1077_TANDEM_LOWER
+    )
+    # A caller's weight replaces frequency, and the printed position wins a tie.
+    assert read(
+        "S1103Y", q1077del_reference=True, weight=lambda record: 1.0
+    ) == enrich.ProteinAlleles((63277,), enrich.PRINTED_POSITION)
+    # The printed position holds the residue and its neighbour does not.
+    assert read("K1784Q", q1077del_reference=True) == enrich.ProteinAlleles(
+        (69381,), enrich.PRINTED_POSITION
+    )
+    # At or below residue 1077 there is no second reading.
+    low = {1: _allele("c.100A>G", "S", 34, "G"), 2: _allele("c.97A>G", "S", 33, "G")}
+    assert enrich.protein_label_alleles(
+        "S34G",
+        enrich.protein_candidates(low),
+        low,
+        residues={33: {"S"}, 34: {"S"}},
+        q1077del_reference=True,
+    ) == enrich.ProteinAlleles((1,), enrich.PRINTED_POSITION)
+
+
+def test_scn5a_tandem_cdna_that_fits_one_reading_decides_without_a_flag():
+    # Two serines with different codons: C>A at 3308 exists, at 3305 it is G>A.
+    meta = {
+        1: _allele("c.3308C>A", "S", 1103, "Y"),
+        2: _allele("c.3305G>A", "S", 1102, "Y", af=0.02, popmax=0.08),
+    }
+    candidates = enrich.protein_candidates(meta)
+    printed = enrich.choose_protein_allele(
+        "S1103Y", "c.3308C>A", candidates, meta, q1077del_reference=True
+    )
+    assert printed == enrich.AlleleChoice(1, (), (), False)
+    # c.3308G>A is three bases above the neighbour and fits nothing as printed.
+    shifted = enrich.choose_protein_allele(
+        "S1103Y", "c.3308G>A", candidates, meta, q1077del_reference=True
+    )
+    assert shifted == enrich.AlleleChoice(2, (), (), True)
+    # Positions at or below 1077 have no neighbour reading.
+    assert enrich.scn5a_q1077_tandem_twin_key("S1077Y") is None
+    assert enrich.scn5a_q1077_tandem_twin_key("S1078Y") == "S1077Y"
+    assert enrich.scn5a_q1077_tandem_twin_key("D1819=") == "D1818="
+    assert enrich.scn5a_q1077_tandem_twin_key("F1617del") is None
+
+
+@pytest.mark.parametrize(
+    "cdna, delta, expected",
+    [
+        ("c.4534C>T", -3, "c.4531C>T"),
+        ("c.4534c>t", -3, "c.4531C>T"),
+        ("c.2C>T", -3, None),
+        ("c.4534del", -3, None),
+        ("c.4534+1G>A", -3, None),
+        ("c.-19C>T", -3, None),
+        (None, -3, None),
+    ],
+)
+def test_shift_cdna_substitution_handles_coding_substitutions_only(
+    cdna, delta, expected
+):
+    assert enrich.shift_cdna_substitution(cdna, delta) == expected
+
+
+SCN5A_Q1077DEL_VF = """
+CREATE TABLE annotations_population(
+    variant_id INTEGER, dataset TEXT, pop TEXT, af REAL, ac INTEGER, an INTEGER
+);
+INSERT INTO variant_consequences
+  (variant_id, transcript_id, gene_symbol, consequence, hgvs_c, hgvs_p,
+   aa_pos, aa_ref, aa_alt, is_canonical, is_mane_select)
+VALUES
+  (1, 'MANE', 'SCN5A', 'missense_variant', 'c.3230A>C', 'p.Glu1077Ala', 1077, 'E', 'A', 1, 1),
+  (2, 'MANE', 'SCN5A', 'missense_variant', 'c.6044A>G', 'p.Ile2015Val', 2015, 'I', 'V', 1, 1),
+  (10, 'MANE', 'SCN5A', 'missense_variant', 'c.3308C>A', 'p.Ser1103Tyr', 1103, 'S', 'Y', 1, 1),
+  (11, 'MANE', 'SCN5A', 'missense_variant', 'c.3305C>A', 'p.Ser1102Tyr', 1102, 'S', 'Y', 1, 1),
+  (20, 'MANE', 'SCN5A', 'missense_variant', 'c.4534C>T', 'p.Pro1512Ser', 1512, 'P', 'S', 1, 1),
+  (21, 'MANE', 'SCN5A', 'missense_variant', 'c.4531C>T', 'p.Arg1511Trp', 1511, 'R', 'W', 1, 1),
+  (30, 'MANE', 'SCN5A', 'synonymous_variant', 'c.5457C>T', 'p.Ala1819=', 1819, 'A', 'A', 1, 1),
+  (31, 'MANE', 'SCN5A', 'synonymous_variant', 'c.5454C>T', 'p.Asp1818=', 1818, 'D', 'D', 1, 1),
+  (40, 'MANE', 'SCN5A', 'synonymous_variant', 'c.87A>C', 'p.Ala29=', 29, 'A', 'A', 1, 1),
+  (41, 'MANE', 'SCN5A', 'synonymous_variant', 'c.87A>G', 'p.Ala29=', 29, 'A', 'A', 1, 1),
+  (42, 'MANE', 'SCN5A', 'synonymous_variant', 'c.87A>T', 'p.Ala29=', 29, 'A', 'A', 1, 1),
+  (50, 'MANE', 'SCN5A', 'missense_variant', 'c.3956A>G', 'p.Met1319Val', 1319, 'M', 'V', 1, 1),
+  (51, 'MANE', 'SCN5A', 'missense_variant', 'c.3953G>T', 'p.Gly1318Val', 1318, 'G', 'V', 1, 1),
+  (60, 'MANE', 'SCN5A', 'missense_variant', 'c.5287G>A', 'p.Val1763Ile', 1763, 'V', 'I', 1, 1),
+  (61, 'MANE', 'SCN5A', 'missense_variant', 'c.5284G>A', 'p.Val1762Met', 1762, 'V', 'M', 1, 1),
+  (70, 'MANE', 'SCN5A', 'missense_variant', 'c.5384A>G', 'p.Glu1795Gly', 1795, 'E', 'G', 1, 1),
+  (71, 'MANE', 'SCN5A', 'missense_variant', 'c.5381A>G', 'p.Tyr1794Cys', 1794, 'Y', 'C', 1, 1);
+INSERT INTO annotations_population VALUES
+  (10, 'gnomad_r4_joint', 'all', 0.0000066, 1, 152234),
+  (11, 'gnomad_r4_joint', 'all', 0.0226, 3436, 152190),
+  (11, 'gnomad_r4_joint', 'afr', 0.0826, 3400, 41000),
+  (41, 'gnomad_r4_joint', 'all', 0.80, 120000, 150000),
+  (41, 'gnomad_r4_joint', 'eas', 0.90, 4500, 5000),
+  (42, 'gnomad_r4_joint', 'all', 0.00001, 2, 150000);
+"""
+
+
+def test_scn5a_long_isoform_cdna_and_shared_protein_labels_end_to_end(tmp_path):
+    """The stage-04 SCN5A database held each of these rows on the wrong allele."""
+    vf = tmp_path / "scn5a_variants.db"
+    con = sqlite3.connect(vf)
+    con.executescript(VF_SCHEMA + SCN5A_Q1077DEL_VF)
+    con.commit()
+    con.close()
+
+    # The frequency-ranked representative replaces the first allele listed.
+    prot_map = enrich.load_vf(vf, "SCN5A")[0]
+    assert prot_map["A29A"] == 41
+    assert prot_map["A29="] == 41
+
+    run_db = tmp_path / "SCN5A.db"
+    con = sqlite3.connect(run_db)
+    con.executescript(
+        """
+        CREATE TABLE variants (
+          variant_id INTEGER PRIMARY KEY, gene_symbol TEXT NOT NULL,
+          cdna_notation TEXT, protein_notation TEXT
+        );
+        CREATE TABLE variant_papers (variant_id INTEGER, pmid TEXT);
+        INSERT INTO variants VALUES
+          (1, 'SCN5A', 'c.4534C>T', 'R1512W'),
+          (2, 'SCN5A', 'c.4531C>T', 'R1512W'),
+          (3, 'SCN5A', 'c.5457C>T', 'D1819D'),
+          (4, 'SCN5A', NULL, 'D1819D'),
+          (5, 'SCN5A', 'c.3308C>A', 'p.Ser1103Tyr'),
+          (6, 'SCN5A', NULL, 'S1103Y'),
+          (7, 'SCN5A', 'c.3956A>G', 'G1319W'),
+          (8, 'SCN5A', NULL, 'A29A'),
+          (9, 'SCN5A', 'c.87A>C', 'A29A'),
+          (10, 'SCN5A', 'c.87G>A', 'A29A'),
+          (11, 'SCN5A', 'c.3956A>G', NULL),
+          (12, 'SCN5A', 'c.5287G>A', 'V1763M'),
+          (13, 'SCN5A', NULL, 'V1763M'),
+          (14, 'SCN5A', 'c.5384A>G', 'p.Tyr1795Cys'),
+          (15, 'SCN5A', NULL, 'p.Tyr1795Cys');
+        """
+    )
+    con.commit()
+    con.close()
+
+    old_argv = sys.argv
+    sys.argv = ["enrich", "--gene", "SCN5A", "--db", str(run_db), "--vf", str(vf)]
+    try:
+        assert enrich.main() == 0
+    finally:
+        sys.argv = old_argv
+
+    con = sqlite3.connect(run_db)
+    rows = {
+        row[0]: row[1:]
+        for row in con.execute(
+            "SELECT variant_id, vf_variant_id, match_method, canonical_aa_key, "
+            "fp_class, vf_candidate_ids, match_ambiguity, gnomad_af_popmax, "
+            "gnomad_af_global_sum FROM vf_enrichment"
+        )
+    }
+    identities = dict(con.execute("SELECT variant_id, protein_notation FROM variants"))
+    con.close()
+
+    offset = "protein_known_isoform_offset"
+    # R1512W c.4534C>T is 2,016-aa numbering. The reference allele at c.4534C>T
+    # is P1512S, a different variant, and used to win as a cDNA match.
+    assert rows[1] == (21, offset, "R1511W", None, None, None, None, None)
+    # Protein on the long isoform, cDNA on the reference: same allele.
+    assert rows[2] == (21, offset, "R1511W", None, None, None, None, None)
+    # A synonymous call is bridged only through a cDNA that encodes it.
+    assert rows[3] == (31, offset, "D1818D", None, None, None, None, None)
+    assert rows[4][:4] == (None, None, None, "residue_offset_suspect")
+    # S1103Y with or without its cDNA is the common allele, flagged, with the
+    # identity and the frequency taken from the same allele.
+    for variant_id in (5, 6):
+        assert rows[variant_id][:6] == (
+            11,
+            offset,
+            "S1102Y",
+            None,
+            "[10, 11]",
+            "scn5a_q1077_tandem",
+        )
+        assert rows[variant_id][6] == pytest.approx(0.0826)
+    # The residue change is proven but absent from the warehouse: the cDNA hit
+    # on reference M1319V is not the paper's variant.
+    assert rows[7][:4] == (None, offset, None, "known_isoform_offset")
+    # A protein-only synonymous label takes the common allele and says so.
+    assert rows[8][:6] == (
+        41,
+        "protein",
+        "A29A",
+        None,
+        "[40, 41, 42]",
+        "multi_allele_protein",
+    )
+    assert rows[8][6] == pytest.approx(0.90)
+    assert rows[8][7] == pytest.approx(0.80001)
+    # The paper's cDNA names the rare allele; the protein-level sum is still
+    # reported so a protein-level denominator can be built.
+    assert rows[9][:6] == (40, "protein", "A29A", None, None, None)
+    assert rows[9][6] is None
+    assert rows[9][7] == pytest.approx(0.80001)
+    # A cDNA that names none of the alleles leaves the label ambiguous.
+    assert rows[10][:6] == rows[8][:6]
+    # No protein call means no proof of numbering: cDNA matching is unchanged.
+    assert rows[11][:3] == (50, "cdna", "M1319V")
+    # Two neighbouring valines; V>M exists only at the lower one. The paper's
+    # cDNA confirms that reading. Reference c.5287G>A is V1763I.
+    assert rows[12] == (61, offset, "V1762M", None, None, None, None, None)
+    # Without the cDNA the reference residue fits as printed: left unmatched.
+    assert rows[13][:4] == (None, None, None, "novel_in_range")
+    # Three-letter calls get the same proof as one-letter calls.
+    assert rows[14] == (71, offset, "Y1794C", None, None, None, None, None)
+    assert rows[15] == (71, offset, "Y1794C", None, None, None, None, None)
+    # The source notation is never rewritten.
+    assert identities[1] == "R1512W" and identities[5] == "p.Ser1103Tyr"
+
+
+def test_scn5a_deletion_requires_one_matching_mane_event_and_complete_span():
+    row = dict(
+        is_mane_select=1,
+        transcript_id="NM_000335.5",
+        consequence="inframe_deletion",
+        hgvs_p="p.Phe1616del",
+        aa_pos=1616,
+    )
+    catalog = enrich.scn5a_mane_deletions({1: row})
+    assert catalog == {("F", 1616)}
+    for key, val in [
+        ("is_mane_select", 0),
+        ("transcript_id", "unrecognized"),
+        ("consequence", "frameshift_variant"),
+        ("aa_pos", 1615),
+        ("hgvs_p", "p.Phe1615_Phe1616del"),
+    ]:
+        assert not enrich.scn5a_mane_deletions({1: {**row, key: val}})
+    assert not enrich.scn5a_mane_deletions({1: row, 2: row})
+    reference = {1077: {"E"}, 1616: {"F"}, 1617: {"S"}, 2015: {"I"}}
+    test = enrich.scn5a_q1077_single_deletion
+    assert test("SCN5A", "p.(Phe1617del)", 2015, reference, catalog)
+    for protein in (
+        "p.L1617del",
+        "F1617_S1618del",
+        "F1617delinsS",
+        "F1617dup",
+        "c.4850_4852del",
+        "NM_unknown:p.F1617del",
+    ):
+        assert not test("SCN5A", protein, 2015, reference, catalog)
+    assert not test("KCNH2", "F1617del", 2015, reference, catalog)
+    assert not test("SCN5A", "F1617del", 2015, {**reference, 1617: {"F"}}, catalog)
+    assert not test("SCN5A", "F1617del", 2015, {**reference, 1616: {"F", "Y"}}, catalog)
+    assert not test("SCN5A", "F1617del", 2015, {**reference, 1077: {"Q"}}, catalog)
+
+
+def test_scn5a_range_deletion_proves_mane_equivalence_and_fails_closed():
+    # MANE SCN5A carries KPQKP at 1504-1508; HGVS 3'-shifts ΔKPQ (1504-1506)
+    # to p.Gln1506_Pro1508del.
+    row = dict(
+        is_mane_select=1,
+        transcript_id="ENST00000423572.7",
+        consequence="inframe_deletion",
+        hgvs_p="ENSP00000398266.2:p.Gln1506_Pro1508del",
+        aa_pos=1506,
+    )
+    catalog = enrich.scn5a_mane_range_deletions({1: row})
+    assert catalog == {("Q", 1506, "P", 1508)}
+
+    residues = {
+        1077: {"E"},
+        1504: {"K"},
+        1505: {"P"},
+        1506: {"Q"},
+        1507: {"K"},
+        1508: {"P"},
+        1509: {"I"},
+        2015: {"I"},
+    }
+    fn = enrich.scn5a_q1077_range_deletion
+    # Both Q1077 spellings (left-aligned ΔKPQ and 3'-shifted Q1507_P1509del) pass.
+    assert fn("SCN5A", "p.K1505_Q1507del", 2015, residues, catalog) is True
+    assert fn("SCN5A", "p.Gln1507_Pro1509del", 2015, residues, catalog) is True
+    # Wrong residue, wrong length, wrong gene, unshifted MANE call, or non-equivalent
+    # deletion must fail closed.
+    for gene, prot in (
+        ("KCNH2", "p.K1505_Q1507del"),
+        ("SCN5A", "p.K1504_Q1506del"),
+        ("SCN5A", "p.K1505_P1506del"),
+        ("SCN5A", "p.R1505_Q1507del"),
+        ("SCN5A", "p.F1617_S1618del"),
+        ("SCN5A", "p.K1505del"),
+    ):
+        assert fn(gene, prot, 2015, residues, catalog) is False, (gene, prot)
+    # Long-isoform reference (Q at 1077) disables the bridge.
+    assert (
+        fn("SCN5A", "p.K1505_Q1507del", 2015, {**residues, 1077: {"Q"}}, catalog)
+        is False
+    )
 
 
 # --- cDNA coding-range bound ------------------------------------------------

@@ -44,7 +44,8 @@ from __future__ import annotations
 
 import copy
 import re
-from dataclasses import dataclass, field
+from functools import lru_cache
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Optional
 
 from pipeline.count_provenance import TABLE_COHORT_PHENOTYPE_SOURCE
@@ -272,6 +273,14 @@ _ROSTER_CAPTION_RE = re.compile(
     r"follow[- ]?up|outcomes?|genotype[- ]positive|screen\w*|tested)\b",
     re.IGNORECASE,
 )
+# A disease word next to an indication for testing need not describe a
+# confirmed diagnosis. Such tables require review of the actual case criteria.
+_UNCERTAIN_COHORT_RE = re.compile(
+    r"\b(?:suspected|possible|referred|referrals?|screened|tested|excluded|"
+    r"not\s+(?:included|diagnosed|assessed|enrolled|studied))\b",
+    re.IGNORECASE,
+)
+_NEGATIVE_COHORT_RE = re.compile(r"\b(?:unaffected|asymptomatic|without)\b", re.I)
 _CATALOGUE_NOUN_RE = re.compile(
     r"\b(?:mutations?|variants?|substitutions?|alterations?)\b", re.IGNORECASE
 )
@@ -362,6 +371,204 @@ def _clean_caption_line(line: str) -> str:
     return _squash(line.lstrip("#").replace("**", "").replace("*", "").strip())
 
 
+# --- Captions whose spaces a PDF conversion dropped --------------------------
+# A justified line can lose every space: "Table1 Mutationsfoundin78patients
+# withBrugadasyndrome" (SCN5A 21273195).  The caption regexes all read words,
+# so such a caption named no cohort and its case table was refused.  The words
+# are the paper's own and the rest of the packet prints them with spaces, so
+# they are put back from that vocabulary; nothing is guessed from outside it
+# except a short list of function words.
+_RESPACE_COMMON_WORDS = frozenset(
+    """a an the of in on at to for from with without and or by as is are was
+    were be been has had have this that these those our their its all no not
+    non who which each per between among both but may can did any due use we
+    it if than one two three four five six seven eight nine ten eleven twelve
+    thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty
+    forty fifty hundred age sex men
+    women new old low high mean found identified detected observed reported
+    novel patients patient probands proband carriers carrier individuals
+    subjects families family cases case controls control mutations mutation
+    variants variant cohort study table data clinical characteristics syndrome
+    genes gene""".split()
+)
+_ALNUM_RUN_RE = re.compile(r"[A-Za-z0-9]+")
+_LONG_LETTER_RUN_RE = re.compile(r"[A-Za-z]{22,}")
+_COLLAPSED_RUN_MIN = 15
+_UNKNOWN_CHUNK_MIN = 4
+_GLUED_TABLE_LABEL_RE = re.compile(
+    r"^((?:supplementa\w+\s*|supp\.?\s*|online\s*|e)?table)(?=[a-z]?\d)",
+    re.IGNORECASE,
+)
+# "Table 1 shows ..." at the start of a line is a body sentence, not a caption.
+_CAPTION_REPORTING_VERBS = frozenset(
+    """shows show lists list summarizes summarises summarize summarise provides
+    presents gives depicts contains reports displays includes describes
+    details compares illustrates demonstrates indicates outlines""".split()
+)
+
+
+def _glued_content_words(word: str, words: set[str]) -> bool:
+    """True when ``word`` is two or more known words of five letters or more."""
+    size = len(word)
+    reachable = [True] + [False] * size
+    for end in range(5, size + 1):
+        reachable[end] = any(
+            reachable[start] and word[start:end] in words for start in range(0, end - 4)
+        )
+    return reachable[size] and word not in words
+
+
+@lru_cache(maxsize=16)
+def _source_vocabulary(source_text: str) -> tuple[frozenset[str], frozenset[str]]:
+    """Words the packet prints with their spaces intact.
+
+    Returns lower-cased words of four or more letters and, apart, short
+    acronyms in their printed case (``BrS``, ``QT``).  A word counts when it
+    stands alone at least twice, or once on a line that is not itself
+    collapsed: a glued fragment such as ``andthe`` does neither.
+    """
+    seen: dict[str, int] = {}
+    clean: set[str] = set()
+    for line in source_text.splitlines():
+        collapsed = bool(_LONG_LETTER_RUN_RE.search(line))
+        for token in line.split():
+            stripped = token.strip(".,;:()[]{}|*\"'\u201c\u201d\u2018\u2019")
+            for word in re.split(r"[-/]", stripped):
+                if 2 <= len(word) <= 16 and re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", word):
+                    seen[word] = seen.get(word, 0) + 1
+                    if not collapsed:
+                        clean.add(word)
+    words = set(_RESPACE_COMMON_WORDS)
+    acronyms: set[str] = set()
+    # Shortest first, so a glued pair is judged against its own two halves.
+    for word in sorted(seen, key=lambda item: (len(item), item)):
+        if word not in clean and seen[word] < 2:
+            continue
+        if len(word) < 4:
+            if sum(ch.isupper() or ch.isdigit() for ch in word) >= 2:
+                acronyms.add(word)
+            continue
+        if _glued_content_words(word.casefold(), words):
+            # "Brugadasyndrome", "Clinicalcharacteristics": two content words
+            # a collapsed line left standing as one token.  A real compound
+            # has a short half ("without", "pacemaker") and is kept.
+            continue
+        words.add(word.casefold())
+    return frozenset(words), frozenset(acronyms)
+
+
+def _segment_collapsed_run(
+    run: str, words: frozenset[str], acronyms: frozenset[str]
+) -> str:
+    """Split one glued run into the fewest known words; unchanged if it cannot.
+
+    A stretch nobody recognises may stand as one word of four or more
+    characters ("Eighteen" before "novel mutations"); it is never cut finer,
+    so a known word is not carved out of the middle of an unknown one.
+    """
+    lowered = run.casefold()
+    size = len(run)
+    longest = max(16, max((len(word) for word in words), default=1))
+    best: list[float] = [0.0] + [float("inf")] * size
+    back: list[tuple[int, bool]] = [(0, True)] * (size + 1)
+    for end in range(1, size + 1):
+        for start in range(0, end):
+            piece = lowered[start:end]
+            span = end - start
+            known = span <= longest and (
+                (piece in words and (span > 1 or piece == "a"))
+                or run[start:end] in acronyms
+            )
+            digits = (
+                piece.isdigit()
+                and (start == 0 or not lowered[start - 1].isdigit())
+                and (end == size or not lowered[end].isdigit())
+            )
+            if known or digits:
+                cost = best[start] + 1.0 + (0.6 if span <= 2 and not digits else 0.0)
+                recognised = True
+            elif span >= _UNKNOWN_CHUNK_MIN:
+                # A capital, or the start of the run, is where a word begins.
+                begins_word = start == 0 or run[start].isupper()
+                cost = best[start] + 3.0 + 0.5 * span - (0.25 if begins_word else 0.0)
+                recognised = False
+            else:
+                continue
+            if cost < best[end]:
+                best[end] = cost
+                back[end] = (start, recognised)
+    if best[size] == float("inf"):
+        return run
+    pieces: list[tuple[str, bool]] = []
+    cursor = size
+    while cursor > 0:
+        start, recognised = back[cursor]
+        pieces.append((run[start:cursor], recognised))
+        cursor = start
+    pieces.reverse()
+    unknown = sum(len(text) for text, recognised in pieces if not recognised)
+    if len(pieces) < 2 or unknown > 0.4 * size:
+        return run
+    return " ".join(text for text, _ in pieces)
+
+
+def respace_collapsed_text(text: str, source_text: str) -> str:
+    """Put back spaces a PDF conversion dropped, using the packet's own words.
+
+    Only a glued run of 15 or more letters and digits that is not itself a
+    word of the packet is touched, so ordinary text comes back unchanged.
+    """
+    if not text or not source_text:
+        return text
+    words, acronyms = _source_vocabulary(source_text)
+
+    def fix(token: str) -> str:
+        out: list[str] = []
+        position = 0
+        for match in _ALNUM_RUN_RE.finditer(token):
+            out.append(token[position : match.start()])
+            run = match.group(0)
+            if len(run) >= _COLLAPSED_RUN_MIN and run.casefold() not in words:
+                run = _segment_collapsed_run(run, words, acronyms)
+            out.append(run)
+            position = match.end()
+        out.append(token[position:])
+        return "".join(out)
+
+    return " ".join(fix(token) for token in text.split())
+
+
+@lru_cache(maxsize=8)
+def _boundary_free(pattern: re.Pattern[str]) -> re.Pattern[str]:
+    """The same vocabulary, read where neither spaces nor word edges survive."""
+    source = pattern.pattern.replace(r"\b", "").replace(r"\s+", r"\s*")
+    source = source.replace("[- ]", "[- ]?")
+    return re.compile(source, pattern.flags)
+
+
+def _respaced_caption_is_safe(original: str, respaced: str) -> bool:
+    """Refuse a re-spaced caption that could have hidden an exclusion term.
+
+    The re-spacing can miss or mis-cut a word.  If the glued text contains an
+    exclusion or control term anywhere, and the re-spaced text no longer shows
+    one, reject the projection. Even the original can contain enough intact
+    words to trigger a case assignment for the wrong cohort.
+    """
+    # Even a short run left untouched by the segmenter ("and100controls")
+    # may encode the second arm. For unmodified text keep word boundaries
+    # on short exclusion tokens such as "ESP" that occur inside other words.
+    glued = re.sub(r"\s+", "", original) if original != respaced else original
+    for pattern in (
+        _CAPTION_EXCLUDE_RE if original != respaced else _NEGATIVE_COHORT_RE,
+        _CONTROL_RE,
+        _ROSTER_CAPTION_RE,
+        _UNCERTAIN_COHORT_RE,
+    ):
+        if _boundary_free(pattern).search(glued) and not pattern.search(respaced):
+            return False
+    return True
+
+
 def _coerce_count(value: Any) -> Optional[int]:
     if value is None or isinstance(value, bool):
         return None
@@ -398,6 +605,95 @@ def _disease_hit(text: str, run_disease: Optional[re.Pattern[str]]) -> str:
         if match:
             return match.group(0)
     return ""
+
+
+def _variant_disease_association_re(
+    run_disease: Optional[re.Pattern[str]],
+) -> re.Pattern[str]:
+    """Match a disease name that describes variants ("LQT2-associated variants")."""
+    diseases = _BUILTIN_DISEASE_RE.pattern
+    if run_disease is not None:
+        diseases = f"(?:{diseases}|{run_disease.pattern})"
+    disease = rf"(?:{diseases})(?:\s+syndrome)?(?:\s+type\s+\d+)?"
+    variant = r"(?:sequence\s+)?(?:variants?|mutations?|genes?|genotypes?)\b"
+    separator = r"[-‐‑‒–—\s]+"
+    gene_modifier = r"(?:(?-i:[A-Z][A-Z0-9-]{1,15})\s+)?"
+    association = (
+        rf"(?:associated|related|linked|causing){separator}{gene_modifier}{variant}"
+    )
+    reverse = rf"{variant}\s+(?:(?:previously|potentially)\s+)?(?:associated\s+with|related\s+to|linked\s+to|causing)\s+"
+    return re.compile(
+        rf"{disease}{separator}{association}|{reverse}{disease}", re.IGNORECASE
+    )
+
+
+def _without_variant_disease_associations(
+    text: str, run_disease: Optional[re.Pattern[str]]
+) -> str:
+    """Remove disease names that describe variants, retaining independent patient qualifiers."""
+    if not re.search(r"\b(?:associated|related|linked|causing)\b", text, re.IGNORECASE):
+        return text
+    return _variant_disease_association_re(run_disease).sub(" ", text)
+
+
+# One key per disease, so a caption's "BrS1-associated" and a title's "Brugada
+# syndrome" compare equal. A generic word names no single disease and never
+# matches; a run-supplied disease name outside this list compares verbatim.
+_DISEASE_FAMILY_RES = tuple(
+    (name, re.compile(pattern, re.IGNORECASE))
+    for name, pattern in (
+        ("brugada", r"brugada|brs\d?"),
+        ("long_qt", r"long[- ]qt|lqts?\d*|romano[- ]ward|jervell"),
+        ("cpvt", r"cpvt\d?|catecholaminergic"),
+        ("short_qt", r"sqts?\d?|short[- ]qt"),
+        ("hcm", r"hypertrophic\s+cardiomyopathy|hcm"),
+        ("dcm", r"dilated\s+cardiomyopathy|dcm"),
+        ("arvc", r"arvc|arvd|arrhythmogenic"),
+        ("conduction", r"conduction\s+(?:disease|defect|disorder)"),
+        ("sick_sinus", r"sick\s+sinus"),
+        ("atrial_fibrillation", r"atrial\s+fibrillation"),
+        ("pah", r"pulmonary\s+arterial\s+hypertension|pah"),
+        ("breast_cancer", r"breast\s+cancer"),
+        ("ovarian_cancer", r"ovarian\s+cancer"),
+    )
+)
+_GENERIC_DISEASE_WORDS = frozenset(
+    {"syndrome", "cardiomyopathy", "cancer", "carcinoma"}
+    | {"tumor", "tumors", "tumour", "tumours"}
+)
+
+
+def _disease_family(term: str) -> str:
+    text = _squash(term).casefold()
+    for name, pattern in _DISEASE_FAMILY_RES:
+        if pattern.fullmatch(text):
+            return name
+    return "" if text in _GENERIC_DISEASE_WORDS else text
+
+
+def _title_ascertains_every_associated_disease(
+    texts: Iterable[str],
+    paper: Optional[PaperContext],
+    run_disease: Optional[re.Pattern[str]],
+) -> bool:
+    """True when the paper's title ascertains its cohort for the very disease
+    the caption attaches to the variants, and for no other."""
+    if paper is None or not (paper.from_title and paper.quote):
+        return False
+    title_disease = (
+        paper.disease_terms[0]
+        if paper.disease_terms
+        else title_ascertains(paper.quote, run_disease)
+    )
+    title_family = _disease_family(title_disease)
+    if not title_family:
+        return False
+    associated = [
+        _disease_family(_disease_hit(match.group(0), run_disease))
+        for text in texts
+        for match in _variant_disease_association_re(run_disease).finditer(text)
+    ]
+    return bool(associated) and all(family == title_family for family in associated)
 
 
 def _is_deterministic_table_row(variant: dict[str, Any]) -> bool:
@@ -498,6 +794,16 @@ def _router_table_id(variant: dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _single_caption_cell(line: str) -> str:
+    """Read a caption or continuation occupying one Markdown cell."""
+    cells = [
+        cell.strip() for cell in line.strip().strip("|").split("|") if cell.strip()
+    ]
+    if len(cells) != 1 or re.fullmatch(r":?-+:?", cells[0]):
+        return ""
+    return _clean_caption_line(cells[0])
+
+
 def _resolve_caption(
     label: str, source_text: str, *, max_lines: int = 3
 ) -> tuple[str, str]:
@@ -506,8 +812,8 @@ def _resolve_caption(
     Parsers frequently keep only the anchor (``Table 2``) or the first wrapped
     line (``... Frequency in 406``). The descriptive sentence is what names the
     cohort, so look it up: find the label's occurrences, then append the
-    following non-table lines until a blank line, a new table label, a heading,
-    or ``max_lines`` lines.
+    wrapped lines, including a continuation in the sole occupied table cell.
+    Do not certify a truncated or uncertain reconstruction.
     """
     label = _squash(label)
     if not label or not source_text:
@@ -517,56 +823,102 @@ def _resolve_caption(
     bare = bool(_BARE_TABLE_LABEL_RE.match(label))
     candidates: dict[str, str] = {}
     for index, raw in enumerate(lines):
-        line = _clean_caption_line(raw)
-        if not line or raw.lstrip().startswith("|"):
+        sole_cell = raw.lstrip().startswith("|")
+        line = _single_caption_cell(raw) if sole_cell else _clean_caption_line(raw)
+        if not line:
             continue
-        normalized = _normalize_label(line)
-        if not normalized.startswith(wanted):
+        if not _normalize_label(line).startswith(wanted):
             continue
+        unglued = _GLUED_TABLE_LABEL_RE.sub(r"\1 ", line)
+        glued_label = unglued != line
+        respaced = respace_collapsed_text(unglued, source_text)
+        line = respaced
         if bare and not _BARE_TABLE_LABEL_RE.match(line):
             # Accept an inline caption ("Table 2. ..."), but never a
             # different table number or a body sentence ("Table 2 shows...").
             anchor = _TABLE_LABEL_RE.match(line)
-            if (
-                anchor is None
-                or _normalize_label(anchor.group(0)) != wanted
-                or not anchor.group(0).rstrip().endswith((".", ":"))
-            ):
+            if anchor is None or _normalize_label(anchor.group(0)) != wanted:
                 continue
+            if not anchor.group(0).rstrip().endswith((".", ":")):
+                # No full stop after the label.  It is still a caption when
+                # the label was typeset glued to its number ("Table1 Clinical
+                # data ...") or stands alone in a table cell, and a
+                # title follows. A number may introduce a competing caption
+                # ("Table1 100 healthy controls") in an appendix.
+                title = line[anchor.end() :].lstrip()
+                first_word = re.match(r"[A-Za-z]+", title)
+                if not (glued_label or sole_cell) or not title:
+                    continue
+                if (
+                    first_word
+                    and first_word.group(0).casefold() in _CAPTION_REPORTING_VERBS
+                ):
+                    continue
+                if not (
+                    title[0].isupper()
+                    or title[0].isdigit()
+                    or _CONTROL_RE.search(title)
+                    or _UNCERTAIN_COHORT_RE.search(title)
+                    or _CAPTION_EXCLUDE_RE.search(title)
+                ):
+                    continue
+        if not _respaced_caption_is_safe(unglued, respaced):
+            return label, "unsafe"
         parts = [line]
         taken = 0
         cursor = index + 1
-        while cursor < len(lines) and taken < max_lines:
+        anchor_only = bool(_BARE_TABLE_LABEL_RE.match(line))
+        while cursor < len(lines):
             candidate = lines[cursor]
             stripped = candidate.strip()
             cursor += 1
             if not stripped:
-                if taken == 0 and bare:
+                if taken == 0 and anchor_only:
                     # "### Table 2" / blank / "Control variants ..."
                     continue
                 break
-            if stripped.startswith("|") or stripped.startswith("#"):
+            if stripped.startswith("#"):
                 break
-            if _FIXED_WIDTH_COLUMN_GAP_RE.search(stripped):
+            if stripped.startswith("|"):
+                cleaned = _single_caption_cell(stripped)
+            elif _FIXED_WIDTH_COLUMN_GAP_RE.search(stripped):
                 # Fixed-width text: the caption is followed by column header
                 # fragments separated by runs of spaces, not by prose.
                 break
-            cleaned = _clean_caption_line(candidate)
-            if not cleaned or _TABLE_LABEL_RE.match(cleaned):
-                break
-            if not _PROSE_WORD_RE.search(cleaned):
-                # "History of Cardiac" / "Nucleotide Aborted Cardiac Events":
-                # Title-Case header fragments whose spacing a converter has
-                # collapsed. A caption sentence carries ordinary lowercase words.
+            else:
+                cleaned = _clean_caption_line(candidate)
+            if (
+                not cleaned
+                or _TABLE_LABEL_RE.match(cleaned)
+                or _GLUED_TABLE_LABEL_RE.match(cleaned)
+            ):
                 break
             if _CAPTION_HEADER_FRAGMENT_RE.search(cleaned):
                 # Linearized headers can contain lowercase words, so the
                 # prose-word check alone cannot distinguish a second copy's
                 # "Mutation site ... Mean QTc" from a caption continuation.
                 break
-            parts.append(cleaned)
+            respaced_tail = respace_collapsed_text(cleaned, source_text)
+            if not _respaced_caption_is_safe(cleaned, respaced_tail):
+                return label, "unsafe"
+            # A title-case header fragment ("History of Cardiac") is usually
+            # the start of the table. Never discard a cohort qualifier solely
+            # because of capitalization or the absence of prose.
+            if not any(
+                pattern.search(respaced_tail)
+                for pattern in (
+                    _PROSE_WORD_RE,
+                    _CAPTION_EXCLUDE_RE,
+                    _CONTROL_RE,
+                    _UNCERTAIN_COHORT_RE,
+                )
+            ):
+                break
+            if taken >= max_lines:
+                return label, "unsafe"
+            parts.append(respaced_tail)
             taken += 1
-            if bare or cleaned.endswith((".", ":")):
+            if respaced_tail.endswith((".", ":")):
                 break
         text = _squash(" ".join(parts))
         if not bare:
@@ -584,7 +936,9 @@ def _resolve_caption(
             # A continuation heading repeats the label without describing the
             # table; it neither names a cohort nor contradicts the caption.
             continue
-        candidates.setdefault(_normalize_label(text), text[:1200])
+        if len(text) > 1200:
+            return label, "unsafe"
+        candidates.setdefault(_normalize_label(text), text)
     if len(candidates) > 1:
         # Main text and supplements frequently reuse Table 1/2. A bare label
         # cannot choose between them, even if the first happens to name cases.
@@ -724,21 +1078,93 @@ def classify_table_cohort(
     count_label: str,
     headers: Iterable[str] = (),
     *,
+    caption_status: Optional[str] = None,
     run_disease: Optional[re.Pattern[str]] = None,
     paper: Optional[PaperContext] = None,
     allow_paper_tier: bool = False,
     allow_title_tier: bool = False,
+    title_outranks_variant_association: bool = False,
 ) -> TableCohort:
     """Decide whether a count table enumerates cases, controls, or neither.
 
     ``caption`` is the printed caption (already expanded), ``count_label`` the
     header of the per-variant people-count column, ``headers`` every column
     header the parser saw (may be empty for fixed-width text).
+
+    ``title_outranks_variant_association`` (whole-paper reader lane only) lets
+    a "<disease>-associated mutations" caption fall through to the title tier
+    when the paper's own title ascertains its cohort for that same disease.
+    Only the title tier can then certify the table; every other refusal still
+    applies to the caption with the association phrase removed.
     """
     caption = _squash(caption)
     count_label = _squash(count_label)
     header_list = [_squash(h) for h in headers if _squash(h)]
     base = {"caption": caption, "count_label": count_label}
+    if caption_status in {"ambiguous", "unsafe"}:
+        return TableCohort(None, None, f"caption_excluded:{caption_status}", **base)
+
+    # An association printed for an allele does not diagnose the people in
+    # its row. Keep a separately named disease cohort or a bound control arm.
+    cohort_caption = _without_variant_disease_associations(caption, run_disease)
+    cohort_label = _without_variant_disease_associations(count_label, run_disease)
+    if (cohort_caption, cohort_label) != (caption, count_label):
+        clinical_label = (
+            not _UNCERTAIN_COHORT_RE.search(cohort_label)
+            and _disease_hit(cohort_label, run_disease)
+            and (
+                _CASE_NOUN_RE.search(cohort_label)
+                or _PEOPLE_NOUN_RE.search(cohort_label)
+            )
+        )
+        clinical_caption = _disease_hit(cohort_caption, run_disease) and (
+            _CASE_NOUN_RE.search(cohort_caption)
+            or _PEOPLE_NOUN_RE.search(cohort_caption)
+        )
+        uncertain_cohort = _UNCERTAIN_COHORT_RE.search(cohort_caption)
+        if not (
+            clinical_label
+            or (clinical_caption and not uncertain_cohort)
+            or _CONTROL_RE.search(cohort_caption)
+            or _CONTROL_RE.search(cohort_label)
+        ):
+            refused = TableCohort(
+                None, None, "variant_association_without_case_ascertainment", **base
+            )
+            if not (
+                title_outranks_variant_association
+                and allow_title_tier
+                and _title_ascertains_every_associated_disease(
+                    (caption, count_label), paper, run_disease
+                )
+            ):
+                return refused
+            # "Compendium of Brugada syndrome-associated SCN5A mutations" in a
+            # paper titled "... patients referred for Brugada syndrome genetic
+            # testing" (SCN5A 20129283): the title, not the caption, says who
+            # was counted. Classify the caption without the association and
+            # accept nothing weaker than the title tier.
+            deferred = classify_table_cohort(
+                cohort_caption,
+                cohort_label,
+                header_list,
+                caption_status=caption_status,
+                run_disease=run_disease,
+                paper=paper,
+                allow_paper_tier=False,
+                allow_title_tier=True,
+            )
+            if deferred.role == "case" and deferred.tier == TIER_TITLE:
+                return replace(deferred, **base)
+            return refused
+        caption, count_label = cohort_caption, cohort_label
+
+    for scope, text in (("caption", caption), ("count_column", count_label)):
+        uncertain = _UNCERTAIN_COHORT_RE.search(text)
+        if uncertain:
+            return TableCohort(
+                None, None, f"{scope}_excluded:{uncertain.group(0).lower()}", **base
+            )
 
     if count_label.casefold() == IMPLICIT_ROW_CARRIER_LABEL:
         return _classify_per_person_rows(
@@ -837,7 +1263,23 @@ def classify_table_cohort(
         ):
             # "Number of Patients" in an uncaptioned mutation catalogue can
             # count a mixed-phenotype roster or a literature database. A
-            # patient/proband noun alone says nothing about disease status.
+            # patient/proband noun alone says nothing about disease status,
+            # unless the paper's own title ascertains the disease cohort and
+            # the caption names no separate cohort (matching bare "n" below).
+            if (
+                allow_title_tier
+                and paper is not None
+                and paper.from_title
+                and paper.quote
+                and not (case_in_caption or _PEOPLE_NOUN_RE.search(caption))
+            ):
+                return TableCohort(
+                    "case",
+                    TIER_TITLE,
+                    "title_ascertainment",
+                    quote=paper.quote,
+                    **base,
+                )
             return TableCohort(
                 None, None, "patient_count_without_disease_context", **base
             )
@@ -1131,9 +1573,9 @@ def derive_table_cohort_phenotype_counts(
             if label not in caption_cache:
                 caption_cache[label] = _resolve_caption(label, source_text)
             caption, caption_status = caption_cache[label]
-            if caption_status == "ambiguous":
+            if caption_status in {"ambiguous", "unsafe"}:
                 outcomes.append(
-                    {"variant": identity, "status": "ambiguous_source_caption"}
+                    {"variant": identity, "status": f"{caption_status}_source_caption"}
                 )
                 continue
         continued = _CONTINUED_CAPTION_RE.match(caption) if caption else None
@@ -1144,9 +1586,9 @@ def derive_table_cohort_phenotype_counts(
             if base_label not in caption_cache:
                 caption_cache[base_label] = _resolve_caption(base_label, source_text)
             resolved, caption_status = caption_cache[base_label]
-            if caption_status == "ambiguous":
+            if caption_status in {"ambiguous", "unsafe"}:
                 outcomes.append(
-                    {"variant": identity, "status": "ambiguous_source_caption"}
+                    {"variant": identity, "status": f"{caption_status}_source_caption"}
                 )
                 continue
             if caption_status == "resolved":

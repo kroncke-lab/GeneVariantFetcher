@@ -83,10 +83,16 @@ from utils.paper_scope import (  # noqa: E402
     paper_scope_exclusion_reason,
     purge_excluded_paper_evidence,
 )
+from utils.redact import redact_sensitive_text  # noqa: E402
 from utils.variant_normalizer import VariantNormalizer, variants_match  # noqa: E402
 
 
 logger = logging.getLogger("extract_figure_variants")
+
+# Exit code when all papers were processed and summary.json was written, but
+# at least one figure or pedigree image read failed, truncated, or returned
+# unusable output. Matches run_all_layers.EXIT_LAYER_FAILURES (3).
+EXIT_IMAGE_READ_FAILURES = 3
 
 
 # ---------------------------------------------------------------------------
@@ -653,7 +659,15 @@ def read_pedigree_images(
             extractor = PedigreeExtractor(model=model, gene=gene, pmid=pmid)
         read = extractor.extract_pedigree(image, caption=caption)
         if read is None:
-            record["error"] = extractor.last_failure or "pedigree read failed"
+            status = redact_sensitive_text(
+                extractor.last_failure or "pedigree read failed"
+            )
+            detail = redact_sensitive_text(
+                getattr(extractor, "last_failure_detail", None)
+            )
+            record["error"] = (
+                f"{status}: {detail}" if detail and detail != status else status
+            )
             continue
         read_digests[digest] = image.name
         record["legend"] = read["legend"]
@@ -975,6 +989,45 @@ def _pedigree_outcome(pmid: str, args: argparse.Namespace, records: List[dict]) 
     return outcome
 
 
+def _report_read_failures(
+    report_payload: dict, *, include_pedigrees: bool
+) -> List[dict]:
+    """Return failed/truncated/unusable image reads recorded in a per-PMID report."""
+    failures: List[dict] = []
+    for fig in report_payload.get("per_figure") or []:
+        if not isinstance(fig, dict):
+            continue
+        raw_err = fig.get("error")
+        if raw_err is not None:
+            err = redact_sensitive_text(str(raw_err).strip()) or "unknown_error"
+            failures.append(
+                {
+                    "image": Path(str(fig.get("image_path") or "")).name,
+                    "lane": "figure",
+                    "error": err,
+                }
+            )
+    if include_pedigrees:
+        lane = report_payload.get("pedigree_lane") or {}
+        for rec in lane.get("images") or []:
+            if not isinstance(rec, dict):
+                continue
+            raw_err = rec.get("error")
+            if raw_err is not None:
+                err = redact_sensitive_text(str(raw_err).strip()) or "unknown_error"
+                failures.append(
+                    {
+                        "image": str(
+                            rec.get("image")
+                            or Path(str(rec.get("image_path") or "")).name
+                        ),
+                        "lane": "pedigree",
+                        "error": err,
+                    }
+                )
+    return failures
+
+
 def _lane_changes_report(
     cached: dict, pmc_dir: Path, pmid: str, images: List[Path]
 ) -> bool:
@@ -1013,6 +1066,7 @@ def run(args: argparse.Namespace) -> int:
     total_db_added = 0
     total_pedigree_written = 0
     cached_pmids = 0
+    all_failed_reads: List[dict] = []
     excluded_pmids: dict[str, str] = {}
     if args.db:
         with sqlite3.connect(str(Path(args.db).expanduser())) as con:
@@ -1084,6 +1138,14 @@ def run(args: argparse.Namespace) -> int:
                     raise ValueError(
                         "pedigree rosters were counted under "
                         f"{lane.get('roster_version') or 'an earlier roster version'}"
+                    )
+                cached_failures = _report_read_failures(
+                    cached, include_pedigrees=bool(args.pedigrees)
+                )
+                if cached_failures:
+                    raise ValueError(
+                        f"cached report contains {len(cached_failures)} "
+                        "failed/unusable image read(s)"
                     )
                 logger.info(
                     "PMID %s: cached report at %s, skipping (use --force to re-run)",
@@ -1169,6 +1231,23 @@ def run(args: argparse.Namespace) -> int:
         if args.pedigrees:
             entry.update(_pedigree_outcome(pmid, args, pedigree_records))
             total_pedigree_written += entry["pedigree_variants_written"]
+        pmid_failures = _report_read_failures(
+            report_payload, include_pedigrees=bool(args.pedigrees)
+        )
+        if pmid_failures:
+            entry["failed_reads"] = len(pmid_failures)
+            entry["read_failures"] = pmid_failures
+            for item in pmid_failures:
+                all_failed_reads.append({"pmid": pmid, **item})
+            logger.warning(
+                "PMID %s: %d failed/unusable image read(s): %s",
+                pmid,
+                len(pmid_failures),
+                "; ".join(
+                    f"{item['image']} [{item['lane']}]: {item['error']}"
+                    for item in pmid_failures
+                ),
+            )
         summary["pmids"].append(entry)
     summary["cached_pmids"] = cached_pmids
 
@@ -1176,9 +1255,29 @@ def run(args: argparse.Namespace) -> int:
     summary["total_db_added"] = total_db_added
     if args.pedigrees:
         summary["total_pedigree_variants_written"] = total_pedigree_written
+    if all_failed_reads:
+        failed_pmids = sorted({item["pmid"] for item in all_failed_reads})
+        summary["total_failed_reads"] = len(all_failed_reads)
+        summary["failed_pmids"] = failed_pmids
+        summary["failed_reads"] = all_failed_reads
     summary_file = out_dir / "summary.json"
     summary_file.write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
+    if all_failed_reads:
+        sample = "; ".join(
+            f"PMID {item['pmid']} {item['image']} [{item['lane']}]: {item['error']}"
+            for item in all_failed_reads[:10]
+        )
+        if len(all_failed_reads) > 10:
+            sample += f"; ... (+{len(all_failed_reads) - 10} more)"
+        logger.error(
+            "Figure extraction completed with %d failed/unusable image read(s) "
+            "across %d PMID(s): %s",
+            len(all_failed_reads),
+            len(summary["failed_pmids"]),
+            sample,
+        )
+        return EXIT_IMAGE_READ_FAILURES
     return 0
 
 

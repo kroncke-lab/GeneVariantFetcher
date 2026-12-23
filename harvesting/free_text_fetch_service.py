@@ -284,6 +284,10 @@ def fetch_main_content_for_free_text(
                     result.supp_files = scraper.scrape_elsevier_supplements(
                         html_content, result.final_url
                     )
+                elif "jstage.jst.go.jp" in domain:
+                    result.supp_files = scraper.scrape_jstage_supplements(
+                        html_content, result.final_url, session=session
+                    )
                 else:
                     result.supp_files = scraper.scrape_generic_supplements(
                         html_content, result.final_url

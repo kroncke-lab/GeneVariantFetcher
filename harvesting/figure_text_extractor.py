@@ -42,6 +42,14 @@ from utils.llm_utils import (
     litellm_completion,
     normalize_azure_ai_api_base,
 )
+from utils.redact import redact_exception, redact_sensitive_text
+from utils.vision_image import (
+    TransientVisionAPIError,
+    extract_retry_after_header,
+    image_to_data_url,
+    is_retryable_vision_http_status,
+    run_bounded_vision_request,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +117,9 @@ def extract_images_to_markdown(
             text = _extract_one(img_path, model, gene=gene, pmid=pmid)
         except Exception as exc:
             logger.warning(
-                "Figure text extraction failed for %s: %s", img_path.name, exc
+                "Figure text extraction failed for %s: %s",
+                img_path.name,
+                redact_exception(exc),
             )
             text = ""
         if text and text.strip():
@@ -127,19 +137,7 @@ def extract_images_to_markdown(
 
 
 def _image_to_data_url(image_path: Path) -> str:
-    ext = image_path.suffix.lower()
-    mime = {
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".png": "image/png",
-        ".gif": "image/gif",
-        ".webp": "image/webp",
-        ".tiff": "image/tiff",
-        ".tif": "image/tiff",
-        ".bmp": "image/bmp",
-    }.get(ext, "image/png")
-    b64 = base64.b64encode(image_path.read_bytes()).decode()
-    return f"data:{mime};base64,{b64}"
+    return image_to_data_url(image_path)
 
 
 def _extract_one(
@@ -149,7 +147,6 @@ def _extract_one(
     gene: "str | None" = None,
     pmid: "str | None" = None,
 ) -> str:
-    data_url = _image_to_data_url(image_path)
     responses_path = _uses_responses_api(model)
     with (
         llm_trace_scope(
@@ -162,6 +159,7 @@ def _extract_one(
         ),
         llm_attempt_ledger(),
     ):
+        data_url = _image_to_data_url(image_path)
         trace_id: "str | None" = None
         try:
             if responses_path:
@@ -308,6 +306,8 @@ def _post_responses_api(
     prompt: str,
     image_data_url: str,
     reasoning_param: Dict[str, Any],
+    *,
+    attempt_role: str = "figure_vision",
 ) -> dict:
     body = {
         "model": _strip_provider_prefix(model),
@@ -334,44 +334,61 @@ def _post_responses_api(
             timeout=120,
         )
         if response.status_code != 200:
-            raise RuntimeError(
+            msg = redact_sensitive_text(
                 f"Responses API returned {response.status_code}: {response.text[:300]}"
             )
+            if is_retryable_vision_http_status(response.status_code):
+                raise TransientVisionAPIError(
+                    msg,
+                    status_code=response.status_code,
+                    retry_after=extract_retry_after_header(response),
+                )
+            raise RuntimeError(msg)
         try:
             payload = response.json()
         except json.JSONDecodeError as exc:
             raise RuntimeError(
-                f"Responses API returned invalid JSON: {response.text[:300]}"
+                redact_sensitive_text(
+                    f"Responses API returned invalid JSON: {response.text[:300]}"
+                )
             ) from exc
         # Aliased before capture so the trace's usage carries the counter
         # names cost tooling sums.
         return normalize_responses_usage(payload)
 
-    data, _trace = capture_llm_call(
-        provider="azure_openai_responses_http",
-        requested_model=model,
-        resolved_model=_strip_provider_prefix(model),
-        request={"endpoint": url, "body": body},
-        call=send_request,
+    def _attempt() -> dict:
+        data, _trace = capture_llm_call(
+            provider="azure_openai_responses_http",
+            requested_model=model,
+            resolved_model=_strip_provider_prefix(model),
+            request={"endpoint": redact_sensitive_text(url), "body": body},
+            call=send_request,
+        )
+        return data
+
+    return run_bounded_vision_request(
+        _attempt,
+        attempt_role=attempt_role,
+        model=model,
     )
-    return data
 
 
-def call_responses_api_vision(
+def call_responses_api_vision_with_status(
     prompt: str,
     image_data_url: str,
     model: str,
     *,
     attempt_role: str,
-) -> str:
-    """POST one vision prompt to the Azure Responses API and return its text.
+) -> tuple[str, "str | None"]:
+    """POST one vision prompt to the Azure Responses API and return ``(text, incomplete_reason)``.
 
     gpt-5-family models spend part of ``max_output_tokens`` on reasoning before
     any visible output; when the whole budget goes to reasoning the envelope
     comes back ``status=incomplete`` with no output text. That is a token-cap
     burn, not a clean "nothing to report": retry once at reasoning effort
-    ``low``, and if the retry is also empty accept it — with the outcome
-    recorded in the trace — rather than re-burning the cap at the same effort.
+    ``low``, and return both the final text and any ``incomplete_reason`` so
+    callers never confuse a truncated or exhausted output with a clean empty
+    answer.
     """
     base, key = azure_connection_for_model(model)
     if not base or not key:
@@ -383,11 +400,19 @@ def call_responses_api_vision(
     configured_effort = get_settings().vision_reasoning_effort
     reasoning_param = build_responses_reasoning_param(model, configured_effort)
 
-    data = _post_responses_api(url, key, model, prompt, image_data_url, reasoning_param)
+    data = _post_responses_api(
+        url,
+        key,
+        model,
+        prompt,
+        image_data_url,
+        reasoning_param,
+        attempt_role=attempt_role,
+    )
     text = responses_output_text(data)
     incomplete = responses_incomplete_reason(data)
     if text or not incomplete:
-        return text
+        return text, incomplete
 
     retry_param = build_responses_reasoning_param(model, "low")
     if not retry_param or retry_param == reasoning_param:
@@ -402,7 +427,7 @@ def call_responses_api_vision(
                 "model": model,
             },
         )
-        return ""
+        return "", incomplete
     first_trace_id = note_llm_attempt(last_llm_trace(), role=attempt_role)
     note_llm_outcome(first_trace_id, OUTCOME_DISCARDED)
     record_trace_event(
@@ -415,16 +440,42 @@ def call_responses_api_vision(
             "model": model,
         },
     )
-    data = _post_responses_api(url, key, model, prompt, image_data_url, retry_param)
+    data = _post_responses_api(
+        url,
+        key,
+        model,
+        prompt,
+        image_data_url,
+        retry_param,
+        attempt_role=attempt_role,
+    )
     text = responses_output_text(data)
+    retry_incomplete = responses_incomplete_reason(data)
     if not text:
         record_trace_event(
             "figure_vision_token_cap",
             {
                 "outcome": "accepted_empty_after_retry",
-                "incomplete_reason": responses_incomplete_reason(data),
+                "incomplete_reason": retry_incomplete,
                 "retry_reasoning_effort": "low",
                 "model": model,
             },
         )
+    return text, retry_incomplete
+
+
+def call_responses_api_vision(
+    prompt: str,
+    image_data_url: str,
+    model: str,
+    *,
+    attempt_role: str,
+) -> str:
+    """POST one vision prompt to the Azure Responses API and return its text."""
+    text, _incomplete = call_responses_api_vision_with_status(
+        prompt,
+        image_data_url,
+        model,
+        attempt_role=attempt_role,
+    )
     return text

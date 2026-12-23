@@ -33,6 +33,8 @@ import re
 from collections import Counter
 from typing import Dict, Iterable, List, Tuple
 
+from harvesting.content_validation import is_abstract_reference_shell
+
 # Phrases that, in clusters, indicate the page is a paywall/access stub.
 PAYWALL_MARKERS = (
     "purchase this article",
@@ -229,6 +231,12 @@ def validate_article_content(
     hard = _find_hard_reject(text_lower)
     if hard:
         return False, f"explicit paywall phrase: '{hard}' ({char_count} chars)"
+
+    # A publisher preview can have thousands of words in references and related
+    # articles. The separate supplement-recovery path can still use its files.
+    if re.search(r"(?im)^#{1,6}\s+(?:access this article|buy now)\s*$", body):
+        if is_abstract_reference_shell(body):
+            return False, "publisher access page with abstract and references only"
 
     # Cloudflare interstitial / captcha are unambiguous on their own.
     if "checking your browser" in text_lower and char_count < 20_000:

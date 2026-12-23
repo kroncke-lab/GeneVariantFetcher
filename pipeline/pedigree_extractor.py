@@ -36,7 +36,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from config.settings import get_settings
-from harvesting.figure_text_extractor import normalize_responses_usage
+from harvesting.figure_text_extractor import (
+    normalize_responses_usage,
+    responses_incomplete_reason,
+)
 from utils.llm_trace import (
     OUTCOME_DISCARDED,
     OUTCOME_ERROR,
@@ -58,6 +61,14 @@ from utils.llm_utils import (
     build_responses_reasoning_param,
     litellm_completion,
     parse_llm_json_response,
+)
+from utils.redact import redact_exception, redact_sensitive_text
+from utils.vision_image import (
+    TransientVisionAPIError,
+    extract_retry_after_header,
+    image_to_data_url,
+    is_retryable_vision_http_status,
+    run_bounded_vision_request,
 )
 
 logger = logging.getLogger(__name__)
@@ -93,19 +104,29 @@ def _call_azure_responses_api_vision(
     prompt: str,
     image_data_url: str,
     max_output_tokens: int,
+    status_out: Optional[Dict[str, Optional[str]]] = None,
+    attempt_role: str = "pedigree_extract",
 ) -> Optional[Dict]:
     """Call Azure AI Foundry Responses API with a single image input.
 
     Uses the api-version=v1 route since Azure-hosted gpt-5 deployments only
     accept that version for the Responses API. Returns the parsed JSON the
-    model emitted, or None on transport / non-200 errors. Caller is
-    responsible for retry semantics.
+    model emitted, or None on transport / non-200 / incomplete / parse errors.
+    When ``status_out`` is supplied, records ``status`` and ``error`` so
+    callers can distinguish transport timeouts, output truncations, empty
+    replies and JSON parse errors.
     """
+
+    def _set_status(status: str, error: Optional[str] = None) -> None:
+        if status_out is not None:
+            status_out["status"] = status
+            status_out["error"] = error
+
     base, key = azure_connection_for_model(deployment)
     if not base or not key:
-        logger.error(
-            "Responses API call requires AZURE_AI_API_BASE and AZURE_AI_API_KEY"
-        )
+        msg = "Responses API call requires AZURE_AI_API_BASE and AZURE_AI_API_KEY"
+        logger.error(msg)
+        _set_status("call_failed", msg)
         return None
 
     url = azure_responses_api_url(base)
@@ -134,29 +155,56 @@ def _call_azure_responses_api_vision(
             timeout=120,
         )
         if response.status_code != 200:
-            raise RuntimeError(
+            msg = redact_sensitive_text(
                 f"Responses API returned {response.status_code}: {response.text[:300]}"
             )
+            if is_retryable_vision_http_status(response.status_code):
+                raise TransientVisionAPIError(
+                    msg,
+                    status_code=response.status_code,
+                    retry_after=extract_retry_after_header(response),
+                )
+            raise RuntimeError(msg)
         try:
             payload = response.json()
         except json.JSONDecodeError as exc:
             raise RuntimeError(
-                f"Responses API returned invalid JSON: {response.text[:300]}"
+                redact_sensitive_text(
+                    f"Responses API returned invalid JSON: {response.text[:300]}"
+                )
             ) from exc
         # Aliased before capture so the trace's usage carries the counter
         # names cost tooling sums (input_tokens alone summed as zero).
         return normalize_responses_usage(payload)
 
-    try:
-        data, _trace = capture_llm_call(
+    def _attempt() -> dict:
+        captured, _trace = capture_llm_call(
             provider="azure_openai_responses_http",
             requested_model=deployment,
             resolved_model=deployment,
-            request={"endpoint": url, "body": body},
+            request={"endpoint": redact_sensitive_text(url), "body": body},
             call=send_request,
         )
+        return captured
+
+    try:
+        data = run_bounded_vision_request(
+            _attempt,
+            attempt_role=attempt_role,
+            model=deployment,
+        )
     except (requests.RequestException, RuntimeError) as e:
-        logger.error("Responses API request failed: %s", e)
+        safe_err = redact_exception(e)
+        logger.error("Responses API request failed: %s", safe_err)
+        _set_status("call_failed", safe_err)
+        return None
+
+    incomplete = responses_incomplete_reason(data)
+    if incomplete:
+        logger.warning(
+            "Responses API pedigree read stopped early (incomplete=%s)", incomplete
+        )
+        _set_status("truncated_response", f"truncated:{incomplete}")
         return None
 
     # The Responses API returns an "output" array. Find the first output_text
@@ -175,9 +223,18 @@ def _call_azure_responses_api_vision(
         logger.warning(
             f"Responses API returned no output_text; keys={list(data.keys())}"
         )
+        _set_status("empty_output", "empty_output")
         return None
 
-    return parse_llm_json_response(text_payload)
+    try:
+        parsed = parse_llm_json_response(text_payload)
+    except (json.JSONDecodeError, ValueError) as e:
+        safe_err = redact_exception(e)
+        logger.error("Responses API pedigree JSON parse failed: %s", safe_err)
+        _set_status("unparseable_response", safe_err)
+        return None
+    _set_status("parsed", None)
+    return parsed
 
 
 # The model transcribes; it does not count and it does not interpret symbols
@@ -683,27 +740,13 @@ class PedigreeExtractor:
 
     def _image_to_base64_url(self, image_path: Path) -> str:
         """
-        Convert an image file to a base64 data URL for vision API calls.
+        Convert an image file to a bounded base64 data URL for vision API calls.
 
-        Args:
-            image_path: Path to the image file
-
-        Returns:
-            Data URL string (e.g., "data:image/png;base64,...")
+        Oversized figures exceeding provider patch/edge/byte limits (or non-web
+        formats like TIFF/BMP) are downscaled/converted via ``utils.vision_image``;
+        standard images within bounds pass through untouched.
         """
-        image_bytes = image_path.read_bytes()
-        b64 = base64.b64encode(image_bytes).decode()
-
-        ext = image_path.suffix.lower()
-        mime_type = {
-            ".png": "image/png",
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".gif": "image/gif",
-            ".webp": "image/webp",
-        }.get(ext, "image/png")
-
-        return f"data:{mime_type};base64,{b64}"
+        return image_to_data_url(image_path)
 
     def _call_vision_model(
         self,
@@ -746,6 +789,7 @@ class PedigreeExtractor:
             try:
                 image_url = self._image_to_base64_url(image_path)
                 if responses_path:
+                    status_out: Dict[str, Optional[str]] = {}
                     parsed = _call_azure_responses_api_vision(
                         deployment=_strip_provider_prefix(self.model),
                         prompt=prompt,
@@ -753,15 +797,23 @@ class PedigreeExtractor:
                         # gpt-5 family uses reasoning tokens — give it a generous
                         # budget so the visible output isn't pre-empted.
                         max_output_tokens=max(max_tokens * 4, 4096),
+                        status_out=status_out,
+                        attempt_role=role,
                     )
                     trace_id = note_llm_attempt(last_llm_trace(), role=role)
-                    note_llm_outcome(
-                        trace_id,
-                        OUTCOME_PARSED if parsed else OUTCOME_PARSE_FAILED,
-                    )
-                    self._last_vision_status = (
+                    status = status_out.get("status") or (
                         "parsed" if parsed else "unparseable_response"
                     )
+                    self._last_vision_status = status
+                    self._last_vision_error = status_out.get("error")
+                    if status == "parsed" and parsed:
+                        note_llm_outcome(trace_id, OUTCOME_PARSED)
+                    elif status == "call_failed":
+                        note_llm_outcome(trace_id, OUTCOME_ERROR)
+                    elif status in ("truncated_response", "empty_output"):
+                        note_llm_outcome(trace_id, OUTCOME_DISCARDED)
+                    else:
+                        note_llm_outcome(trace_id, OUTCOME_PARSE_FAILED)
                     return parsed
 
                 response = litellm_completion(
@@ -783,32 +835,51 @@ class PedigreeExtractor:
                     ),
                 )
                 trace_id = note_llm_attempt(last_llm_trace(), role=role)
-                result_text = response.choices[0].message.content
+                choice = response.choices[0]
+                if getattr(choice, "finish_reason", None) == "length":
+                    note_llm_outcome(trace_id, OUTCOME_DISCARDED)
+                    self._last_vision_status = "truncated_response"
+                    self._last_vision_error = "truncated:length"
+                    logger.error(
+                        f"Vision API truncated output (finish_reason=length) for {image_path.name}"
+                    )
+                    return None
+                result_text = choice.message.content
                 if not (result_text or "").strip():
                     note_llm_outcome(trace_id, OUTCOME_DISCARDED)
                     self._last_vision_status = "empty_output"
+                    self._last_vision_error = "empty_output"
                     logger.error(
                         f"Vision API returned no content for {image_path.name}"
                     )
                     return None
-                parsed = parse_llm_json_response(result_text)
+                try:
+                    parsed = parse_llm_json_response(result_text)
+                except (json.JSONDecodeError, ValueError) as e:
+                    safe_err = redact_exception(e)
+                    note_llm_outcome(trace_id, OUTCOME_PARSE_FAILED)
+                    self._last_vision_status = "unparseable_response"
+                    self._last_vision_error = safe_err
+                    logger.error(
+                        "Vision API JSON parse failed for %s: %s",
+                        image_path.name,
+                        safe_err,
+                    )
+                    return None
                 note_llm_outcome(trace_id, OUTCOME_PARSED)
                 self._last_vision_status = "parsed"
                 return parsed
 
             except Exception as e:
+                safe_err = redact_exception(e)
                 if trace_id is None:
                     trace_id = note_llm_attempt(last_llm_trace(), role=role)
-                # A JSON failure on a successful provider call is a parse failure;
-                # anything else means the call itself did not come back.
-                if isinstance(e, (json.JSONDecodeError, ValueError)):
-                    note_llm_outcome(trace_id, OUTCOME_PARSE_FAILED)
-                    self._last_vision_status = "unparseable_response"
-                else:
-                    note_llm_outcome(trace_id, OUTCOME_ERROR)
-                    self._last_vision_status = "call_failed"
-                self._last_vision_error = f"{type(e).__name__}: {e}"
-                logger.error(f"Vision API call failed for {image_path.name}: {e}")
+                note_llm_outcome(trace_id, OUTCOME_ERROR)
+                self._last_vision_status = "call_failed"
+                self._last_vision_error = safe_err
+                logger.error(
+                    "Vision API call failed for %s: %s", image_path.name, safe_err
+                )
                 return None
 
     def _reset_vision_status(self) -> None:
@@ -861,6 +932,7 @@ class PedigreeExtractor:
         with llm_attempt_ledger():
             self._reset_vision_status()
             self.last_failure = None
+            self.last_failure_detail = None
             result = self._call_vision_model(
                 prompt,
                 image_path,
@@ -871,6 +943,7 @@ class PedigreeExtractor:
 
             if result is None:
                 self.last_failure = self._last_vision_status or "call_failed"
+                self.last_failure_detail = self._last_vision_error
                 self._record_pedigree_decision(
                     "pedigree_extraction_decision",
                     image_path,

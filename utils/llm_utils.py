@@ -391,6 +391,24 @@ def build_responses_reasoning_param(
     semantics as :func:`build_reasoning_effort_kwargs`, so vision/figure code
     that POSTs to ``/responses`` can spread it straight into the JSON body.
     """
+    # Azure's GPT-6.2 Astra Responses deployment accepts the literal "max".
+    # Older deployments below use the established max -> xhigh mapping.
+    deployment = (model or "").lower().rsplit("/", 1)[-1]
+    if deployment == "gpt-6.2-astra" or deployment.startswith("gpt-6.2-astra-20"):
+        requested = (effort or "").strip().lower()
+        if not requested:
+            return {}
+        if requested not in {
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        }:
+            raise ValueError(f"Unsupported Azure Astra Responses effort: {requested}")
+        return {"reasoning": {"effort": requested}}
     effort = normalize_reasoning_effort(effort)
     if not effort:
         return {}

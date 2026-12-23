@@ -55,6 +55,7 @@ from benchmarks.codex_paper_eval.production_run import (  # noqa: E402
     resolve_active_gene_run,
 )
 from pipeline.count_provenance import TABLE_COHORT_PHENOTYPE_SOURCE  # noqa: E402
+from utils.local_storage import recorded_storage_path  # noqa: E402
 from pipeline.phenotype_count_guard import apply_phenotype_count_guard  # noqa: E402
 from pipeline.table_cohort_phenotype import (  # noqa: E402
     METHOD,
@@ -128,7 +129,7 @@ def source_text_for(extraction: dict[str, Any], gene_run: Path, pmid: str) -> st
     for candidate in candidates:
         if not candidate:
             continue
-        path = Path(candidate)
+        path = recorded_storage_path(candidate)
         if path.is_file():
             return path.read_text(errors="replace")
     return ""

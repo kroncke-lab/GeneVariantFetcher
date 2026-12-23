@@ -60,8 +60,10 @@ from utils.llm_trace import (  # noqa: E402
     reset_llm_tracing,
     validate_trace_manifest,
 )
+from utils.local_storage import recorded_storage_path  # noqa: E402
 from utils.models import Paper  # noqa: E402
 from utils.paper_scope import metadata_paper_scope_exclusion_reason  # noqa: E402
+from utils.redact import redact_sensitive_text  # noqa: E402
 from utils.variant_normalizer import (  # noqa: E402
     normalize_variant,
     protein_substitution_frameshift_alias,
@@ -356,7 +358,7 @@ def load_source_override_csv(path: Path) -> dict[str, Path]:
             raw_path = str(row.get(path_col) or "").strip()
             if not pmid or not raw_path:
                 continue
-            source_path = Path(raw_path).expanduser()
+            source_path = recorded_storage_path(Path(raw_path).expanduser())
             if not source_path.exists() or not is_usable_fulltext_source(source_path):
                 continue
             current = selected.get(pmid)
@@ -376,7 +378,7 @@ def _largest_context_path(
 ) -> Path | None:
     candidates: list[Path] = []
     if raw_path:
-        candidates.append(Path(raw_path).expanduser())
+        candidates.append(recorded_storage_path(Path(raw_path).expanduser()))
     for root in search_roots:
         root = root.expanduser()
         if root.exists():
@@ -432,7 +434,7 @@ def _metadata_source_is_unbound(
     if not source_file:
         return False
 
-    source_path = Path(str(source_file)).expanduser()
+    source_path = recorded_storage_path(Path(str(source_file)).expanduser())
     if source_path.suffix.lower() == ".json":
         return True
 
@@ -1734,16 +1736,54 @@ def run_recovery_layers(
         cmd.extend(["--skip", layer])
     logger.info("recovery → %s", " ".join(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True)
+    stderr = redact_sensitive_text((getattr(result, "stderr", "") or "").strip())
+    stdout = redact_sensitive_text((getattr(result, "stdout", "") or "").strip())
+    stderr_log: Optional[Path] = None
+    if result.returncode != 0 and stderr:
+        try:
+            outdir.mkdir(parents=True, exist_ok=True)
+            stderr_log = outdir / "run_all_layers.stderr.log"
+            stderr_log.write_text(stderr + "\n", encoding="utf-8")
+        except OSError as exc:
+            logger.warning(
+                "Could not write %s: %s",
+                outdir / "run_all_layers.stderr.log",
+                exc,
+            )
+            stderr_log = None
     summary_path = outdir / "progression.json"
     if result.returncode == EXIT_LAYER_FAILURES and summary_path.exists():
         # The driver finished and listed the layers that failed under
-        # "failures"; keep the partial recovery for main() to report.
+        # "failures"; keep the partial recovery for main() to report,
+        # without discarding child diagnostics.
+        if stderr:
+            if stderr_log is not None:
+                logger.error(
+                    "recovery layers completed with failures (stderr saved to %s):\n%s",
+                    stderr_log,
+                    stderr[-2000:],
+                )
+            else:
+                logger.error(
+                    "recovery layers completed with failures:\n%s",
+                    stderr[-2000:],
+                )
         return json.loads(summary_path.read_text(encoding="utf-8"))
     if result.returncode != 0:
-        raise RuntimeError(result.stderr[-1000:] or result.stdout[-1000:])
+        if stderr_log is not None:
+            logger.error(
+                "recovery layers crashed (stderr saved to %s):\n%s",
+                stderr_log,
+                stderr[-2000:],
+            )
+        raise RuntimeError(
+            stderr[-1000:]
+            or stdout[-1000:]
+            or f"run_all_layers.py exited {result.returncode}"
+        )
     if summary_path.exists():
         return json.loads(summary_path.read_text(encoding="utf-8"))
-    return {"outdir": str(outdir), "stdout_tail": result.stdout[-1000:]}
+    return {"outdir": str(outdir), "stdout_tail": stdout[-1000:]}
 
 
 def refresh_incomplete_reasons(
@@ -1759,8 +1799,24 @@ def refresh_incomplete_reasons(
             f"file(s) failed to import; {db_stats.get('output_db')} is missing "
             "those papers"
         )
+    detail_by_failure: dict[str, dict[str, Any]] = {}
+    for detail in (recovery_summary or {}).get("failure_details") or []:
+        if not isinstance(detail, dict):
+            continue
+        layer = str(detail.get("layer") or "").strip()
+        error = str(detail.get("error") or "").strip()
+        if layer and error:
+            detail_by_failure.setdefault(f"{layer} layer: {error}", detail)
+            detail_by_failure.setdefault(f"{layer} scoring: {error}", detail)
     for failure in (recovery_summary or {}).get("failures") or []:
-        reasons.append(f"recovery layers: {failure}")
+        summary = redact_sensitive_text(
+            str(
+                (detail_by_failure.get(str(failure)) or {}).get("summary") or ""
+            ).strip()
+        )
+        safe_failure = redact_sensitive_text(str(failure))
+        formatted = f"{safe_failure} — {summary}" if summary else safe_failure
+        reasons.append(f"recovery layers: {formatted}")
     return reasons
 
 

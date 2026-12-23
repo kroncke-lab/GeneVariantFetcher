@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"no such database: {args.db}")
 
     settings = get_settings()
-    model = args.model or settings.count_recovery_model
+    model = args.model or settings.get_count_recovery_model()
     effort = args.reasoning_effort or settings.count_recovery_reasoning_effort
     fields = tuple(
         f.strip()

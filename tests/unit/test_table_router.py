@@ -173,6 +173,15 @@ def test_parse_routed_table_extracts_variants():
     assert pen["unaffected_count"] == 10
 
 
+def test_publisher_footnotes_preserve_stop_codons_and_reject_incomplete_alleles():
+    from pipeline.table_router import _normalize_protein
+
+    assert _normalize_protein("p.Arg25* ⁎") == "p.Arg25*"
+    assert _normalize_protein("p.Arg25*") == "p.Arg25*"
+    assert _normalize_protein("p.Arg25 ⁎") is None
+    assert _normalize_protein("A78 ⁎ P") is None
+
+
 def test_parse_routed_table_keeps_footnoted_legacy_indels():
     """A terminal star is a table footnote, not part of either allele."""
     table = MarkdownTable(
@@ -1779,6 +1788,41 @@ def _protein_calls(paper: str, table_index: int, gene: str) -> set[str]:
     }
 
 
+def test_numbered_summary_titles_scope_adjacent_clinical_tables_by_gene():
+    paper = """
+Table 2 Summary of KCNQ1 mutations in the study cohort
+| Change | Variant | Location | No. of patients |
+| --- | --- | --- | --- |
+| c.478G>A | E160K | S2 | 1 |
+
+Table 3 Summary of KCNH2 mutations in the study cohort
+| Change | Variant | Location | No. of patients |
+| --- | --- | --- | --- |
+| c.232G>C | A78P | N-terminus | 1 |
+| c.2320G>T ⁎ | D774Y ⁎ | C-terminus | 2 |
+"""
+    tables = enumerate_markdown_tables(paper)
+    mapping = {"cdna": 0, "protein": 1, "patient_count": 3}
+    rows = [r for t in tables for r in parse_routed_table(t, mapping, "KCNH2")]
+    assert [r["protein_notation"] for r in rows] == ["A78P", "D774Y"]
+    assert [r["penetrance_data"]["total_carriers_observed"] for r in rows] == [1, 2]
+    assert all(r["source_ref"] == tables[1].caption for r in rows)
+    assert "KCNH2" in tables[1].caption
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "Table 2 summarizes the observations in BRCA1.",
+        "The BRCA1 data are in Table 2 Summary of familial cases.",
+        "Table 2 Summary of BRCA1 cases\nWe next examined a separate cohort.",
+    ],
+)
+def test_numbered_summary_title_requires_an_adjacent_caption(prefix):
+    paper = prefix + "\n| Variant | Cases |\n| --- | --- |\n| R148W | 1 |"
+    assert enumerate_markdown_tables(paper)[0].caption is None
+
+
 def test_enumerate_captures_caption_under_markdown_heading():
     """PMC's XML→markdown emits '### Table 1' then the caption as a paragraph."""
     tables = enumerate_markdown_tables(PMC_HEADING_PAPER)
@@ -2155,8 +2199,8 @@ def test_exon_fused_positions_are_not_emitted_as_cdna():
         # 1328 is exon 1 + c.328: inside KCNQ1's coding sequence, so only the
         # protein's codon (110, not 443) exposes it.
         (None, "V110I"),
-        # A coding-anchored intronic change passes both checks.
-        ("c.477+5G>C", None),
+        # A coding-anchored intronic change passes both checks (legacy protein splice preserved).
+        ("c.477+5G>C", "M159sp"),
         # Past the 2,031-nt coding sequence as well as at the wrong codon.
         (None, "E160K"),
         (None, "F335L"),

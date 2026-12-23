@@ -47,7 +47,7 @@ and must always be reported with this decomposition.
 
 - Active manifests:
   `benchmarks/evaluation_tiers/tier1_gold_50.tsv`
-  and `brca2_2_collaborator_reviewed_20260811.tsv`.
+  and `benchmarks/codex_paper_eval/brca2_2_collaborator_reviewed_20260811.tsv`.
 - Machine-readable projection:
   `runs/20260811_collaborator_gold_50/metrics.json`.
 - Historical source:

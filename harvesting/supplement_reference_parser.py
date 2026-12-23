@@ -139,7 +139,9 @@ def parse_supplement_references(text: str) -> Dict[str, Any]:
 
 
 def check_supplement_gap(
-    text: str, downloaded_count: int, extracted_variant_count: int
+    text: str,
+    downloaded_count: int,
+    extracted_variant_count: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Check if there's likely a gap between expected and actual supplements.
@@ -147,7 +149,8 @@ def check_supplement_gap(
     Args:
         text: Main article text
         downloaded_count: Number of supplement files actually downloaded
-        extracted_variant_count: Number of variants extracted
+        extracted_variant_count: Number of variants extracted, or ``None`` when
+            running pre-extraction (skips the variant-count mismatch warning)
 
     Returns:
         Dict with gap analysis:
@@ -155,7 +158,7 @@ def check_supplement_gap(
         - expected_tables: int
         - downloaded_count: int
         - mentioned_variants: Optional[int]
-        - extracted_variants: int
+        - extracted_variants: Optional[int]
         - warnings: List[str]
     """
     refs = parse_supplement_references(text)
@@ -177,14 +180,17 @@ def check_supplement_gap(
             f"but only {downloaded_count} were downloaded"
         )
 
-    # Check variant count mismatch
-    if refs["mentioned_variants"] is not None:
-        if extracted_variant_count < refs["mentioned_variants"] * 0.5:
-            result["has_gap"] = True
-            result["warnings"].append(
-                f"Paper mentions {refs['mentioned_variants']} variants but "
-                f"extraction found only {extracted_variant_count} - likely missing supplements"
-            )
+    # Check variant count mismatch only when an extraction count was provided
+    if (
+        extracted_variant_count is not None
+        and refs["mentioned_variants"] is not None
+        and extracted_variant_count < refs["mentioned_variants"] * 0.5
+    ):
+        result["has_gap"] = True
+        result["warnings"].append(
+            f"Paper mentions {refs['mentioned_variants']} variants but "
+            f"extraction found only {extracted_variant_count} - likely missing supplements"
+        )
 
     # Check for explicit URLs that might not have been followed
     if refs["supplement_urls"]:

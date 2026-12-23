@@ -3,11 +3,26 @@
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 from config.constants import MIN_EXTRACTION_INPUT_SIZE
 
 logger = logging.getLogger(__name__)
+
+# PDF text drawn with fonts that carry no Unicode map converts to "(cid:N)"
+# glyph codes. KCNH2 15176425 (Ann Med 2004) was 93% glyph codes yet counted as
+# reusable full text, so every run reused unreadable text instead of refetching.
+_GLYPH_CODE_RE = re.compile(r"\(cid:\d+\)")
+GLYPH_CODE_MAX_SHARE = 0.5
+
+
+def is_glyph_code_text(text: str) -> bool:
+    """Return True when PDF glyph codes make up most of the text."""
+    if not text:
+        return False
+    codes = sum(len(match) for match in _GLYPH_CODE_RE.findall(text))
+    return codes / len(text) > GLYPH_CODE_MAX_SHARE
 
 
 SUPPLEMENT_SURFACE_STATUS_MARKER = "GVF_SUPPLEMENT_SURFACE_STATUS:"
@@ -68,23 +83,23 @@ def is_usable_fulltext_source(path: Path) -> bool:
         if not path.exists() or path.stat().st_size == 0:
             return False
         with path.open("r", encoding="utf-8", errors="replace") as f:
-            head = f.read(8192)
+            head = f.read(SHELL_CHECK_MAX_BYTES)
         if len(head) < MIN_EXTRACTION_INPUT_SIZE:
             return False
-        if is_abstract_only_fallback_text(head):
+        if is_abstract_only_fallback_text(head[:8192]) or is_glyph_code_text(
+            head[:8192]
+        ):
             return False
         from harvesting.content_validation import (
             has_substantive_supplement_content,
-            is_abstract_reference_shell,
+            publisher_shell_reason,
         )
 
-        if not is_abstract_reference_shell(head):
+        if not publisher_shell_reason(head):
             return True
         # A paywalled publisher shell whose folded supplements carry the
         # variant tables is a usable source: the tables are the paper's data.
-        with path.open("r", encoding="utf-8", errors="replace") as f:
-            content = f.read(SHELL_CHECK_MAX_BYTES)
-        return has_substantive_supplement_content(content)
+        return has_substantive_supplement_content(head)
     except OSError:
         return False
 

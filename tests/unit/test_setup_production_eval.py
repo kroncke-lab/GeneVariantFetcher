@@ -318,3 +318,185 @@ def test_abandoned_candidate_arm_unlocks_the_next_tranche_and_stays_closed(
     stale = {**contract, "registry_sha256": "other"}
     with pytest.raises(setup.SetupError, match="does not bind"):
         setup.validate_comparison_slot({**stale, "id": "mixed_02"}, "baseline")
+
+
+def test_workspace_benchmark_payloads_follow_output_link(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    runs = repo / "runs"
+    run = runs / "example"
+    run.mkdir(parents=True)
+    data = tmp_path / "working-data"
+    data.mkdir()
+    (repo / "output").symlink_to(data, target_is_directory=True)
+    monkeypatch.setattr(setup, "REPO", repo)
+    monkeypatch.setattr(setup, "DEFAULT_RUNS_DIR", runs)
+    source = tmp_path / "paper.txt"
+    source.write_text("fixture")
+    setup.prepare_run_materials(
+        run, [{"gene": "TEST", "pmid": "1", "source": str(source)}]
+    )
+    snapshot = run / "frozen_corpus"
+    assert (snapshot / "source_snapshot.json").is_file()
+    assert not (snapshot / "source_snapshot.json").is_symlink()
+    assert (
+        (snapshot / "TEST" / "1" / "1_FULL_CONTEXT.md").resolve().is_relative_to(data)
+    )
+    assert (run / "production_runs").resolve().is_relative_to(data)
+    (repo / "output").unlink()
+    (repo / "output").symlink_to(tmp_path / "absent-volume")
+    next_run = runs / "other"
+    next_run.mkdir()
+    with pytest.raises(FileNotFoundError):
+        setup.prepare_run_materials(next_run, [])
+    assert not list(next_run.iterdir())
+
+
+def test_profile_requires_verified_output_and_custom_runs_stay_portable(
+    tmp_path, monkeypatch
+):
+    repo = tmp_path / "repo"
+    runs = repo / "runs"
+    run = runs / "example"
+    run.mkdir(parents=True)
+    mount = tmp_path / "drive"
+    target = mount / "working-data"
+    target.mkdir(parents=True)
+    (repo / ".gvf").mkdir()
+    identity = "11111111-1111-4111-8111-111111111111"
+    (repo / ".gvf/workstation-storage.json").write_text(
+        json.dumps(
+            {
+                "output": str(target),
+                "mount": str(mount),
+                "volume_uuid": identity,
+            }
+        )
+    )
+    monkeypatch.setattr(setup, "REPO", repo)
+    monkeypatch.setattr(setup, "DEFAULT_RUNS_DIR", runs)
+    monkeypatch.setattr(Path, "is_mount", lambda path: path == mount)
+    with pytest.raises(setup.SetupError, match="output link"):
+        setup.prepare_run_materials(run, [])
+    (repo / "output").symlink_to(tmp_path)
+    with pytest.raises(setup.SetupError, match="output link"):
+        setup.prepare_run_materials(run, [])
+    (repo / "output").unlink()
+    (repo / "output").symlink_to(target)
+    info = {
+        "MountPoint": str(mount),
+        "VolumeUUID": "22222222-2222-4222-8222-222222222222",
+    }
+    monkeypatch.setattr(
+        subprocess, "check_output", lambda *_a, **_kw: setup.plistlib.dumps(info)
+    )
+    with pytest.raises(setup.SetupError, match="Wrong working volume"):
+        setup.prepare_run_materials(run, [])
+    assert not list(run.iterdir())
+    assert not list(target.iterdir())
+    custom = repo / "custom" / "example"
+    custom.mkdir(parents=True)
+    setup.prepare_run_materials(custom, [])
+    assert (custom / "production_runs").is_dir() and not (
+        custom / "production_runs"
+    ).is_symlink()
+    info["VolumeUUID"] = identity
+    assert setup.benchmark_output(run) == target
+
+
+def test_failed_snapshot_can_retry_without_overwriting_existing_work(
+    tmp_path, monkeypatch
+):
+    repo = tmp_path / "repo"
+    run = repo / "runs" / "example"
+    run.mkdir(parents=True)
+    drive = tmp_path / "drive"
+    drive.mkdir()
+    (repo / "output").symlink_to(drive)
+    monkeypatch.setattr(setup, "REPO", repo)
+    monkeypatch.setattr(setup, "DEFAULT_RUNS_DIR", run.parent)
+    paper = tmp_path / "source"
+    paper.write_text("paper")
+    record = {
+        "gene": "TEST",
+        "pmid": "1",
+        "source": str(paper),
+        "source_sha256": "stale",
+    }
+    with pytest.raises(ValueError, match="source changed"):
+        setup.prepare_run_materials(run, [record])
+    parent = drive / "codex_paper_eval"
+    assert not list(parent.iterdir()) and not list(run.iterdir())
+    record["source_sha256"] = setup.digest(paper)
+    retained = run / "production_runs"
+    retained.write_text("keep me")
+    with pytest.raises(FileExistsError):
+        setup.prepare_run_materials(run, [record])
+    assert retained.read_text() == "keep me"
+    assert list(run.iterdir()) == [retained] and not list(parent.iterdir())
+    retained.unlink()
+    setup.prepare_run_materials(run, [record])
+    frozen = run / "frozen_corpus/TEST/1/1_FULL_CONTEXT.md"
+    assert frozen.read_text() == "paper"
+    assert frozen.resolve().is_relative_to(drive)
+
+
+def test_create_retries_changed_source_with_same_run_id(tmp_path, monkeypatch):
+    from benchmarks.codex_paper_eval import run_eval
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    runs = repo / "runs"
+    drive = tmp_path / "drive"
+    drive.mkdir()
+    (repo / "output").symlink_to(drive)
+    manifest = tmp_path / "manifest.tsv"
+    manifest.write_text("KCNQ1\t1\n")
+    gold = tmp_path / "gold"
+    gold.mkdir()
+    (gold / "KCNQ1_recall_input.csv").write_text("pmid\n1\n")
+    registry = tmp_path / "registry.json"
+    registry.write_text("{}")
+    paper = tmp_path / "paper.txt"
+    paper.write_text("synthetic paper")
+    row = {"gene": "KCNQ1", "pmid": "1", "source": str(paper), "source_sha256": "stale"}
+    contract = {
+        "id": "sample",
+        "rows": [("KCNQ1", "1")],
+        "sha256": setup.digest(manifest),
+        "registry": str(registry),
+        "registry_sha256": setup.digest(registry),
+        "attempt_count": 1,
+        "unique_pmid_count": 1,
+        "gene_attempt_counts": {"KCNQ1": 1},
+        "selection_seed": 123,
+    }
+    monkeypatch.setattr(setup, "REPO", repo)
+    monkeypatch.setattr(setup, "DEFAULT_RUNS_DIR", runs)
+    monkeypatch.setattr(setup, "cohort_contract", lambda *_: contract)
+    monkeypatch.setattr(setup, "git_state", lambda: {"runtime_source": "fixture"})
+    monkeypatch.setattr(setup, "runtime_fingerprint", lambda: "fixture")
+    monkeypatch.setattr(setup, "configured_environment_names", lambda: set())
+    monkeypatch.setattr(run_eval, "gold_count_eligible_pmids", lambda *_: {"1"})
+    monkeypatch.setattr(run_eval, "usable_sources", lambda *a, **kw: [row])
+    args = setup.SimpleNamespace(
+        paper_manifest=manifest,
+        registry=registry,
+        comparison_arm="single",
+        gold_root=tmp_path / "gold",
+        tier_id="sample",
+        seed=123,
+        run_id="retry",
+        runs_dir=runs,
+        minimum_chars=1,
+        corpus_root=tmp_path,
+        email="fixture@example.invalid",
+    )
+    with pytest.raises(ValueError, match="source changed"):
+        setup.create(args)
+    assert not (runs / "retry").exists()
+    assert not list((drive / "codex_paper_eval").iterdir())
+    row["source_sha256"] = setup.digest(paper)
+    run = setup.create(args)
+    assert (
+        run / "frozen_corpus/KCNQ1/1/1_FULL_CONTEXT.md"
+    ).read_text() == "synthetic paper"

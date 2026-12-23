@@ -74,7 +74,7 @@ def resolve_gene_id(gene: str, email: str, api_key: str) -> Optional[str]:
     try:
         r = requests.get(NCBI_ESEARCH, params=params, timeout=30)
     except Exception as exc:
-        logger.warning("Gene ID lookup failed for %s: %s", gene, exc)
+        logger.warning("Gene ID lookup failed for %s (%s)", gene, type(exc).__name__)
         return None
     if r.status_code != 200:
         return None
@@ -88,26 +88,44 @@ def resolve_gene_id(gene: str, email: str, api_key: str) -> Optional[str]:
 
 
 def fetch_pubtator_mutations(
-    pmids: list[str], gene_id: str, batch_size: int = 50, gene: str | None = None
+    pmids: list[str],
+    gene_id: str,
+    batch_size: int = 50,
+    gene: str | None = None,
+    *,
+    stats: Optional[dict[str, int]] = None,
 ) -> dict[str, list[tuple[str, str]]]:
     """Return ``{pmid: [(text, hgvs), ...]}`` for *gene_id* across *pmids*."""
     out: dict[str, list[tuple[str, str]]] = defaultdict(list)
     gene_marker = f"CorrespondingGene:{gene_id}"
+    batches_total = 0
+    batches_failed = 0
+    batches_succeeded = 0
     for i in range(0, len(pmids), batch_size):
+        batches_total += 1
         batch = pmids[i : i + batch_size]
         url = f"{PUBTATOR_EXPORT}?pmids={','.join(batch)}"
         try:
             r = requests.get(url, timeout=120)
         except Exception as exc:
-            logger.warning("Batch %d: %s", i, exc)
+            logger.warning("Batch %d failed (%s)", i, type(exc).__name__)
+            batches_failed += 1
             continue
         if r.status_code != 200:
             logger.warning("Batch %d: status %d", i, r.status_code)
+            batches_failed += 1
             continue
         try:
             data = json.loads(r.text)
         except json.JSONDecodeError:
+            logger.warning("Batch %d: invalid JSON response", i)
+            batches_failed += 1
             continue
+        if not isinstance(data, dict):
+            logger.warning("Batch %d: unexpected JSON root %s", i, type(data).__name__)
+            batches_failed += 1
+            continue
+        batches_succeeded += 1
         for doc in data.get("PubTator3", []):
             pmid = doc.get("id")
             passages = doc.get("passages", [])
@@ -140,6 +158,10 @@ def fetch_pubtator_mutations(
         time.sleep(0.5)
         if i % 200 == 0:
             logger.info("  progress: %d / %d", i, len(pmids))
+    if stats is not None:
+        stats["batches_total"] = batches_total
+        stats["batches_failed"] = batches_failed
+        stats["batches_succeeded"] = batches_succeeded
     return out
 
 
@@ -278,7 +300,8 @@ def main() -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    load_dotenv()
+    if not os.environ.get("GVF_SKIP_DOTENV"):
+        load_dotenv()
 
     gene = args.gene.upper()
     db_path = Path(args.db)
@@ -304,86 +327,109 @@ def main() -> int:
 
     con = sqlite3.connect(str(db_path))
     con.row_factory = sqlite3.Row
-    ensure_source_layer_column(con)
+    try:
+        ensure_source_layer_column(con)
 
-    excluded_pmids = db_paper_scope_exclusions(con)
-    purged = purge_excluded_paper_evidence(con)
-    if purged:
-        con.commit()
-        logger.warning(
-            "Purged %d evidence link(s) from %d paper-scope exclusion(s)",
-            purged,
-            len(excluded_pmids),
+        excluded_pmids = db_paper_scope_exclusions(con)
+        purged = purge_excluded_paper_evidence(con)
+        if purged:
+            logger.warning(
+                "Purged %d evidence link(s) from %d paper-scope exclusion(s)",
+                purged,
+                len(excluded_pmids),
+            )
+        if con.in_transaction:
+            con.commit()
+
+        pmids = (
+            load_gold_pmids(gold_path)
+            if args.pmid_source == "gold" and gold_path
+            else load_db_pmids(con, gene)
+        )
+        pmids -= set(excluded_pmids)
+        logger.info("%s PMIDs: %d", args.pmid_source.upper(), len(pmids))
+
+        pmid_list = sorted(pmids)
+        fetch_stats: dict[str, int] = {}
+        all_muts = fetch_pubtator_mutations(
+            pmid_list, gene_id, gene=gene, stats=fetch_stats
+        )
+        failed_batches = int(fetch_stats.get("batches_failed", 0))
+        total_batches = int(fetch_stats.get("batches_total", 0))
+        logger.info(
+            "PMIDs with %s mutations: %d (total annotations: %d)",
+            gene,
+            len(all_muts),
+            sum(len(v) for v in all_muts.values()),
         )
 
-    pmids = (
-        load_gold_pmids(gold_path)
-        if args.pmid_source == "gold" and gold_path
-        else load_db_pmids(con, gene)
-    )
-    pmids -= set(excluded_pmids)
-    logger.info("%s PMIDs: %d", args.pmid_source.upper(), len(pmids))
+        if pmid_list and failed_batches and failed_batches == total_batches:
+            logger.error(
+                "PubTator3 lookup failed for all %d batch(es) across %d PMID(s); "
+                "refusing to report 0 added",
+                total_batches,
+                len(pmid_list),
+            )
+            return 1
 
-    pmid_list = sorted(pmids)
-    all_muts = fetch_pubtator_mutations(pmid_list, gene_id, gene=gene)
-    logger.info(
-        "PMIDs with %s mutations: %d (total annotations: %d)",
-        gene,
-        len(all_muts),
-        sum(len(v) for v in all_muts.values()),
-    )
-
-    added = 0
-    con.execute("BEGIN")
-    for pmid, muts in all_muts.items():
-        if pmid not in pmids:
-            continue
-        if not ensure_paper(con, pmid, gene, allow_stub=args.allow_stub_papers):
-            continue
-        for text, hgvs in muts:
-            cdna, protein = parse_hgvs(hgvs)
-            if not (cdna or protein):
-                text_clean = text.replace("p.", "")
-                if re.match(r"^[A-Z]\d+[A-Z*X]+$", text_clean):
-                    protein = f"p.{text_clean}"
-                elif text_clean.startswith("c."):
-                    cdna = text_clean
-            if not (cdna or protein):
+        added = 0
+        if not con.in_transaction:
+            con.execute("BEGIN")
+        for pmid, muts in all_muts.items():
+            if pmid not in pmids:
                 continue
-            vid = ensure_variant(con, gene, cdna, protein)
-            existing = con.execute(
-                """SELECT source_layer, observed_source_layers,
-                          source_location, additional_notes
-                   FROM variant_papers WHERE variant_id=? AND pmid=?""",
-                (vid, pmid),
-            ).fetchone()
-            if existing:
-                # Preserve/infer the extraction origin on legacy rows. A later
-                # PubTator witness is corroboration, not a replacement origin.
-                primary, observed = add_source_layer_witness(
-                    source_layer=existing["source_layer"],
-                    observed_source_layers=existing["observed_source_layers"],
-                    witness_layer="pubtator",
-                    source_location=existing["source_location"],
-                    additional_notes=existing["additional_notes"],
-                )
-                con.execute(
-                    """UPDATE variant_papers
-                       SET source_layer=?, observed_source_layers=?
-                       WHERE variant_id=? AND pmid=?""",
-                    (primary, observed, vid, pmid),
-                )
-            else:
-                con.execute(
-                    """INSERT INTO variant_papers
-                       (variant_id, pmid, source_location, additional_notes,
-                        source_layer, observed_source_layers)
-                       VALUES (?, ?, 'PubTator3 (text-mined)', ?,
-                               'pubtator', 'pubtator')""",
-                    (vid, pmid, text),
-                )
-                added += 1
-    con.commit()
+            if not ensure_paper(con, pmid, gene, allow_stub=args.allow_stub_papers):
+                continue
+            for text, hgvs in muts:
+                cdna, protein = parse_hgvs(hgvs)
+                if not (cdna or protein):
+                    text_clean = text.replace("p.", "")
+                    if re.match(r"^[A-Z]\d+[A-Z*X]+$", text_clean):
+                        protein = f"p.{text_clean}"
+                    elif text_clean.startswith("c."):
+                        cdna = text_clean
+                if not (cdna or protein):
+                    continue
+                vid = ensure_variant(con, gene, cdna, protein)
+                existing = con.execute(
+                    """SELECT source_layer, observed_source_layers,
+                              source_location, additional_notes
+                       FROM variant_papers WHERE variant_id=? AND pmid=?""",
+                    (vid, pmid),
+                ).fetchone()
+                if existing:
+                    # Preserve/infer the extraction origin on legacy rows. A later
+                    # PubTator witness is corroboration, not a replacement origin.
+                    primary, observed = add_source_layer_witness(
+                        source_layer=existing["source_layer"],
+                        observed_source_layers=existing["observed_source_layers"],
+                        witness_layer="pubtator",
+                        source_location=existing["source_location"],
+                        additional_notes=existing["additional_notes"],
+                    )
+                    con.execute(
+                        """UPDATE variant_papers
+                           SET source_layer=?, observed_source_layers=?
+                           WHERE variant_id=? AND pmid=?""",
+                        (primary, observed, vid, pmid),
+                    )
+                else:
+                    con.execute(
+                        """INSERT INTO variant_papers
+                           (variant_id, pmid, source_location, additional_notes,
+                            source_layer, observed_source_layers)
+                           VALUES (?, ?, 'PubTator3 (text-mined)', ?,
+                                   'pubtator', 'pubtator')""",
+                        (vid, pmid, text),
+                    )
+                    added += 1
+        con.commit()
+    except Exception:
+        if con.in_transaction:
+            con.rollback()
+        raise
+    finally:
+        con.close()
     logger.info("Added %d variant_papers from PubTator3", added)
     print(
         json.dumps(
@@ -392,12 +438,20 @@ def main() -> int:
                 "gene_id": gene_id,
                 "added": added,
                 "pmids": len(pmids),
+                "failed_batches": failed_batches,
                 "paper_scope_excluded_pmids": len(excluded_pmids),
                 "paper_scope_links_purged": purged,
                 "pmid_source": args.pmid_source,
             }
         )
     )
+    if failed_batches:
+        logger.error(
+            "PubTator3 lookup failed for %d of %d batch(es)",
+            failed_batches,
+            total_batches,
+        )
+        return 1
     return 0
 
 

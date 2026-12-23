@@ -36,6 +36,7 @@ from utils.gold_standard import (  # noqa: E402
     authoritative_gold_count,
     gold_row_excluded,
 )
+from utils.local_storage import recorded_storage_path  # noqa: E402
 from utils.llm_trace import (  # noqa: E402
     TRACE_INDEX_NAME,
     TRACE_MANIFEST_NAME,
@@ -214,7 +215,7 @@ def production_trace_lock_entries(
             errors.append(f"duplicate production trace manifest for {gene}")
             continue
         seen_genes.add(gene)
-        path = Path(raw_path)
+        path = recorded_storage_path(raw_path)
         if not path.is_absolute():
             path = REPO / path
         path = path.resolve()
@@ -300,7 +301,7 @@ def production_run_status_lock_entries(
             errors.append(f"duplicate production run status for {gene}")
             continue
         seen_genes.add(gene)
-        path = Path(raw_path)
+        path = recorded_storage_path(raw_path)
         if not path.is_absolute():
             path = REPO / path
         path = path.resolve()
@@ -491,7 +492,7 @@ def material_digest_errors(paper: dict) -> list[str]:
         if not expected:
             errors.append(f"{label}: missing {kind} digest")
             return
-        path = Path(raw_path)
+        path = recorded_storage_path(raw_path)
         if not path.is_file():
             errors.append(f"{label}: {kind} file is missing: {path}")
         elif digest(path) != expected:
@@ -687,7 +688,7 @@ def selection_metadata(selection: dict) -> dict:
     }
 
 
-def command_prepare(args) -> None:
+def command_prepare(args, *, announce: bool = True) -> None:
     rng = random.Random(args.seed)
     run_dir = args.runs_dir / args.run_id
     if run_dir.exists():
@@ -828,7 +829,8 @@ def command_prepare(args) -> None:
     }
     write_json(run_dir / "selection.json", selection)
     write_json(run_dir / "predictions.json", predictions)
-    print(run_dir)
+    if announce:
+        print(run_dir)
 
 
 def indexed_paper_call_usage(paper: dict, trace_root: Path) -> dict | None:
@@ -1278,7 +1280,7 @@ Extract every human {gene} variant for which this paper supplies carrier/patient
 phenotype evidence. For each variant:
 - carriers: distinct genotype-positive people, including probands and genotyped
   relatives; exclude controls/population allele counts and non-carrier relatives.
-- affected: carrier people with the relevant cardiac phenotype in this paper.
+- affected: carrier people explicitly reported with the target disease phenotype in this paper.
 - unaffected: carrier people explicitly asymptomatic/clinically normal.
 Use null when a count cannot be determined, and 0 only when zero is explicit; always
 emit the variant even when all three counts are null. Do not turn cohort size,
@@ -1365,7 +1367,7 @@ def markdown_table_material(text: str, max_chars: int) -> str:
 def extract_pdf_text(pdf_paths: list[str], max_chars: int) -> str:
     parts: list[str] = []
     for raw_path in pdf_paths:
-        path = Path(raw_path)
+        path = recorded_storage_path(raw_path)
         try:
             completed = subprocess.run(
                 ["pdftotext", "-layout", str(path), "-"],
@@ -1507,12 +1509,12 @@ def command_extract(args) -> None:
                 flush=True,
             )
             continue
-        source_text = Path(paper["source"]).read_text(errors="replace")
+        source_text = recorded_storage_path(paper["source"]).read_text(errors="replace")
         artifact_text = ""
         if paper.get("artifacts"):
-            artifact_text = Path(paper["artifacts"]).read_text(errors="replace")[
-                : args.max_artifact_chars
-            ]
+            artifact_text = recorded_storage_path(paper["artifacts"]).read_text(
+                errors="replace"
+            )[: args.max_artifact_chars]
         table_text = markdown_table_material(source_text, args.max_source_chars)
         if args.legacy_table_material and artifact_text:
             # Legacy folded the artifact into the table string, which is what made
@@ -1522,7 +1524,7 @@ def command_extract(args) -> None:
                 f"### Tables preserved in text\n\n{table_text}"
             )
         pdf_text = extract_pdf_text(paper.get("pdfs") or [], args.max_source_chars)
-        figures = [Path(path) for path in paper.get("figures") or []]
+        figures = [recorded_storage_path(path) for path in paper.get("figures") or []]
         representations = {
             "text": bool(source_text.strip()),
             # Real table rows only. The parsed artifact carries table and figure
@@ -1658,11 +1660,9 @@ def command_extract(args) -> None:
             )
         elif tool == "pdf":
             material = f"### PDF layout text\n\n{pdf_text[: args.max_source_chars]}"
-        elif tool == "ocr":
-            material = "### Supporting targeted text\n\n" + targeted_preview(
-                source_text, paper["gene"], args.route_preview_chars
-            )
         else:
+            # Image captions and labels often refer back to people defined only
+            # in the paper body. The keyword preview is for routing alone.
             material = f"### Full/partial running text\n\n{source_text[: args.max_source_chars]}"
         if artifact_text and not args.legacy_table_material:
             # Captions and figure/supplement metadata are useful on every route, and
@@ -1845,10 +1845,7 @@ def variant_candidates(value: str, gene: str) -> list[str]:
     candidates = [value]
     patterns = (
         r"\bp\.\(?[A-Z][a-z]{2}\d+(?:[A-Z][a-z]{2}|Ter|fs[^\s,;)]*)\)?",
-        (
-            r"\bc\.[0-9*?+-]+(?:_[0-9*?+-]+)?"
-            r"(?:delins[ACGT]+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+|[ACGT]>[ACGT])"
-        ),
+        _CONCRETE_CDNA_TOKEN_RE.pattern,
         # A trailing "*" is not a \b boundary, so keep the bare-star
         # alternative unanchored on the right.
         r"\b[A-Z]\d{1,5}(?:[A-Z]\b|X\b|\*)",
@@ -1857,8 +1854,8 @@ def variant_candidates(value: str, gene: str) -> list[str]:
         candidates.extend(re.findall(pattern, value, flags=re.I))
     candidates.extend(
         re.findall(
-            r"(?<![A-Za-z0-9])(?:[A-Z])?\d{1,5}"
-            r"(?:_(?:[A-Z])?\d{1,5})?(?:del|ins)[A-Z]*",
+            r"(?<![A-Za-z0-9+-])(?:[A-Z])?\d{1,5}"
+            r"(?:_(?:[A-Z])?\d{1,5})?(?:del|ins)(?:[A-Z]*|\d+)\b",
             value,
             flags=re.I,
         )
@@ -1874,12 +1871,15 @@ def variant_candidates(value: str, gene: str) -> list[str]:
             flags=re.I,
         )
     )
+    # Consume the entire event. A prefix (e.g. 340del from 340delF) would
+    # spuriously make two amino-acid labels share one synthetic DNA alias.
     candidates.extend(
         f"c.{token}"
         for token in re.findall(
             (
-                r"(?<![A-Za-z0-9._])([0-9*?+-]+(?:_[0-9*?+-]+)?"
-                r"(?:delins[ACGT]+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+))"
+                r"(?<![A-Za-z0-9._+-])(?!\d+-\d+(?:del|dup|ins))"
+                r"([0-9*?+-]+(?:_[0-9*?+-]+)?"
+                r"(?:del[ACGT]*ins[ACGT]+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+))\b"
             ),
             value,
             flags=re.I,
@@ -1887,7 +1887,7 @@ def variant_candidates(value: str, gene: str) -> list[str]:
     )
     unprefixed_cdna = re.fullmatch(
         (
-            r"\s*([0-9*?+-]+(?:_[0-9*?+-]+)?"
+            r"\s*(?!\d+-\d+(?:del|dup|ins))([0-9*?+-]+(?:_[0-9*?+-]+)?"
             r"(?:delins[ACGT]+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+|[ACGT]>[ACGT]))\s*"
         ),
         value,
@@ -1896,27 +1896,83 @@ def variant_candidates(value: str, gene: str) -> list[str]:
     if unprefixed_cdna:
         candidates.append(f"c.{unprefixed_cdna.group(1)}")
     for original, position, replacement in re.findall(
-        r"p\.\(?([A-Z][a-z]{2})(\d{1,5})([A-Z][a-z]{2}|Ter|X|\*)\)?",
+        r"p\.\(?([A-Z][a-z]{2})(\d{1,5})([A-Z][a-z]{2}|Ter|Stop|X|\*|=)\)?",
         value,
     ):
         left = AA3_TO_1.get(original)
-        right = "X" if replacement in {"Ter", "X", "*"} else AA3_TO_1.get(replacement)
+        if replacement == "=":
+            right = left
+        elif replacement in {"Ter", "Stop", "X", "*"}:
+            right = "X"
+        else:
+            right = AA3_TO_1.get(replacement)
         if left and right:
             candidates.append(f"{left}{position}{right}")
     for original, position, replacement in re.findall(
-        r"\(([A-Z][a-z]{2})(\d{1,5})([A-Z][a-z]{2}|Ter|X|\*)\)",
+        r"\b([A-Z][a-z]{2})(\d{1,5})(Stop|Ter|=)\b",
         value,
     ):
         left = AA3_TO_1.get(original)
-        right = "X" if replacement in {"Ter", "X", "*"} else AA3_TO_1.get(replacement)
+        if left:
+            right = left if replacement == "=" else "X"
+            candidates.append(f"{left}{position}{right}")
+    for original, position in re.findall(r"\b([A-Z])(\d{1,5})=", value):
+        candidates.append(f"{original}{position}{original}")
+    for original, position, replacement in re.findall(
+        r"\(([A-Z][a-z]{2})(\d{1,5})([A-Z][a-z]{2}|Ter|Stop|X|\*|=)\)",
+        value,
+    ):
+        left = AA3_TO_1.get(original)
+        if replacement == "=":
+            right = left
+        elif replacement in {"Ter", "Stop", "X", "*"}:
+            right = "X"
+        else:
+            right = AA3_TO_1.get(replacement)
         if left and right:
             candidates.append(f"{left}{position}{right}")
-    for original, position in re.findall(
-        r"p\.\(?([A-Z][a-z]{2})(\d{1,5})del\)?",
+    for original, position, op in re.findall(
+        r"p\.\(?([A-Z][a-z]{2})(\d{1,5})(del|dup)\)?",
         value,
     ):
         if left := AA3_TO_1.get(original):
+            candidates.append(f"{left}{position}{op}")
+    # Prefix delta / del single residue: ΔE1784, p.delPhe1617
+    for original, position in re.findall(
+        r"(?:Δ|∆|p\.del)([A-Z][a-z]{2}|[A-Z])(\d{1,5})\b",
+        value,
+    ):
+        left = original if len(original) == 1 else AA3_TO_1.get(original)
+        if left:
             candidates.append(f"{left}{position}del")
+    # Protein delins (e.g. p.Arg176delinsLysGly -> R176delinsKG, p.Met801_Asn803delinsSer -> M801_N803delinsS)
+    for r1, p1, r2, p2, ins_seq in re.findall(
+        r"p\.\(?([A-Z][a-z]{2})(\d{1,5})(?:_([A-Z][a-z]{2})(\d{1,5}))?delins((?:[A-Z][a-z]{2})+|Ter|\*)\)?",
+        value,
+    ):
+        a1 = AA3_TO_1.get(r1)
+        a2 = AA3_TO_1.get(r2) if r2 else ""
+        if ins_seq in {"Ter", "*"}:
+            ins_1 = "X"
+        else:
+            parts = [AA3_TO_1.get(t) for t in re.findall(r"[A-Z][a-z]{2}", ins_seq)]
+            ins_1 = "".join(parts) if parts and all(parts) else ""  # type: ignore[arg-type]
+        if a1 and ins_1 and (not r2 or a2):
+            span = f"{a1}{p1}_{a2}{p2}" if r2 else f"{a1}{p1}"
+            candidates.append(f"{span}delins{ins_1}")
+    # Start-loss & stop-loss
+    if re.search(r"\bp\.\(?(?:Met|M)1\?\)", value) or re.search(
+        r"\b(?:p\.)?(?:Met|M)1\?", value
+    ):
+        candidates.append("M1?")
+    for pos, alt_aa, ext_n in re.findall(
+        r"(?:p\.)?\(?(?:\*|Ter|Stop)(\d{1,5})([A-Z][a-z]{2}|[A-Z])?ext(?:\*|Ter|Stop)?(\d+|\?)\)?",
+        value,
+    ):
+        alt = ""
+        if alt_aa:
+            alt = alt_aa if len(alt_aa) == 1 else (AA3_TO_1.get(alt_aa) or "")
+        candidates.append(f"*{pos}{alt}ext*{ext_n}")
     for left_aa, left_pos, right_aa, right_pos, operation, inserted in re.findall(
         (
             r"p\.\(?([A-Z][a-z]{2})(\d{1,5})_([A-Z][a-z]{2})(\d{1,5})"
@@ -1971,15 +2027,35 @@ def variant_candidates(value: str, gene: str) -> list[str]:
         if left := AA3_TO_1.get(residue):
             candidates.append(f"{left}{position}fsX")
     # Curated splice shorthands tolerate a separator and a synonymous residue
-    # letter before the marker: A344SP, A344/SP, A344A/SPLICE.
+    # letter before the marker: A344SP, A344/SP, A344A/SPLICE, SP/A344A, Q530SPL, p.Gln530sp.
     for residue, position in re.findall(
-        r"\b([A-Z])(\d{1,5})(?:[A-Z]?/)?(?:sp|splice)\b", value, flags=re.I
+        r"\b([A-Z])(\d{1,5})(?:[A-Z]?/)?(?:sp|spl|splice)\b", value, flags=re.I
     ):
         candidates.append(f"{residue.upper()}{position}SP")
+    for residue, position in re.findall(
+        r"\b(?:sp|spl|splice)/([A-Z])(\d{1,5})[A-Z]?\b", value, flags=re.I
+    ):
+        candidates.append(f"{residue.upper()}{position}SP")
+    for original, position in re.findall(
+        r"\b(?:p\.)?([A-Z][a-z]{2})(\d{1,5})(?:sp|spl|splice)\b", value, flags=re.I
+    ):
+        if left := AA3_TO_1.get(original.title()):
+            candidates.append(f"{left}{position}SP")
     for position, residue in re.findall(r"\bdel(\d{1,5})([A-Z])\b", value, flags=re.I):
         candidates.append(f"{residue.upper()}{position}del")
     for residue, position in re.findall(r"\bdel([A-Z])(\d{1,5})\b", value, flags=re.I):
         candidates.append(f"{residue.upper()}{position}del")
+    # An exported name may include a complete protein event beside the
+    # nucleotide notation. A gene, transcript, exon, or residue alone cannot
+    # identify the event, even when that token contains both letters and digits.
+    if re.search(r"\s", value.strip()):
+        from utils.legacy_notation import protein_legacy_label
+        from utils.protein_notation import is_supported_protein_notation
+
+        for token in value.split():
+            token = token.strip("()[],;")
+            if is_supported_protein_notation(token) or protein_legacy_label(token):
+                candidates.append(token)
     from utils.structural_alleles import expand_structural_keys
 
     candidates.extend(expand_structural_keys(value, gene))
@@ -2100,7 +2176,7 @@ def cdna_protein_translation_consistent(cdna: str, protein: str) -> bool:
         re.sub(r"\s+", "", cdna.upper()),
     )
     protein_match = re.fullmatch(
-        r"(?:P\.)?([A-Z])(\d{1,5})([A-Z]|\*)",
+        r"(?:P\.)?([A-Z])(\d{1,5})([A-Z]|\*|=|SP|SPL|SPLICE)",
         re.sub(r"\s+", "", protein.upper()),
     )
     if not cdna_match or not protein_match:
@@ -2110,11 +2186,15 @@ def cdna_protein_translation_consistent(cdna: str, protein: str) -> bool:
         cdna_match.group(2),
         cdna_match.group(3),
     )
-    ref_aa, position, alt_aa = (
-        protein_match.group(1),
-        int(protein_match.group(2)),
-        "X" if protein_match.group(3) == "*" else protein_match.group(3),
-    )
+    ref_aa = protein_match.group(1)
+    position = int(protein_match.group(2))
+    raw_alt = protein_match.group(3)
+    if raw_alt in {"=", "SP", "SPL", "SPLICE"}:
+        alt_aa = ref_aa
+    elif raw_alt == "*":
+        alt_aa = "X"
+    else:
+        alt_aa = raw_alt
     if (base + 2) // 3 != position:
         return False
     offset = (base - 1) % 3
@@ -2146,7 +2226,7 @@ def terminal_event_position(value: str) -> int | None:
 def structural_event_key(value: str) -> tuple[int, int | None, str, str] | None:
     compact = re.sub(r"^(?:P\.)|[\s()]", "", value.upper())
     match = re.search(
-        r"(?:[A-Z])?(\d+)(?:_(?:[A-Z])?(\d+))?(DEL|INS)([A-Z]*)",
+        r"(?<![\d+-])(?:[A-Z])?(\d+)(?:_(?:[A-Z])?(\d+))?(DEL|INS)(\d+|[A-Z]*)",
         compact,
     )
     if not match:
@@ -2206,8 +2286,8 @@ _ARROW_RE = re.compile(r"\s*(?:-+>|→)\s*")
 
 
 _CONCRETE_CDNA_TOKEN_RE = re.compile(
-    r"\bc\.[0-9*?+-]+(?:_[0-9*?+-]+)?"
-    r"(?:delins[ACGT]+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+|[ACGT]>[ACGT])",
+    r"\bc\.[0-9*?+-]+(?:_[0-9*?+-]+)?\s*"
+    r"(?:del[ACGT]*ins[ACGT]+|(?:del|dup)\d+|del[ACGT]*|dup[ACGT]*|ins[ACGT]+|[ACGT]>[ACGT])\b",
     re.IGNORECASE,
 )
 
@@ -2219,6 +2299,86 @@ def _concrete_cdna_tokens(value: str) -> set[str]:
     }
 
 
+_SINGLE_BASE_CDNA_INDEL_RE = re.compile(
+    r"^c\.(\d+(?:[+-]\d+)?)(del|dup)([ACGT])?$", re.IGNORECASE
+)
+
+
+def cdna_single_base_indel_match(left: str, right: str) -> bool:
+    """True when modern HGVS omits the single deleted/duplicated base that legacy HGVS prints.
+
+    For example ``c.1705dup`` and ``c.1705dupC`` (or ``c.4867del`` and
+    ``c.4867delC``) name the exact same single-nucleotide event at position
+    1705 / 4867. Never pairs two different explicit bases (``c.1705dupA`` vs
+    ``c.1705dupC``).
+    """
+    m1 = _SINGLE_BASE_CDNA_INDEL_RE.fullmatch(left.strip())
+    m2 = _SINGLE_BASE_CDNA_INDEL_RE.fullmatch(right.strip())
+    if not m1 or not m2:
+        return False
+    if m1.group(1) != m2.group(1) or m1.group(2).lower() != m2.group(2).lower():
+        return False
+    b1, b2 = m1.group(3), m2.group(3)
+    return (b1 is None) != (b2 is None)
+
+
+_RANGE_CDNA_INDEL_RE = re.compile(r"^c\.(\d+)_(\d+)(del|dup)([ACGT]*)$", re.IGNORECASE)
+
+
+def cdna_range_indel_omitted_bases_match(left: str, right: str) -> bool:
+    """True when one spelling of a multi-base del/dup omits the bases the other prints.
+
+    ``c.1950_1953del`` and ``c.1950_1953delAGAT`` name one event: the two
+    coordinates fix the bases.  A reader normalises to the first form while
+    curators keep the paper's second form.  Without this rule the pair counted
+    as two different alleles, which also switched off every position bridge:
+    on the 100-paper pilot twelve variants matched from the reader's answer
+    were missed once the exported label carried its coding-DNA name.  Same
+    coordinates and operation are required; two different printed sequences
+    never pair.  The range analogue of ``cdna_single_base_indel_match``.
+    """
+    m1 = _RANGE_CDNA_INDEL_RE.fullmatch(re.sub(r"\s+", "", left or ""))
+    m2 = _RANGE_CDNA_INDEL_RE.fullmatch(re.sub(r"\s+", "", right or ""))
+    if not m1 or not m2:
+        return False
+    if (m1.group(1), m1.group(2), m1.group(3).lower()) != (
+        m2.group(1),
+        m2.group(2),
+        m2.group(3).lower(),
+    ):
+        return False
+    if bool(m1.group(4)) == bool(m2.group(4)):
+        return False
+    width = int(m1.group(2)) - int(m1.group(1)) + 1
+    return width >= 2 and len(m1.group(4) or m2.group(4)) == width
+
+
+_CDNA_DELINS_RE = re.compile(
+    r"^c\.(\d+)(?:_(\d+))?del([ACGT]*)ins([ACGT]+)$", re.IGNORECASE
+)
+
+
+def cdna_delins_omitted_deleted_bases_match(left: str, right: str) -> bool:
+    """True when ``c.646_647delAGinsCA`` and ``c.646_647delinsCA`` name the same delins."""
+    m1 = _CDNA_DELINS_RE.fullmatch(re.sub(r"\s+", "", left or ""))
+    m2 = _CDNA_DELINS_RE.fullmatch(re.sub(r"\s+", "", right or ""))
+    if not m1 or not m2:
+        return False
+    if (m1.group(1), m1.group(2), m1.group(4).upper()) != (
+        m2.group(1),
+        m2.group(2),
+        m2.group(4).upper(),
+    ):
+        return False
+    d1, d2 = m1.group(3).upper(), m2.group(3).upper()
+    if d1 == d2:
+        return True
+    if bool(d1) == bool(d2):
+        return False
+    expected_len = (int(m1.group(2)) - int(m1.group(1)) + 1) if m1.group(2) else 1
+    return len(d1 or d2) == expected_len
+
+
 def _concrete_cdna_conflict(a: str, b: str) -> bool:
     """Both strings name a coding-DNA allele and no pair of them is the same event."""
     left, right = _concrete_cdna_tokens(a), _concrete_cdna_tokens(b)
@@ -2228,23 +2388,44 @@ def _concrete_cdna_conflict(a: str, b: str) -> bool:
         return False
     for x in left:
         for y in right:
-            if cdna_deletion_endpoint_match(x, y):
+            if (
+                cdna_deletion_endpoint_match(x, y)
+                or cdna_single_base_indel_match(x, y)
+                or cdna_range_indel_omitted_bases_match(x, y)
+                or cdna_delins_omitted_deleted_bases_match(x, y)
+            ):
                 return False
     return True
 
 
-def matches(a: str, b: str, gene: str) -> bool:
-    from utils.variant_normalizer import normalize_variant, variants_match
+def unresolved_identity(value: str) -> bool:
+    """A missing HGVS consequence or placeholder provides no matching identity."""
+    return not value or bool(
+        re.fullmatch(
+            r"(?:(?:[cgmnrp]\.)?[\s?()._\[\]-]*|unknown|unspecified|n/a|not (?:reported|available))",
+            value.strip(),
+            re.IGNORECASE,
+        )
+    )
 
-    if not a or not b:
+
+def matches(a: str, b: str, gene: str) -> bool:
+    from utils.variant_normalizer import variants_match
+
+    if unresolved_identity(a) or unresolved_identity(b):
         return False
     from utils.structural_alleles import structural_keys_match
 
-    if structural_keys_match(a, b, gene):
-        return True
     # Legacy arrow spellings (2592+1G->A, G→A) mean '>'.
     a = _ARROW_RE.sub(">", a)
     b = _ARROW_RE.sub(">", b)
+    # A shared protein name (or structural alias) cannot override two
+    # different, explicitly stated coding alleles. Test the complete labels
+    # before extracting any of their shorter names.
+    if _concrete_cdna_conflict(a, b):
+        return False
+    if structural_keys_match(a, b, gene):
+        return True
     compact_left = re.sub(r"^(?:C\.)|\s+", "", a.upper())
     compact_right = re.sub(r"^(?:C\.)|\s+", "", b.upper())
     cdna_pattern = re.compile(r"^\d+(?:[+-]\d+)?[ACGT]*>[ACGT]+$")
@@ -2254,32 +2435,18 @@ def matches(a: str, b: str, gene: str) -> bool:
         and cdna_pattern.match(compact_right)
     ):
         return True
-    # When both strings carry a concrete cDNA allele and those alleles differ,
-    # they are different variants that happen to touch the same codon: the
-    # position-level bridges below (cDNA-indel codon, terminal/splice codon,
-    # deletion endpoint) must not pair them. Tranche 01: the prediction
-    # ``p.Tyr1136* c.3408C>A`` was paired with gold ``c.3407_3409delACT`` and
-    # the true gold ``c.3408C>A`` was left unmatched.
-    position_bridges_allowed = not _concrete_cdna_conflict(a, b)
     for left in variant_candidates(a, gene):
         for right in variant_candidates(b, gene):
             left_key = re.sub(r"^(?:P\.)|\s+", "", left.upper())
             right_key = re.sub(r"^(?:P\.)|\s+", "", right.upper())
-            if left_key == right_key:
+            if left_key and left_key == right_key:
                 return True
-            if not position_bridges_allowed:
-                if cdna_protein_translation_consistent(left, right):
-                    return True
-                if cdna_protein_translation_consistent(right, left):
-                    return True
-                try:
-                    if normalize_variant(left, gene) == normalize_variant(right, gene):
-                        return True
-                    if variants_match(left, right, gene):
-                        return True
-                except Exception:
-                    pass
-                continue
+            if cdna_single_base_indel_match(left, right):
+                return True
+            if cdna_range_indel_omitted_bases_match(left, right):
+                return True
+            if cdna_delins_omitted_deleted_bases_match(left, right):
+                return True
             left_cdna, right_cdna = (
                 cdna_indel_position(left),
                 cdna_indel_position(right),
@@ -2340,8 +2507,6 @@ def matches(a: str, b: str, gene: str) -> bool:
                 ):
                     return True
             try:
-                if normalize_variant(left, gene) == normalize_variant(right, gene):
-                    return True
                 if variants_match(left, right, gene):
                     return True
             except Exception:
@@ -2361,21 +2526,29 @@ def twin_identical(a: str, b: str, gene: str) -> bool:
     normalizer equality, a nucleotide-verified cDNA<->protein translation, or
     a multi-base deletion whose one-coordinate spelling names a span endpoint.
     """
-    from utils.variant_normalizer import normalize_variant, variants_match
+    from utils.variant_normalizer import variants_match
 
-    if not a or not b:
+    if unresolved_identity(a) or unresolved_identity(b):
         return False
     from utils.structural_alleles import structural_keys_match
 
-    if structural_keys_match(a, b, gene):
-        return True
     a = _ARROW_RE.sub(">", a)
     b = _ARROW_RE.sub(">", b)
+    if _concrete_cdna_conflict(a, b):
+        return False
+    if structural_keys_match(a, b, gene):
+        return True
     for left in variant_candidates(a, gene):
         for right in variant_candidates(b, gene):
             left_key = re.sub(r"^(?:P\.)|\s+", "", left.upper())
             right_key = re.sub(r"^(?:P\.)|\s+", "", right.upper())
-            if left_key == right_key:
+            if left_key and left_key == right_key:
+                return True
+            if cdna_single_base_indel_match(left, right):
+                return True
+            if cdna_range_indel_omitted_bases_match(left, right):
+                return True
+            if cdna_delins_omitted_deleted_bases_match(left, right):
                 return True
             left_structural = structural_event_key(left)
             right_structural = structural_event_key(right)
@@ -2397,8 +2570,6 @@ def twin_identical(a: str, b: str, gene: str) -> bool:
             if cdna_deletion_endpoint_match(left, right):
                 return True
             try:
-                if normalize_variant(left, gene) == normalize_variant(right, gene):
-                    return True
                 if variants_match(left, right, gene):
                     return True
             except Exception:

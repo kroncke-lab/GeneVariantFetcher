@@ -128,14 +128,23 @@ COUNTS
 
 IDENTITY - required, and load-bearing
 Emit a variant only when at least one of cdna_notation, protein_notation,
-genomic_position, legacy_notation, or variant_class + structural_description is real. Return zero
-entries rather than a placeholder for: mutation classes ("34 patients with
+genomic_position, legacy_notation, or variant_class + structural_description is real.
+Capture EVERY variant class observed in the target gene - not just missense:
+nonsense/stop-gain (*, Ter, X), frameshift (fs, fs*N, fsTerN), in-frame indels and
+delins (del, dup, ins, delins, delta-peptide deletions), synonymous (= or p.X123X,
+including cryptic-splice synonymous calls), start-loss (p.Met1?), stop-loss
+(p.*N...ext*M), canonical and deep intronic splice-site variants (c.N+M, c.N-M, IVS),
+5'/3' UTR and promoter/regulatory variants (c.-N, c.*N), and exon-level or whole-gene
+deletions/duplications/CNVs (e.g. deletion of exon 3, duplication of exons 9-14,
+c.A-?_B+?del, whole-gene deletion, cytogenetic band deletion).
+Return zero entries rather than a placeholder for: mutation classes ("34 patients with
 pore-region mutations"), single nucleotide or amino-acid letters, gene symbols,
 nan/NA/NaN, and clinical-significance strings in a notation field. Valid
-protein_notation is (p.)?<AA><pos><change>; valid cdna_notation starts "c." plus a
-digit; valid genomic_position has a chromosome and a coordinate. Convert 1-letter
-to 3-letter amino acids; "X" or "*" at a position is a stop codon. A trailing
-asterisk AFTER a name ("D16A*") marks a NOVEL variant, not a stop - say so in
+protein_notation is (p.)?<AA><pos><change> (including =, ?, ext*, fs, del, dup, ins,
+delins); valid cdna_notation starts "c." (coding, intronic c.N+/-M, UTR c.-/c.*, or ?
+exon breakpoints) or "IVS"; valid genomic_position has a chromosome and a coordinate.
+Convert 1-letter to 3-letter amino acids; "X" or "*" at a position is a stop codon. A
+trailing asterisk AFTER a name ("D16A*") marks a NOVEL variant, not a stop - say so in
 additional_notes. Record source_notation verbatim as the paper wrote it.
 For BRCA1/BRCA2 only, a strict legacy/BIC indel label shaped like 3-5 digits +
 del/dup/ins + either 1-20 uppercase A/C/G/T bases or a 1-3 digit affected-base
@@ -254,7 +263,7 @@ OUTPUT - JSON only:
             "protein_notation": "p.XXX or null",
             "legacy_notation": "BRCA1/2-only strict bare BIC indel such as 4321delAC or 4184del4, or null",
             "source_notation": "verbatim as printed, or null",
-            "variant_class": "missense|nonsense|frameshift|inframe_indel|splice|deep_intronic|large_deletion|large_duplication|cnv|exon_deletion|exon_duplication|complex|other or null",
+            "variant_class": "missense|nonsense|frameshift|inframe_indel|synonymous|start_loss|stop_loss|utr_regulatory|splice|deep_intronic|large_deletion|large_duplication|cnv|exon_deletion|exon_duplication|complex|other or null",
             "structural_description": "e.g. 'deletion of exons 3-5' or null",
             "clinical_significance": "pathogenic|likely_pathogenic|VUS|likely_benign|benign",
             "patients": {"count": N, "phenotype": "brief",
@@ -363,7 +372,7 @@ OUTPUT - JSON only:
             "legacy_notation": "BRCA1/2-only strict bare BIC indel (not HGVS) or null",
             "source_notation": "the variant EXACTLY as written in this paper, verbatim, before normalization (e.g. 'IVS3+2T>G', 'R1443X', '5382insC', 'del exon 13'), or null",
             "genomic_position": "string or null",
-            "variant_class": "missense|nonsense|frameshift|inframe_indel|splice|deep_intronic|large_deletion|large_duplication|cnv|exon_deletion|exon_duplication|complex|other or null",
+            "variant_class": "missense|nonsense|frameshift|inframe_indel|synonymous|start_loss|stop_loss|utr_regulatory|splice|deep_intronic|large_deletion|large_duplication|cnv|exon_deletion|exon_duplication|complex|other or null",
             "structural_description": "e.g. 'deletion of exons 3-5' or null",
             "clinical_significance": "string",
             "patients": {"count": integer, "demographics": "string", "phenotype": "string",

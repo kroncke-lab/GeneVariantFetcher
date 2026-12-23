@@ -72,8 +72,11 @@ def db_paper_scope_exclusions(con: sqlite3.Connection) -> dict[str, str]:
                   AND pmid IS NOT NULL AND TRIM(pmid) != ''""",
             tuple(params),
         ).fetchall()
-    except sqlite3.DatabaseError:
-        return {}
+    except sqlite3.OperationalError as exc:
+        msg = str(exc).lower()
+        if "no such table" in msg or "no such column" in msg:
+            return {}
+        raise
     return {
         str(row[0]): NONHUMAN_ORTHOLOG_REASON for row in rows if str(row[0]).isdigit()
     }
@@ -105,6 +108,7 @@ def purge_excluded_paper_evidence(con: sqlite3.Connection) -> int:
         "individual_records",
         "penetrance_data",
         "phenotypes",
+        "variant_phenotype_context",
         "tables_processed",
         "variant_metadata",
         "variant_papers",
@@ -116,12 +120,20 @@ def purge_excluded_paper_evidence(con: sqlite3.Connection) -> int:
                 str(row[1])
                 for row in con.execute(f"PRAGMA table_info({table})").fetchall()
             }
-            if "pmid" not in columns:
+        except sqlite3.OperationalError as exc:
+            if "no such table" in str(exc).lower():
                 continue
-            cursor = con.execute(
-                f"DELETE FROM {table} WHERE pmid IN ({placeholders})", params
-            )
-            removed += max(int(cursor.rowcount), 0)
-        except sqlite3.DatabaseError:
+            raise
+        if "pmid" not in columns:
             continue
+        has_match = con.execute(
+            f"SELECT 1 FROM {table} WHERE pmid IN ({placeholders}) LIMIT 1",
+            params,
+        ).fetchone()
+        if not has_match:
+            continue
+        cursor = con.execute(
+            f"DELETE FROM {table} WHERE pmid IN ({placeholders})", params
+        )
+        removed += max(int(cursor.rowcount), 0)
     return removed

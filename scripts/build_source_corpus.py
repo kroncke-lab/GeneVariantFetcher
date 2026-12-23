@@ -16,9 +16,15 @@ under the source roots (not just ``pmc_fulltext/`` dirs, so recovery/acquisition
 dirs are picked up too), treats the current corpus copy as one more candidate,
 and for each (gene, PMID) keeps:
 
-* full text: the **usable** copy (``is_usable_fulltext_source``) with the most
-  bytes — so a real body always beats a paywall/abstract stub;
-* figures / supplements: the copy with the most files.
+* full text: prefer reusable, then usable packets. Prefer a smaller rendering
+  with the missing main tables when it also preserves the original prose.
+  Otherwise prefer size, retaining the current corpus file on ties.
+* figures / supplements: the copy with the most files. A supplement file
+  counts only when it is a supplement: a service error saved under an archive
+  name, an empty archive or a login page saved as a document is a stub
+  (``harvesting/supplement_integrity.py``). Stubs stay on disk and are never
+  counted, so they cannot stand in for a supplement in ``n_supplement_files``
+  or displace a folder that holds real ones.
 
 A category is only rewritten when a strictly better candidate appears (e.g. a
 new publisher key unlocks a body, or a supplement finally downloads), so:
@@ -38,6 +44,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from collections import Counter, defaultdict
@@ -47,6 +54,9 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from harvesting.supplement_integrity import (  # noqa: E402
+    count_usable_supplements,
+)
 from pipeline.source_quality import (  # noqa: E402
     is_reusable_fulltext_source,
     is_usable_fulltext_source,
@@ -54,6 +64,7 @@ from pipeline.source_quality import (  # noqa: E402
 from utils.bootstrap import initialize_runtime  # noqa: E402
 from utils.local_storage import (  # noqa: E402
     LocalStorageError,
+    recorded_storage_path,
     require_external_storage,
 )
 
@@ -185,8 +196,133 @@ def candidate(ft: Path):
         "figs": figd if figd.is_dir() else None,
         "nfigs": count_files(figd, IMG_EXT),
         "suppl": supd if supd.is_dir() else None,
-        "nsuppl": count_files(supd),
+        "nsuppl": count_usable_supplements(supd),
     }
+
+
+# A corpus packet whose folded or recovered supplement block is at least this
+# long is not replaced by a candidate that keeps less than FOLD_KEEP_SHARE of
+# it. SCN5A 27566755 is the case: a 2026-12-16 re-acquisition from PMC XML
+# brought the main table bodies and no supplement, and replaced a packet whose
+# recovered supplement text held the paper's whole mutation table. That block
+# existed nowhere else in the corpus, and its columns were space-aligned, so
+# the ``folded_table_rows`` comparison below read it as zero rows.
+FOLD_KEEP_MIN_CHARS = 500
+FOLD_KEEP_SHARE = 0.5
+FOLD_LOSS_REFUSED: list[str] = []
+
+
+def _fold_chars(path: Path) -> int:
+    from scripts.reader_source_screen import folded_supplement_text
+
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return 0
+    return len("".join(folded_supplement_text(text).split()))
+
+
+def best_fulltext(records: list[dict]) -> dict:
+    """The best copy by content, unless it would drop the corpus copy's supplement.
+
+    The corpus copy is the one a replacement overwrites. When it carries a
+    supplement block the chosen candidate lacks, keep it and record the pair in
+    ``FOLD_LOSS_REFUSED`` so the block can be merged into the candidate first.
+    """
+    chosen = _best_by_content(records)
+    current = next((r for r in records if r.get("_corpus")), None)
+    if current is None or chosen is current:
+        return chosen
+    kept = _fold_chars(current["ft"])
+    if (
+        kept >= FOLD_KEEP_MIN_CHARS
+        and _fold_chars(chosen["ft"]) < kept * FOLD_KEEP_SHARE
+    ):
+        FOLD_LOSS_REFUSED.append(f"{current['ft']} <- {chosen['ft']}")
+        return current
+    return chosen
+
+
+def _best_by_content(records: list[dict]) -> dict:
+    """Avoid rewarding duplicate paragraphs over the same body with real tables.
+
+    Do not let a table fragment displace an article or a folded supplement.
+    Inspect text only when two or more equally usable copies compete. A table
+    citation alone is a review signal, never permission to delete a source.
+    """
+    quality = max((r["reusable"], r["usable"]) for r in records)
+    tied = [r for r in records if (r["reusable"], r["usable"]) == quality]
+    tied.sort(key=lambda r: (r["ft_size"], r.get("_corpus", False)), reverse=True)
+    largest = tied[0]
+    if len(tied) == 1 or not largest["usable"]:
+        return largest
+    from scripts.reader_source_screen import screen_packet
+
+    original = largest["ft"].read_text(encoding="utf-8", errors="replace")
+    old = screen_packet(original)
+    # Never let a screened hold stub (e.g. login_abstract, consent_dominated,
+    # export_abstract) beat a real non-hold article packet purely on byte size.
+    if old["action"] == "hold":
+        for r in tied[1:]:
+            cand_text = r["ft"].read_text(encoding="utf-8", errors="replace")
+            if screen_packet(cand_text)["action"] != "hold":
+                return r
+    if (not old["main_table_refs"] and not old["main_table_heading"]) or old[
+        "main_table_rows"
+    ]:
+        return largest
+
+    # Compare article prose before trailing References / Caption / Fold blocks so
+    # an older dump with a 20 KB bibliography or duplicated subsections does not
+    # beat a clean, table-bearing conversion of the same article.
+    end_prose_re = re.compile(
+        r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?(?:references|bibliography|cited by|"
+        r"figure captions|table captions|supplement descriptions|"
+        r"<!-- GVF_FOLDED_SUPPLEMENTS_BEGIN -->|"
+        r"# SUPPLEMENTAL FILE 1:)"
+    )
+
+    def prose_only(text: str) -> str:
+        return end_prose_re.split(text, maxsplit=1)[0]
+
+    def line_set(text: str) -> set[str]:
+        lines = set()
+        for line in prose_only(text).splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            alnum = re.sub(r"[^a-z0-9]+", "", line.lower())
+            if alnum:
+                lines.add(alnum)
+        return lines
+
+    def word_set(text: str) -> set[str]:
+        return set(re.findall(r"[a-z0-9]{4,}", prose_only(text).lower()))
+
+    required = line_set(original)
+    if not required:
+        return largest
+    old_words = word_set(original)
+    for r in tied[1:]:
+        text = r["ft"].read_text(encoding="utf-8", errors="replace")
+        candidate_screen = screen_packet(text)
+        if (
+            candidate_screen["action"] != "pass"
+            or candidate_screen["main_table_rows"] < 2
+            or candidate_screen["folded_table_rows"] < old["folded_table_rows"]
+        ):
+            continue
+        cand_lines = line_set(text)
+        if required.issubset(cand_lines):
+            return r
+        # Cross-format recovery (e.g. clean XML or PDF replacing an older
+        # line-wrapped or duplicate-section copy): require substantial prose
+        # and high distinct-word retention.
+        cand_prose = prose_only(text)
+        if len(cand_prose) >= 8_000 and old_words:
+            retention = len(old_words & word_set(text)) / len(old_words)
+            if retention >= 0.85:
+                return r
+    return largest
 
 
 def load_index(out: Path) -> list[dict]:
@@ -312,7 +448,7 @@ def main() -> int:
     args = ap.parse_args()
     # Guard before resolve(): resolve() rewrites <repo>/corpus to its on-volume
     # target, which would hide a missing link from the guard.
-    out_arg = Path(args.out).expanduser()
+    out_arg = recorded_storage_path(Path(args.out).expanduser())
     try:
         require_external_storage(out_arg)
     except LocalStorageError as e:
@@ -320,7 +456,7 @@ def main() -> int:
         return 2
     out = out_arg.resolve()
     dry = not args.apply
-    source_bases = [(REPO / r).resolve() for r in args.roots]
+    source_bases = [recorded_storage_path(REPO / r).resolve() for r in args.roots]
     scope_gene = str(args.gene or "").strip().upper() or None
     assume_gene = str(args.assume_gene or "").strip().upper() or None
     if scope_gene and assume_gene and scope_gene != assume_gene:
@@ -415,7 +551,7 @@ def main() -> int:
         # A complete body with inspected supplement surface outranks a larger
         # body-only JATS rescue; otherwise the incomplete copy can become a
         # permanent cache hit and suppress every future acquisition attempt.
-        best_ft = max(recs, key=lambda r: (r["reusable"], r["usable"], r["ft_size"]))
+        best_ft = best_fulltext(recs)
         best_fig = max(recs, key=lambda r: r["nfigs"])
         best_sup = max(recs, key=lambda r: r["nsuppl"])
         dest = out / gene / pmid
@@ -427,7 +563,11 @@ def main() -> int:
         cur_nfig = (
             count_files(dest / f"{pmid}_figures", IMG_EXT) if dest.exists() else 0
         )
-        cur_nsup = count_files(dest / f"{pmid}_supplements") if dest.exists() else 0
+        cur_nsup = (
+            count_usable_supplements(dest / f"{pmid}_supplements")
+            if dest.exists()
+            else 0
+        )
         fig_change = best_fig["nfigs"] > cur_nfig and not best_fig.get("_corpus")
         sup_change = best_sup["nsuppl"] > cur_nsup and not best_sup.get("_corpus")
 
@@ -541,6 +681,13 @@ def main() -> int:
     if skipped_no_gene:
         print(
             f"WARN: {len(skipped_no_gene)} FULL_CONTEXT files skipped (gene not inferable), e.g. {skipped_no_gene[:3]}"
+        )
+    if FOLD_LOSS_REFUSED:
+        print(
+            f"KEPT: {len(FOLD_LOSS_REFUSED)} corpus packet(s) hold a supplement "
+            "block the better-ranked candidate lacks and were not replaced. "
+            "Merge the block into the candidate, then re-run. "
+            f"e.g. {FOLD_LOSS_REFUSED[:3]}"
         )
     if stubs and not dry:
         print(

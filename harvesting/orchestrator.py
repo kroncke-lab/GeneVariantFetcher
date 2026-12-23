@@ -37,7 +37,11 @@ from .free_text_output_service import (
 )
 from .pmc_api import NON_ARTICLE_LINKOUT_DOMAINS, PMCAPIClient
 from .pmc_pow import attach_pmc_pow_cookie, is_pmc_pow_challenge
-from .content_validation import is_abstract_reference_shell, validate_content_quality
+from .content_validation import (
+    has_substantive_supplement_content,
+    publisher_shell_reason,
+    validate_content_quality,
+)
 from .persistence import (
     append_paywalled_entry,
     append_success_entry,
@@ -228,19 +232,19 @@ def full_context_needs_retry(full_context_path: Path, output_dir: Path) -> bool:
 
     try:
         with open(full_context_path, encoding="utf-8", errors="ignore") as f:
-            head = f.read(12_000)
+            # A long abstract can end well beyond the old 12 KB cutoff.
+            head = f.read(4 * 1024 * 1024)
     except OSError:
         return True
 
-    normalized = head.lower()
+    normalized = head[:12_000].lower()
     if ABSTRACT_ONLY_FALLBACK_MARKER in normalized:
         return True
 
-    if any(marker in normalized for marker in PUBLISHER_SHELL_MARKERS):
-        return True
-
-    if is_abstract_reference_shell(head):
-        return True
+    if any(
+        marker in normalized for marker in PUBLISHER_SHELL_MARKERS
+    ) or publisher_shell_reason(head):
+        return not has_substantive_supplement_content(head)
 
     if file_size >= THIN_FULL_CONTEXT_BYTES:
         return False
@@ -1674,7 +1678,7 @@ class PMCHarvester:
         gap_result = check_supplement_gap(
             text=main_markdown,
             downloaded_count=downloaded_count,
-            extracted_variant_count=0,  # Runs pre-extraction; no count exists yet
+            extracted_variant_count=None,  # Runs pre-extraction; no count exists yet
         )
         if gap_result["has_gap"]:
             for warning in gap_result["warnings"]:
@@ -1891,6 +1895,18 @@ class PMCHarvester:
         artifacts.save()
         return True, str(output_file), unified_content
 
+    @staticmethod
+    def _validate_free_text_html(
+        content: str, source_url: Optional[str] = None
+    ) -> Tuple[bool, str]:
+        """Reject abstract-only publisher landing stubs before accepting scraped HTML."""
+        is_valid, reason = validate_content_quality(content, source_url)
+        if not is_valid:
+            return False, reason
+        from .browser_html.content_quality import validate_article_content
+
+        return validate_article_content(content)
+
     def _download_free_text_pmid(
         self, pmid: str, doi: str
     ) -> Tuple[bool, str, Optional[str]]:
@@ -1949,7 +1965,7 @@ class PMCHarvester:
             try_elsevier_api=self._try_elsevier_api,
             try_wiley_api=self._try_wiley_api,
             try_springer_api=self._try_springer_api,
-            validate_content_quality=validate_content_quality,
+            validate_content_quality=self._validate_free_text_html,
             log_paywalled=self._log_paywalled,
         )
         if content_result.early_result is not None:

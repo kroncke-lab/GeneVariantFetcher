@@ -1531,6 +1531,84 @@ class SupplementScraper:
             for pattern in self._NON_SUPPLEMENT_FILENAME_PATTERNS
         )
 
+    def scrape_jstage_supplements(
+        self, html: str, base_url: str, session=None
+    ) -> List[Dict]:
+        """Scrape official J-STAGE supplementary material links (static or DNSFRK tab).
+
+        Restricted strictly to ``jstage.jst.go.jp`` links under ``/_supplement/``.
+        """
+        found_files: List[Dict] = []
+        base_parts = urlparse(base_url)
+        base_host = (base_parts.hostname or "").lower()
+        if not base_host.endswith("jstage.jst.go.jp"):
+            return found_files
+
+        def _extract_links(markup: str, page_url: str) -> None:
+            doc = BeautifulSoup(markup, "html.parser")
+            for a in doc.find_all("a", href=True):
+                href = (a.get("href") or "").strip()
+                if not self._is_usable_link(href):
+                    continue
+                full = urljoin(page_url, href)
+                parts = urlparse(full)
+                host = (parts.hostname or "").lower()
+                if parts.scheme not in {"http", "https"} or not host.endswith(
+                    "jstage.jst.go.jp"
+                ):
+                    continue
+                if "/_supplement/" not in parts.path.lower():
+                    continue
+                filename = Path(parts.path).name or a.get_text(" ", strip=True)
+                self._add_supplement(
+                    found_files,
+                    url=full,
+                    name=filename,
+                    provenance=SUPPLEMENT_PROVENANCE_SUPPLEMENT_CONTAINER,
+                )
+
+        _extract_links(html, base_url)
+        if found_files or session is None:
+            return found_files
+
+        # J-STAGE populates #supplimentary-materials-wrap asynchronously via
+        # the same-article tabId=DNSFRK HTML fragment when count > 0.
+        soup = BeautifulSoup(html, "html.parser")
+        wrap = soup.find(id="supplimentary-materials-wrap")
+        wrap_text = wrap.get_text(" ", strip=True) if wrap else ""
+        count_match = re.search(
+            r"supplementary\s+material\s*\((\d+)\)", wrap_text, re.I
+        )
+        if not count_match or int(count_match.group(1)) <= 0:
+            return found_files
+
+        art_idx = base_parts.path.find("/_article")
+        if art_idx < 0:
+            return found_files
+        tab_path = (
+            base_parts.path[:art_idx]
+            + "/_article/_tab/-char/en?cdstat=&nologrec=&tabId=DNSFRK&revision="
+        )
+        tab_url = urljoin(base_url, tab_path)
+        tab_parts = urlparse(tab_url)
+        if (tab_parts.hostname or "").lower() != base_host:
+            return found_files
+        try:
+            resp = session.get(
+                tab_url,
+                headers={
+                    "Referer": base_url,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                timeout=20,
+                allow_redirects=False,
+            )
+            if getattr(resp, "status_code", 0) == 200 and getattr(resp, "text", ""):
+                _extract_links(resp.text, base_url)
+        except Exception:
+            pass
+        return found_files
+
     def scrape_generic_supplements(self, html: str, base_url: str) -> List[Dict]:
         """
         A best-effort generic scraper for supplemental files.

@@ -165,6 +165,7 @@ def run_discover(
         use_europepmc=settings.use_europepmc,
         api_key=os.getenv("NCBI_API_KEY"),
         disease=disease,
+        user_synonyms=list(synonyms) if synonyms else None,
     )
     if not pmid_result.success:
         raise RuntimeError(f"PMID discovery failed: {pmid_result.error}")
@@ -330,6 +331,13 @@ def discover_command(
         setup_logging(level=logging.DEBUG)
     else:
         setup_logging(level=logging.INFO)
+
+    # --email is this run's NCBI_EMAIL, as in gvf extract and gvf-run, so
+    # Settings validates with the address given on the command line.
+    os.environ["NCBI_EMAIL"] = email
+    from config.settings import reset_settings_cache
+
+    reset_settings_cache()
 
     # The provider and the Tier 2 model resolve as they do for the gvf-run
     # doctor; the relevance filter is the only stage here that calls a model.
