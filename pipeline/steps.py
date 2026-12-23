@@ -1345,6 +1345,33 @@ def _consolidate_prior_downloads(
     return recovered
 
 
+def _repair_missing_tables(
+    pmids: List[str], harvest_dir: Path, harvester: Any
+) -> Dict[str, int]:
+    """Add missing main tables from PMC; returns papers per table state."""
+    from collections import Counter
+
+    from harvesting.table_repair import repair_missing_tables
+
+    pmc_api = getattr(harvester, "pmc_api", None)
+    converter = getattr(harvester, "converter", None)
+    if pmc_api is None or converter is None:
+        return {}
+    states: Counter = Counter()
+    for pmid in dict.fromkeys(str(p) for p in pmids):
+        path = harvest_dir / f"{pmid}_FULL_CONTEXT.md"
+        if not is_usable_fulltext_source(path):
+            continue
+        try:
+            states[repair_missing_tables(path, pmid, pmc_api, converter)] += 1
+        except Exception as exc:  # noqa: BLE001 - the saved paper stays as it was
+            states["missing"] += 1
+            logger.warning("PMID %s: table repair failed: %s", pmid, exc)
+    if sum(states.values()) > states["present"]:
+        logger.info("Main tables: %s", dict(states))
+    return dict(states)
+
+
 def download_fulltext(
     pmids: List[str],
     output_path: Path,
@@ -1423,6 +1450,14 @@ def download_fulltext(
     if remaining_pmids:
         harvester.harvest(remaining_pmids, delay=delay)
 
+    # A paper can print a table's title without its rows, whichever route or
+    # cache it came from. Frozen-source runs must read exactly the staged bytes.
+    table_states = (
+        {}
+        if frozen_manifest
+        else _repair_missing_tables(pmids_to_download, harvest_dir, harvester)
+    )
+
     # Check results — include both freshly downloaded and recovered from prior runs
     success_log = harvest_dir / "successful_downloads.csv"
     successfully_downloaded = set(recovered_pmids)  # Start with recovered
@@ -1490,6 +1525,12 @@ def download_fulltext(
             "paywalled": len(paywalled_pmids),
             "post_validation_failed": len(invalid_pmids),
             "abstract_only": len(abstract_only),
+            "tables_restored": table_states.get("restored", 0),
+            "tables_still_missing": sum(
+                count
+                for state, count in table_states.items()
+                if state not in {"present", "restored", "not_in_article"}
+            ),
         },
         data={
             "harvest_dir": harvest_dir,

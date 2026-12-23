@@ -336,6 +336,8 @@ auditability. Runtime alias and reference assets are loaded from the owned
 | **Springer API** | `harvesting/springer_api.py` | SpringerLink + Nature downloads |
 | **Wiley API** | `harvesting/wiley_api.py` | Wiley Online Library access |
 | **Format Converters** | `harvesting/format_converters.py` | XML/PDF/DOCX → Markdown; dense PDF pages use a bounded PyMuPDF fast path before pdfminer layout sorting |
+| **Table grid** | `harvesting/table_grid.py` | Shared by the PMC, publisher and browser converters: merged cells keep later columns in place, and separate numbers in one cell stay separate |
+| **Table repair** | `harvesting/table_repair.py` | Finds a paper whose main tables have no rows and adds them from PMC, after download and before extraction; adds only. A dead end is noted in the paper. `INDEX` field `main_tables` holds the state (`present`, `missing`, `image_only`, `not_released`, `not_in_article`, `nothing_to_add`; blank for rows not synced since 2026-12-23) |
 
 ### Extraction & Analysis
 

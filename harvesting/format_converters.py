@@ -17,6 +17,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import pandas as pd
 from bs4 import BeautifulSoup
 
+from harvesting.table_grid import html_table_rows, jats_table_rows
+
 logger = logging.getLogger(__name__)
 
 # pdfminer/MarkItDown's layout sorter can consume many gigabytes on a single
@@ -283,25 +285,7 @@ class FormatConverter:
 
     def _xml_table_to_markdown(self, table_elem: ET.Element) -> str:
         """Convert a JATS/XML ``<table>`` element to a markdown table."""
-        rows: List[List[str]] = []
-        for tr in table_elem.iter():
-            if self._xml_local_name(tr.tag) != "tr":
-                continue
-            cells: List[str] = []
-            for cell in list(tr):
-                if self._xml_local_name(cell.tag) not in {"th", "td"}:
-                    continue
-                text = self._clean_cell_text("".join(cell.itertext()))
-                colspan = 1
-                try:
-                    colspan = max(1, int(cell.attrib.get("colspan", "1")))
-                except ValueError:
-                    colspan = 1
-                cells.append(text)
-                cells.extend([""] * (colspan - 1))
-            if any(cells):
-                rows.append(cells)
-        return self._table_lines_to_markdown(rows)
+        return self._table_lines_to_markdown(jats_table_rows(table_elem))
 
     def _jats_table_headings(self, wrapper: ET.Element) -> list[str]:
         parts = []
@@ -349,6 +333,29 @@ class FormatConverter:
             return ""
         return "\n\n".join(parts) + "\n\n"
 
+    def jats_table_blocks(self, root: ET.Element) -> list[str]:
+        """Every table of the deposited article that has rows, once each."""
+        article = self._jats_main_article(root)
+        blocks: list[str] = []
+        pending = list(article) if article is not None else []
+        while pending:
+            element = pending.pop(0)
+            tag = self._xml_local_name(element.tag)
+            if tag in {"sub-article", "response"}:
+                continue
+            if tag != "table-wrap":
+                pending[0:0] = list(element)
+                continue
+            if any(
+                jats_table_rows(table)
+                for table in element.iter()
+                if self._xml_local_name(table.tag) == "table"
+            ):
+                block = self._jats_table_wrap_to_markdown(element)
+                if block not in blocks:
+                    blocks.append(block)
+        return blocks
+
     def _xml_text_excluding_blocks(
         self, element: ET.Element, excluded: set[str]
     ) -> str:
@@ -392,8 +399,8 @@ class FormatConverter:
 
     def _html_table_to_markdown(self, table) -> str:
         """Convert an HTML table, retaining the full heading above each column."""
-        rows = []
         header_rows = []
+        header_trs = []
         in_header = True
         for tr in table.find_all("tr"):
             if tr.find_parent("table") is not table:
@@ -411,13 +418,14 @@ class FormatConverter:
                 or (has_column_heads and (not header_rows or follows_group))
             ):
                 header_rows.append(cells)
+                header_trs.append(tr)
                 continue
             in_header = False
-            row = [
-                self._clean_cell_text(cell.get_text(" ", strip=True)) for cell in cells
-            ]
-            if any(row):
-                rows.append(row)
+        rows = html_table_rows(
+            table,
+            lambda cell: self._clean_cell_text(cell.get_text(" ", strip=True)),
+            skip=header_trs,
+        )
         if header_rows:
             rows.insert(0, self._html_column_headers(header_rows))
         return self._table_lines_to_markdown(rows)
@@ -839,7 +847,7 @@ class FormatConverter:
                                 for row in rows:
                                     cells = row.find_all(["td", "th"])
                                     cell_texts = [
-                                        c.get_text(strip=True).replace("|", "/")
+                                        c.get_text(" ", strip=True).replace("|", "/")
                                         for c in cells
                                     ]
                                     if any(cell_texts):

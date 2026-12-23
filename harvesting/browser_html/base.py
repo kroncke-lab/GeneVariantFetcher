@@ -12,6 +12,8 @@ from urllib.parse import quote
 
 from bs4 import BeautifulSoup
 
+from harvesting.table_grid import html_table_rows
+
 logger = logging.getLogger(__name__)
 
 
@@ -148,14 +150,13 @@ class PublisherStrategy(ABC):
 
     def _table_to_markdown(self, table: Any) -> str:
         """Convert an HTML table to markdown while preserving row/cell order."""
-        rows: List[List[str]] = []
-        for tr in table.find_all("tr"):
-            cells = [
-                self._clean_text(cell.get_text(" ", strip=True))
-                for cell in tr.find_all(["th", "td"])
-            ]
-            if any(cells):
-                rows.append(cells)
+        rows = [
+            row
+            for part in [table, *table.find_all("table")]
+            for row in html_table_rows(
+                part, lambda cell: self._clean_text(cell.get_text(" ", strip=True))
+            )
+        ]
         if not rows:
             return ""
 

@@ -379,3 +379,42 @@ def test_scoped_rebuild_is_rejected_without_deleting_other_gene(tmp_path):
     assert result.returncode == 2
     assert "--rebuild cannot be combined with --gene" in result.stderr
     assert payload.exists()
+
+
+def test_index_says_when_main_tables_are_missing(tmp_path):
+    """An "ok" paper without its tables must be visible, and old rows must load."""
+    root, out = tmp_path / "runs", tmp_path / "external_corpus"
+    bare = "# MAIN TEXT\n\n### Table 1\n\nCarriers\n\n" + "Clinical detail. " * 60
+    for pmid, text in (("11111111", USABLE_MD), ("22222222", bare)):
+        d = root / "BMPR2" / pmid
+        d.mkdir(parents=True)
+        (d / f"{pmid}_FULL_CONTEXT.md").write_text(text)
+    first = run_builder("--apply", "--roots", str(root), "--out", str(out))
+    assert first.returncode == 0, first.stderr
+    assert "main tables not in the text: missing=1" in first.stdout
+    index = json.loads((out / "INDEX.json").read_text())
+    rows = index["genes"]["BMPR2"]
+    assert rows["11111111"]["main_tables"] == "present"
+    assert rows["22222222"]["main_tables"] == "missing"
+    assert rows["22222222"]["full_text_status"] == "ok"
+
+    # An index written before the field existed still loads for a scoped sync.
+    for row in rows.values():
+        del row["main_tables"]
+    (out / "INDEX.json").write_text(json.dumps(index))
+    d = tmp_path / "later" / "BMPR2" / "33333333"
+    d.mkdir(parents=True)
+    (d / "33333333_FULL_CONTEXT.md").write_text(USABLE_MD)
+    second = run_builder(
+        "--apply",
+        "--gene",
+        "BMPR2",
+        "--roots",
+        str(tmp_path / "later"),
+        "--out",
+        str(out),
+    )
+    assert second.returncode == 0, second.stderr
+    rows = json.loads((out / "INDEX.json").read_text())["genes"]["BMPR2"]
+    assert rows["11111111"]["main_tables"] == ""
+    assert rows["33333333"]["main_tables"] == "present"

@@ -54,6 +54,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from harvesting.table_repair import table_state  # noqa: E402
 from harvesting.supplement_integrity import (  # noqa: E402
     count_usable_supplements,
 )
@@ -90,6 +91,7 @@ INDEX_DETAIL_KEYS = (
     "fulltext_bytes",
     "source_sha256",
     "full_text_status",
+    "main_tables",
     "n_figures",
     "n_supplement_files",
     "n_source_copies",
@@ -343,6 +345,9 @@ def load_index(out: Path) -> list[dict]:
         if not isinstance(gene, str) or not gene or not isinstance(pmids, dict):
             raise RuntimeError(f"cannot safely load existing corpus index: {path}")
         for pmid, details in pmids.items():
+            if isinstance(details, dict):
+                # Added 2026-12-23; rows written before then have no value yet.
+                details = {**details, "main_tables": details.get("main_tables", "")}
             if (
                 not isinstance(pmid, str)
                 or not pmid
@@ -615,6 +620,13 @@ def main() -> int:
                     if best_ft["usable"]
                     else "stub"
                 ),
+                "main_tables": (
+                    table_state(
+                        best_ft["ft"].read_text(encoding="utf-8", errors="replace")
+                    )
+                    if best_ft["usable"]
+                    else ""
+                ),
                 "n_figures": max(best_fig["nfigs"], cur_nfig),
                 "n_supplement_files": max(best_sup["nsuppl"], cur_nsup),
                 "n_source_copies": sum(1 for r in recs if not r.get("_corpus")),
@@ -678,6 +690,14 @@ def main() -> int:
         f"with figures: {sum(1 for r in index if r['n_figures'])}  "
         f"with supplements: {sum(1 for r in index if r['n_supplement_files'])}"
     )
+    no_tables = Counter(
+        r["main_tables"] for r in index if r["main_tables"] not in {"", "present"}
+    )
+    if no_tables:
+        print(
+            "main tables not in the text: "
+            + " ".join(f"{state}={n}" for state, n in sorted(no_tables.items()))
+        )
     if skipped_no_gene:
         print(
             f"WARN: {len(skipped_no_gene)} FULL_CONTEXT files skipped (gene not inferable), e.g. {skipped_no_gene[:3]}"

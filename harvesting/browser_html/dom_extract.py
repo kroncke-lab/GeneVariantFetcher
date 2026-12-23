@@ -17,6 +17,8 @@ from typing import Iterable, Optional, Sequence
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
+from harvesting.table_grid import html_table_rows
+
 # Tags whose contents are not article body. Stripped before extraction so
 # nav menus, citation popups, and figure-share widgets don't pollute output.
 _STRIP_TAGS = (
@@ -76,15 +78,9 @@ def _text_of(el) -> str:
 
 def _table_to_markdown(table: Tag) -> str:
     """Quick markdown rendering of a <table>. Falls back to flat text on weird DOMs."""
-    rows: list[list[str]] = []
-    for tr in table.find_all("tr"):
-        # A layout table can contain a nested data table.  Keep rows and cells
-        # owned by this table only so the inner table is not emitted twice.
-        if tr.find_parent("table") is not table:
-            continue
-        cells = [_text_of(c) for c in tr.find_all(["th", "td"], recursive=False)]
-        if cells:
-            rows.append(cells)
+    # Keeps rows and cells owned by this table only, so a data table nested in a
+    # layout table is not emitted twice.
+    rows = html_table_rows(table, _text_of)
     if not rows:
         return _text_of(table)
     width = max(len(r) for r in rows)

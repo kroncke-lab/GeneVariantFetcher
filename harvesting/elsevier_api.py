@@ -18,6 +18,8 @@ from xml.etree import ElementTree as ET
 
 import requests
 
+from harvesting.table_grid import Cell, span, spread_rows
+
 logger = logging.getLogger(__name__)
 
 
@@ -494,19 +496,7 @@ class ElsevierAPIClient:
         caption = self._extract_text(caption_elem) if caption_elem is not None else ""
         title = " ".join(part for part in (label, caption) if part).strip()
 
-        rows: list[list[str]] = []
-        row_elems = table_elem.findall(".//row")
-        if not row_elems:
-            row_elems = table_elem.findall(".//{*}row")
-        for row in row_elems:
-            entries = row.findall("./entry")
-            if not entries:
-                entries = row.findall("./{*}entry")
-            cells = [
-                self._clean_table_markdown_cell(self._extract_text(e)) for e in entries
-            ]
-            if any(cells):
-                rows.append(cells)
+        rows = self._cals_rows(table_elem)
 
         if not rows:
             return title
@@ -519,6 +509,40 @@ class ElsevierAPIClient:
         for row in normalized_rows[1:]:
             lines.append("| " + " | ".join(row) + " |")
         return "\n".join(lines)
+
+    def _cals_rows(self, table_elem: ET.Element) -> list[list[str]]:
+        """Rows of a CALS table; ``namest``/``nameend``/``morerows`` cells laid out."""
+        rows: list[list[str]] = []
+        columns: dict[str, int] = {}
+        for parent in table_elem.iter():
+            local = [(str(child.tag).split("}")[-1], child) for child in parent]
+            specs = [child for tag, child in local if tag == "colspec"]
+            if specs:
+                columns = {
+                    spec.get("colname", ""): index for index, spec in enumerate(specs)
+                }
+            group = []
+            for tag, row in local:
+                if tag != "row":
+                    continue
+                cells = []
+                for entry in row:
+                    if str(entry.tag).split("}")[-1] != "entry":
+                        continue
+                    start = columns.get(entry.get("namest") or entry.get("colname", ""))
+                    end = columns.get(entry.get("nameend", ""), start)
+                    width = end - start + 1 if start is not None else 1
+                    cells.append(
+                        Cell(
+                            self._clean_table_markdown_cell(self._extract_text(entry)),
+                            max(1, width),
+                            span(entry.get("morerows", 0)) + 1,
+                            start,
+                        )
+                    )
+                group.append(cells)
+            rows += spread_rows(group)
+        return [row for row in rows if any(row)]
 
     @staticmethod
     def _clean_table_markdown_cell(value: str) -> str:

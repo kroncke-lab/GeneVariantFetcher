@@ -58,6 +58,8 @@ LEGACY_PROMPT_EXTRACTOR_FILES = [
     "pipeline/trust_gate.py",
     "pipeline/vf_enrichment.py",
     "pipeline/steps.py",
+    # What the clean-up step removes never reaches the reader.
+    "pipeline/preprocessor.py",
     # behavior that also moves recall/counts, not just the prompt text:
     "pipeline/filters.py",
     "pipeline/count_classifier.py",
@@ -120,6 +122,9 @@ EXTRACTOR_CODE_FILES = [
     "harvesting/supplement_processing_service.py",
     # Nested-archive expansion decides which bytes exist to extract from.
     "harvesting/format_converters.py",
+    # Table layout, and which missing tables are added back, decide the count columns.
+    "harvesting/table_grid.py",
+    "harvesting/table_repair.py",
     # Spreadsheet header reconstruction determines bound count columns and
     # which physical source rows reach extraction.
     "utils/spreadsheet_tables.py",

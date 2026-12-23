@@ -18,6 +18,29 @@ import os
 import re
 
 
+# Real markup only. ``<`` and ``>`` are also comparison signs: the former
+# ``<[^>]{1,200}>`` removed everything from "<10%" to the next ">50%", across
+# cells and rows, and with it the counts between them. A tag here is a comment, a
+# known element name, a namespaced name, or any name followed by attr="value".
+_ELEMENTS = (
+    "a|abbr|abstract|article|aside|b|big|blockquote|body|bold|br|button|caption|"
+    "center|cite|code|col|colgroup|dd|div|dl|dt|em|fig|figcaption|figure|fn|font|"
+    "footer|form|h[1-6]|head|header|hr|html|i|iframe|img|input|italic|label|li|"
+    "link|main|math|meta|monospace|nav|noscript|ol|option|p|para|pre|q|ref|s|"
+    "script|sc|sec|section|select|small|span|strike|strong|style|sub|sup|svg|"
+    "table|table-wrap|tbody|td|textarea|tfoot|th|thead|time|title|tr|tt|u|ul|"
+    "underline|video|xref"
+)
+_ATTRIBUTE = r"\s+[\w:.-]+\s*=\s*(?:\"[^\"<>]{0,2000}\"|'[^'<>]{0,2000}'|[^\s\"'<>]+)"
+MARKUP_TAG = (
+    r"<!--(?:(?!-->).){0,200}-->"
+    rf"|</?(?i:{_ELEMENTS})(?:{_ATTRIBUTE})*\s*/?>"
+    rf"|</?[A-Za-z][\w.-]*:[\w.-]+(?:{_ATTRIBUTE})*\s*/?>"
+    rf"|<[A-Za-z][\w.-]*(?:{_ATTRIBUTE})+\s*/?>"
+    r"|</[A-Za-z][\w.-]*\s*>"
+)
+
+
 class PaperPreprocessor:
     """Clean and categorize downloaded paper content."""
 
@@ -41,10 +64,7 @@ class PaperPreprocessor:
         (r"<sb:[^>]*>(.*?)</sb:[^>]*>", r"\1"),
         (r"<mml:[^>]*>(.*?)</mml:[^>]*>", r"\1"),
         # Generic cleanup
-        (
-            r"<[^>]{1,200}>",
-            "",
-        ),  # Remove remaining tags (cap at 200 chars to avoid catastrophic backtracking)
+        (MARKUP_TAG, ""),
         (r"&lt;", "<"),
         (r"&gt;", ">"),
         (r"&amp;", "&"),
@@ -78,8 +98,8 @@ class PaperPreprocessor:
             return "abstract_only"
 
         # Check for garbled/XML content
-        tag_count = len(re.findall(r"<[^>]+>", text))
-        text_chars = len(re.sub(r"<[^>]+>", "", text).strip())
+        tag_count = len(re.findall(MARKUP_TAG, text, re.DOTALL))
+        text_chars = len(re.sub(MARKUP_TAG, "", text, flags=re.DOTALL).strip())
         if tag_count > 0 and tag_count / max(1, text_chars) > 0.1:
             return "garbled_xml"
 

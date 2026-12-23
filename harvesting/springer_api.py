@@ -20,6 +20,8 @@ from xml.etree import ElementTree as ET
 import requests
 from bs4 import BeautifulSoup
 
+from harvesting.format_converters import FormatConverter
+
 logger = logging.getLogger(__name__)
 
 
@@ -210,14 +212,12 @@ class SpringerAPIClient:
             parts = []
 
             # Extract title
-            title_elem = root.find(".//article-title", ns) or root.find(
-                ".//title-group/article-title"
-            )
+            title_elem = root.find(".//article-title", ns)
             if title_elem is not None and title_elem.text:
                 parts.append(f"# {title_elem.text.strip()}\n")
 
             # Extract abstract
-            abstract_elem = root.find(".//abstract", ns) or root.find(".//abstract/p")
+            abstract_elem = root.find(".//abstract", ns)
             if abstract_elem is not None:
                 abstract_text = "".join(abstract_elem.itertext()).strip()
                 if abstract_text:
@@ -238,6 +238,10 @@ class SpringerAPIClient:
                         if para_text:
                             parts.append(f"\n{para_text}\n")
 
+            # Sections above carry paragraphs only; tables are added with the same
+            # converter the PMC route uses.
+            tables = "".join(FormatConverter().jats_table_blocks(root))
+
             # If body parsing didn't yield much, try to get all text
             if len(parts) < 3:
                 all_text = "".join(root.itertext())
@@ -245,6 +249,9 @@ class SpringerAPIClient:
                     # Clean up whitespace
                     all_text = re.sub(r"\s+", " ", all_text).strip()
                     parts.append(f"\n{all_text}\n")
+
+            if tables:
+                parts.append(f"\n## TABLES\n\n{tables}")
 
             if parts:
                 return "\n".join(parts)
