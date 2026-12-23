@@ -54,6 +54,11 @@ class SupplementArtifact:
     nested_files: List[str] = field(default_factory=list)
     error: Optional[str] = None
 
+    @property
+    def download_failed(self) -> bool:
+        """The row records an attempt that left no file on disk."""
+        return bool(self.error) and not self.size_bytes
+
 
 @dataclass
 class SupplementLinkArtifact:
@@ -94,11 +99,16 @@ class ArtifactsManifest:
     figures: List[FigureArtifact] = field(default_factory=list)
     supplements: List[SupplementArtifact] = field(default_factory=list)
     supplement_links: List[SupplementLinkArtifact] = field(default_factory=list)
+    # Set when supplements exist that no unattended route delivered:
+    # status, reason_code, reason, missing_files, downloaded_files.
+    supplement_availability: Optional[Dict[str, Any]] = None
     notes: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         downloaded_names = {
-            Path(s.path).name.lower() for s in self.supplements if s.converted or s.path
+            Path(s.path).name.lower()
+            for s in self.supplements
+            if (s.converted or s.path) and not s.download_failed
         }
         links_unfetched = sum(
             1
@@ -117,6 +127,7 @@ class ArtifactsManifest:
             "figures": [asdict(f) for f in self.figures],
             "supplements": [asdict(s) for s in self.supplements],
             "supplement_links": [asdict(link) for link in self.supplement_links],
+            "supplement_availability": self.supplement_availability,
             "notes": list(self.notes),
             "summary": {
                 "figure_count": len(self.figures),
@@ -210,6 +221,8 @@ class ArtifactsLog:
         """
         fetched: set[str] = set()
         for supp in self.manifest.supplements:
+            if supp.download_failed:
+                continue
             if supp.url:
                 fetched.add(Path(urlparse(supp.url).path or supp.url).name.lower())
             if supp.path:

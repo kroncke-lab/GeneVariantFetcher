@@ -1403,6 +1403,7 @@ def download_fulltext(
 
     from harvesting import PMCHarvester
     from harvesting.content_validation import validate_content_quality
+    from harvesting.orchestrator import SUPPLEMENT_NOT_AVAILABLE
 
     harvest_dir = output_path / "pmc_fulltext"
     harvester = PMCHarvester(output_dir=str(harvest_dir), gene_symbol=gene_symbol)
@@ -1472,12 +1473,15 @@ def download_fulltext(
     # Get paywalled/failed PMIDs
     paywalled_log = harvest_dir / "paywalled_missing.csv"
     paywalled_pmids = {}
+    supplements_not_available = set()
 
     if paywalled_log.exists():
         try:
             df = pd.read_csv(paywalled_log)
             for _, row in df.iterrows():
                 paywalled_pmids[str(row["PMID"])] = row.get("Reason", "Unknown")
+                if str(row.get("Reason")).startswith(SUPPLEMENT_NOT_AVAILABLE):
+                    supplements_not_available.add(str(row["PMID"]))
         except Exception:
             pass
 
@@ -1525,6 +1529,7 @@ def download_fulltext(
             "paywalled": len(paywalled_pmids),
             "post_validation_failed": len(invalid_pmids),
             "abstract_only": len(abstract_only),
+            "supplements_not_available": len(supplements_not_available),
             "tables_restored": table_states.get("restored", 0),
             "tables_still_missing": sum(
                 count

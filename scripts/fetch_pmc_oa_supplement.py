@@ -3,7 +3,8 @@
 Offline by default. --fetch lists version prefixes, verifies the NIH NLM PMC
 metadata for a single version and fetches one matching media object. No browser,
 credentials, archive extraction, corpus update or listing outside that PMCID.
-Format reference: https://pmc-oa-opendata.s3.amazonaws.com/README.txt
+The bucket access itself lives in harvesting/pmc_oa_bucket.py, which the normal
+download also uses.
 """
 
 from __future__ import annotations
@@ -18,47 +19,26 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, unquote, urlencode, urlsplit
+from urllib.parse import unquote, urlsplit
 
 import requests
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from harvesting import pmc_oa_bucket as bucket
+from harvesting.pmc_oa_bucket import require as _require
 from harvesting.supplement_link_resolver import (
     links_from_artifacts,
     parse_links_from_markdown,
 )
 
-BUCKET = "pmc-oa-opendata"
-HOST = BUCKET + ".s3.amazonaws.com"
-ROOT = "https://" + HOST + "/"
 LIMIT = 32 * 1024 * 1024
-META_LIMIT = 2 * 1024 * 1024
 ALLOWED = {".pdf", ".docx", ".xlsx", ".doc", ".xls", ".zip", ".csv", ".tsv"}
-
-
-def _require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def _read(url, limit):
-    """Only accept a direct HTTPS 200 from the fixed public bucket."""
-    _require(url.startswith(ROOT), "Unknown bucket")
-    with requests.get(url, timeout=(10, 45), stream=True, allow_redirects=False) as r:
-        _require(r.status_code == 200, f"PMC HTTP {r.status_code}")
-        _require(int(r.headers.get("Content-Length", 0)) <= limit, "Object too large")
-        data = bytearray()
-        for part in r.iter_content(65536):
-            _require(len(data) + len(part) <= limit, "Object too large")
-            data.extend(part)
-        _require(data, "Empty response")
-        return bytes(data)
 
 
 def _advertisement(gene, pmid, filename):
@@ -103,53 +83,29 @@ def _advertisement(gene, pmid, filename):
 
 
 def _version(pmcid, version):
-    query = urlencode({"list-type": "2", "prefix": pmcid + ".", "delimiter": "/"})
-    data = _read(ROOT + "?" + query, META_LIMIT)
-    _require(b"<!DOCTYPE" not in data.upper(), "Unexpected XML")
-    root = ET.fromstring(data)
-    _require(root.findtext("{*}IsTruncated") == "false", "Incomplete version list")
-    keys = [p.text for p in root.findall("{*}CommonPrefixes/{*}Prefix")]
-    _require(
-        all(re.fullmatch(pmcid + r"\.[1-9]\d*/", k or "") for k in keys),
-        "Invalid prefix",
-    )
+    keys, listing = bucket.list_versions(pmcid)
     if version is not None:
-        keys = [k for k in keys if k == f"{pmcid}.{version}/"]
+        keys = [k for k in keys if k == f"{pmcid}.{version}"]
     _require(len(keys) == 1, "Absent or ambiguous version, specify --version")
-    return keys[0][:-1], _sha(data)
+    return keys[0], _sha(listing)
 
 
 def _resolve(item, version):
     pmcid, filename = item["pmcid"], item["filename"]
     key, listing_sha = _version(pmcid, version)
-    url = ROOT + key + "/" + key + ".json"
-    raw = _read(url, META_LIMIT)
-    meta = json.loads(raw)
+    meta, url, raw = bucket.read_metadata(pmcid, key)
     _require(
-        meta.get("pmcid") == pmcid
-        and str(meta.get("pmid")) == item["pmid"]
-        and str(meta.get("version")) == key.split(".")[1]
+        str(meta.get("pmid")) == item["pmid"]
         and meta.get("is_pmc_openaccess") is True
         and meta.get("is_retracted") is False,
         "Metadata mismatch, non-OA or retracted",
     )
     path = "/" + key + "/" + filename
     for name in ("pdf_url", "xml_url", "text_url"):
-        _require(unquote(urlsplit(meta.get(name) or "").path) != path, "Main article")
+        _require(bucket.media_path(meta.get(name)) != path, "Main article")
     media = meta.get("media_urls")
     _require(isinstance(media, list), "No advertised media")
-    candidates = []
-    for value in media:
-        parsed = urlsplit(value)
-        if unquote(parsed.path) == path:
-            _require(
-                (parsed.scheme, parsed.netloc) in {("s3", BUCKET), ("https", HOST)}
-                and parsed.path.count("/") == 2
-                and not parsed.fragment
-                and re.fullmatch(r"md5=[0-9a-fA-F]{32}", parsed.query),
-                "Invalid media URL or checksum",
-            )
-            candidates.append(parsed.query[4:].lower())
+    candidates = [bucket.media_md5(v) for v in media if bucket.media_path(v) == path]
     _require(len(candidates) == 1, "Absent or ambiguous supplement")
     return dict(
         version=meta["version"],
@@ -157,7 +113,7 @@ def _resolve(item, version):
         listing_sha256=listing_sha,
         metadata_url=url,
         metadata_sha256=_sha(raw),
-        media_url=ROOT + key + "/" + quote(filename, safe=""),
+        media_url=bucket.media_url(key, filename),
         md5=candidates[0],
     )
 
@@ -208,9 +164,7 @@ def stage(gene, pmid, filename, out: Path, *, version=None, fetch=False):
     if not fetch:
         return {**item, "status": "offline_only", "requested_version": version}
     resolved = _resolve(item, version)
-    data = _read(resolved["media_url"], LIMIT)
-    md5 = hashlib.md5(data, usedforsecurity=False).hexdigest()
-    _require(md5 == resolved["md5"], "Checksum mismatch")
+    data = bucket.read_media(resolved["media_url"], resolved["md5"], LIMIT)
     _require(_valid_type(filename, data), "File type mismatch")
     receipt = dict(
         **item,

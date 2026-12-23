@@ -427,6 +427,10 @@ accepts a preverified PMID–DOI map. Use `--dry-run` to check routing.
 Uncertain responses are held for inspection. The standard browser path
 is unchanged. `scripts/fetch_pmc_oa_supplement.py` checks a named, locally
 advertised file against PMC open-access version metadata before staging it.
+The normal download asks the same public NCBI bucket first for every PMC paper
+(`harvesting/pmc_oa_bucket.py`), then the APIs and publisher pages. A host that
+answers 403 is not asked again for that paper. Papers left with missing files
+carry `supplement_availability` in their artifacts record.
 The corpus selector prefers a smaller table-bearing article only when it
 preserves distinct prose and meets the same usability requirements.
 

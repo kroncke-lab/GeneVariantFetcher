@@ -15,7 +15,8 @@ import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
+from xml.etree.ElementTree import ParseError
 
 import requests
 from bs4 import BeautifulSoup
@@ -48,10 +49,14 @@ from .persistence import (
     initialize_harvest_logs,
     write_pmid_status_file,
 )
-from .supplement_processing_service import process_supplement_files
+from .supplement_processing_service import (
+    SUPPLEMENT_PROVENANCE_SUPPLEMENT_CONTAINER,
+    process_supplement_files,
+)
 from .springer_api import SpringerAPIClient
 from .supplement_reference_parser import check_supplement_gap
 from gene_literature.supplements import UnifiedSupplementFetcher
+from . import pmc_oa_bucket
 from .artifacts_log import ArtifactsLog
 from .figure_extractor import (
     CaptionExtractionResult,
@@ -60,6 +65,11 @@ from .figure_extractor import (
     merge_results as merge_caption_results,
     render_captions_markdown,
     save_captions_json,
+)
+from .supplement_link_resolver import (
+    looks_like_supplement_file,
+    pmc_article_url,
+    pmc_supplement_url,
 )
 from .supplement_scraper import SupplementScraper
 from .unpaywall_api import UnpaywallClient
@@ -126,6 +136,8 @@ def _doi_from_text(text: str) -> str:
 PMID_PATTERN = re.compile(r"^\d{1,8}$")
 ABSTRACT_ONLY_FALLBACK_MARKER = "abstract-only fallback"
 SUPPLEMENT_DOWNLOAD_ATTEMPTS = 3
+# Status recorded on a paper whose supplements no unattended route can deliver.
+SUPPLEMENT_NOT_AVAILABLE = "supplement not available automatically"
 # Aliased from config.constants so the consolidate-prior-downloads path in
 # pipeline/steps.py and this thin-context gate stay in lockstep. Allow an
 # env-var override (GVF_REUSE_FULL_CONTEXT_BYTES) for one-off tuning.
@@ -513,6 +525,7 @@ class PMCHarvester:
             response.raise_for_status()
             html_text = response.text
         except Exception as e:
+            self._note_refusal(e, pmc_url, pmid)
             logger.warning(f"Failed to fetch PMC article HTML for {pmcid}: {e}")
             return 0, empty_captions
 
@@ -680,11 +693,62 @@ class PMCHarvester:
         non_abstract = [h for h in headings if not h.startswith("### Abstract")]
         return (len(non_abstract) == 0) or (len(markdown) < 2000)
 
+    # ------------------------------------------------------------------
+    # Refused hosts
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _supplement_host(url: str) -> str:
+        """The host that answers *url*; the old PMC address only redirects."""
+        parsed = urlparse(url or "")
+        host = (parsed.hostname or "").lower()
+        if host == "www.ncbi.nlm.nih.gov" and parsed.path.startswith("/pmc/articles/"):
+            return "pmc.ncbi.nlm.nih.gov"
+        return host
+
+    def _note_refusal(self, exc: Exception, url: str, pmid: str) -> bool:
+        """Remember a host that answered 403 for this paper."""
+        # ``Response`` is falsy for 4xx, so compare with None.
+        response = getattr(exc, "response", None)
+        if response is None or getattr(response, "status_code", None) != 403:
+            return False
+        refused = self.__dict__.setdefault("_refused_hosts", {}).setdefault(pmid, [])
+        for candidate in (url, getattr(response, "url", None)):
+            host = self._supplement_host(str(candidate or ""))
+            if host and host not in refused:
+                refused.append(host)
+        return True
+
+    def _hosts_refusing(self, pmid: str) -> List[str]:
+        return self.__dict__.get("_refused_hosts", {}).get(pmid, [])
+
+    # ------------------------------------------------------------------
+    # Supplements
+    # ------------------------------------------------------------------
+
+    def _lookup_pmc_bucket(
+        self, pmcid: str, pmid: str
+    ) -> Optional[pmc_oa_bucket.BucketArticle]:
+        """What NCBI's public bucket holds for a paper, or None if unanswered."""
+        try:
+            article = pmc_oa_bucket.lookup_article(pmcid, pmid)
+        except (ValueError, ParseError, requests.RequestException) as exc:
+            logger.warning("PMC public bucket lookup failed for %s: %s", pmcid, exc)
+            return None
+        self.__dict__.setdefault("_bucket_articles", {})[pmid] = article
+        return article
+
     def get_supplemental_files(
         self, pmcid: str, pmid: str, doi: str
     ) -> List[Dict[str, Any]]:
         """
-        Orchestrates fetching supplemental files, first via API, then by scraping.
+        List supplemental files: NCBI's public bucket, then APIs, then scraping.
+
+        A bucket listing is complete for an open-access paper, so nothing else
+        is asked once it names files. When the bucket has the paper but no
+        files (author manuscripts always; open-access papers without
+        supplements), the other PMC addresses are skipped because they serve
+        the same record; the publisher routes still run.
 
         Args:
             pmcid: PubMed Central ID
@@ -697,11 +761,40 @@ class PMCHarvester:
         """
         all_supplements = []
 
-        # 1+2. Unified fetcher: PMC (Europe PMC + XML + NCBI OA), Elsevier API,
+        # 1. NCBI's public bucket
+        article = self._lookup_pmc_bucket(pmcid, pmid) if pmcid else None
+        if article and article.files:
+            listed = [
+                {
+                    "url": f.url,
+                    "name": f.name,
+                    "description": f.description,
+                    "source": "pmc_oa_bucket"
+                    + (
+                        f":{SUPPLEMENT_PROVENANCE_SUPPLEMENT_CONTAINER}"
+                        if f.advertised
+                        else ""
+                    ),
+                    # The PMC page address of the same file, used only if the
+                    # bucket download fails.
+                    "base_url": pmc_article_url(pmcid),
+                    "original_url": pmc_supplement_url(pmcid, f.name),
+                }
+                for f in article.files
+                if not self.scraper._is_known_non_supplement_file(f.name)
+            ]
+            if listed:
+                print(f"  ✓ Found {len(listed)} supplemental files in PMC's bucket")
+                return listed
+        ask_pmc = article is None or article.status == pmc_oa_bucket.ABSENT
+
+        # 2. Unified fetcher: PMC (Europe PMC + XML + NCBI OA), Elsevier API,
         # then the CrossRef listing
         try:
             unified = UnifiedSupplementFetcher(timeout=30)
-            supplements = unified.fetch_all(pmid, doi or "", pmcid=pmcid)
+            supplements = unified.fetch_all(
+                pmid, doi or "", pmcid=pmcid, include_pmc=ask_pmc
+            )
             if supplements:
                 legacy = unified.to_legacy_format(supplements)
                 # Add PMC base_url for URL variant generation if available
@@ -719,8 +812,8 @@ class PMCHarvester:
             logger.warning(f"Unified supplement fetcher failed for {pmid}: {e}")
 
         # 3. Fallback: PMC HTML scraping for non-OA PMC articles
-        if not all_supplements and pmcid:
-            pmc_html_supps = self.scrape_pmc_html_supplements(pmcid)
+        if not all_supplements and pmcid and ask_pmc:
+            pmc_html_supps = self.scrape_pmc_html_supplements(pmcid, pmid)
             if pmc_html_supps:
                 logger.info(
                     "PMC HTML scraper found %s supplements for PMID %s (%s)",
@@ -763,7 +856,9 @@ class PMCHarvester:
 
         return all_supplements
 
-    def scrape_pmc_html_supplements(self, pmcid: str) -> List[Dict[str, Any]]:
+    def scrape_pmc_html_supplements(
+        self, pmcid: str, pmid: str = ""
+    ) -> List[Dict[str, Any]]:
         """
         Scrape supplement links from PMC HTML when OA APIs return no files.
 
@@ -774,6 +869,8 @@ class PMCHarvester:
             return []
 
         base_url = f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+        if self._supplement_host(base_url) in self._hosts_refusing(pmid):
+            return []
         found_files: List[Dict[str, Any]] = []
         seen: set[str] = set()
 
@@ -783,6 +880,7 @@ class PMCHarvester:
             response = self.session.get(base_url, timeout=30)
             response.raise_for_status()
         except Exception as exc:
+            self._note_refusal(exc, base_url, pmid)
             logger.warning("PMC HTML supplement fetch failed for %s: %s", pmcid, exc)
             return []
 
@@ -855,7 +953,11 @@ class PMCHarvester:
         original_url: str = None,
     ) -> bool:
         """
-        Download a supplemental file, trying multiple URL variants for PMC supplements.
+        Download a supplemental file.
+
+        A file in NCBI's public bucket comes from there, checked against NCBI's
+        checksum. Other PMC supplements are tried at several addresses. A host
+        that answers 403 is not asked again for this paper, at any address.
 
         Args:
             url: URL of the supplement file
@@ -868,10 +970,25 @@ class PMCHarvester:
         Returns:
             True if download succeeded, False otherwise
         """
+        last_error = None
+        if pmc_oa_bucket.is_bucket_url(url):
+            try:
+                output_path.write_bytes(pmc_oa_bucket.download(url))
+                return True
+            except (ValueError, requests.RequestException) as exc:
+                last_error = f"PMC public bucket: {exc}"
+                print(f"    ⚠ {filename}: {last_error}")
+            url = original_url or ""
+
         # Generate URL variants for PMC supplements
-        urls_to_try = [url]
-        if base_url and (
-            "ncbi.nlm.nih.gov/pmc/" in base_url or "pmc.ncbi.nlm.nih.gov/" in base_url
+        urls_to_try = [url] if url else []
+        if (
+            url
+            and base_url
+            and (
+                "ncbi.nlm.nih.gov/pmc/" in base_url
+                or "pmc.ncbi.nlm.nih.gov/" in base_url
+            )
         ):
             # Use the scraper's method to generate URL variants
             source_url = original_url if original_url else url
@@ -895,8 +1012,11 @@ class PMCHarvester:
             normalized_urls_to_try.append(candidate_url)
         urls_to_try = list(dict.fromkeys(normalized_urls_to_try))
 
-        last_error = None
         for try_url in urls_to_try:
+            host = self._supplement_host(try_url)
+            if host in self._hosts_refusing(pmid):
+                last_error = last_error or f"{host} refuses automatic downloads (403)"
+                continue
             content = None
             for attempt in range(1, SUPPLEMENT_DOWNLOAD_ATTEMPTS + 1):
                 try:
@@ -916,6 +1036,8 @@ class PMCHarvester:
 
                 except Exception as e:
                     last_error = str(e)
+                    if self._note_refusal(e, try_url, pmid):
+                        break
                     if attempt < SUPPLEMENT_DOWNLOAD_ATTEMPTS:
                         print(
                             f"    Retrying {filename} after download error "
@@ -1125,6 +1247,7 @@ class PMCHarvester:
                 return True
 
             except Exception as e:
+                self._note_refusal(e, try_url, pmid)
                 last_error = str(e)
                 continue  # Try next URL variant
 
@@ -1234,6 +1357,73 @@ class PMCHarvester:
                 nested_files=list(fr.nested_files),
                 error=fr.error,
             )
+
+    def _record_supplement_gap(
+        self,
+        artifacts: "ArtifactsLog",
+        *,
+        advertised: bool = False,
+        markup_incomplete: bool = False,
+    ) -> str:
+        """Record a paper whose supplements could not all be downloaded.
+
+        Counts files that failed to download and, with *advertised*, documents
+        the article's PMC markup names that no route delivered. With
+        *markup_incomplete* the markup cannot say whether supplements exist, so
+        a refusal that left none found is recorded as unchecked. Writes the
+        artifacts record and one paper-level row in ``paywalled_missing.csv``.
+        Returns the status, or "" when nothing is missing.
+        """
+        manifest = artifacts.manifest
+        missing = {
+            s.filename.lower(): s.filename
+            for s in manifest.supplements
+            if s.download_failed
+        }
+        if advertised:
+            for link in manifest.supplement_links:
+                if not link.downloaded and looks_like_supplement_file(link.href):
+                    name = Path(unquote(urlparse(link.href).path)).name
+                    missing.setdefault(name.lower(), name)
+        pmid = manifest.pmid
+        article = self.__dict__.get("_bucket_articles", {}).get(pmid)
+        refused = self._hosts_refusing(pmid)
+        unchecked = bool(markup_incomplete and refused and not manifest.supplements)
+        if not missing and not unchecked:
+            return ""
+
+        if article and article.is_manuscript:
+            code = "author_manuscript"
+            reason = "PMC does not release supplements of author manuscripts to scripts"
+        elif refused:
+            code = "host_refused"
+            reason = f"403 from {', '.join(refused)}"
+            if not missing:
+                reason += "; whether the paper has supplements is unknown"
+        else:
+            code, reason = "download_failed", "no route delivered the file"
+        manifest.supplement_availability = {
+            "status": SUPPLEMENT_NOT_AVAILABLE,
+            "reason_code": code,
+            "reason": reason,
+            "missing_files": list(missing.values()),
+            "downloaded_files": sum(
+                not s.download_failed for s in manifest.supplements
+            ),
+        }
+        print(f"  ⚠️  {SUPPLEMENT_NOT_AVAILABLE}: {len(missing)} file(s), {reason}")
+        self._log_paywalled(
+            pmid,
+            f"{SUPPLEMENT_NOT_AVAILABLE} ({reason})"
+            + (f": {'; '.join(missing.values())}" if missing else ""),
+            pmc_article_url(manifest.pmcid)
+            if manifest.pmcid
+            else f"https://doi.org/{manifest.doi}"
+            if manifest.doi
+            else "",
+            classification="SUPPLEMENT_ONLY",
+        )
+        return SUPPLEMENT_NOT_AVAILABLE
 
     def _record_html_figure_artifacts(
         self,
@@ -1578,8 +1768,11 @@ class PMCHarvester:
 
         # Some PMC entries block XML full text (only abstract). Fall back to scraping
         # the PMC HTML page when the markdown looks incomplete.
-        if self._markdown_missing_body(main_markdown):
-            pmc_url = f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+        body_missing = self._markdown_missing_body(main_markdown)
+        pmc_url = f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+        if body_missing and (
+            self._supplement_host(pmc_url) not in self._hosts_refusing(pmid)
+        ):
             try:
                 html_response = self.session.get(
                     pmc_url, timeout=30, allow_redirects=True
@@ -1605,6 +1798,7 @@ class PMCHarvester:
                         f"PMC HTML caption extraction failed for {pmid}: {exc}"
                     )
             except Exception as e:
+                self._note_refusal(e, pmc_url, pmid)
                 print(f"  - PMC HTML fallback failed: {e}")
 
         (
@@ -1616,6 +1810,9 @@ class PMCHarvester:
         # Record the supplement links the markup advertised, so a later recovery
         # pass can resolve and fetch whatever the PMC/publisher APIs missed.
         artifacts.record_supplement_links(captions, source="pmc")
+        supplement_status = self._record_supplement_gap(
+            artifacts, advertised=True, markup_incomplete=body_missing
+        )
 
         # Persist a sidecar of the full caption set next to the figures dir.
         try:
@@ -1695,6 +1892,7 @@ class PMCHarvester:
                 "download_timestamp": datetime.datetime.now().isoformat(),
                 "variant_count": 0,  # Placeholder; extraction updates this later
                 "source": "pmc",
+                "supplement_status": supplement_status or None,
             },
         )
 
@@ -1858,6 +2056,7 @@ class PMCHarvester:
         artifacts.record_supplement_links(
             captions, source=f"browser_html:{fr.publisher or 'generic'}"
         )
+        self._record_supplement_gap(artifacts)
 
         from .free_text_output_service import FreeTextOutputSource
 
@@ -2091,6 +2290,7 @@ class PMCHarvester:
         downloaded_count = free_text_supp_result.downloaded_count
         self._record_supplement_results(artifacts, free_text_supp_result.file_results)
         artifacts.record_supplement_links(captions, source="publisher_html")
+        self._record_supplement_gap(artifacts)
         source = source_from_free_text_flags(
             used_elsevier_api=used_elsevier_api,
             used_wiley_api=used_wiley_api,

@@ -8,12 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from harvesting import pmc_oa_bucket as bucket
 from scripts import fetch_pmc_oa_supplement as pmc
 
 MEDIA = b"%PDF-1.7\nFixture\n%%EOF"
 MD5 = hashlib.md5(MEDIA, usedforsecurity=False).hexdigest()
-URL = f"s3://{pmc.BUCKET}/PMC123.2/data.pdf?md5={MD5}"
-PREFIX = pmc.ROOT + "PMC123.2/"
+URL = f"s3://{bucket.BUCKET}/PMC123.2/data.pdf?md5={MD5}"
+PREFIX = bucket.ROOT + "PMC123.2/"
 
 
 @pytest.fixture
@@ -38,7 +39,7 @@ def sample(tmp_path, monkeypatch):
 
     def fake(url, limit):
         calls.append(url)
-        if url == pmc.ROOT + "?list-type=2&prefix=PMC123.&delimiter=%2F":
+        if url == bucket.ROOT + "?list-type=2&prefix=PMC123.&delimiter=%2F":
             return b"""<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
             <IsTruncated>false</IsTruncated>
             <CommonPrefixes><Prefix>PMC123.1/</Prefix></CommonPrefixes>
@@ -49,7 +50,7 @@ def sample(tmp_path, monkeypatch):
         assert url == PREFIX + "data.pdf"
         return MEDIA
 
-    monkeypatch.setattr(pmc, "_read", fake)
+    monkeypatch.setattr(bucket, "read", fake)
     return out, meta, calls
 
 
@@ -159,6 +160,6 @@ def test_oversize_or_redirect(monkeypatch, status, headers):
         assert kwargs["allow_redirects"] is False and kwargs["stream"]
         return Fake()
 
-    monkeypatch.setattr(pmc.requests, "get", mocked_get)
+    monkeypatch.setattr(bucket.requests, "get", mocked_get)
     with pytest.raises(ValueError):
-        pmc._read(PREFIX + "data.pdf", 5)
+        bucket.read(PREFIX + "data.pdf", 5)

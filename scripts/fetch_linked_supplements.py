@@ -89,6 +89,8 @@ class PaperTarget:
     doi: Optional[str] = None
     links: list[SupplementLink] = field(default_factory=list)
     on_disk: set[str] = field(default_factory=set)
+    # Why the download already ruled out every automatic route, if it did.
+    not_automatic: str = ""
 
     @property
     def supplements_dir(self) -> Path:
@@ -245,6 +247,7 @@ def discover_targets(
             doi=doi.strip() if isinstance(doi, str) else None,
             links=missing,
             on_disk=on_disk,
+            not_automatic=_not_automatic(artifacts),
         )
         if on_disk and not include_partial:
             # Something was fetched for this paper already; leave it alone
@@ -261,6 +264,21 @@ def discover_targets(
 
 # Report route for a paper left with a partial supplement set.
 PARTIAL_SET_ROUTE = "partial_set_not_topped_up"
+
+
+# Report route for a paper whose files no unattended client can get.
+NOT_AUTOMATIC_ROUTE = "not_available_automatically"
+
+
+def _not_automatic(artifacts: dict) -> str:
+    """The recorded reason when it cannot change on a retry.
+
+    Only author manuscripts qualify: a refusing host may lift its block.
+    """
+    recorded = artifacts.get("supplement_availability") or {}
+    if recorded.get("reason_code") != "author_manuscript":
+        return ""
+    return f"{recorded.get('status')}: {recorded.get('reason')}"
 
 
 def _partial_row(target: PaperTarget) -> dict:
@@ -389,6 +407,11 @@ def fetch_paper(harvester, target: PaperTarget, report: ResolutionReport) -> dic
         "full_context": str(target.paper_dir / f"{target.pmid}_FULL_CONTEXT.md"),
         "error": "",
     }
+
+    if target.not_automatic:
+        row["route"] = NOT_AUTOMATIC_ROUTE
+        row["error"] = target.not_automatic
+        return row
 
     results = []
     if target.pmcid:

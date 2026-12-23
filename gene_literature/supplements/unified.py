@@ -47,7 +47,11 @@ class UnifiedSupplementFetcher:
         ]
 
     def fetch_all(
-        self, pmid: str, doi: str = "", pmcid: Optional[str] = None
+        self,
+        pmid: str,
+        doi: str = "",
+        pmcid: Optional[str] = None,
+        include_pmc: bool = True,
     ) -> List[SupplementFile]:
         """Fetch supplements from all available tiers, deduplicated.
 
@@ -56,6 +60,8 @@ class UnifiedSupplementFetcher:
             doi: Digital Object Identifier (optional)
             pmcid: PubMed Central ID when already known by the caller. This
                 avoids a redundant PMID->PMCID lookup in the PMC tier.
+            include_pmc: False when the caller already knows PMC has no
+                supplement files for this paper.
 
         Returns:
             Deduplicated list of SupplementFile objects from all sources
@@ -64,6 +70,8 @@ class UnifiedSupplementFetcher:
         seen_urls: set = set()
 
         for fetcher in self._fetchers:
+            if fetcher is self.pmc_fetcher and not include_pmc:
+                continue
             fetcher_name = fetcher.__class__.__name__
             try:
                 if isinstance(fetcher, PMCSupplementFetcher):

@@ -102,6 +102,7 @@ def write_pmid_status_file(
         "variant_count": details.get("variant_count"),
         "failure_reason": details.get("failure_reason"),
         "source": details.get("source"),
+        "supplement_status": details.get("supplement_status"),
     }
 
     with open(status_file, "w", encoding="utf-8") as f:

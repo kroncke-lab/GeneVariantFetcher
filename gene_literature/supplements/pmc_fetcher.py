@@ -42,6 +42,7 @@ class PMCSupplementFetcher(SupplementFetcher):
 
     def __init__(self, timeout: int = 30):
         super().__init__(timeout=timeout)
+        self._europepmc_refused = False
         # Europe PMC prefers JSON
         self.session.headers.update(
             {
@@ -64,6 +65,7 @@ class PMCSupplementFetcher(SupplementFetcher):
             pmcid = f"PMC{pmcid}"
 
         # Tier 1a: Europe PMC supplementary files endpoint
+        self._europepmc_refused = False
         supplements = self._fetch_europepmc_supplements(pmcid)
         if supplements:
             logger.info(
@@ -71,8 +73,8 @@ class PMCSupplementFetcher(SupplementFetcher):
             )
             return supplements
 
-        # Tier 1b: Parse PMC full-text XML for supplement links
-        supplements = self._fetch_from_pmc_xml(pmcid)
+        # Tier 1b: Parse PMC full-text XML for supplement links (same host)
+        supplements = [] if self._europepmc_refused else self._fetch_from_pmc_xml(pmcid)
         if supplements:
             logger.info(f"PMC XML yielded {len(supplements)} supplements for {pmcid}")
             return supplements
@@ -153,6 +155,10 @@ class PMCSupplementFetcher(SupplementFetcher):
             except requests.exceptions.HTTPError as e:
                 if e.response is not None and e.response.status_code == 404:
                     logger.debug(f"No Europe PMC supplements for {pmcid}")
+                    return []
+                if e.response is not None and e.response.status_code == 403:
+                    logger.warning("Europe PMC refused %s (403)", pmcid)
+                    self._europepmc_refused = True
                     return []
                 last_error = e
             except Exception as e:
