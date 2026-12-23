@@ -56,7 +56,6 @@ from .supplement_processing_service import (
 from .springer_api import SpringerAPIClient
 from .supplement_reference_parser import check_supplement_gap
 from gene_literature.supplements import UnifiedSupplementFetcher
-from gene_literature.supplements.pmc_fetcher import timed_out
 from . import pmc_oa_bucket
 from .artifacts_log import ArtifactsLog
 from .figure_extractor import (
@@ -140,8 +139,6 @@ SUPPLEMENT_DOWNLOAD_ATTEMPTS = 3
 # These refuse scripts for every file, so one 403 settles a paper. A publisher
 # may refuse one file and serve the next, so its other files are still asked for.
 SCRIPT_REFUSING_HOSTS = frozenset({"pmc.ncbi.nlm.nih.gov", "europepmc.org"})
-# Hang for minutes when they hang, so a timeout there is not retried.
-EUROPE_PMC_HOSTS = frozenset({"www.ebi.ac.uk", "europepmc.org"})
 # Status recorded on a paper whose supplements no unattended route can deliver.
 SUPPLEMENT_NOT_AVAILABLE = "supplement not available automatically"
 # Aliased from config.constants so the consolidate-prior-downloads path in
@@ -1044,8 +1041,6 @@ class PMCHarvester:
                 except Exception as e:
                     last_error = str(e)
                     if self._note_refusal(e, try_url, pmid):
-                        break
-                    if host in EUROPE_PMC_HOSTS and timed_out(e):
                         break
                     if attempt < SUPPLEMENT_DOWNLOAD_ATTEMPTS:
                         print(

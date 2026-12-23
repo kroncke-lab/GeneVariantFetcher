@@ -26,15 +26,6 @@ from .base import SupplementFetcher, SupplementFile
 logger = logging.getLogger(__name__)
 
 
-def timed_out(exc: Exception) -> bool:
-    """A server that did not answer, before or part-way through the reply."""
-    # requests reports a stall inside the body as a plain ConnectionError.
-    return isinstance(exc, requests.exceptions.Timeout) or (
-        isinstance(exc, requests.exceptions.ConnectionError)
-        and "timed out" in str(exc).lower()
-    )
-
-
 class PMCSupplementFetcher(SupplementFetcher):
     """Fetch supplements from PMC (free tier).
 
@@ -173,16 +164,14 @@ class PMCSupplementFetcher(SupplementFetcher):
             except Exception as e:
                 last_error = e
 
-            # When this server hangs it hangs for minutes: ask once.
-            if attempt < 3 and not timed_out(last_error):
+            if attempt < 3:
                 time.sleep(2**attempt)
                 continue
 
             logger.warning(
                 "Europe PMC supplementary files request failed for %s after "
-                "%d attempt(s): %s",
+                "retries: %s",
                 pmcid,
-                attempt,
                 last_error,
             )
             return []
