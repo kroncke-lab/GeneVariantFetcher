@@ -309,3 +309,43 @@ def test_linked_recovery_skips_recorded_author_manuscripts(tmp_path):
     (paper / "99_artifacts.json").write_text(json.dumps(record))
     (target,) = linked.discover_targets(tmp_path)
     assert target.not_automatic == ""
+
+
+def test_a_publisher_refusing_one_file_is_still_asked_for_the_next(web, harvester):
+    base = "https://journal.example/"
+    web.pages[base + "s2.csv"] = (200, CSV)
+    out = harvester.output_dir
+    assert not harvester.download_supplement(
+        base + "s1.pdf", out / "s1.pdf", "99", "s1.pdf"
+    )
+    assert harvester.download_supplement(
+        base + "s2.csv", out / "s2.csv", "99", "s2.csv"
+    )
+    assert web.asked == [base + "s1.pdf", base + "s2.csv"]
+
+
+def test_author_manuscript_files_on_the_publishers_site_are_still_tried(tmp_path):
+    from scripts import fetch_linked_supplements as linked
+
+    asked = []
+
+    class Harvester:
+        converter = None
+
+        def download_supplement(self, url, *args):
+            asked.append(url)
+            return False
+
+    target = linked.PaperTarget(
+        gene="GENE",
+        pmid="99",
+        paper_dir=tmp_path,
+        pmcid="PMC123",
+        links=[
+            linked.SupplementLink(href="tableS1.pdf"),
+            linked.SupplementLink(href="https://journal.example/s2.pdf"),
+        ],
+        not_automatic="supplement not available automatically",
+    )
+    linked.fetch_paper(Harvester(), target, linked.plan(target))
+    assert asked == ["https://journal.example/s2.pdf"]

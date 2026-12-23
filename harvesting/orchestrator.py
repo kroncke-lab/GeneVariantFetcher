@@ -136,6 +136,9 @@ def _doi_from_text(text: str) -> str:
 PMID_PATTERN = re.compile(r"^\d{1,8}$")
 ABSTRACT_ONLY_FALLBACK_MARKER = "abstract-only fallback"
 SUPPLEMENT_DOWNLOAD_ATTEMPTS = 3
+# These refuse scripts for every file, so one 403 settles a paper. A publisher
+# may refuse one file and serve the next, so its other files are still asked for.
+SCRIPT_REFUSING_HOSTS = frozenset({"pmc.ncbi.nlm.nih.gov", "europepmc.org"})
 # Status recorded on a paper whose supplements no unattended route can deliver.
 SUPPLEMENT_NOT_AVAILABLE = "supplement not available automatically"
 # Aliased from config.constants so the consolidate-prior-downloads path in
@@ -956,8 +959,9 @@ class PMCHarvester:
         Download a supplemental file.
 
         A file in NCBI's public bucket comes from there, checked against NCBI's
-        checksum. Other PMC supplements are tried at several addresses. A host
-        that answers 403 is not asked again for this paper, at any address.
+        checksum. Other PMC supplements are tried at several addresses. An
+        address that answers 403 is not retried, and PMC and Europe PMC are not
+        asked again for this paper; a publisher's other files still are.
 
         Args:
             url: URL of the supplement file
@@ -1014,7 +1018,7 @@ class PMCHarvester:
 
         for try_url in urls_to_try:
             host = self._supplement_host(try_url)
-            if host in self._hosts_refusing(pmid):
+            if host in SCRIPT_REFUSING_HOSTS and host in self._hosts_refusing(pmid):
                 last_error = last_error or f"{host} refuses automatic downloads (403)"
                 continue
             content = None

@@ -268,6 +268,12 @@ PARTIAL_SET_ROUTE = "partial_set_not_topped_up"
 
 # Report route for a paper whose files no unattended client can get.
 NOT_AUTOMATIC_ROUTE = "not_available_automatically"
+PMC_FILE_HOSTS = {
+    "pmc.ncbi.nlm.nih.gov",
+    "www.ncbi.nlm.nih.gov",
+    "europepmc.org",
+    "www.ebi.ac.uk",
+}
 
 
 def _not_automatic(artifacts: dict) -> str:
@@ -408,13 +414,21 @@ def fetch_paper(harvester, target: PaperTarget, report: ResolutionReport) -> dic
         "error": "",
     }
 
+    fetchable = report.fetchable
     if target.not_automatic:
-        row["route"] = NOT_AUTOMATIC_ROUTE
-        row["error"] = target.not_automatic
-        return row
+        # PMC will not serve this paper; a publisher the markup links to may.
+        fetchable = [
+            job
+            for job in fetchable
+            if (urlparse(job.url).hostname or "").lower() not in PMC_FILE_HOSTS
+        ]
+        if not fetchable:
+            row["route"] = NOT_AUTOMATIC_ROUTE
+            row["error"] = target.not_automatic
+            return row
 
     results = []
-    if target.pmcid:
+    if target.pmcid and not target.not_automatic:
         archive = _run_jobs(
             harvester, target, [europepmc_archive_job(target.pmcid).to_dict()], True
         )
@@ -426,7 +440,7 @@ def fetch_paper(harvester, target: PaperTarget, report: ResolutionReport) -> dic
         # Europe PMC declined (closed access, or no archive for this article).
         # Fall back to the per-link URLs — 127 papers in the 2026-07-24 sweep
         # landed this way, so the per-file route is not universally dead.
-        jobs = [job.to_dict() for job in report.fetchable]
+        jobs = [job.to_dict() for job in fetchable]
         if not jobs:
             row["error"] = (
                 "europepmc archive unavailable and no per-file link resolved"
