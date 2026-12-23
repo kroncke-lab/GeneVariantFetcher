@@ -1,0 +1,116 @@
+[
+  {
+    "gene": "KCNQ1",
+    "pmid": "18452873",
+    "source_sha256": "7be58cdcf0482a59d0cacf39e8d30057e21d51a7ba0cfa09e55993876568703e",
+    "baseline_rows": 9,
+    "candidate_rows": 6,
+    "changed_rows": 3,
+    "removed": 3,
+    "count_changes": []
+  },
+  {
+    "gene": "SCN5A",
+    "pmid": "18452873",
+    "source_sha256": "7be58cdcf0482a59d0cacf39e8d30057e21d51a7ba0cfa09e55993876568703e",
+    "baseline_rows": 9,
+    "candidate_rows": 4,
+    "changed_rows": 5,
+    "removed": 5,
+    "count_changes": []
+  },
+  {
+    "gene": "SCN5A",
+    "pmid": "16712702",
+    "source_sha256": "997589baa08bb352f21ed80644833ad42cde80372cfaf5a60e1207026fc03d3c",
+    "baseline_rows": 9,
+    "candidate_rows": 9,
+    "changed_rows": 2,
+    "removed": 0,
+    "count_changes": [
+      {
+        "source_row": "11",
+        "from": {
+          "total_carriers_observed": 1,
+          "affected_count": 0,
+          "unaffected_count": 1
+        },
+        "to": {
+          "total_carriers_observed": 1,
+          "affected_count": null,
+          "unaffected_count": null
+        }
+      },
+      {
+        "source_row": "6",
+        "from": {
+          "total_carriers_observed": 1,
+          "affected_count": 0,
+          "unaffected_count": 1
+        },
+        "to": {
+          "total_carriers_observed": 1,
+          "affected_count": null,
+          "unaffected_count": null
+        }
+      }
+    ]
+  },
+  {
+    "gene": "SCN5A",
+    "pmid": "20129283",
+    "source_sha256": "2d60eb26486f2c33e7c0897b18517fd0db357515bd536ed9713bea0992bd0d8f",
+    "baseline_rows": 361,
+    "candidate_rows": 361,
+    "changed_rows": 0,
+    "removed": 0,
+    "count_changes": []
+  },
+  {
+    "gene": "BRCA2",
+    "pmid": "24372583",
+    "source_sha256": "a77dba856d3e332a37a797f127459a9cdc2e6965c9d2e2ee2c18a84259a036c2",
+    "baseline_rows": 20,
+    "candidate_rows": 20,
+    "changed_rows": 2,
+    "removed": 0,
+    "count_changes": [
+      {
+        "source_row": "20",
+        "from": {
+          "total_carriers_observed": 1,
+          "affected_count": 0,
+          "unaffected_count": 1
+        },
+        "to": {
+          "total_carriers_observed": 1,
+          "affected_count": null,
+          "unaffected_count": null
+        }
+      },
+      {
+        "source_row": "8",
+        "from": {
+          "total_carriers_observed": 1,
+          "affected_count": 0,
+          "unaffected_count": 1
+        },
+        "to": {
+          "total_carriers_observed": 1,
+          "affected_count": null,
+          "unaffected_count": null
+        }
+      }
+    ]
+  },
+  {
+    "gene": "RYR2",
+    "pmid": "26114861",
+    "source_sha256": "b26dd204262b9617e0f0c10f1c09e38e52b68097cd8c5a39d2862a1397fe61dc",
+    "baseline_rows": 0,
+    "candidate_rows": 0,
+    "changed_rows": 0,
+    "removed": 0,
+    "count_changes": []
+  }
+]

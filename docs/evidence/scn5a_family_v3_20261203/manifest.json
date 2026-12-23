@@ -1,0 +1,13 @@
+{
+  "papers": [
+    {
+      "gene": "SCN5A",
+      "pmid": "29709101",
+      "source": "corpus/SCN5A/29709101/29709101_FULL_CONTEXT.md",
+      "source_sha256": "e6499c0013f8802845890134b62bf820ac2c23db7f064fb0775dfb5b0e2e77d8",
+      "source_bytes": 57555,
+      "target_disease": "Brugada syndrome",
+      "prompt_sha256": "000fe23dd42f514877e8f45d7ed17618d5ff10ff61b158d2d730f33866f9b23d"
+    }
+  ]
+}

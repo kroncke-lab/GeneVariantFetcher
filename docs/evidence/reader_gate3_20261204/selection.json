@@ -1,0 +1,69 @@
+{
+  "corpus_index_sha256": "1c12b9dc0092de616466e2fb9b896c13163af35601b7b4b23985ac617d4f773b",
+  "groups": {
+    "abstract_only": {
+      "not_used_before": 227,
+      "packets": 996,
+      "reference_papers": 250,
+      "reference_rows": 706,
+      "selected": 15
+    },
+    "access_or_short_page": {
+      "not_used_before": 110,
+      "packets": 407,
+      "reference_papers": 123,
+      "reference_rows": 349,
+      "selected": 15
+    },
+    "structured_body": {
+      "not_used_before": 544,
+      "packets": 3582,
+      "reference_papers": 851,
+      "reference_rows": 4812,
+      "selected": 40
+    },
+    "unstructured": {
+      "not_used_before": 200,
+      "packets": 954,
+      "reference_papers": 267,
+      "reference_rows": 1085,
+      "selected": 30
+    }
+  },
+  "jobs_by_gene": {
+    "KCNH2": 10,
+    "KCNQ1": 15,
+    "RYR2": 10,
+    "SCN5A": 65
+  },
+  "jobs_in_earlier_scored_runs": 62,
+  "jobs_sha256": "4a424e6a36d067083e7d07cd0e9923ecc8d9a0089c9bd31c40d2f9c7b4f95ed9",
+  "papers_used_before": 479,
+  "quota": {
+    "abstract_only": 15,
+    "access_or_short_page": 15,
+    "structured_body": 40,
+    "unstructured": 30
+  },
+  "ranking": "SHA-256 of seed|gene|PMID, ascending, within each source group; one gene per paper",
+  "reference_rows_selected": 174,
+  "seed": "GVF-gate3-20261204",
+  "used_before_sha256": "af3d2d74383713497ce61f3e3cd9a030ba3ada7fbd208e0ed6ef5e10718c4b19",
+  "used_before_sources": {
+    "curated_benchmark_lists": {
+      "files": 59,
+      "pmids": 204
+    },
+    "fixture_and_benchmark_source_filenames": {
+      "pmids": 73
+    },
+    "guidance_tests_and_scripts": {
+      "files": 487,
+      "pmids": 252
+    },
+    "reader_evaluation_manifests": {
+      "files": 18,
+      "pmids": 178
+    }
+  }
+}

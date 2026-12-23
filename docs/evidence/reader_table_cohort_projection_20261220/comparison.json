@@ -1,0 +1,388 @@
+{
+ "off_vs_frozen_stage04": {
+  "reference_rows_off": 6832,
+  "reference_rows_frozen": 6832,
+  "rows_in_both": 6832,
+  "rows_differing": 0,
+  "matched_off": 5626,
+  "matched_frozen": 5626,
+  "extras_off": 1938,
+  "extras_frozen": 1938
+ },
+ "identity": {
+  "matched_off": 5626,
+  "matched_on": 5626,
+  "extras_off": 1938,
+  "extras_on": 1938
+ },
+ "rows_with_other_fields_changed": 0,
+ "rows_affected_changed_from_non_null": 0,
+ "projected_reference_rows": {
+  "rows": 296,
+  "papers": 3,
+  "by_verdict": {
+   "exact": 294,
+   "under": 2
+  },
+  "affected_recovered": 593.0,
+  "affected_beyond_reference": 0.0
+ },
+ "by_tier": {
+  "title_ascertainment": {
+   "rows": 296,
+   "papers": 3,
+   "by_verdict": {
+    "exact": 294,
+    "under": 2
+   },
+   "affected_recovered": 593.0,
+   "affected_beyond_reference": 0.0
+  }
+ },
+ "top_papers": [
+  {
+   "gene": "KCNQ1",
+   "pmid": "19716085",
+   "tier": "title_ascertainment",
+   "rows": 180,
+   "exact": 179,
+   "over": 0,
+   "under": 1,
+   "recovered": 441.0,
+   "beyond": 0.0
+  },
+  {
+   "gene": "SCN5A",
+   "pmid": "19716085",
+   "tier": "title_ascertainment",
+   "rows": 110,
+   "exact": 109,
+   "over": 0,
+   "under": 1,
+   "recovered": 146.0,
+   "beyond": 0.0
+  },
+  {
+   "gene": "SCN5A",
+   "pmid": "17697823",
+   "tier": "title_ascertainment",
+   "rows": 6,
+   "exact": 6,
+   "over": 0,
+   "under": 0,
+   "recovered": 6.0,
+   "beyond": 0.0
+  }
+ ],
+ "papers_with_over": [],
+ "projected_rows_without_reference_row": {
+  "rows": 19,
+  "affected_sum": 31.0,
+  "papers": 3
+ },
+ "sensitivity": {
+  "allow_association_caption": {
+   "rows_changed": 289,
+   "rows_changed_from_non_null": 0,
+   "papers": 1,
+   "by_verdict": {
+    "exact": 288,
+    "over": 1
+   },
+   "affected_recovered": 448.0,
+   "affected_beyond_reference": 1.0,
+   "matched_base": 5626,
+   "matched_new": 5626,
+   "by_paper": [
+    {
+     "gene": "SCN5A",
+     "pmid": "20129283",
+     "rows": 289,
+     "exact": 288,
+     "over": 1,
+     "under": 0,
+     "recovered": 448.0,
+     "beyond": 1.0
+    }
+   ]
+  },
+  "allow_registry": {
+   "rows_changed": 6,
+   "rows_changed_from_non_null": 0,
+   "papers": 1,
+   "by_verdict": {
+    "over": 6
+   },
+   "affected_recovered": 0.0,
+   "affected_beyond_reference": 100.0,
+   "matched_base": 5626,
+   "matched_new": 5626,
+   "by_paper": [
+    {
+     "gene": "KCNQ1",
+     "pmid": "18713323",
+     "rows": 6,
+     "exact": 0,
+     "over": 6,
+     "under": 0,
+     "recovered": 0.0,
+     "beyond": 100.0
+    }
+   ]
+  }
+ },
+ "arms": {
+  "reader_as_run": {
+   "reference_rows_with_affected": 6658,
+   "supplied": 2378,
+   "exact": 1870,
+   "exact_of_reference_rows": 0.2808651246620607,
+   "exact_given_supplied": 0.7863751051303617,
+   "reference_affected_total": 11930.0,
+   "affected_captured_row_capped": 4230.0,
+   "affected_beyond_reference": 1108.0,
+   "rows_over_reference": 375
+  },
+  "guarded_projection": {
+   "reference_rows_with_affected": 6658,
+   "supplied": 2674,
+   "exact": 2164,
+   "exact_of_reference_rows": 0.3250225292880745,
+   "exact_given_supplied": 0.8092744951383695,
+   "reference_affected_total": 11930.0,
+   "affected_captured_row_capped": 4823.0,
+   "affected_beyond_reference": 1108.0,
+   "rows_over_reference": 375
+  },
+  "allow_association_caption": {
+   "reference_rows_with_affected": 6658,
+   "supplied": 2963,
+   "exact": 2452,
+   "exact_of_reference_rows": 0.36827876239110846,
+   "exact_given_supplied": 0.8275396557543031,
+   "reference_affected_total": 11930.0,
+   "affected_captured_row_capped": 5271.0,
+   "affected_beyond_reference": 1109.0,
+   "rows_over_reference": 376
+  },
+  "allow_registry": {
+   "reference_rows_with_affected": 6658,
+   "supplied": 2680,
+   "exact": 2164,
+   "exact_of_reference_rows": 0.3250225292880745,
+   "exact_given_supplied": 0.8074626865671641,
+   "reference_affected_total": 11930.0,
+   "affected_captured_row_capped": 4823.0,
+   "affected_beyond_reference": 1208.0,
+   "rows_over_reference": 381
+  },
+  "blanket_carriers_to_affected": {
+   "reference_rows_with_affected": 6658,
+   "supplied": 4085,
+   "exact": 3240,
+   "exact_of_reference_rows": 0.48663262240913185,
+   "exact_given_supplied": 0.7931456548347613,
+   "reference_affected_total": 11930.0,
+   "affected_captured_row_capped": 7819.0,
+   "affected_beyond_reference": 3280.0,
+   "rows_over_reference": 690
+  }
+ },
+ "bootstrap_95": {
+  "reader_as_run": {
+   "publications": 1382,
+   "point_exact": 0.2808651246620607,
+   "point_share_captured": 0.35456831517183574,
+   "point_beyond": 1108.0,
+   "exact_of_reference_rows": [
+    0.20885832783862057,
+    0.36498421539107206
+   ],
+   "share_of_reference_affected_captured": [
+    0.258485632108122,
+    0.47135487410807564
+   ],
+   "affected_beyond_reference": [
+    807.975,
+    1489.0
+   ],
+   "delta_point_share_captured": 0.0,
+   "delta_share_captured": [
+    0.0,
+    0.0
+   ],
+   "delta_point_captured_n": 0.0,
+   "delta_captured_n": [
+    0.0,
+    0.0
+   ],
+   "delta_point_exact_rows": 0.0,
+   "delta_exact_rows": [
+    0.0,
+    0.0
+   ],
+   "delta_point_beyond": 0.0,
+   "delta_beyond": [
+    0.0,
+    0.0
+   ],
+   "publications_changed": 0
+  },
+  "guarded_projection": {
+   "publications": 1382,
+   "point_exact": 0.3250225292880745,
+   "point_share_captured": 0.40427493713327745,
+   "point_beyond": 1108.0,
+   "exact_of_reference_rows": [
+    0.23433624757049645,
+    0.4271029317522515
+   ],
+   "share_of_reference_affected_captured": [
+    0.2925789410878808,
+    0.5299183036488394
+   ],
+   "affected_beyond_reference": [
+    807.975,
+    1489.0
+   ],
+   "delta_point_share_captured": 0.04970662196144171,
+   "delta_share_captured": [
+    0.0,
+    0.15161675675334044
+   ],
+   "delta_point_captured_n": 593.0,
+   "delta_captured_n": [
+    0.0,
+    1773.0
+   ],
+   "delta_point_exact_rows": 294.0,
+   "delta_exact_rows": [
+    0.0,
+    876.0
+   ],
+   "delta_point_beyond": 0.0,
+   "delta_beyond": [
+    0.0,
+    0.0
+   ],
+   "publications_changed": 2
+  },
+  "allow_association_caption": {
+   "publications": 1382,
+   "point_exact": 0.36827876239110846,
+   "point_share_captured": 0.44182732606873426,
+   "point_beyond": 1109.0,
+   "exact_of_reference_rows": [
+    0.2699748086569066,
+    0.4672690275598473
+   ],
+   "share_of_reference_affected_captured": [
+    0.32264620220523527,
+    0.5670079605837318
+   ],
+   "affected_beyond_reference": [
+    808.975,
+    1490.0
+   ],
+   "delta_point_share_captured": 0.08725901089689853,
+   "delta_share_captured": [
+    0.0,
+    0.2071941369767471
+   ],
+   "delta_point_captured_n": 1041.0,
+   "delta_captured_n": [
+    0.0,
+    2669.0
+   ],
+   "delta_point_exact_rows": 582.0,
+   "delta_exact_rows": [
+    0.0,
+    1452.0
+   ],
+   "delta_point_beyond": 1.0,
+   "delta_beyond": [
+    0.0,
+    3.0
+   ],
+   "publications_changed": 3
+  },
+  "allow_registry": {
+   "publications": 1382,
+   "point_exact": 0.3250225292880745,
+   "point_share_captured": 0.40427493713327745,
+   "point_beyond": 1208.0,
+   "exact_of_reference_rows": [
+    0.23433624757049645,
+    0.4271029317522515
+   ],
+   "share_of_reference_affected_captured": [
+    0.2925789410878808,
+    0.5299183036488394
+   ],
+   "affected_beyond_reference": [
+    852.975,
+    1642.1000000000004
+   ],
+   "delta_point_share_captured": 0.04970662196144171,
+   "delta_share_captured": [
+    0.0,
+    0.15161675675334044
+   ],
+   "delta_point_captured_n": 593.0,
+   "delta_captured_n": [
+    0.0,
+    1773.0
+   ],
+   "delta_point_exact_rows": 294.0,
+   "delta_exact_rows": [
+    0.0,
+    876.0
+   ],
+   "delta_point_beyond": 100.0,
+   "delta_beyond": [
+    0.0,
+    300.0
+   ],
+   "publications_changed": 3
+  },
+  "blanket_carriers_to_affected": {
+   "publications": 1382,
+   "point_exact": 0.48663262240913185,
+   "point_share_captured": 0.6554065381391451,
+   "point_beyond": 3280.0,
+   "exact_of_reference_rows": [
+    0.39600987083244277,
+    0.5731361944586971
+   ],
+   "share_of_reference_affected_captured": [
+    0.5504173111592899,
+    0.7452722824366821
+   ],
+   "affected_beyond_reference": [
+    2139.975,
+    4716.075000000001
+   ],
+   "delta_point_share_captured": 0.30083822296730933,
+   "delta_share_captured": [
+    0.1873575959817323,
+    0.4170193454755619
+   ],
+   "delta_point_captured_n": 3589.0,
+   "delta_captured_n": [
+    1943.975,
+    5616.425000000001
+   ],
+   "delta_point_exact_rows": 1370.0,
+   "delta_exact_rows": [
+    643.95,
+    2347.05
+   ],
+   "delta_point_beyond": 2172.0,
+   "delta_beyond": [
+    1089.95,
+    3556.275000000001
+   ],
+   "publications_changed": 164
+  }
+ }
+}

@@ -1,0 +1,462 @@
+{
+ "panel150 (development)": {
+  "not_nonclinical": {
+   "tally": {
+    "ref1_becomes_exact": 16,
+    "unmatched_row_gains_count": 15,
+    "ref0_becomes_wrong": 3,
+    "ref_above1_closer": 4
+   },
+   "papers_where_it_fires": 13,
+   "reference_rows_with_carriers": 1269,
+   "carrier_error_missing_as_zero": [
+    0.383,
+    0.3696
+   ],
+   "exact_carriers": [
+    1106,
+    1122
+   ]
+  },
+  "detail": [
+   [
+    "KCNH2",
+    "18808722",
+    "A561T",
+    1
+   ],
+   [
+    "KCNH2",
+    "18808722",
+    "A614V",
+    1
+   ],
+   [
+    "KCNH2",
+    "18808722",
+    "D609N",
+    1
+   ],
+   [
+    "KCNH2",
+    "18808722",
+    "N629S",
+    1
+   ],
+   [
+    "RYR2",
+    "22677073",
+    "Gln2958Arg",
+    1
+   ],
+   [
+    "SCN5A",
+    "24815523",
+    "R222Q",
+    0
+   ],
+   [
+    "SCN5A",
+    "24815523",
+    "R225Q",
+    0
+   ],
+   [
+    "SCN5A",
+    "24815523",
+    "R814W",
+    0
+   ],
+   [
+    "SCN5A",
+    "23571586",
+    "p.D772N",
+    1
+   ],
+   [
+    "SCN5A",
+    "23571586",
+    "p.F2004L",
+    1
+   ],
+   [
+    "SCN5A",
+    "23571586",
+    "R34C",
+    1
+   ],
+   [
+    "SCN5A",
+    "23571586",
+    "p.S524Y",
+    1
+   ],
+   [
+    "SCN5A",
+    "23571586",
+    "p.V1951L",
+    1
+   ],
+   [
+    "RYR2",
+    "34546788",
+    "M4109R",
+    1
+   ],
+   [
+    "RYR2",
+    "34546788",
+    "A4204V",
+    1
+   ],
+   [
+    "RYR2",
+    "34546788",
+    "Q3925E",
+    1
+   ],
+   [
+    "RYR2",
+    "19597050",
+    "Gly1885Glu",
+    1
+   ],
+   [
+    "KCNH2",
+    "7889573",
+    "A561V c.1682C>T",
+    4
+   ],
+   [
+    "KCNH2",
+    "7889573",
+    "p.Ile500_Phe508del c.1498_1524del",
+    11
+   ],
+   [
+    "KCNH2",
+    "7889573",
+    "p.Asn470Asp c.1408A>G",
+    4
+   ],
+   [
+    "KCNH2",
+    "7889573",
+    "c.1261del",
+    4
+   ],
+   [
+    "KCNQ1",
+    "16818214",
+    "R591H",
+    1
+   ],
+   [
+    "KCNQ1",
+    "16818214",
+    "R594Q",
+    1
+   ]
+  ],
+  "positively_clinical": {
+   "tally": {
+    "ref1_becomes_exact": 16,
+    "ref0_becomes_wrong": 3,
+    "unmatched_row_gains_count": 13,
+    "ref_above1_closer": 4
+   },
+   "papers_where_it_fires": 12,
+   "reference_rows_with_carriers": 1269,
+   "carrier_error_missing_as_zero": [
+    0.383,
+    0.3696
+   ],
+   "exact_carriers": [
+    1106,
+    1122
+   ]
+  }
+ },
+ "gate3 full text 70": {
+  "not_nonclinical": {
+   "tally": {
+    "ref1_becomes_exact": 7,
+    "unmatched_row_gains_count": 2,
+    "ref0_becomes_wrong": 1,
+    "ref_above1_closer": 2
+   },
+   "papers_where_it_fires": 6,
+   "reference_rows_with_carriers": 112,
+   "carrier_error_missing_as_zero": [
+    1.0357,
+    0.9643
+   ],
+   "exact_carriers": [
+    41,
+    48
+   ]
+  },
+  "detail": [
+   [
+    "KCNH2",
+    "12808265",
+    "E637K",
+    1
+   ],
+   [
+    "KCNH2",
+    "12808265",
+    "H492Y",
+    1
+   ],
+   [
+    "KCNH2",
+    "12808265",
+    "R534C",
+    1
+   ],
+   [
+    "KCNH2",
+    "18593567",
+    "p.N633D c.1897A>G",
+    1
+   ],
+   [
+    "KCNH2",
+    "18593567",
+    "p.R744EfsX13 c.2230delC",
+    1
+   ],
+   [
+    "KCNH2",
+    "18593567",
+    "p.P923RfsX51 c.2768delC",
+    1
+   ],
+   [
+    "KCNH2",
+    "18593567",
+    "c.1682C>T",
+    1
+   ],
+   [
+    "SCN5A",
+    "23692053",
+    "p.R689C c.2065C>T",
+    0
+   ],
+   [
+    "KCNQ1",
+    "29978770",
+    "R190W",
+    4
+   ],
+   [
+    "SCN5A",
+    "29402340",
+    "C335R",
+    2
+   ]
+  ],
+  "positively_clinical": {
+   "tally": {
+    "ref1_becomes_exact": 7,
+    "unmatched_row_gains_count": 2,
+    "ref0_becomes_wrong": 1,
+    "ref_above1_closer": 2
+   },
+   "papers_where_it_fires": 6,
+   "reference_rows_with_carriers": 112,
+   "carrier_error_missing_as_zero": [
+    1.0357,
+    0.9643
+   ],
+   "exact_carriers": [
+    41,
+    48
+   ]
+  }
+ },
+ "unused 40, frozen prompt": {
+  "not_nonclinical": {
+   "tally": {
+    "unmatched_row_gains_count": 14,
+    "ref0_becomes_wrong": 7,
+    "ref1_becomes_exact": 1,
+    "ref_above1_closer": 1
+   },
+   "papers_where_it_fires": 7,
+   "reference_rows_with_carriers": 167,
+   "carrier_error_missing_as_zero": [
+    0.994,
+    1.024
+   ],
+   "exact_carriers": [
+    80,
+    81
+   ]
+  },
+  "detail": [
+   [
+    "KCNH2",
+    "29752375",
+    "A190T",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "E90K",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "P967L",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "Q1068R",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "R1005W",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "R181Q",
+    0
+   ],
+   [
+    "KCNQ1",
+    "14998624",
+    "p.Ala590Thr",
+    1
+   ],
+   [
+    "KCNQ1",
+    "19041715",
+    "L191P",
+    0
+   ],
+   [
+    "SCN5A",
+    "23276942",
+    "Q1118X",
+    6
+   ]
+  ],
+  "positively_clinical": {
+   "tally": {
+    "unmatched_row_gains_count": 8,
+    "ref0_becomes_wrong": 6,
+    "ref1_becomes_exact": 1,
+    "ref_above1_closer": 1
+   },
+   "papers_where_it_fires": 6,
+   "reference_rows_with_carriers": 167,
+   "carrier_error_missing_as_zero": [
+    0.994,
+    1.018
+   ],
+   "exact_carriers": [
+    80,
+    81
+   ]
+  }
+ },
+ "unused 40, v2_clinical": {
+  "not_nonclinical": {
+   "tally": {
+    "unmatched_row_gains_count": 8,
+    "ref0_becomes_wrong": 6,
+    "ref1_becomes_exact": 1,
+    "ref_above1_closer": 1
+   },
+   "papers_where_it_fires": 6,
+   "reference_rows_with_carriers": 167,
+   "carrier_error_missing_as_zero": [
+    0.988,
+    1.012
+   ],
+   "exact_carriers": [
+    81,
+    82
+   ]
+  },
+  "detail": [
+   [
+    "KCNH2",
+    "29752375",
+    "p.Ala190Thr",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "p.Glu90Lys",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "p.Pro967Leu",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "p.Gln1068Arg",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "p.Arg1005Trp",
+    0
+   ],
+   [
+    "KCNH2",
+    "29752375",
+    "p.Arg181Gln",
+    0
+   ],
+   [
+    "KCNQ1",
+    "14998624",
+    "p.Ala590Thr",
+    1
+   ],
+   [
+    "SCN5A",
+    "23276942",
+    "p.Gln1118Ter",
+    6
+   ]
+  ],
+  "positively_clinical": {
+   "tally": {
+    "unmatched_row_gains_count": 8,
+    "ref0_becomes_wrong": 6,
+    "ref1_becomes_exact": 1,
+    "ref_above1_closer": 1
+   },
+   "papers_where_it_fires": 6,
+   "reference_rows_with_carriers": 167,
+   "carrier_error_missing_as_zero": [
+    0.988,
+    1.012
+   ],
+   "exact_carriers": [
+    81,
+    82
+   ]
+  }
+ }
+}

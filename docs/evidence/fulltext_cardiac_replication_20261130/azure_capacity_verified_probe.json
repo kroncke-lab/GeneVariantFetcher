@@ -1,0 +1,115 @@
+{
+  "pmid": "33500567",
+  "original": {
+    "capacity": 400,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  },
+  "regional_available_units_before": 6600,
+  "outcomes_at_original_capacity": 6,
+  "temporary": {
+    "capacity": 800,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  },
+  "probes": [
+    {
+      "utc": "2026-12-01T00:02:27.427196+00:00",
+      "usage": {
+        "input_tokens": 9,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15
+      },
+      "response_id": "resp_000e9cc479132c7b016b0e0e93ca288195ba55486a7369f83f",
+      "limits": {
+        "x-ratelimit-limit-tokens": "400000",
+        "x-ratelimit-remaining-tokens": "399999"
+      }
+    },
+    {
+      "utc": "2026-12-01T00:03:30.227236+00:00",
+      "usage": {
+        "input_tokens": 9,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15
+      },
+      "response_id": "resp_0f40ae8ca2585c58016b0e0ed268888194877ae462ffbd04e0",
+      "limits": {
+        "x-ratelimit-limit-tokens": "400000",
+        "x-ratelimit-remaining-tokens": "399999"
+      }
+    },
+    {
+      "utc": "2026-12-01T00:04:31.373829+00:00",
+      "usage": {
+        "input_tokens": 9,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15
+      },
+      "response_id": "resp_0f03aa1d1e431a0e016b0e0f0f96888193bfe195590e9afb87",
+      "limits": {
+        "x-ratelimit-limit-tokens": "400000",
+        "x-ratelimit-remaining-tokens": "399999"
+      }
+    },
+    {
+      "utc": "2026-12-01T00:05:32.794866+00:00",
+      "usage": {
+        "input_tokens": 9,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15
+      },
+      "response_id": "resp_08a0f5932f6fffe8016b0e0f4d3870819482189accba9a6760",
+      "limits": {
+        "x-ratelimit-limit-tokens": "800000",
+        "x-ratelimit-remaining-tokens": "799999"
+      }
+    }
+  ],
+  "retry_exit": 0,
+  "restored": {
+    "capacity": 400,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  }
+}

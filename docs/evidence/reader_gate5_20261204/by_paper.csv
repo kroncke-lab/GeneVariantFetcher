@@ -1,0 +1,23 @@
+gene,pmid,role,affected_cells_compared,affected_cells_same,attempts,carriers_cells_compared,carriers_cells_same,first_matched_reference,first_only,first_rows,identity_overlap,metered_usd,paired,reference_rows,run_status,second_matched_reference,second_only,second_rows,unaffected_cells_compared,unaffected_cells_same
+KCNQ1,12205113,panel_paper,1,1,1,1,1,1,,1,1.0,0.138454,1,1,complete,1,,1,0,0
+RYR2,26164358,panel_paper,1,1,1,1,1,1,,5,1.0,0.205698,5,2,complete,1,,5,0,0
+KCNQ1,16627448,panel_paper,1,1,1,1,1,1,,1,1.0,0.08797,1,1,complete,1,,1,1,1
+RYR2,32220801,panel_paper,1,1,1,1,1,1,,1,1.0,0.120612,1,1,complete,1,,1,1,1
+RYR2,24978818,panel_paper,3,3,1,3,3,3,,10,1.0,0.19666,10,3,complete,3,,10,1,1
+SCN5A,28370132,panel_paper,2,2,1,2,2,1,,2,1.0,0.127496,2,1,complete,1,,2,0,0
+SCN5A,21908450,panel_paper,1,1,1,1,1,1,,1,1.0,0.04363,1,1,complete,1,,1,0,0
+KCNH2,28532774,panel_paper,6,6,1,6,6,5,,6,1.0,0.13765,6,6,complete,5,,6,0,0
+RYR2,27756708,panel_paper,4,4,1,4,4,4,,4,1.0,0.162654,4,4,complete,4,,4,1,1
+KCNH2,25935074,panel_paper,1,1,1,1,1,1,,1,1.0,0.069472,1,1,complete,1,,1,0,0
+SCN5A,28104484,panel_paper,3,3,1,3,3,3,,3,1.0,0.1941,3,3,complete,3,,3,0,0
+KCNQ1,17038145,panel_paper,1,1,1,1,1,1,,1,1.0,0.102526,1,1,complete,1,,1,0,0
+KCNH2,7889573,panel_paper,1,1,1,1,1,4,intron III splice-donor G to C substitution,8,0.7778,0.219318,7,5,complete,4,intron III splice-donor G>C substitution,8,0,0
+KCNH2,19352046,panel_paper,2,2,1,2,2,2,,2,1.0,0.07106,2,2,complete,2,,2,0,0
+KCNH2,19490267,panel_paper,2,1,1,2,2,2,,2,1.0,0.12053,2,2,complete,2,,2,0,0
+KCNH2,20197117,panel_paper,3,3,1,3,3,3,,3,1.0,0.130452,3,3,complete,3,,3,0,0
+RYR2,25041964,panel_paper,6,6,1,8,8,6,,8,1.0,0.261424,8,6,complete,6,,8,4,4
+KCNQ1,14510661,panel_paper,2,2,1,2,2,2,,2,1.0,0.119598,2,2,complete,2,,2,2,2
+SCN5A,30371189,panel_paper,5,5,1,5,5,5,,5,1.0,0.17251,5,5,complete,5,,5,1,1
+RYR2,34110090,panel_paper,1,1,1,1,1,1,,1,1.0,0.105302,1,1,complete,1,,1,0,0
+RYR2,28404607,large_catalog,0,0,2,5,5,236,,266,1.0,0.737798,266,269,complete,236,,266,1,1
+KCNQ1,32893267,large_catalog,,,0,,,,,,,0,,,held_input_limit,,,,,

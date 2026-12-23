@@ -1,0 +1,229 @@
+{
+  "before": "results/cardiac4_penetrance_rerun_20261220/published_outputs_original_mapping/cardiac4_penetrance_e2e_20261220/per_variant_all_stages.csv",
+  "after": "results/cardiac4_penetrance_e2e_20261220/per_variant_all_stages.csv",
+  "n_before": 2019,
+  "n_after": 2017,
+  "n_shared": 2017,
+  "bootstrap": {
+    "resamples": 4000,
+    "seed": 20261220,
+    "unit": "variant within gene"
+  },
+  "stages": {
+    "s01": {
+      "label": "gvf-run, frozen 17 Dec",
+      "before": {
+        "n": 2019,
+        "mae_pp": 16.116207901633054,
+        "mae_pp_interval_95": [
+          15.44490990965266,
+          16.790415659179107
+        ],
+        "n_large": 691,
+        "n_large_interval_95": [
+          651.0,
+          734.0
+        ],
+        "pct_within_10pp": 49.72758791480931
+      },
+      "after": {
+        "n": 2017,
+        "mae_pp": 15.721686543868213,
+        "mae_pp_interval_95": [
+          15.044988923755517,
+          16.408027473557354
+        ],
+        "n_large": 668,
+        "n_large_interval_95": [
+          628.0,
+          710.0
+        ],
+        "pct_within_10pp": 50.22310361923649
+      },
+      "change_on_shared": {
+        "mae_pp": -0.4090844641321816,
+        "mae_pp_interval_95": [
+          -0.4606747276970695,
+          -0.3580093375816072
+        ],
+        "n_large": -23,
+        "n_large_interval_95": [
+          -34.0,
+          -12.0
+        ]
+      }
+    },
+    "s02": {
+      "label": "gvf-run, patched 18 Dec",
+      "before": {
+        "n": 2019,
+        "mae_pp": 16.111188416247586,
+        "mae_pp_interval_95": [
+          15.439053846422022,
+          16.78434038525351
+        ],
+        "n_large": 691,
+        "n_large_interval_95": [
+          651.0,
+          734.0
+        ],
+        "pct_within_10pp": 49.72758791480931
+      },
+      "after": {
+        "n": 2017,
+        "mae_pp": 15.716257629393944,
+        "mae_pp_interval_95": [
+          15.041392633369126,
+          16.400287716324286
+        ],
+        "n_large": 668,
+        "n_large_interval_95": [
+          628.0,
+          710.0
+        ],
+        "pct_within_10pp": 50.17352503718394
+      },
+      "change_on_shared": {
+        "mae_pp": -0.40948891604162085,
+        "mae_pp_interval_95": [
+          -0.46204560303735676,
+          -0.3584037704534833
+        ],
+        "n_large": -23,
+        "n_large_interval_95": [
+          -34.0,
+          -12.0
+        ]
+      }
+    },
+    "s03": {
+      "label": "Whole-paper reader, before population filter",
+      "before": {
+        "n": 2019,
+        "mae_pp": 10.02575230048069,
+        "mae_pp_interval_95": [
+          9.60380541266577,
+          10.475583364535085
+        ],
+        "n_large": 320,
+        "n_large_interval_95": [
+          287.0,
+          354.0
+        ],
+        "pct_within_10pp": 62.803368003962355
+      },
+      "after": {
+        "n": 2017,
+        "mae_pp": 9.80817243007102,
+        "mae_pp_interval_95": [
+          9.389055032150633,
+          10.238005483116083
+        ],
+        "n_large": 312,
+        "n_large_interval_95": [
+          281.0,
+          343.0
+        ],
+        "pct_within_10pp": 63.95637084779375
+      },
+      "change_on_shared": {
+        "mae_pp": -0.22640565900964127,
+        "mae_pp_interval_95": [
+          -0.308588417044526,
+          -0.16391725657473857
+        ],
+        "n_large": -8,
+        "n_large_interval_95": [
+          -18.0,
+          1.0
+        ]
+      }
+    },
+    "s04": {
+      "label": "Whole-paper reader",
+      "before": {
+        "n": 2019,
+        "mae_pp": 9.921723714702788,
+        "mae_pp_interval_95": [
+          9.503650185925993,
+          10.373489793902436
+        ],
+        "n_large": 314,
+        "n_large_interval_95": [
+          282.0,
+          346.0
+        ],
+        "pct_within_10pp": 63.10054482417038
+      },
+      "after": {
+        "n": 2017,
+        "mae_pp": 9.718645695832132,
+        "mae_pp_interval_95": [
+          9.300335239987167,
+          10.139810380778554
+        ],
+        "n_large": 303,
+        "n_large_interval_95": [
+          272.0,
+          333.0
+        ],
+        "pct_within_10pp": 63.906792265741196
+      },
+      "change_on_shared": {
+        "mae_pp": -0.21174546326359156,
+        "mae_pp_interval_95": [
+          -0.291438953943763,
+          -0.15130134885330654
+        ],
+        "n_large": -11,
+        "n_large_interval_95": [
+          -20.0,
+          -3.0
+        ]
+      }
+    },
+    "s05": {
+      "label": "Whole-paper reader + external layers",
+      "before": {
+        "n": 2019,
+        "mae_pp": 10.20284739546738,
+        "mae_pp_interval_95": [
+          9.767969120198188,
+          10.665347796774594
+        ],
+        "n_large": 336,
+        "n_large_interval_95": [
+          304.0,
+          369.0
+        ],
+        "pct_within_10pp": 62.704309063893014
+      },
+      "after": {
+        "n": 2017,
+        "mae_pp": 9.718169604914745,
+        "mae_pp_interval_95": [
+          9.29940021309734,
+          10.139079192897013
+        ],
+        "n_large": 305,
+        "n_large_interval_95": [
+          274.0,
+          335.0
+        ],
+        "pct_within_10pp": 63.85721368368865
+      },
+      "change_on_shared": {
+        "mae_pp": -0.49353446498992604,
+        "mae_pp_interval_95": [
+          -0.5775309572484606,
+          -0.42489947505877623
+        ],
+        "n_large": -31,
+        "n_large_interval_95": [
+          -44.0,
+          -20.0
+        ]
+      }
+    }
+  }
+}

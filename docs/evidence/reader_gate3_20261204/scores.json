@@ -1,0 +1,1117 @@
+{
+  "subsets": {
+    "full_text": {
+      "raw_response": {
+        "papers": 70,
+        "reference_rows": 112,
+        "matched": 95,
+        "unmatched": 35,
+        "missed": 17,
+        "recall": 0.8482142857142857,
+        "precision": 0.7307692307692307,
+        "matched_by_maximum_matching": 95,
+        "papers_with_every_reference_row_matched": 59,
+        "papers_with_no_reference_row_matched": 8,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 61,
+            "exact": 40,
+            "mae_on_supplied": 1.0655737704918034,
+            "mae_missing_as_zero": 1.1429
+          },
+          "affected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 48,
+            "exact": 30,
+            "mae_on_supplied": 0.8333333333333334,
+            "mae_missing_as_zero": 0.9196
+          },
+          "unaffected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 16,
+            "exact": 9,
+            "mae_on_supplied": 1.5625,
+            "mae_missing_as_zero": 0.5804
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 70,
+        "reference_rows": 112,
+        "matched": 97,
+        "unmatched": 30,
+        "missed": 15,
+        "recall": 0.8660714285714286,
+        "precision": 0.7637795275590551,
+        "matched_by_maximum_matching": 97,
+        "papers_with_every_reference_row_matched": 61,
+        "papers_with_no_reference_row_matched": 8,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 63,
+            "exact": 41,
+            "mae_on_supplied": 1.0476190476190477,
+            "mae_missing_as_zero": 1.0357
+          },
+          "affected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 49,
+            "exact": 31,
+            "mae_on_supplied": 0.8163265306122449,
+            "mae_missing_as_zero": 0.9107
+          },
+          "unaffected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 10,
+            "exact": 3,
+            "mae_on_supplied": 2.5,
+            "mae_missing_as_zero": 0.5804
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 70,
+        "reference_rows": 112,
+        "matched": 97,
+        "unmatched": 27,
+        "missed": 15,
+        "recall": 0.8660714285714286,
+        "precision": 0.782258064516129,
+        "matched_by_maximum_matching": 97,
+        "papers_with_every_reference_row_matched": 61,
+        "papers_with_no_reference_row_matched": 8,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 63,
+            "exact": 41,
+            "mae_on_supplied": 1.0476190476190477,
+            "mae_missing_as_zero": 1.0357
+          },
+          "affected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 49,
+            "exact": 31,
+            "mae_on_supplied": 0.8163265306122449,
+            "mae_missing_as_zero": 0.9107
+          },
+          "unaffected": {
+            "reference_rows_with_count": 112,
+            "supplied_on_matched_rows": 10,
+            "exact": 3,
+            "mae_on_supplied": 2.5,
+            "mae_missing_as_zero": 0.5804
+          }
+        }
+      }
+    },
+    "full_text_not_in_earlier_scored_run": {
+      "raw_response": {
+        "papers": 20,
+        "reference_rows": 32,
+        "matched": 27,
+        "unmatched": 6,
+        "missed": 5,
+        "recall": 0.84375,
+        "precision": 0.8181818181818182,
+        "matched_by_maximum_matching": 27,
+        "papers_with_every_reference_row_matched": 17,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 23,
+            "exact": 17,
+            "mae_on_supplied": 0.34782608695652173,
+            "mae_missing_as_zero": 0.875
+          },
+          "affected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 16,
+            "exact": 10,
+            "mae_on_supplied": 0.5625,
+            "mae_missing_as_zero": 1.0312
+          },
+          "unaffected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 1,
+            "exact": 0,
+            "mae_on_supplied": 4.0,
+            "mae_missing_as_zero": 0.8125
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 20,
+        "reference_rows": 32,
+        "matched": 28,
+        "unmatched": 5,
+        "missed": 4,
+        "recall": 0.875,
+        "precision": 0.8484848484848485,
+        "matched_by_maximum_matching": 28,
+        "papers_with_every_reference_row_matched": 18,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 24,
+            "exact": 17,
+            "mae_on_supplied": 0.375,
+            "mae_missing_as_zero": 0.5312
+          },
+          "affected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 16,
+            "exact": 10,
+            "mae_on_supplied": 0.5625,
+            "mae_missing_as_zero": 1.0312
+          },
+          "unaffected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 1,
+            "exact": 0,
+            "mae_on_supplied": 4.0,
+            "mae_missing_as_zero": 0.8125
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 20,
+        "reference_rows": 32,
+        "matched": 28,
+        "unmatched": 4,
+        "missed": 4,
+        "recall": 0.875,
+        "precision": 0.875,
+        "matched_by_maximum_matching": 28,
+        "papers_with_every_reference_row_matched": 18,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 24,
+            "exact": 17,
+            "mae_on_supplied": 0.375,
+            "mae_missing_as_zero": 0.5312
+          },
+          "affected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 16,
+            "exact": 10,
+            "mae_on_supplied": 0.5625,
+            "mae_missing_as_zero": 1.0312
+          },
+          "unaffected": {
+            "reference_rows_with_count": 32,
+            "supplied_on_matched_rows": 1,
+            "exact": 0,
+            "mae_on_supplied": 4.0,
+            "mae_missing_as_zero": 0.8125
+          }
+        }
+      }
+    },
+    "structured_body": {
+      "raw_response": {
+        "papers": 40,
+        "reference_rows": 70,
+        "matched": 64,
+        "unmatched": 21,
+        "missed": 6,
+        "recall": 0.9142857142857143,
+        "precision": 0.7529411764705882,
+        "matched_by_maximum_matching": 64,
+        "papers_with_every_reference_row_matched": 35,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 38,
+            "exact": 26,
+            "mae_on_supplied": 1.1578947368421053,
+            "mae_missing_as_zero": 1.1429
+          },
+          "affected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 29,
+            "exact": 18,
+            "mae_on_supplied": 0.896551724137931,
+            "mae_missing_as_zero": 0.9714
+          },
+          "unaffected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 13,
+            "exact": 7,
+            "mae_on_supplied": 1.6153846153846154,
+            "mae_missing_as_zero": 0.6286
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 40,
+        "reference_rows": 70,
+        "matched": 66,
+        "unmatched": 18,
+        "missed": 4,
+        "recall": 0.9428571428571428,
+        "precision": 0.7857142857142857,
+        "matched_by_maximum_matching": 66,
+        "papers_with_every_reference_row_matched": 37,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 40,
+            "exact": 27,
+            "mae_on_supplied": 1.125,
+            "mae_missing_as_zero": 0.9714
+          },
+          "affected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 30,
+            "exact": 19,
+            "mae_on_supplied": 0.8666666666666667,
+            "mae_missing_as_zero": 0.9571
+          },
+          "unaffected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 8,
+            "exact": 2,
+            "mae_on_supplied": 2.625,
+            "mae_missing_as_zero": 0.6286
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 40,
+        "reference_rows": 70,
+        "matched": 66,
+        "unmatched": 16,
+        "missed": 4,
+        "recall": 0.9428571428571428,
+        "precision": 0.8048780487804879,
+        "matched_by_maximum_matching": 66,
+        "papers_with_every_reference_row_matched": 37,
+        "papers_with_no_reference_row_matched": 2,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 40,
+            "exact": 27,
+            "mae_on_supplied": 1.125,
+            "mae_missing_as_zero": 0.9714
+          },
+          "affected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 30,
+            "exact": 19,
+            "mae_on_supplied": 0.8666666666666667,
+            "mae_missing_as_zero": 0.9571
+          },
+          "unaffected": {
+            "reference_rows_with_count": 70,
+            "supplied_on_matched_rows": 8,
+            "exact": 2,
+            "mae_on_supplied": 2.625,
+            "mae_missing_as_zero": 0.6286
+          }
+        }
+      }
+    },
+    "unstructured": {
+      "raw_response": {
+        "papers": 30,
+        "reference_rows": 42,
+        "matched": 31,
+        "unmatched": 14,
+        "missed": 11,
+        "recall": 0.7380952380952381,
+        "precision": 0.6888888888888889,
+        "matched_by_maximum_matching": 31,
+        "papers_with_every_reference_row_matched": 24,
+        "papers_with_no_reference_row_matched": 6,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 23,
+            "exact": 14,
+            "mae_on_supplied": 0.9130434782608695,
+            "mae_missing_as_zero": 1.1429
+          },
+          "affected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 19,
+            "exact": 12,
+            "mae_on_supplied": 0.7368421052631579,
+            "mae_missing_as_zero": 0.8333
+          },
+          "unaffected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 3,
+            "exact": 2,
+            "mae_on_supplied": 1.3333333333333333,
+            "mae_missing_as_zero": 0.5
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 30,
+        "reference_rows": 42,
+        "matched": 31,
+        "unmatched": 12,
+        "missed": 11,
+        "recall": 0.7380952380952381,
+        "precision": 0.7209302325581395,
+        "matched_by_maximum_matching": 31,
+        "papers_with_every_reference_row_matched": 24,
+        "papers_with_no_reference_row_matched": 6,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 23,
+            "exact": 14,
+            "mae_on_supplied": 0.9130434782608695,
+            "mae_missing_as_zero": 1.1429
+          },
+          "affected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 19,
+            "exact": 12,
+            "mae_on_supplied": 0.7368421052631579,
+            "mae_missing_as_zero": 0.8333
+          },
+          "unaffected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 2,
+            "exact": 1,
+            "mae_on_supplied": 2.0,
+            "mae_missing_as_zero": 0.5
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 30,
+        "reference_rows": 42,
+        "matched": 31,
+        "unmatched": 11,
+        "missed": 11,
+        "recall": 0.7380952380952381,
+        "precision": 0.7380952380952381,
+        "matched_by_maximum_matching": 31,
+        "papers_with_every_reference_row_matched": 24,
+        "papers_with_no_reference_row_matched": 6,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 23,
+            "exact": 14,
+            "mae_on_supplied": 0.9130434782608695,
+            "mae_missing_as_zero": 1.1429
+          },
+          "affected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 19,
+            "exact": 12,
+            "mae_on_supplied": 0.7368421052631579,
+            "mae_missing_as_zero": 0.8333
+          },
+          "unaffected": {
+            "reference_rows_with_count": 42,
+            "supplied_on_matched_rows": 2,
+            "exact": 1,
+            "mae_on_supplied": 2.0,
+            "mae_missing_as_zero": 0.5
+          }
+        }
+      }
+    },
+    "access_or_short_page": {
+      "raw_response": {
+        "papers": 15,
+        "reference_rows": 35,
+        "matched": 29,
+        "unmatched": 1,
+        "missed": 6,
+        "recall": 0.8285714285714286,
+        "precision": 0.9666666666666667,
+        "matched_by_maximum_matching": 29,
+        "papers_with_every_reference_row_matched": 11,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 6,
+            "exact": 2,
+            "mae_on_supplied": 31.166666666666668,
+            "mae_missing_as_zero": 6.0571
+          },
+          "affected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 4,
+            "exact": 3,
+            "mae_on_supplied": 0.25,
+            "mae_missing_as_zero": 0.7143
+          },
+          "unaffected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 15,
+        "reference_rows": 35,
+        "matched": 29,
+        "unmatched": 1,
+        "missed": 6,
+        "recall": 0.8285714285714286,
+        "precision": 0.9666666666666667,
+        "matched_by_maximum_matching": 29,
+        "papers_with_every_reference_row_matched": 11,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 6,
+            "exact": 2,
+            "mae_on_supplied": 31.166666666666668,
+            "mae_missing_as_zero": 6.0571
+          },
+          "affected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 4,
+            "exact": 3,
+            "mae_on_supplied": 0.25,
+            "mae_missing_as_zero": 0.7143
+          },
+          "unaffected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 15,
+        "reference_rows": 35,
+        "matched": 29,
+        "unmatched": 1,
+        "missed": 6,
+        "recall": 0.8285714285714286,
+        "precision": 0.9666666666666667,
+        "matched_by_maximum_matching": 29,
+        "papers_with_every_reference_row_matched": 11,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 6,
+            "exact": 2,
+            "mae_on_supplied": 31.166666666666668,
+            "mae_missing_as_zero": 6.0571
+          },
+          "affected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 4,
+            "exact": 3,
+            "mae_on_supplied": 0.25,
+            "mae_missing_as_zero": 0.7143
+          },
+          "unaffected": {
+            "reference_rows_with_count": 35,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      }
+    },
+    "abstract_only": {
+      "raw_response": {
+        "papers": 15,
+        "reference_rows": 27,
+        "matched": 14,
+        "unmatched": 0,
+        "missed": 13,
+        "recall": 0.5185185185185185,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 14,
+        "papers_with_every_reference_row_matched": 7,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 5,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.3704
+          },
+          "affected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 3,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.0
+          },
+          "unaffected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.4815
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 15,
+        "reference_rows": 27,
+        "matched": 14,
+        "unmatched": 0,
+        "missed": 13,
+        "recall": 0.5185185185185185,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 14,
+        "papers_with_every_reference_row_matched": 7,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 5,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.3704
+          },
+          "affected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 3,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.0
+          },
+          "unaffected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.4815
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 15,
+        "reference_rows": 27,
+        "matched": 14,
+        "unmatched": 0,
+        "missed": 13,
+        "recall": 0.5185185185185185,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 14,
+        "papers_with_every_reference_row_matched": 7,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 5,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.3704
+          },
+          "affected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 8,
+            "exact": 3,
+            "mae_on_supplied": 0.625,
+            "mae_missing_as_zero": 1.0
+          },
+          "unaffected": {
+            "reference_rows_with_count": 27,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.4815
+          }
+        }
+      }
+    },
+    "full_text_KCNH2": {
+      "raw_response": {
+        "papers": 6,
+        "reference_rows": 12,
+        "matched": 12,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 12,
+        "papers_with_every_reference_row_matched": 6,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 5,
+            "exact": 2,
+            "mae_on_supplied": 1.2,
+            "mae_missing_as_zero": 1.0833
+          },
+          "affected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 4,
+            "exact": 2,
+            "mae_on_supplied": 1.0,
+            "mae_missing_as_zero": 1.0833
+          },
+          "unaffected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.1667
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 6,
+        "reference_rows": 12,
+        "matched": 12,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 12,
+        "papers_with_every_reference_row_matched": 6,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 5,
+            "exact": 2,
+            "mae_on_supplied": 1.2,
+            "mae_missing_as_zero": 1.0833
+          },
+          "affected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 4,
+            "exact": 2,
+            "mae_on_supplied": 1.0,
+            "mae_missing_as_zero": 1.0833
+          },
+          "unaffected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.1667
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 6,
+        "reference_rows": 12,
+        "matched": 12,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 12,
+        "papers_with_every_reference_row_matched": 6,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 5,
+            "exact": 2,
+            "mae_on_supplied": 1.2,
+            "mae_missing_as_zero": 1.0833
+          },
+          "affected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 4,
+            "exact": 2,
+            "mae_on_supplied": 1.0,
+            "mae_missing_as_zero": 1.0833
+          },
+          "unaffected": {
+            "reference_rows_with_count": 12,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.1667
+          }
+        }
+      }
+    },
+    "full_text_KCNQ1": {
+      "raw_response": {
+        "papers": 10,
+        "reference_rows": 11,
+        "matched": 11,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 11,
+        "papers_with_every_reference_row_matched": 10,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 7,
+            "exact": 6,
+            "mae_on_supplied": 0.14285714285714285,
+            "mae_missing_as_zero": 1.9091
+          },
+          "affected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 9,
+            "exact": 4,
+            "mae_on_supplied": 0.6666666666666666,
+            "mae_missing_as_zero": 0.7273
+          },
+          "unaffected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 1.5455
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 10,
+        "reference_rows": 11,
+        "matched": 11,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 11,
+        "papers_with_every_reference_row_matched": 10,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 7,
+            "exact": 6,
+            "mae_on_supplied": 0.14285714285714285,
+            "mae_missing_as_zero": 1.9091
+          },
+          "affected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 9,
+            "exact": 4,
+            "mae_on_supplied": 0.6666666666666666,
+            "mae_missing_as_zero": 0.7273
+          },
+          "unaffected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 1.5455
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 10,
+        "reference_rows": 11,
+        "matched": 11,
+        "unmatched": 0,
+        "missed": 0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "matched_by_maximum_matching": 11,
+        "papers_with_every_reference_row_matched": 10,
+        "papers_with_no_reference_row_matched": 0,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 7,
+            "exact": 6,
+            "mae_on_supplied": 0.14285714285714285,
+            "mae_missing_as_zero": 1.9091
+          },
+          "affected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 9,
+            "exact": 4,
+            "mae_on_supplied": 0.6666666666666666,
+            "mae_missing_as_zero": 0.7273
+          },
+          "unaffected": {
+            "reference_rows_with_count": 11,
+            "supplied_on_matched_rows": 1,
+            "exact": 1,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 1.5455
+          }
+        }
+      }
+    },
+    "full_text_RYR2": {
+      "raw_response": {
+        "papers": 10,
+        "reference_rows": 14,
+        "matched": 8,
+        "unmatched": 2,
+        "missed": 6,
+        "recall": 0.5714285714285714,
+        "precision": 0.8,
+        "matched_by_maximum_matching": 8,
+        "papers_with_every_reference_row_matched": 5,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 8,
+            "exact": 8,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.4286
+          },
+          "affected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 6,
+            "exact": 6,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.5714
+          },
+          "unaffected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 10,
+        "reference_rows": 14,
+        "matched": 9,
+        "unmatched": 1,
+        "missed": 5,
+        "recall": 0.6428571428571429,
+        "precision": 0.9,
+        "matched_by_maximum_matching": 9,
+        "papers_with_every_reference_row_matched": 6,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 9,
+            "exact": 9,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.3571
+          },
+          "affected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 7,
+            "exact": 7,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.5
+          },
+          "unaffected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 10,
+        "reference_rows": 14,
+        "matched": 9,
+        "unmatched": 1,
+        "missed": 5,
+        "recall": 0.6428571428571429,
+        "precision": 0.9,
+        "matched_by_maximum_matching": 9,
+        "papers_with_every_reference_row_matched": 6,
+        "papers_with_no_reference_row_matched": 3,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 9,
+            "exact": 9,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.3571
+          },
+          "affected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 7,
+            "exact": 7,
+            "mae_on_supplied": 0.0,
+            "mae_missing_as_zero": 0.5
+          },
+          "unaffected": {
+            "reference_rows_with_count": 14,
+            "supplied_on_matched_rows": 0,
+            "exact": 0,
+            "mae_on_supplied": null,
+            "mae_missing_as_zero": 0.0
+          }
+        }
+      }
+    },
+    "full_text_SCN5A": {
+      "raw_response": {
+        "papers": 44,
+        "reference_rows": 75,
+        "matched": 64,
+        "unmatched": 33,
+        "missed": 11,
+        "recall": 0.8533333333333334,
+        "precision": 0.6597938144329897,
+        "matched_by_maximum_matching": 64,
+        "papers_with_every_reference_row_matched": 38,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 41,
+            "exact": 24,
+            "mae_on_supplied": 1.4146341463414633,
+            "mae_missing_as_zero": 1.1733
+          },
+          "affected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 29,
+            "exact": 18,
+            "mae_on_supplied": 1.0344827586206897,
+            "mae_missing_as_zero": 0.9867
+          },
+          "unaffected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 15,
+            "exact": 8,
+            "mae_on_supplied": 1.6666666666666667,
+            "mae_missing_as_zero": 0.6133
+          }
+        }
+      },
+      "database_all_rows": {
+        "papers": 44,
+        "reference_rows": 75,
+        "matched": 65,
+        "unmatched": 29,
+        "missed": 10,
+        "recall": 0.8666666666666667,
+        "precision": 0.6914893617021277,
+        "matched_by_maximum_matching": 65,
+        "papers_with_every_reference_row_matched": 39,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 42,
+            "exact": 24,
+            "mae_on_supplied": 1.4047619047619047,
+            "mae_missing_as_zero": 1.0267
+          },
+          "affected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 29,
+            "exact": 18,
+            "mae_on_supplied": 1.0344827586206897,
+            "mae_missing_as_zero": 0.9867
+          },
+          "unaffected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 9,
+            "exact": 2,
+            "mae_on_supplied": 2.7777777777777777,
+            "mae_missing_as_zero": 0.6133
+          }
+        }
+      },
+      "trusted_export": {
+        "papers": 44,
+        "reference_rows": 75,
+        "matched": 65,
+        "unmatched": 26,
+        "missed": 10,
+        "recall": 0.8666666666666667,
+        "precision": 0.7142857142857143,
+        "matched_by_maximum_matching": 65,
+        "papers_with_every_reference_row_matched": 39,
+        "papers_with_no_reference_row_matched": 5,
+        "count": {
+          "carriers": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 42,
+            "exact": 24,
+            "mae_on_supplied": 1.4047619047619047,
+            "mae_missing_as_zero": 1.0267
+          },
+          "affected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 29,
+            "exact": 18,
+            "mae_on_supplied": 1.0344827586206897,
+            "mae_missing_as_zero": 0.9867
+          },
+          "unaffected": {
+            "reference_rows_with_count": 75,
+            "supplied_on_matched_rows": 9,
+            "exact": 2,
+            "mae_on_supplied": 2.7777777777777777,
+            "mae_missing_as_zero": 0.6133
+          }
+        }
+      }
+    }
+  },
+  "database_checks": {
+    "KCNH2": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "KCNQ1": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "RYR2": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "SCN5A": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    }
+  },
+  "counts_from_packets_without_article_text": {
+    "abstract_only": {
+      "rows_returned": 14,
+      "counts_returned": 17,
+      "counts_withheld_by_the_quote_check": 0
+    },
+    "access_or_short_page": {
+      "rows_returned": 30,
+      "counts_returned": 10,
+      "counts_withheld_by_the_quote_check": 0
+    }
+  },
+  "run": {
+    "jobs": 100,
+    "status_counts": {
+      "complete": 100
+    },
+    "metered_usd": 8.884081,
+    "ceiling_usd": 40.0,
+    "not_complete": []
+  }
+}

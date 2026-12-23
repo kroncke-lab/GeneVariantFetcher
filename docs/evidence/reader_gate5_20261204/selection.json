@@ -1,0 +1,21 @@
+{
+  "seed": "GVF-gate5-20261204",
+  "panel": "docs/evidence/fulltext_cardiac_effort_20261201/all150.json",
+  "third_panel_papers": 50,
+  "jobs": 22,
+  "jobs_sha256": "8b6791e7fc38eb4a642cd4f3e5f42cf17ca57c6e28841a18ecde823dc57c535a",
+  "large_catalogs": [
+    {
+      "gene": "RYR2",
+      "pmid": "28404607",
+      "reference_rows": 269,
+      "input_tokens": 22601
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "32893267",
+      "reference_rows": 252,
+      "input_tokens": 801329
+    }
+  ]
+}

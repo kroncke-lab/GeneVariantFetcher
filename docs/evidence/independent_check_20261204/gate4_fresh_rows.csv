@@ -1,0 +1,31 @@
+group,gene,pmid,title,study_design,variant,carriers,affected,unaffected,evidence_quote
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Ala78Pro,,,,"A78P 
+Internal 
+WT-like"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Arg56Gln,,,,"R56Q 
+Interface 
+Fast"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Cys64Tyr,,,,"C64Y 
+Internal 
+WT-like"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Ile42Asn,,,,"I42N 
+Interface 
+Fast"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Ile96Thr,,,,"I96T 
+Internal 
+WT-like"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Met124Arg,,,,"M124R 
+Interface 
+Fast"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Phe29Leu,,,,"F29L 
+Both 
+Fast"
+functional,KCNH2,30988392,Mutation-specific peripheral and ER quality control of hERG channel cell-surface expression,functional_invitro,p.Thr65Pro,,,,"T65P 
+Internal 
+Mild acceleration"
+functional,KCNH2,24366185,Comparison of read-through effects of aminoglycosides and PTC124 on rescuing nonsense mutations of HERG gene associated with long QT syndrome,functional_invitro,p.Arg1014Ter,,,,The functional expression of R1014X mutant with and without drug treatment was tested by patch clamp recording
+functional,KCNH2,24366185,Comparison of read-through effects of aminoglycosides and PTC124 on rescuing nonsense mutations of HERG gene associated with long QT syndrome,functional_invitro,p.Arg863Ter,,,,"For R863X and E698X mutants, the read-through effect was not observed when the cells were treated by G418, gentamicin or PTC124"
+functional,KCNH2,24366185,Comparison of read-through effects of aminoglycosides and PTC124 on rescuing nonsense mutations of HERG gene associated with long QT syndrome,functional_invitro,p.Glu698Ter,,,,"For R863X and E698X mutants, the read-through effect was not observed when the cells were treated by G418, gentamicin or PTC124"
+functional,KCNH2,24366185,Comparison of read-through effects of aminoglycosides and PTC124 on rescuing nonsense mutations of HERG gene associated with long QT syndrome,functional_invitro,p.Trp927Ter,,,,all three compounds partially induced the expression of full-length protein in cells transfected with W927X mutant.
+functional,KCNH2,34398210,Electrophysiological characterization of the hERG R56Q LQTS variant and targeted rescue by the activator RPR260243,functional_invitro,p.Arg56Gln,,,,"The R56Q mutation greatly reduced hERG protective currents in the refractory period compared with those in WT channels at both 21°C and 37°C (Fig. 4, A and C) as a result of accelerated deactivation gating."
+review,KCNQ1,40368814,Congenital Short QT Syndrome　― Review Focused on <i>KCNQ1</i> p.Val141Met Variant ―,case_series,p.Val141Met,5,5,,This review summarizes findings for 5 SQTS patients harboring p.Val141Met we recently encountered and compares them to another 14 patients reported in the literature.

@@ -1,0 +1,715 @@
+--- a/pipeline/extraction.py
++++ b/pipeline/extraction.py
+@@ -1888,80 +1888,12 @@
+         ):
+             return None
+
+-        # Exported spreadsheets sometimes place the caption in the first
+-        # header, with the remaining header cells empty or named "Unnamed: N".
+-        # A public catalog listed there describes the identities' source.
+-        # A reference column in a table of study participants does not.
+-        header_cells = (
+-            headers_value.split("|")
+-            if isinstance(headers_value, str)
+-            else headers_value
+-        )
+-        catalog_caption = caption
+-        if header_cells and all(
+-            not str(h).strip() or re.fullmatch(r"Unnamed:\s*\d+", str(h).strip(), re.I)
+-            for h in header_cells[1:]
+-        ):
+-            catalog_caption += " " + str(header_cells[0])
+-        origin = re.search(
+-            rf"\b(?:variants?|mutations?)\b(?P<description>[^.;|]{{0,100}}?)"
+-            rf"\bfrom\s+(?:the\s+)?{_EXTERNAL_REPOSITORY}",
+-            catalog_caption,
+-            re.I,
+-        )
+-        observed_in_study_column = False
+-        if origin and not re.search(_PRESENT_STUDY_CAPTION, catalog_caption, re.I):
+-            annotation = re.search(
+-                r"\b(?:frequenc\w*|annotations?|classifications?|significance|scores?|"
+-                r"accessions?|predictions?|identifiers?)\b",
+-                origin["description"],
+-                re.I,
+-            )
+-            clinical_column = any(
+-                re.search(
+-                    r"\b(?:patients?|probands?|subjects?|participants?|individuals?|carriers?|cases?)\b|"
+-                    r"\b(?:this|our|study)\s+cohort\b",
+-                    str(h),
+-                    re.I,
+-                )
+-                for h in header_cells
+-            )
+-            if not annotation and not clinical_column:
+-                return "secondary_study_table"
+-            if clinical_column:
+-                from pipeline.table_router import _split_pipe_row
+-
+-                target_row = self._table_candidate_target_evidence(evidence).strip()
+-                cells = (
+-                    _split_pipe_row(target_row) if target_row.startswith("|") else []
+-                )
+-                if len(cells) == len(header_cells):
+-                    study_cells = [
+-                        cell.strip()
+-                        for name, cell in zip(header_cells, cells)
+-                        if re.fullmatch(
+-                            r"(?:our|this study(?:'s)?|study|current)\s+"
+-                            r"(?:cases?|carriers?|cohort|participants?|patients?|probands?)"
+-                            r"(?:\s*\(n\))?",
+-                            str(name).strip(),
+-                            re.I,
+-                        )
+-                    ]
+-                    if study_cells and all(
+-                        re.fullmatch(r"0|none|absent|no", v, re.I) for v in study_cells
+-                    ):
+-                        return "secondary_study_table"
+-                    observed_in_study_column = any(
+-                        re.fullmatch(r"[1-9]\d*|yes|present", v, re.I)
+-                        for v in study_cells
+-                    )
+-
+         # A caption that claims the table for this study is not a compilation,
+         # even when it also mentions a repository. Only the repository-shaped
+         # rules below defer to this: an explicit "previously reported" or
+         # "Author, year" table stays rejected regardless of the phrasing, since
+         # those describe the rows themselves rather than an annotation column.
+-        present_study_caption = observed_in_study_column or bool(
++        present_study_caption = bool(
+             re.search(_PRESENT_STUDY_CAPTION, caption, re.IGNORECASE)
+         )
+
+@@ -2786,9 +2718,7 @@
+         """
+         from pipeline.table_router import (
+             _gene_section_divider,
+-            _genes_labelled_by,
+             _infer_unnamed_gene_column,
+-            _normalize_header,
+             _split_pipe_row,
+         )
+         from utils.gene_metadata import gene_alias_regex, known_gene_aliases
+@@ -2800,7 +2730,6 @@
+         section_scope: set = set()
+         carried_row_scope: set = set()
+         gene_column_idx: Optional[int] = None
+-        genotype_idx: Optional[int] = None
+         grouped_header_scopes: list[set[str]] = []
+         in_table = False
+
+@@ -2902,15 +2831,7 @@
+                     (
+                         idx
+                         for idx, header in enumerate(cells)
+-                        if self._is_gene_column_header(header)
+-                    ),
+-                    None,
+-                )
+-                genotype_idx = next(
+-                    (
+-                        idx
+-                        for idx, name in enumerate(cells)
+-                        if _normalize_header(name) == "genotype"
++                        if self._header_matches(header, self.VARIANT_GENE_HEADERS)
+                     ),
+                     None,
+                 )
+@@ -2993,14 +2914,6 @@
+                     gene_column = _gene_section_divider([gene_cell])
+                     carried_row_scope = {gene_column} if gene_column else set()
+                 gene_column_scope = set(carried_row_scope)
+-            if (
+-                not gene_column_scope
+-                and genotype_idx is not None
+-                and genotype_idx < len(cells)
+-            ):
+-                # A printed genetic subtype can name a gene, while a zygosity
+-                # or a variant under the same header says nothing about scope.
+-                gene_column_scope = _genes_labelled_by(cells[genotype_idx], "")
+
+             for idx, cell in enumerate(cells):
+                 own = cell_genes[idx]
+@@ -3485,13 +3398,12 @@
+         "protein mutation",
+         "missense",
+     }
+-
+-    @staticmethod
+-    def _is_gene_column_header(header: str) -> bool:
+-        # "Generation", "Genetic variant" and "General comments" are not
+-        # gene columns. Comparing their cells with a gene name loses every row.
+-        return bool(re.search(r"\b(?:genes?|genesymbol|symbols?)\b", header, re.I))
+-
++    VARIANT_GENE_HEADERS = {
++        "gene",
++        "gene symbol",
++        "genesymbol",
++        "symbol",
++    }
+     VARIANT_COUNT_HEADERS = {
+         "patient",
+         "patients",
+@@ -4261,7 +4173,7 @@
+             return set()
+
+         symbols: set[str] = set()
+-        for match in self.TABLE_LABEL_GENE_RE.finditer(label):
++        for match in self.TABLE_LABEL_GENE_RE.finditer(label.upper()):
+             token = match.group(0)
+             if token in self.TABLE_LABEL_GENE_STOPWORDS:
+                 continue
+@@ -4310,12 +4222,11 @@
+         from pipeline.table_router import _gene_symbol_tokens
+
+         symbols: set[str] = set()
+-        for match in self.TABLE_LABEL_CONTEXTUAL_GENE_RE.finditer(label):
++        for match in self.TABLE_LABEL_CONTEXTUAL_GENE_RE.finditer(label.upper()):
+             for raw_token in match.groups():
+                 token = (raw_token or "").strip()
+                 if (
+                     not token
+-                    or token != token.upper()
+                     or token in self.TABLE_LABEL_GENE_STOPWORDS
+                     or token.startswith(("LQT", "SQT"))
+                     or token not in _gene_symbol_tokens(token)
+@@ -5436,7 +5347,6 @@
+
+         from pipeline.table_router import (
+             _cell_mentions_target_gene,
+-            _genes_labelled_by,
+             _gene_symbol_tokens,
+             _gene_section_divider,
+             _infer_unnamed_gene_column,
+@@ -5575,26 +5485,6 @@
+                         else ""
+                     )
+                     active_table_label = local_table_label or queued_table_label
+-                    preceding_line = next(
+-                        (
+-                            line.strip()
+-                            for line in reversed(
+-                                lines[max(0, line_number - 5) : line_number - 1]
+-                            )
+-                            if line.strip()
+-                        ),
+-                        "",
+-                    )
+-                    control_table = any(
+-                        re.search(
+-                            r"\bcontrol variants?\b|\bvariants? (?:found|identified|observed) in "
+-                            r"(?:(?:healthy|unaffected) )?controls\b",
+-                            label,
+-                            re.IGNORECASE,
+-                        )
+-                        for label in (active_table_label, preceding_line)
+-                        if not label.startswith("|")
+-                    )
+                     active_header_line = line.strip()
+                     active_headers = parts
+                     normalized_active_headers = [
+@@ -5631,10 +5521,8 @@
+                             and "type" not in name_lower
+                         ):
+                             header_mapping["protein"] = idx
+-                        if self._is_gene_column_header(name):
++                        if self._header_matches(name, self.VARIANT_GENE_HEADERS):
+                             header_mapping["gene"] = idx
+-                        if _normalize_header(name) == "genotype":
+-                            header_mapping["genotype"] = idx
+                         if (
+                             _normalize_header(name)
+                             in self.VARIANT_CLASSIFICATION_HEADERS
+@@ -5892,6 +5780,7 @@
+             patient_count_raw = get_col("count")
+             affected_raw = get_col("affected")
+             unaffected_raw = get_col("unaffected")
++            row_subject_raw = get_col("row_subject")
+
+             # Gene-grouped tables often use a rowspan-like gene cell: name the
+             # gene once, leave continuation rows blank, then name the next gene.
+@@ -5911,21 +5800,15 @@
+                 ):
+                     continue
+
+-            elif subtype := _genes_labelled_by(get_col("genotype"), gene_symbol):
+-                if subtype != {gene_symbol.strip().upper()}:
+-                    continue
++            row_text = " ".join(cells)
+             if not table_label_matches_target(active_table_label):
+                 continue
+-            # A modifier or variant classification can be a polymorphism in an
+-            # affected patient. Only the study's control-status field can label
+-            # a numbered observation as control.
+-            row_status = (
+-                get_col("status") if len(cells) == len(active_headers) else None
+-            )
+-            control_label = (row_status or "").strip().casefold()
+-            row_control_like = control_label in {"rare control", "control variant"} or (
+-                control_label in {"polymorphism", "common polymorphism"}
+-                and control_table
++            row_control_like = bool(
++                re.search(
++                    r"\b(rare control|common polymorphism|polymorphism|control variant)\b",
++                    row_text,
++                    re.IGNORECASE,
++                )
+             )
+
+             # Validate actual cell values. Header cues alone are not enough:
+@@ -5971,6 +5854,28 @@
+             affected_count = parsed_count_columns("affected", affected_raw)
+             unaffected_count = parsed_count_columns("unaffected", unaffected_raw)
+             inferred_one_carrier = False
++
++            # Fallback: use last cell if it looks numeric
++            if (
++                patient_count is None
++                and affected_count is None
++                and unaffected_count is None
++                and patient_count_raw is None
++                and row_subject_raw is None
++                and not annotation_only_table
++                and cells
++            ):
++                tail = cells[-1]
++                tail_idx = len(cells) - 1
++                # Never a column the header rule refused as a carrier count
++                # (a population frequency, a count of earlier reports).
++                if tail.isdigit() and not (
++                    tail_idx < len(normalized_active_headers)
++                    and _is_non_variant_count_header(
++                        normalized_active_headers[tail_idx], normalized_active_headers
++                    )
++                ):
++                    patient_count = int(tail)
+
+             # A count cell printing several numbers ("1/2/12": found in cases,
+             # found in all, tested) is a count this parser does not read; its
+@@ -6021,12 +5926,7 @@
+             ):
+                 patient_count = affected_count + unaffected_count
+
+-            if (
+-                row_control_like
+-                and patient_count is not None
+-                and affected_count in (None, 0)
+-                and unaffected_count in (None, patient_count)
+-            ):
++            if row_control_like and patient_count is not None:
+                 affected_count = 0
+                 unaffected_count = patient_count
+
+--- a/pipeline/table_router.py
++++ b/pipeline/table_router.py
+@@ -648,8 +648,6 @@
+     "numberofoccurrences",
+     "noofoccurrences",
+     "allelecount",
+-    "allelenumber",
+-    "numberofalleles",
+     "alleles",
+     "exac",
+     "gnomad",
+@@ -976,26 +974,6 @@
+     # "carrier" and "cases" — by the carrier-present denominator rule.
+     if raw_header and _clinical_frequency_denominator(raw_header):
+         return False
+-    # Population exports tabulate genotype classes beside alternate-allele
+-    # counts and the number of callable chromosomes. Each ancestry stratum
+-    # repeats the columns. None describes the paper's clinical carriers.
+-    # Keep an independently labelled patient count eligible in a mixed table.
+-    if header in {"ac", "an", "af", "nhomalt"} or re.search(
+-        r"(?:homo|hemi|hetero)zygotes?(?:count|number)|"
+-        r"(?:number|count)of(?:homo|hemi|hetero)zygotes",
+-        header,
+-    ):
+-        has_allele_columns = "an" in normalized_headers and (
+-            "ac" in normalized_headers or "af" in normalized_headers
+-        )
+-        if has_allele_columns or any(
+-            "allelenumber" in item
+-            or "numberofalleles" in item
+-            or "allelefrequency" in item
+-            or _POPULATION_SOURCE_RE.search(item)
+-            for item in normalized_headers
+-        ):
+-            return True
+     row_identifier = _is_row_identifier_header(header)
+     # ``Family (No.)`` is usually an identifier, but mutation-list tables can
+     # also use it as a family count when a separate serial-number column is the
+--- a/pipeline/phenotype_cells.py
++++ b/pipeline/phenotype_cells.py
+@@ -334,8 +334,7 @@
+     r"recorded|specified)|n\s*/\s*[ad]|n\.?\s?[ad]\.?|n\.?r\.?|nan|null|"
+     r"none\s+reported|no\s+(?:data|information)|missing|pending|vus|vous|uv|"
+     r"(?:variant\s+of\s+)?(?:uncertain|unknown)\s+significance|"
+-    r"(?:likely\s+)?(?:pathogenic|benign)|(?:(?:common|rare|benign)\s+)?"
+-    r"polymorphism|(?:mutation\s+|variant\s+)?carriers?|"
++    r"(?:likely\s+)?(?:pathogenic|benign)|(?:mutation\s+|variant\s+)?carriers?|"
+     r"heterozygous|homozygous|het|hom|no|n|none|nil|negative|neg|absent)$",
+     re.IGNORECASE,
+ )
+--- a/pipeline/trust_gate.py
++++ b/pipeline/trust_gate.py
+@@ -69,17 +69,10 @@
+ import re
+ import sqlite3
+ import statistics
+-from functools import lru_cache
+ from pathlib import Path
+ from typing import Any, Optional
+
+ from pipeline.count_provenance import PATIENT_ROW_PHENOTYPE_SOURCE
+-from pipeline.study_carrier_numerator import (
+-    CARRIER_FRACTION,
+-    OTHER_SOURCE,
+-    results_clauses,
+-    verifies_carrier_numerator,
+-)
+ from pipeline.somatic_germline_qc import (
+     OBSERVATION_RULE_VERSION,
+     ORIGIN_LABEL_COLUMN,
+@@ -158,7 +151,6 @@
+     "count_is_total",
+     "family_count_not_carrier",
+     "population_count",
+-    "population_phenotype_unverified",
+     "paper_outlier",
+     "study_type_mismatch",
+     "negative_count",
+@@ -235,7 +227,6 @@
+ # unsupported field (e.g. a bad derived unaffected) while keeping the
+ # well-supported affected/total counts trusted.
+ REASON_FIELDS: dict[str, tuple[str, ...]] = {
+-    "population_phenotype_unverified": ("affected", "unaffected", "uncertain"),
+     "implied_unaffected_zero": ("unaffected",),
+     "family_count_not_carrier": ("total_carriers",),
+     "recovered_count_unverified": ("total_carriers", "affected", "unaffected"),
+@@ -272,8 +263,6 @@
+             "study_type_mismatch_designs": sorted(STUDY_TYPE_MISMATCH_DESIGNS),
+             "population_study_designs": sorted(POPULATION_STUDY_DESIGNS),
+             "population_study_carrier_floor": POPULATION_STUDY_CARRIER_FLOOR,
+-            "population_carrier_numerator": CARRIER_FRACTION.pattern,
+-            "population_carrier_excluded_context": OTHER_SOURCE.pattern,
+             "patient_row_phenotype_source": PATIENT_ROW_PHENOTYPE_SOURCE,
+             "unaffected_expected_designs": sorted(UNAFFECTED_EXPECTED_DESIGNS),
+             "unaffected_expected_ascertainments": sorted(
+@@ -302,9 +291,7 @@
+     # tg8: a figure fill stamped corroborated is trusted only while promotion
+     # is on for this gate run, and only with a valid audit record of the
+     # current audit version (rule allowed for that field, supporting quote).
+-    # tg9 checks a population-study carrier numerator in its original Results.
+-    # That source check gives no support to the affection-status fields.
+-    return "tg9-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
++    return "tg8-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+ def _as_int(value: Any) -> Optional[int]:
+@@ -396,7 +383,6 @@
+     *,
+     origin_label: Optional[str] = None,
+     figure_promotion: bool = False,
+-    source_bound_numerator: bool = False,
+ ) -> list[str]:
+     """Return the sorted reason codes a single count fact trips (empty = clean).
+
+@@ -555,14 +541,7 @@
+         and carriers >= POPULATION_STUDY_CARRIER_FLOOR
+         and not audited_patient_row_partition
+     ):
+-        # A genotype-specific numerator in the original Results establishes
+-        # only carriers. The other fields keep their previous population mask.
+-        # A population label or an allele-scale magnitude above still masks all.
+-        reasons.add(
+-            "population_phenotype_unverified"
+-            if source_bound_numerator and ctype == "per_variant_carrier"
+-            else "population_count"
+-        )
++        reasons.add("population_count")
+
+     # study_type_mismatch: clinical carrier/penetrance counts from review /
+     # functional / GWAS papers are soft-quarantined (still auditable).
+@@ -657,7 +636,6 @@
+             "study_type",
+             "cohort_source",
+             "population",
+-            "source_file",
+         ):
+             if col in em_cols:
+                 study_select.append(f"em.{col} AS {col}")
+@@ -741,15 +719,11 @@
+                 "provenance_kind",
+             }
+             if required <= fact_cols:
+-                quote_expr = (
+-                    "evidence_quote" if "evidence_quote" in fact_cols else "NULL"
+-                )
+                 for fact in conn.execute(
+-                    f"""
++                    """
+                     SELECT variant_id, pmid, fact_type, fact_value,
+                            source_location, source_table, source_row,
+-                           source_column, source_layer, provenance_kind,
+-                           {quote_expr} AS evidence_quote
++                           source_column, source_layer, provenance_kind
+                     FROM fact_provenance
+                     WHERE fact_type IN ('total_carriers_observed', 'patient_count')
+                     ORDER BY variant_id, pmid,
+@@ -767,7 +741,6 @@
+                     carrier_fact_provenance.setdefault(key, dict(fact))
+
+         paper_stats = _paper_carrier_stats(rows)
+-        source_clauses = lru_cache(maxsize=8)(results_clauses)
+         stats: dict[str, Any] = {
+             "trusted": 0,
+             "quarantine": 0,
+@@ -823,32 +796,6 @@
+                 "study_type": r.get("study_type"),
+             }
+             pmid_stats = paper_stats.get(str(r.get("pmid")))
+-            source_bound_numerator = False
+-            if (
+-                carrier_value is not None
+-                and POPULATION_STUDY_CARRIER_FLOOR
+-                <= carrier_value
+-                <= POPULATION_CARRIER_CEILING
+-                and r.get("study_design") in {"cohort_population", "cohort_biobank"}
+-                and provenance.get("carriers_count_type") == "per_variant_carrier"
+-                and fact
+-                and fact["fact_type"] == "total_carriers_observed"
+-                and fact["provenance_kind"] == "explicit"
+-                and fact["source_layer"] == "llm_text"
+-                and fact["evidence_quote"]
+-                and r.get("source_file")
+-            ):
+-                identity = conn.execute(
+-                    "SELECT gene_symbol, protein_notation, cdna_notation FROM variants WHERE variant_id=?",
+-                    (r["variant_id"],),
+-                ).fetchone()
+-                if identity:
+-                    source_bound_numerator = verifies_carrier_numerator(
+-                        source_clauses(r["source_file"], str(r["pmid"])),
+-                        fact["evidence_quote"],
+-                        carrier_value,
+-                        *identity,
+-                    )
+             if _paper_outlier_triggered(r, pmid_stats) and (
+                 _source_supported_table_carrier(provenance)
+             ):
+@@ -860,7 +807,6 @@
+                 study_context=study_context,
+                 origin_label=r.get("origin_label"),
+                 figure_promotion=promote,
+-                source_bound_numerator=source_bound_numerator,
+             )
+             existing_reasons: list[str] = []
+             try:
+--- a/pipeline/paper_final_check_gate.py
++++ b/pipeline/paper_final_check_gate.py
+@@ -21,8 +21,6 @@
+ from datetime import datetime, timezone
+ from pathlib import Path
+ from typing import Any
+-
+-from pipeline.trust_gate import _fields_masked_by
+
+ logger = logging.getLogger(__name__)
+
+@@ -37,7 +35,7 @@
+     "uncertain_count": "uncertain",
+ }
+ PFC_REASON_PREFIX = "paper_final_check:"
+-COMPOSE_POLICY_VERSION = "pfcg4"
++COMPOSE_POLICY_VERSION = "pfcg3"
+ SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2}
+ ENFORCEABLE_REASON_CODES = frozenset(
+     {
+@@ -302,23 +300,12 @@
+                 and not base_reasons
+             )
+             base_quarantine = bool(base_reasons or legacy_quarantine)
+-            # Rebuild the same structural mask as the first gate. A reason
+-            # about the phenotype cannot mask an independently supported total.
+-            masked_fields = (
+-                set(COUNT_FIELDS)
+-                if legacy_quarantine
+-                else {
+-                    field
+-                    for reason in base_reasons
+-                    for field in _fields_masked_by(reason)
+-                }
+-            )
+             states[int(row["penetrance_id"])] = {
+                 "variant_id": int(row["variant_id"]),
+                 "pmid": str(row.get("pmid")),
+                 "reasons": set(base_reasons),
+                 "field_trust": {
+-                    field: "quarantine" if field in masked_fields else "trusted"
++                    field: "quarantine" if base_quarantine else "trusted"
+                     for field in COUNT_FIELDS
+                 },
+                 "sources": {"legacy" if legacy_quarantine else "structural"}
+--- a/benchmarks/codex_paper_eval/db_to_predictions.py
++++ b/benchmarks/codex_paper_eval/db_to_predictions.py
+@@ -235,12 +235,7 @@
+
+     kept: list[dict] = []
+     for row in sorted(
+-        rows,
+-        key=lambda r: (
+-            layer_rank(r["source_layer"]),
+-            not r.get("source_verified_carrier_numerator", False),
+-            r["variant"],
+-        ),
++        rows, key=lambda r: (layer_rank(r["source_layer"]), r["variant"])
+     ):
+         for existing in kept:
+             row_cdna = explicit_cdna_tokens(row["variant"])
+@@ -445,9 +440,6 @@
+     field_trust_expr = (
+         "pd.field_trust" if "field_trust" in penetrance_columns else "NULL"
+     )
+-    reasons_expr = (
+-        "pd.trust_reasons" if "trust_reasons" in penetrance_columns else "NULL"
+-    )
+     if trust_mode == "trusted" and "trust_tier" not in penetrance_columns:
+         con.close()
+         raise ValueError(f"{db}: trusted count projection requires trust_tier")
+@@ -494,7 +486,6 @@
+                pd.unaffected_count  AS unaffected,
+                {trust_tier_expr}    AS trust_tier,
+                {field_trust_expr}   AS field_trust,
+-               {reasons_expr}       AS trust_reasons,
+                {vf_select}
+         FROM variant_papers vp
+         JOIN variants v ON v.variant_id = vp.variant_id
+@@ -594,17 +585,6 @@
+                 "evidence": quote[:2000],
+                 "source_location": (r["source_location"] or "unspecified")[:500],
+                 "source_layer": r["source_layer"],
+-                # Keep the verified numerator with the identity spelling and
+-                # evidence of its own source when an overlapping annotation
+-                # row uses a different transcript or protein alias.
+-                **(
+-                    {"source_verified_carrier_numerator": True}
+-                    if trust_mode == "trusted"
+-                    and counts["carriers"] is not None
+-                    and '"population_phenotype_unverified"'
+-                    in (r["trust_reasons"] or "")
+-                    else {}
+-                ),
+             }
+         )
+     con.close()
+--- a/scripts/enrich_from_variantfeatures.py
++++ b/scripts/enrich_from_variantfeatures.py
+@@ -143,7 +143,7 @@
+         # Representative consequence per variant: prefer MANE select, then canonical.
+         best: dict[int, tuple[int, sqlite3.Row]] = {}
+         for r in con.execute(
+-            "SELECT variant_id, transcript_id, hgvs_c, hgvs_p, aa_pos, aa_ref, aa_alt, consequence, "
++            "SELECT variant_id, hgvs_c, hgvs_p, aa_pos, aa_ref, aa_alt, consequence, "
+             "is_canonical, is_mane_select FROM variant_consequences "
+             f"WHERE gene_symbol IN ({gene_ph})",
+             symbols,
+@@ -160,8 +160,6 @@
+                 "aa_ref": r["aa_ref"],
+                 "aa_pos": r["aa_pos"],
+                 "aa_alt": r["aa_alt"],
+-                "transcript_id": r["transcript_id"],
+-                "is_mane_select": r["is_mane_select"],
+             }
+             if r["aa_ref"] and r["aa_pos"] and r["aa_alt"]:
+                 key = f"{r['aa_ref']}{r['aa_pos']}{r['aa_alt']}".upper()
+@@ -337,54 +335,6 @@
+         return None
+     _reference, shifted_position = reference_offset
+     return f"{reference}{shifted_position}{alternate}"
+-
+-
+-def single_residue_deletion(protein: str | None) -> tuple[str, int] | None:
+-    """Parse the entire HGVS protein deletion, including a predicted consequence."""
+-    bare = _LEAD_P.sub("", (protein or "").strip())
+-    if bare.startswith("(") and bare.endswith(")"):
+-        bare = bare[1:-1]
+-    match = re.fullmatch(r"([A-Z]{3}|[A-Z])([1-9]\d*)del", bare, re.I)
+-    if not match:
+-        return None
+-    residue, position = match.groups()
+-    residue = AA3TO1.get(residue.lower(), residue.upper())
+-    return (residue, int(position)) if residue in _CANONICAL_AMINO_ACIDS else None
+-
+-
+-def scn5a_mane_deletions(meta: dict) -> set[tuple[str, int]]:
+-    """Index only unique, precisely named single-residue events on the known short transcript."""
+-    candidates: dict[tuple[str, int], set[int]] = {}
+-    for vid, row in meta.items():
+-        if (
+-            not row["is_mane_select"]
+-            or row["transcript_id"]
+-            not in {"NM_000335.5", "ENST00000423572.7", "ENST00000423572"}
+-            or row["consequence"] != "inframe_deletion"
+-        ):
+-            continue
+-        target = single_residue_deletion(row["hgvs_p"])
+-        if target and target[1] == row["aa_pos"]:
+-            candidates.setdefault(target, set()).add(vid)
+-    return {target for target, vids in candidates.items() if len(vids) == 1}
+-
+-
+-def scn5a_q1077_single_deletion(
+-    gene: str, protein: str | None, max_pos: int, residues: dict, mane_deletions: set
+-) -> bool:
+-    """Verify an entire deleted amino acid in the established Q1077 transcript frame."""
+-    deletion = single_residue_deletion(protein)
+-    if not deletion or not mane_deletions:
+-        return False
+-    residue, position = deletion
+-    target = scn5a_q1077_reference_offset(
+-        gene, f"{residue}{position}del", max_pos, residues
+-    )
+-    return (
+-        target in mane_deletions
+-        and residues.get(position - 1) == {residue}
+-        and len(residues.get(position, set())) == 1
+-    )
+
+
+ def classify_unmatched(
+@@ -552,7 +502,6 @@
+
+     n_prot = n_cdna = n_isoform = n_isoform_matched = n_unmatched = 0
+     fp_class_counts: Counter = Counter()
+-    mane_deletions = scn5a_mane_deletions(meta) if args.gene.upper() == "SCN5A" else set()
+     out = []
+     for r in rows:
+         vid_g = r["variant_id"]
+@@ -583,14 +532,6 @@
+             n_unmatched += 1
+             if isoform_key:
+                 cls = "known_isoform_offset"
+-            elif not r["cdna_notation"] and scn5a_q1077_single_deletion(
+-                args.gene, r["protein_notation"], max_pos, residues, mane_deletions
+-            ):
+-                # The source protein is resolved. Protein alone cannot establish
+-                # the nucleotide event, so retain the reported identity and no VF ID.
+-                cls = "known_isoform_offset"
+-                method = "protein_known_isoform_deletion"
+-                n_isoform += 1
+             elif scn5a_q1077_reference_offset(
+                 args.gene, r["protein_notation"], max_pos, residues
+             ):
+--- a/utils/provenance.py
++++ b/utils/provenance.py
+@@ -90,8 +90,6 @@
+     # scientific behavior, not plumbing.
+     "pipeline/variant_identity.py",
+     "pipeline/source_ledger.py",
+-    "pipeline/study_carrier_numerator.py",
+-    "harvesting/browser_html/content_quality.py",
+     # These helpers are invoked from fingerprinted extraction modules but carry
+     # the scientific decisions themselves.  Hash their bodies too, otherwise a
+     # helper-only edit can change counts or source selection without moving the

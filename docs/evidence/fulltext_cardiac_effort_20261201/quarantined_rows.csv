@@ -1,0 +1,7 @@
+arm,effort,pmid,returned_valid_rows,reasons,historical_matches,extras,missed,verified_exact,verified_eligible
+previous,low,15840476,1,"{""Missing count field unaffected"": 89}",0,1,89,0,1
+third,low,28404607,0,"{""Expected a variant object"": 268}",0,0,269,0,1
+third,low,32893267,0,"{""Expected a variant object"": 275}",0,0,252,0,2
+third,medium,28404607,0,"{""Expected a variant object"": 268}",0,0,269,0,1
+third,medium,32893267,0,"{""Expected a variant object"": 275}",0,0,252,0,2
+trim150,medium,32893267,0,"{""Missing variant source_location"": 275}",0,0,252,0,2

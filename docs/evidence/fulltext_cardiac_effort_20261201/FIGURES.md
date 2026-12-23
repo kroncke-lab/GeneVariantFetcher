@@ -1,0 +1,29 @@
+# When to open the original figure
+
+The text-only benchmark never paid image tokens. Across 150 complete paper prompts, the dedicated figure-caption sections used approximately **73,966 of 3,155,479 input tokens (2.34%)**. Earlier references to figures in the article body are outside that count. Keeping the captions preserves the most useful inexpensive signal for deciding whether an original image is worth opening. Sixty papers had images stored in their dedicated figure directories. [Caption token audit](figure_caption_budget.json) · [Local asset audit](SOURCE_COVERAGE.md)
+
+## Matched 12-figure pilot
+
+The sealed source-only procedure found 140 directly indexed, usable caption–image pairs in 40 eligible papers. It selected one figure from each of 12 distinct papers, six with family or segregation language, three apparent experimental figures and three other controls. The text selector saw only the complete local paper, caption and figure ID. An independent Astra medium reader saw the same prompt in both conditions. One condition also supplied the actual full-resolution image. To measure missed requests, the pilot opened every selected image in its audit arm. [Selection protocol](FIGURE_PROTOCOL.md) · [Sealed assets](figure_selection.json)
+
+| Reading strategy | Images opened | Historical rows matched | Counts exact / eligible | Count MAE when supplied | Metered USD for 12 |
+|---|---:|---:|---:|---:|---:|
+| Caption and complete text | 0 | 22/23 | 18/22 | 0.000 | $2.62 |
+| Also open every selected image | 12 | 22/23 | 16/22 | 0.167 | $2.69 |
+| Open only when Sol requests an image | 5 | 22/23 | 16/22 | 0.167 | $2.99 |
+| Also open explicit family/segregation figures | 6 | 22/23 | 16/22 | 0.167 | $3.00 |
+
+Each strategy reported a number on 18/22 eligible cells and matched 22/43 predicted identities to the historical list. The two selective strategies replay the actual caption/image responses according to the blinded selector and the source trigger. Their prices include the separate Sol decision calls, which cost $0.353 together. The total experimental spend was $5.657. The model and hybrid routes differ on one off-target pedigree. These are small, targeted samples of one figure per paper. The reference labels clinical outcomes; it does not label every relevant figure, establish image-request sensitivity or adjudicate every extra identity. [Paper and request decisions](figure_paper_metrics.csv) · [Verified cells](figure_cells.csv) · [Usage and response hashes](figure_receipts.csv)
+
+Both numeric differences on the historical benchmark come from **KCNQ1 p.Arg231Cys, PMID 23193492**. The text reader and prior human reference agree on three carriers and two affected. The image reader counted five people with the KCNQ1 genotype symbol and three with the prolonged-QTc symbol. Direct inspection confirms the pedigree displays those symbols. Its legend separately marks unknown genotypes and the text identifies an untested obligate carrier. The article's narrative names three molecularly confirmed people. The difference is an adjudication question about which relatives and phenotype criteria the study count includes. The historical score retains the original three and two. Published pedigree (`corpus/KCNQ1/23193492/23193492_figures/fig_pmc_3.jpg`) · Article narrative (`corpus/KCNQ1/23193492/23193492_FULL_CONTEXT.md`)
+
+## Proposed reader behavior
+
+1. Show all captions and an inventory of locally resolvable assets alongside the paper. Let the ordinary text response request a figure ID with a specific unresolved allele, count or clinical question. Embedding this choice in the original call avoids the extra full-paper selector pass used for the controlled pilot.
+2. Independently flag pedigrees with a genotype legend, person-level graphical tables, and images explicitly cited as the only source for a variant or count. An unrelated gene, a functional trace or an ECG by itself provides no count of genotyped carriers. Check mixed panels individually when clinical evidence is plausible. Match the printed figure ID to the local image and preserve its hash.
+3. For a pedigree, transcribe symbol legend, family ID, individual ID, tested genotype, phenotype and uncertainty. Use the repo’s existing person-roster normalization and tally logic. For a pictured table, transcribe headers, footnotes and cells, then check gene, study attribution and the count unit. Preserve image-only variant evidence in a separately reviewable record.
+4. Present a conflict as two source-linked values. Require a curator to resolve cohort scope, duplicate relatives or phenotype definitions before replacing a trusted count. If the image or a needed symbol is missing or unreadable, keep that field unknown. Audit a sample of skipped images at each rollout so selector omissions are observable. [Existing pedigree reader](../../../pipeline/pedigree_extractor.py) · [Count reconciliation](../../../pipeline/count_repair.py) · [Figure promotion gate](../../../pipeline/trust_gate.py)
+
+The experiment did not change the production figure gate. In the repo, promotion of corroborated figure counts is opt-in. A second model seeing the same image does not supply independent clinical corroboration.
+
+A production request could carry `{"figure_id":"Fig. 3","variant":"KCNQ1 p.Arg231Cys","field":"carriers","question":"Does the genotype legend mark additional tested relatives beyond the three named in the case report?"}`. The host resolves the ID against this paper’s local inventory and returns that one image. The reader then submits the new claim with the printed individual IDs and legend, or abstains. A declined image remains available for the missed-request audit. The controlled pilot used a separate selector so its requests, cost and misses could be observed independently.

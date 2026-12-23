@@ -1,0 +1,14 @@
+[
+  {
+    "gene": "SCN5A",
+    "pmid": "17556197",
+    "scope_note": "No eligible SCN5A allele. The 38 Dutch probands had definite Brugada syndrome. Methods, Patients (packet line 19), reports that prior testing excluded SCN5A coding-region and splice-site mutations in all probands. Results, MLPA analysis (line 47), states: \"No large exon duplications or exon deletions in SCN5A were detected by MLPA analysis.\" The individuals with spontaneous or provoked ECG changes are cohort descriptions. The newly identified named polymorphisms in Results (line 51) belong to other genes.",
+    "variants": []
+  },
+  {
+    "gene": "SCN5A",
+    "pmid": "29728395",
+    "scope_note": "No eligible current-study carrier allele. Methods, Collection of the SCN5A variant dataset (packet line 15), describes the source: \"A comprehensive manual review of the abstracts and papers identified 711 papers describing 1,028 variants\" and \"We supplemented this dataset with all SCN5A variants in the gnomAD database of population variation\". The authors pooled previously reported patients and population carriers for their own penetrance analyses. Their named example alleles, pooled counts and electrophysiology results do not constitute a new human carrier observation.",
+    "variants": []
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "previous_november_union_overlap": 0,
+  "excluded_pmids": 282,
+  "screened": {
+    "KCNH2": {
+      "ranked_candidates": 131,
+      "checked": 29,
+      "eligible_including_reserves": 15
+    },
+    "KCNQ1": {
+      "ranked_candidates": 126,
+      "checked": 24,
+      "eligible_including_reserves": 14
+    },
+    "SCN5A": {
+      "ranked_candidates": 323,
+      "checked": 23,
+      "eligible_including_reserves": 15
+    },
+    "RYR2": {
+      "ranked_candidates": 86,
+      "checked": 19,
+      "eligible_including_reserves": 14
+    }
+  },
+  "other_registry_note": "Older study tranches covered much of the local corpus. The per-paper registry file distinguishes presence on a roster from a previous opening of the whole tranche. No predictions or registry answer keys entered these extraction prompts."
+}

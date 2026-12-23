@@ -1,0 +1,32 @@
+[
+  {
+    "kind": "previous",
+    "effort": "low",
+    "pmid": "15840476",
+    "reason": "The provider returned a completed extraction containing 90 variant objects. Of these, 89 omitted the required unaffected field. The prespecified validator rejected the paper."
+  },
+  {
+    "kind": "third",
+    "effort": "low",
+    "pmid": "28404607",
+    "reason": "The completed response contained 268 positional arrays. Of those, 255 had two elements and 13 had three. The registered schema requires a named variant object for each result."
+  },
+  {
+    "kind": "third",
+    "effort": "low",
+    "pmid": "32893267",
+    "reason": "After the transient quota errors, the provider returned 275 positional arrays of six elements each. The registered schema requires named variant objects."
+  },
+  {
+    "kind": "third",
+    "effort": "medium",
+    "pmid": "28404607",
+    "reason": "The provider returned a completed extraction containing 268 positional arrays of 12 elements each. The registered schema requires a named variant object for each result."
+  },
+  {
+    "kind": "third",
+    "effort": "medium",
+    "pmid": "32893267",
+    "reason": "After the transient quota errors, the provider returned a completed extraction containing 275 positional arrays. Of those, 149 had seven elements and 126 had eight. The registered schema requires named variant objects."
+  }
+]

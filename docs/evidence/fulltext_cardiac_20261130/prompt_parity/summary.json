@@ -1,0 +1,226 @@
+{
+  "union_manifest_sha256": "953d658cad8fed402d22381805d21af8873ffb234ca340d7fa929ba9c06e99bd",
+  "union_papers_by_gene": {
+    "SCN5A": 15,
+    "KCNH2": 16,
+    "KCNQ1": 17,
+    "RYR2": 14,
+    "BRCA2": 1
+  },
+  "canonical_azure_seal_sha256": "80f9cff70083c806afddbc56c6a52d5ae70f098fb569b61351bfdd5d8ab8d462",
+  "codex_lock_sha256": {
+    "astra": "15f95abc5ef75b00f759b10a34cd09980be1785d3c953769bd2c9696a55456a4",
+    "astra_strict": "d9302baa80cb2814e306b733315b4e6c00b7e4715a68d87184978599176babb8"
+  },
+  "requested": 63,
+  "verified_codex_transcripts": 63,
+  "complete_pairs": 63,
+  "pending_pmids": [],
+  "recorded_azure_attempts": 69,
+  "attempt_statuses": {
+    "completed": 64,
+    "incomplete": 5
+  },
+  "selected_azure_models": {
+    "gpt-6.2-astra": 63
+  },
+  "selected_azure_efforts": {
+    "max": 63
+  },
+  "paired_codex_effective_models": {
+    "gpt-6.2-astra": 63
+  },
+  "paired_codex_effective_efforts": {
+    "ultra": 63
+  },
+  "selected_azure_caps": {
+    "32000": 60,
+    "96000": 3
+  },
+  "unselected_completed_azure_receipts": 1,
+  "provider_incomplete_reasons": {
+    "max_output_tokens": 4,
+    "content_filter": 1
+  },
+  "output_caps": {
+    "32000": 66,
+    "96000": 3
+  },
+  "cap_changes": {
+    "10086971": "32000 / 96000",
+    "18808722": "32000 / 96000",
+    "34597909": "32000 / 96000"
+  },
+  "azure_all_observed_usage": {
+    "input_tokens": {
+      "reported_sum": 1191237,
+      "reporting_attempts": 69
+    },
+    "cached_input_tokens": {
+      "reported_sum": 137469,
+      "reporting_attempts": 69
+    },
+    "cache_write_input_tokens": {
+      "reported_sum": 1053564,
+      "reporting_attempts": 69
+    },
+    "output_tokens": {
+      "reported_sum": 1475316,
+      "reporting_attempts": 69
+    },
+    "reasoning_tokens": {
+      "reported_sum": 1276228,
+      "reporting_attempts": 69
+    },
+    "total_tokens": {
+      "reported_sum": 2666553,
+      "reporting_attempts": 69
+    }
+  },
+  "azure_selected_usage": {
+    "input_tokens": {
+      "reported_sum": 1071199,
+      "reporting_attempts": 63
+    },
+    "cached_input_tokens": {
+      "reported_sum": 99935,
+      "reporting_attempts": 63
+    },
+    "cache_write_input_tokens": {
+      "reported_sum": 971075,
+      "reporting_attempts": 63
+    },
+    "output_tokens": {
+      "reported_sum": 1322405,
+      "reporting_attempts": 63
+    },
+    "reasoning_tokens": {
+      "reported_sum": 1146116,
+      "reporting_attempts": 63
+    },
+    "total_tokens": {
+      "reported_sum": 2393604,
+      "reporting_attempts": 63
+    }
+  },
+  "unused_valid_duplicate_count": 1,
+  "unused_valid_duplicate_azure_usage": {
+    "input_tokens": {
+      "reported_sum": 37537,
+      "reporting_attempts": 1
+    },
+    "cached_input_tokens": {
+      "reported_sum": 37534,
+      "reporting_attempts": 1
+    },
+    "cache_write_input_tokens": {
+      "reported_sum": 0,
+      "reporting_attempts": 1
+    },
+    "output_tokens": {
+      "reported_sum": 24911,
+      "reporting_attempts": 1
+    },
+    "reasoning_tokens": {
+      "reported_sum": 22293,
+      "reporting_attempts": 1
+    },
+    "total_tokens": {
+      "reported_sum": 62448,
+      "reporting_attempts": 1
+    }
+  },
+  "provider_incomplete_azure_usage": {
+    "input_tokens": {
+      "reported_sum": 82501,
+      "reporting_attempts": 5
+    },
+    "cached_input_tokens": {
+      "reported_sum": 0,
+      "reporting_attempts": 5
+    },
+    "cache_write_input_tokens": {
+      "reported_sum": 82489,
+      "reporting_attempts": 5
+    },
+    "output_tokens": {
+      "reported_sum": 128000,
+      "reporting_attempts": 5
+    },
+    "reasoning_tokens": {
+      "reported_sum": 107819,
+      "reporting_attempts": 5
+    },
+    "total_tokens": {
+      "reported_sum": 210501,
+      "reporting_attempts": 5
+    }
+  },
+  "duplicate_billed_usd": null,
+  "overlapping_identical_requests": 3,
+  "unused_overlapping_identical_requests": 1,
+  "azure_estimated_list_cost_usd": {
+    "all_attempts": {
+      "estimated_usd_at_default_write_rate": 69.6049,
+      "estimated_usd_at_12h_write_rate": 80.14054,
+      "priced_attempts": 69,
+      "unknown_attempts": 0
+    },
+    "selected": {
+      "estimated_usd_at_default_write_rate": 62.648436,
+      "estimated_usd_at_12h_write_rate": 72.359186,
+      "priced_attempts": 63,
+      "unknown_attempts": 0
+    },
+    "all_unselected": {
+      "estimated_usd_at_default_write_rate": 6.956464,
+      "estimated_usd_at_12h_write_rate": 7.781354,
+      "priced_attempts": 6,
+      "unknown_attempts": 0
+    },
+    "unused_valid_duplicates": {
+      "estimated_usd_at_default_write_rate": 1.011478,
+      "estimated_usd_at_12h_write_rate": 1.011478,
+      "priced_attempts": 1,
+      "unknown_attempts": 0
+    },
+    "unused_overlapping_identical_requests": {
+      "estimated_usd_at_default_write_rate": 1.011478,
+      "estimated_usd_at_12h_write_rate": 1.011478,
+      "priced_attempts": 1,
+      "unknown_attempts": 0
+    },
+    "provider_incomplete": {
+      "estimated_usd_at_default_write_rate": 5.944986,
+      "estimated_usd_at_12h_write_rate": 6.769876,
+      "priced_attempts": 5,
+      "unknown_attempts": 0
+    }
+  },
+  "duplicate_cost_basis": {
+    "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-2-astra-and-gpt-6-2-sol-now-generally-available-in-microsoft-foundry/4574122",
+    "as_of": "2026-11-30",
+    "sku": "GlobalStandard",
+    "currency": "USD",
+    "per_million": {
+      "ordinary_input": 8,
+      "cache_read": 0.4,
+      "default_30min_cache_write": 10,
+      "opt_in_12h_cache_write": 20,
+      "output_including_reasoning": 40
+    },
+    "ordinary_input": "input_tokens minus cached_tokens minus cache_write_tokens",
+    "interpretation": "Estimated public list cost for observed short-context usage. The request did not opt into a write TTL. Receipts report a cache-retention label, rather than an invoice meter. Both published write-rate scenarios are shown. Actual billed USD and account discounts are unavailable. Unused overlapping requests and unused valid duplicates are overlapping categories."
+  },
+  "codex_cli_tokens_used_for_complete_pairs": 1582188,
+  "interpretation": [
+    "Parity covers the explicitly submitted user prompt only. Codex includes a runtime instruction envelope. Azure stores a pre-request digest rather than a provider echo of its user prompt.",
+    "Codex model and effort come from the effective CLI header; the CLI token total is unsplit. Azure model, effort and usage come from each provider response; reasoning is a subset of output, and cached input is a subset of input.",
+    "Attempts count locally recorded Responses API invocations, including validation failures. SDK-level transport retries are not individually receipted. A missing receipt is unknown; an explicit provider-returned zero is retained.",
+    "Output caps are recorded in local request-file chronology. An increase after a filtered response does not establish that the old cap caused it. An accepted cached receipt may retain an earlier local validation error."
+  ],
+  "files_sha256": {
+    "papers.csv": "17973df053bbaabc86339b0d8bb756749b0f2694f9cb167db705fa55e5fccdb4",
+    "azure_attempts.csv": "a799ed69ad1827f8dd2910d42a8e970fe99bc2af4c656336e88222d0545c62fa"
+  }
+}

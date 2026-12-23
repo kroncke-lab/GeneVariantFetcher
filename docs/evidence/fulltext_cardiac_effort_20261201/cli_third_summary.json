@@ -1,0 +1,99 @@
+{
+  "manifest_sha256": "f0afbd87fdaf4b07ad16a855b61216913e4de84e5f414971633a25f5ef05846e",
+  "requested": 50,
+  "completed": 49,
+  "failures": {
+    "32893267": "CLI exit 1"
+  },
+  "extraction_attempts": 50,
+  "usage_bearing": 49,
+  "usage": {
+    "input_total": 1347875,
+    "input": 809763,
+    "cache_read": 538112,
+    "cache_write": 0,
+    "output": 195472,
+    "reasoning": 78166
+  },
+  "missing_reference_rows_by_gene": {
+    "SCN5A": 0,
+    "KCNH2": 0,
+    "KCNQ1": 252,
+    "RYR2": 0
+  },
+  "missing_verified_cells_by_field": {
+    "carriers": 1,
+    "affected": 1,
+    "unaffected": 0
+  },
+  "completed_only_historical_tp": 361,
+  "completed_only_historical_gold": 402,
+  "enterprise_equivalent_usd": "14.512228800",
+  "equivalent_credits": "362.805720000",
+  "equivalent_per_requested_paper_usd": "0.290244576",
+  "equivalent_per_completed_paper_usd": "0.2961679346938775510204081633",
+  "uncached_equivalent_usd": "18.60188",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20261201,
+  "bootstrap_unit": "paper, stratified by gene",
+  "missing_reason_counts": {
+    "input_too_large: 8393963 characters exceeds limit 1048576": 1
+  },
+  "model": "gpt-6.2-astra",
+  "effort": "ultra",
+  "speed": "Standard",
+  "actual_subscription_charge": null,
+  "runtime_probe": {
+    "path": "validation_runs/fulltext_effort150/codex_third/runtime_probe.json",
+    "sha256": "fc16be8393c85f5024d6a1f16c10c073bfa8f55e7fc448a380697812eddfb0ec"
+  },
+  "rate_card": {
+    "path": "docs/evidence/fulltext_cardiac_replication_20261130/cost_rates.json",
+    "sha256": "89a78d0ea7f51abae19f9047a3dd62571454d24d6d6ee93d923dad42d630e735"
+  },
+  "cli_binary_sha256": "e1c3d034b7fd295d160d6ab412357f9c54241c8ed7a2a861f4730b8a4dd88ddb",
+  "score": {
+    "path": "tmp/effort_20261201_screen/codex_third_scores/score.json",
+    "sha256": "0c216c6afbd422941c3923e114eae0d5871bf8d789cbfdaa7f6329874ef8d2b3"
+  },
+  "lock": {
+    "path": "tmp/effort_20261201_screen/codex_third_scores/lock.json",
+    "sha256": "88de83606cf1996becd741419531f766fe404b73fa88b1d676f35af5256f7788"
+  },
+  "scorer_sha256": "ed502eb6faecc6d08952d3c27a341fa12ca3c511e511ca8e20982e07bffaa4be",
+  "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466",
+  "source_manifest": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/third50.json",
+    "sha256": "f0afbd87fdaf4b07ad16a855b61216913e4de84e5f414971633a25f5ef05846e"
+  },
+  "witness_targets": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/third50_targets.tsv",
+    "sha256": "4aa96dbc47a05dc3822aafc6da6dc2782b82ba3ea4c30c9fe77489ae435287be"
+  },
+  "runner": {
+    "path": "benchmarks/codex_paper_eval/whole_paper_codex.py",
+    "sha256": "f2dba834fc273c8e8f484610d93b24b99fb7e671a7624a25a35287ec36af94f9"
+  },
+  "grading_artifacts": [
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/cli_third_attempts.csv",
+      "sha256": "56cb60f92713d9977993ee8465353d23f32b42a283391048f54ce46d1bf991f5"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/cli_third_receipts.csv",
+      "sha256": "fc2661a1dfd0db61caa7938ad483c6a54079c2b4bd4208cc58b1872c7208a996"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/cli_third_metrics.csv",
+      "sha256": "5fe73a013600f71eed4d92c5dd9e15db09d8b9fb303671bcb76c3481ec8d1b1e"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/cli_third_per_paper.csv",
+      "sha256": "a2c9cff4d9ba99404bfafae18f7f7e11a12dcc4948cbf8eb940d81adf0e68bf3"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/cli_third_verified_cells.csv",
+      "sha256": "b51963c72aa4931278d1135036f0b39684c0bfe32c751178c737aa8a10082ded"
+    }
+  ]
+}

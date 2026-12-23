@@ -1,0 +1,32 @@
+{
+  "raw_queue_sha256": "cac3877f224d9b60a9552d0c939752f4c18da60f1451324c207f6a75d1ce7f57",
+  "full_sizes_sha256": "0c95182a3d1c827af26a2acba55dcbaedc7bbb69f3b188ba084b03e2fb290ae0",
+  "frozen_trim_policy_sha256": "8b325725e01443d83173b56cf7f8071a2f5a1451d0ce414976a53e651d5d817f",
+  "frozen_transform_sha256": "c9cb0046579e70a2eaf6aad05a51b82cd2ac72a8c2b3b3b0a0e5ae0877741e77",
+  "frozen_cell_compactor_sha256": "af80dfd0a779570070955fe5f771e0726e2cf40d0b3300978fc76dfde9195e28",
+  "jobs": 3605,
+  "unique_sources": 3241,
+  "benchmark_packets_matched": 150,
+  "outlier_direct_comparisons": {
+    "24713161": {
+      "trim_sha256": "0e17ae37d386325c543b782de33c7acfa517358ae3dcefbfe16a017e11a5cc8d",
+      "bytes": 1957020,
+      "source_tokens": 1200233
+    },
+    "41445606": {
+      "trim_sha256": "1f75919c7e3f416206d99e8cd02ddeed062ebd030dbf9a2d22517b37a331fdb2",
+      "bytes": 3350088,
+      "source_tokens": 1646174
+    },
+    "24183960": {
+      "trim_sha256": "d4d21ec7c982ec1e9ca06117ad6c861216f30709601690c0aa238ce9ca553731",
+      "bytes": 1181697,
+      "source_tokens": 496386
+    }
+  },
+  "verification_sha256": "e35d61dc33642d9cbbaacd2cc87187bf274b4cbffb369b0847562a3cc05ba8ac",
+  "native_transform_max_bytes": 10000000,
+  "stream_max_physical_line_characters": 2000000,
+  "rows_sha256": "861f7dfe92fd76e4a2e7bffba82809b9706556bc789dfbec2a7d1791f30c8a6a",
+  "recipe_sha256": "41edfdcb9b0844dedd3949413c247054d3941416dcc858313ec080228bd46a46"
+}

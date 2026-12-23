@@ -1,0 +1,17 @@
+[
+  {
+    "method": "trim",
+    "pmid": "32893267",
+    "reason": "One completed response represented shared observation fields as row_defaults. All 275 returned variant rows omitted the required source_location field, and the prespecified parser rejected the whole paper. No output-cap retry was eligible."
+  },
+  {
+    "method": "full",
+    "pmid": "32893267",
+    "reason": "The Azure provider completed the response, and the frozen parser rejected it with Expected a variant object. The registered runner treats completed-response schema failure as terminal."
+  },
+  {
+    "method": "full",
+    "pmid": "28404607",
+    "reason": "The Azure provider completed the response, and the frozen parser rejected it with Expected a variant object. The registered runner treats completed-response schema failure as terminal."
+  }
+]

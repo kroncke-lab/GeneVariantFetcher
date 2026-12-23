@@ -1,0 +1,513 @@
+{
+  "active_corpus_target": "/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus",
+  "original_corpus": "/Volumes/Ezekers/ResearchData/GeneVariantFetcher/corpus",
+  "strict_papers": 50,
+  "strict_source_files_verified_on_active_drive": 50,
+  "strict_source_files_verified_on_original_drive": 50,
+  "union_records": [
+    {
+      "pmid": "27566755",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/27566755/27566755_FULL_CONTEXT.md",
+      "sha256": "07969e3597a6feb332af345f5ac5d10523d582ac2dbea283eed31fa17ee4c354",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "29709101",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/29709101/29709101_FULL_CONTEXT.md",
+      "sha256": "e6499c0013f8802845890134b62bf820ac2c23db7f064fb0775dfb5b0e2e77d8",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25051102",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/25051102/25051102_FULL_CONTEXT.md",
+      "sha256": "111d134e590de6fa19f003d805276dbd97d501c4b29ca26e6da91527e107077d",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "26746457",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/26746457/26746457_FULL_CONTEXT.md",
+      "sha256": "fc542b5fc6d5d3d5026d4b54d2e6dbde7e32532e6ef8e4ddfdc780ea3f14181f",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "17675083",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/17675083/17675083_FULL_CONTEXT.md",
+      "sha256": "d5811d5b358f1d5923558a2c248ee940e505be36e472a0fb96967b5456c93e41",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19406494",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/19406494/19406494_FULL_CONTEXT.md",
+      "sha256": "4a463388253370cb4e8086a3210689d1ceb6a653ec545d7641bb986d61012b52",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "21193062",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/21193062/21193062_FULL_CONTEXT.md",
+      "sha256": "a0a2b8153f01284bba1e2228596cdafe169c7ad9106ec8b3c81a06729cd9eae5",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "24581105",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/24581105/24581105_FULL_CONTEXT.md",
+      "sha256": "ae8e22d8f87912909969380fb580583d71211545209103e3ba4b5a4c3f9dd7af",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25171853",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/25171853/25171853_FULL_CONTEXT.md",
+      "sha256": "68032652cc8b446c1f5081298d3be537e3d7e78bcc77726013eb8e84fb35ab93",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25236808",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/25236808/25236808_FULL_CONTEXT.md",
+      "sha256": "7551d46f930ef8ff875ccf91733b5b19f9b49a04e0e9c8b3669ae5f3688c83ac",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "26820365",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/26820365/26820365_FULL_CONTEXT.md",
+      "sha256": "d9a0d017211b070172aa9117cfcf8bf98aca18f07728b67967effc6efbcbc404",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "22360817",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/22360817/22360817_FULL_CONTEXT.md",
+      "sha256": "993bd6105e44a780f31905250898404ffd44fd1d9719a0e36f4b8e5a01381491",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19808432",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/19808432/19808432_FULL_CONTEXT.md",
+      "sha256": "6e3cb4160fb00f82cb7ff87ca32dae460e789117648d36ce1dd5d701f76dcd22",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "29622001",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/29622001/29622001_FULL_CONTEXT.md",
+      "sha256": "4479407d0a4e867aa851e5f11c3348debf54739cd553913de52ab641bda5d6f6",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "11854117",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/11854117/11854117_FULL_CONTEXT.md",
+      "sha256": "3c1c92c2bacb74bc5e541c19785c5fd3b1ae3bafc8d22fa037a9360bcdcb45fe",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19160088",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/19160088/19160088_FULL_CONTEXT.md",
+      "sha256": "1e2f7c0618eecce79e96d092f94ee34df9bddeeda3f65b636971dd269e96626a",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "10841244",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/10841244/10841244_FULL_CONTEXT.md",
+      "sha256": "32a9275a5a172711c826178e9afd059a709d5fb640df6dc63d9287010757ceca",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "10086971",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/10086971/10086971_FULL_CONTEXT.md",
+      "sha256": "226c159516b98635b8fbb08b5987e995fa50021eddad3ca49e76751a36e7aa5c",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "16029385",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/16029385/16029385_FULL_CONTEXT.md",
+      "sha256": "daa152e9afbd59c155fe78b52be52cf78dc1f31939e15f8b5d977f97d29740fb",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "18675227",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/18675227/18675227_FULL_CONTEXT.md",
+      "sha256": "aea47adf1800ea79c201f084402c86aa14f9512ff999373e2633d02c69c3394c",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "18808722",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/18808722/18808722_FULL_CONTEXT.md",
+      "sha256": "58bc4b7c8e2091ff9a784e495771940d3a097b861d38a4f12ccf816831ea4045",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19034806",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/19034806/19034806_FULL_CONTEXT.md",
+      "sha256": "ce197a4f76c494ca2a97f8a6b09c479454f1744ead68c051f079acc3d65e9f6c",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "22338672",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/22338672/22338672_FULL_CONTEXT.md",
+      "sha256": "6549a389987a702e4cf1c3a058a3130d4594293efad8cc7e5fe4f0fc49a032a0",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "22764740",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/22764740/22764740_FULL_CONTEXT.md",
+      "sha256": "aa0d2c092540948ea17381689cee04af1a17e9fac141d752ddbdc8d86c98f270",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25819988",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/25819988/25819988_FULL_CONTEXT.md",
+      "sha256": "158ef772d035a603c84099fc62c82dccac90045e807e2f8798f614534f397c23",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "28720088",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/28720088/28720088_FULL_CONTEXT.md",
+      "sha256": "a1c7af3ba5823ec17068aad6a519b0fd77ba9c1c978cec602c9cdc591e8c9c72",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "21129503",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/21129503/21129503_FULL_CONTEXT.md",
+      "sha256": "237237e0b6eae1fb9bdb4d36b4449727da9160b8a809809fb4f11b1212cfef4b",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25087618",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/25087618/25087618_FULL_CONTEXT.md",
+      "sha256": "c36e0767c38ee0b0b2ec360b02b8ab0b131aa3e95aac3362dc3d8b66e291ee99",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "17192539",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/17192539/17192539_FULL_CONTEXT.md",
+      "sha256": "f76940906347b535d25fe9b0117a68e40ebbbcd75276ef966248d45fcb556d96",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "24052033",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/24052033/24052033_FULL_CONTEXT.md",
+      "sha256": "6800386f192b95a362fc8bea2bc1cc5328a59c3fefc1bfc97993aa31354ccb57",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "18713323",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/18713323/18713323_FULL_CONTEXT.md",
+      "sha256": "d006c225308b25b4843c6d7fdf2ba03bc0e809b8a259612bf0280a2c1eb38a08",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "33141630",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/33141630/33141630_FULL_CONTEXT.md",
+      "sha256": "96ad41afc36666e3e5ebff5753ef07d460d0bc4d89ba4b1dfb0fb5de7731a10b",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "18580685",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/18580685/18580685_FULL_CONTEXT.md",
+      "sha256": "f6683356dbaa663dde7d253d1ec69786e3a8239c0877fb77d034430883c66afe",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19632626",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/19632626/19632626_FULL_CONTEXT.md",
+      "sha256": "d65e442ef2637a250a7c9e332cc3d32b9bfbff8d69d4e8292dacef4ad99b3352",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "21070882",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/21070882/21070882_FULL_CONTEXT.md",
+      "sha256": "cb68cb37f9e4cb91c6c3d50e7270468e68a5dd6fc6e6e308504fe295aa0c32d0",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25471708",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/25471708/25471708_FULL_CONTEXT.md",
+      "sha256": "76cbfb93d61a0b52eb5b3d4ca3a528c9bdca24ce6512de34848f046bb91b7d3f",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "28491547",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/28491547/28491547_FULL_CONTEXT.md",
+      "sha256": "a9382271e2ed90043ec72f82d619dcbe26a331f1cfbdebfae0fc2dd5710a5827",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "31899541",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/31899541/31899541_FULL_CONTEXT.md",
+      "sha256": "2801141ed73d62a23b21c388b46d270e9951052bc6f8d2400207385176db1391",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25814417",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/25814417/25814417_FULL_CONTEXT.md",
+      "sha256": "a131c2488e8250c5383aba2ff98bd8ae2b681ae90b1e32c50ec1707b23c090ef",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "33315912",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/33315912/33315912_FULL_CONTEXT.md",
+      "sha256": "f5e08c4da82523617a99fd701d7e4809f210642157820cafcebe83565a0b7213",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "34202968",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/34202968/34202968_FULL_CONTEXT.md",
+      "sha256": "fc6049192d64383cc42f1fd6e6f36c0c37c642ccef3d2650f1fca78a0a08f024",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "33686871",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/33686871/33686871_FULL_CONTEXT.md",
+      "sha256": "0052ab4c15982431a4f44707371d2e54920462b9375f2bca6965a2305d3f5bac",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "28237968",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/28237968/28237968_FULL_CONTEXT.md",
+      "sha256": "cfc608b694fd21064c66065b9c4a2abe7fb956406064d355c29201f94964500a",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "22677073",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/22677073/22677073_FULL_CONTEXT.md",
+      "sha256": "ba7a32c626d3d93f7aef7b0e67cf04f57f9923173db24399d64da675ff465619",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "30403697",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/30403697/30403697_FULL_CONTEXT.md",
+      "sha256": "ea17ca8850c27e8a1101d9e5fdd564d4b5125cb0f2d0ef0e2fcb4bd8437f0006",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19398665",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/19398665/19398665_FULL_CONTEXT.md",
+      "sha256": "7904218d626f19b687c836c4f96fe28d2dea9720e017c2891143a7703f6441e6",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "17161793",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/17161793/17161793_FULL_CONTEXT.md",
+      "sha256": "9cc3b3886f25fbaf90a36e900d9b259a4eccfcf17e797eaf91e3b3c6b1cbf8d0",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "24793461",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/24793461/24793461_FULL_CONTEXT.md",
+      "sha256": "5e9d138d46dacf950428aabbc2ea315555a31a29ad66cfbec9681cc1fd989877",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "19216760",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/19216760/19216760_FULL_CONTEXT.md",
+      "sha256": "8892d7b0055aaf7bcb144984a3f38f02cd7016dde4a1bce6a1dea020ec841158",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "21652165",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/21652165/21652165_FULL_CONTEXT.md",
+      "sha256": "489e4d7333c38d884d93501ecd499b8dc67cd06e98b29a7926d836b4dd39fa60",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "26848529",
+      "gene": "BRCA2",
+      "source": "corpus/BRCA2/26848529/26848529_FULL_CONTEXT.md",
+      "sha256": "4888932616b5cef48066009f20cec9705fcce83297bfeb90cc6ed8cc80e391b8",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "30036649",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/30036649/30036649_FULL_CONTEXT.md",
+      "sha256": "51bc4d1af805942b694bf5ba257db8bddb2f2a636a5ed61e1a71818899c26cb9",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "30246897",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/30246897/30246897_FULL_CONTEXT.md",
+      "sha256": "2c0444164eeff866da0dae4f7a425ee4042269edb52437f723a388d0e100a447",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "23995044",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/23995044/23995044_FULL_CONTEXT.md",
+      "sha256": "4dc704677796a93beaccdaee46c5d60d3438c18f2deaab2434d34e06b6e4df9d",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "24112685",
+      "gene": "KCNH2",
+      "source": "corpus/KCNH2/24112685/24112685_FULL_CONTEXT.md",
+      "sha256": "4ccbe61755841f9a2e7fb97d9749e39c1f6d82c00657a7990c32c0ce28da1404",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "25616976",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/25616976/25616976_FULL_CONTEXT.md",
+      "sha256": "b3756b8a32bfb7ddde9ba00bae44eec1a4434e038083d32a1a9d336b0d254a48",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "21964171",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/21964171/21964171_FULL_CONTEXT.md",
+      "sha256": "7b3065deda6a2856930777b3216f344f816fbc48050b2e060b631e8eaa6c3ebb",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "17224687",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/17224687/17224687_FULL_CONTEXT.md",
+      "sha256": "573591afc86dbe4d78f3dd130cfc5ad9cf13ddc1791f0efd2a45f7c03ee5b09c",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "32164657",
+      "gene": "KCNQ1",
+      "source": "corpus/KCNQ1/32164657/32164657_FULL_CONTEXT.md",
+      "sha256": "118fc6a0811b2896160c3319fb8c3ee4f2db8407e2a2b9df76bf4754fce8c37f",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "22028457",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/22028457/22028457_FULL_CONTEXT.md",
+      "sha256": "e3a6f262ffe09e06195b08f441e2c78e854cf0f7ccfad6673abc376533359e6b",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "29759671",
+      "gene": "SCN5A",
+      "source": "corpus/SCN5A/29759671/29759671_FULL_CONTEXT.md",
+      "sha256": "7893f9b4b1d9647aa1e4518a3c037fcbfd131585f1d80b9553623e018d99ef35",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "34393635",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/34393635/34393635_FULL_CONTEXT.md",
+      "sha256": "847f1d419d1d6af422b1f2f97597ba659b6856d7b5f6aded23a364a2d84c5179",
+      "active_is_exact": true,
+      "original_is_exact": true
+    },
+    {
+      "pmid": "34597909",
+      "gene": "RYR2",
+      "source": "corpus/RYR2/34597909/34597909_FULL_CONTEXT.md",
+      "sha256": "547db0e4a7621d25d927fcaae58f997c9aed09b5a6e8e30ec23c09bcfce49d6f",
+      "active_is_exact": true,
+      "original_is_exact": true
+    }
+  ]
+}

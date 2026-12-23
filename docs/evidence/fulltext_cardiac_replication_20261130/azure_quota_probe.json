@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "response_id": "resp_03c072cb9a0bf986016b0e0e20d3e48197bca600693151e647",
+  "usage": {
+    "input_tokens": 9,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0
+    },
+    "output_tokens": 6,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 15
+  },
+  "limits": {
+    "x-ratelimit-key": "gpt-6.2-astra",
+    "x-ratelimit-remaining-requests": "399",
+    "x-ratelimit-reset-requests": "0",
+    "x-ratelimit-limit-requests": "400",
+    "x-ratelimit-renewalperiod-requests": "60",
+    "x-ratelimit-abusepenalty-active": "False",
+    "x-ratelimit-remaining-tokens": "399998",
+    "x-ratelimit-reset-tokens": "0",
+    "x-ratelimit-limit-tokens": "400000",
+    "x-ratelimit-renewalperiod-tokens": "60"
+  }
+}

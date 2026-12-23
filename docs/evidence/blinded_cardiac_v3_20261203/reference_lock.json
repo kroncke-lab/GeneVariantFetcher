@@ -1,0 +1,19 @@
+{
+  "locked_at_utc": "2026-12-03T18:15:15.272501+00:00",
+  "files": {
+    "PROTOCOL.md": "1dc70d31b708bf310c94d81976e72d321e64e25f1e0663c7f792f5f80ddace91",
+    "manifest.json": "4a829e72dd28b4389d8fcbea7f7493ba55cc5fca3e48dbd1b9e058006fb56128",
+    "selection_metadata.json": "db940c471f21950314cf992dad25bbfaae577cfa123075659897e1641d9dba34",
+    "score.py": "4fb8cc98af678476ac5620b9e8a24b39b2d4445458d24cdcdaf8ef4a8f927ed4",
+    "reference_KCNH2.json": "5d06fcc3938f48f44427170583038a58419904c8c6cd91f83092b542c3c471eb",
+    "reference_KCNQ1.json": "61ae96738d1e80c836baa45ffc5b93f9820f62b3df427a490c2116a49c9b1df6",
+    "reference_RYR2.json": "d5745333b759ff2c202dc2dd22233937f20befabb7793e2b4751eeaa1d499416",
+    "reference_SCN5A.json": "488356cbe8464031445737a85c8f2159249cadbdf09d2ff68dc7b16d52e74351"
+  },
+  "papers": 16,
+  "person_allele_counts": {
+    "affected": 24,
+    "other": 3,
+    "unknown": 14
+  }
+}

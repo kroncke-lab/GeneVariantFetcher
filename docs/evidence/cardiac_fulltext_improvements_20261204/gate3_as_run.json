@@ -1,0 +1,77 @@
+{
+  "note": "Gate 3 trusted-export scores as first run on 2026-12-04 08:01, before any repair was made on these papers. Copied from the before_* keys of the first offline_replay.json (09:46), because docs/evidence/reader_gate3_20261204/scores.json was regenerated at 10:05 under the repaired adapter.",
+  "full_text": {
+    "trusted_export": {
+      "papers": 70,
+      "reference_rows": 112,
+      "matched": 93,
+      "unmatched": 28,
+      "missed": 19,
+      "recall": 0.8303571428571429,
+      "precision": 0.768595041322314,
+      "matched_by_maximum_matching": 93,
+      "papers_with_every_reference_row_matched": 57,
+      "papers_with_no_reference_row_matched": 9,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 60,
+          "exact": 39,
+          "mae_on_supplied": 1.0833333333333333,
+          "mae_missing_as_zero": 1.1875
+        },
+        "affected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 47,
+          "exact": 29,
+          "mae_on_supplied": 0.851063829787234,
+          "mae_missing_as_zero": 0.9643
+        },
+        "unaffected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 10,
+          "exact": 3,
+          "mae_on_supplied": 2.5,
+          "mae_missing_as_zero": 0.5804
+        }
+      }
+    }
+  },
+  "structured_body": {
+    "trusted_export": {
+      "papers": 40,
+      "reference_rows": 70,
+      "matched": 63,
+      "unmatched": 17,
+      "missed": 7,
+      "recall": 0.9,
+      "precision": 0.7875,
+      "matched_by_maximum_matching": 63,
+      "papers_with_every_reference_row_matched": 34,
+      "papers_with_no_reference_row_matched": 2,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 38,
+          "exact": 26,
+          "mae_on_supplied": 1.1578947368421053,
+          "mae_missing_as_zero": 1.1429
+        },
+        "affected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 29,
+          "exact": 18,
+          "mae_on_supplied": 0.896551724137931,
+          "mae_missing_as_zero": 0.9714
+        },
+        "unaffected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 8,
+          "exact": 2,
+          "mae_on_supplied": 2.625,
+          "mae_missing_as_zero": 0.6286
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,348 @@
+[
+  {
+    "gene": "RYR2",
+    "pmid": "40606665",
+    "variants": [
+      {
+        "variant": "c.1006-44_1007delinsATTTTG",
+        "aliases": [
+          "NM_001035.3:c.1006-44_1007delinsATTTTG",
+          "r.1006_1170del",
+          "p.(Glu336_Lys390del)"
+        ],
+        "affected": 2,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract (line 7), Methods §2.1 (21), Results §§3.1–3.2 (43–49), Figure 1 (71)",
+        "quote": "Two members of a family affected by CPVT were investigated ... This variant was also detected in the proband’s mother; however, it was not detected in the father or younger sister ... The proband (III:1) and her mother (II:3) were treated with the beta-adrenoreceptor blocker nadolol",
+        "notes": "The authors identify two affected carrier family members. Both had frequent exercise-provoked ventricular premature beats; neither had VT on Holter, which does not reverse the clinical assignment. The grandfather had no genotype. The father and younger sister tested negative for the allele.",
+        "people": [
+          {
+            "label": "III:1",
+            "aliases": [
+              "III-1",
+              "proband",
+              "the proband",
+              "15-year-old girl"
+            ],
+            "group": "affected",
+            "anchor": "cardiac arrest during exercise at school",
+            "locator": "Abstract (line 7), Methods §2.1 (21), Results §§3.1–3.2 (43–49), Figure 1 (71)",
+            "quote": "The proband was a 15-year-old girl (III:1, Figure 1A) who underwent aborted cardiac arrest ... The proband was a 15-year-old girl who suffered a cardiac arrest during exercise and exhibited frequent premature ventricular beats on a treadmill test, which was consistent with CPVT.",
+            "identification": "pedigree_id"
+          },
+          {
+            "label": "II:3",
+            "aliases": [
+              "II-3",
+              "proband’s mother",
+              "mother",
+              "her mother"
+            ],
+            "group": "affected",
+            "anchor": "symptomatic frequent premature ventricular beats were observed during a treadmill test",
+            "locator": "Abstract (line 7), Methods §2.1 (21), Results §§3.1–3.2 (43–49), Figure 1 (71)",
+            "quote": "The proband’s mother, a 44-year-old woman (II:3, Figure 1A) ... symptomatic frequent premature ventricular beats were observed during a treadmill test, similar to the proband ... This variant was also detected in the proband’s mother",
+            "identification": "pedigree_id"
+          }
+        ]
+      }
+    ],
+    "scope_note": "One current family allele. The RNA and protein consequences are aliases of the genomic indel, and exon 3 deletion is a literature comparator."
+  },
+  {
+    "gene": "RYR2",
+    "pmid": "39956048",
+    "variants": [
+      {
+        "variant": "p.(Arg4608Gln)",
+        "aliases": [
+          "R4608Q",
+          "c.13823G>A",
+          "Chr1:237957207G>A"
+        ],
+        "affected": null,
+        "unaffected": 7,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract (7), Results, Phenotype, Genotype, and Genotype-Phenotype (21–31), Discussion (53, 57, 61) and Conclusion (65)",
+        "quote": "We also identified 7 carriers who were clinically negative for CPVT in the next generation. ... Clinical examinations including baseline ECG, EST of asymptomatic carriers for CPVT were negative. ... None of the negative carriers were diagnosed with CPVT. ... The familial clinical final diagnosis could then be revised to CRDS.",
+        "notes": "The directly assessed asymptomatic subgroup has seven disease-negative carriers. Affected count is indeterminate because the article uses both atypical CPVT and an alternate CRDS diagnosis and does not establish qualifying provoked VT in the symptomatic relatives. There are at least two directly genotyped carriers with documented malignant arrhythmia or sudden arrhythmic death. Those two support other person classifications, not an exact family-wide other total. The paper reports 13 genetic carriers and five SADS events but includes obligate/inferred genotypes. II8 has a confirmed genotype and no individual clinical assignment in the supplied text.",
+        "people": [
+          {
+            "label": "II6",
+            "aliases": [
+              "II:6",
+              "II-6",
+              "proband",
+              "the index case",
+              "index patient",
+              "58 years-old woman"
+            ],
+            "group": "other",
+            "anchor": "experienced aborted SCD",
+            "locator": "Abstract (7), Results, Phenotype, Genotype, and Genotype-Phenotype (21–31), Discussion (53, 57, 61) and Conclusion (65)",
+            "quote": "The index case was a 58 years-old woman who experienced aborted SCD. ... The initial complete diagnostic workup (including coronary angiography, EST, and norepinephrine challenge) was completely negative. ... The genetic analysis in proband II6 revealed the heterozygous ... she received an appropriate electrical shock (caused by VF)",
+            "identification": "pedigree_id"
+          },
+          {
+            "label": "proband’s 20-year-old daughter",
+            "aliases": [
+              "daughter",
+              "her 20-years old daughter",
+              "daughter of the proband",
+              "proband's daughter"
+            ],
+            "group": "other",
+            "anchor": "during light activity, whilst being implanted with an implantable loop recorder",
+            "locator": "Abstract (7), Results, Phenotype, Genotype, and Genotype-Phenotype (21–31), Discussion (53, 57, 61) and Conclusion (65)",
+            "quote": "her 20-years old daughter presented SADS, during light activity, whilst being implanted with an implantable loop recorder ... Molecular autopsy confirmed she was carrier of the RYR2 variant.",
+            "identification": "distinctive_relationship"
+          },
+          {
+            "label": "II8",
+            "aliases": [
+              "II:8",
+              "II-8",
+              "Proband II8"
+            ],
+            "group": "unknown",
+            "anchor": "Proband II8 is also heterozygous for the RYR2 variant",
+            "locator": "Abstract (7), Results, Phenotype, Genotype, and Genotype-Phenotype (21–31), Discussion (53, 57, 61) and Conclusion (65)",
+            "quote": "Proband II8 is also heterozygous for the RYR2 variant, while the asymptomatic sister II10 does not carry the RYR2 variant.",
+            "identification": "pedigree_id"
+          }
+        ]
+      }
+    ],
+    "scope_note": "The seven assessed-negative relatives are reported as a group without individual IDs in the packet. II1 and II3 are described specifically as obligate carriers. The positive clinical groups in the abstract, discussion and conclusion do not resolve the phenotype and measured-genotype attribution of each relative. The two unrelated carriers with CPVT cited in the discussion belong to another study."
+  },
+  {
+    "gene": "RYR2",
+    "pmid": "40987431",
+    "variants": [
+      {
+        "variant": "p.F4889L",
+        "aliases": [
+          "F4889L",
+          "c.14667C>A"
+        ],
+        "affected": 1,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract (7), Results, Clinical findings and Molecular findings (37–41), Discussion (53–55)",
+        "quote": "We identified two novel RYR2 variants (p.F4889L and p.R2420M) in two Chinese pediatric patients who respectively presented with epileptic seizures and recurrent syncope, both subsequently diagnosed with CPVT through genetic testing. ... the CTD-localization of p.F4889L variant in patient 1",
+        "notes": "One individually identified current case with this de novo allele and target diagnosis. His initial seizure/epilepsy presentation and subsequent fatal event belong to the same person.",
+        "people": [
+          {
+            "label": "Patient 1",
+            "aliases": [
+              "P1",
+              "patient 1 (P1)",
+              "first boy"
+            ],
+            "group": "affected",
+            "anchor": "developed febrile seizures since he was two years old",
+            "locator": "Abstract (7), Results, Clinical findings and Molecular findings (37–41), Discussion (53–55)",
+            "quote": "Patient 1 (P1) developed febrile seizures since he was two years old ... This molecular evidence, coupled with exercise stress-induced ventricular arrhythmias (P1: VT; P2: PVCs), confirms CPVT diagnosis ... the CTD-localization of p.F4889L variant in patient 1",
+            "identification": "patient_id"
+          }
+        ]
+      },
+      {
+        "variant": "p.R2420M",
+        "aliases": [
+          "R2420M",
+          "c.7259G>T"
+        ],
+        "affected": 1,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract (7), Results, Clinical findings and Molecular findings (37–41), Discussion (53–55)",
+        "quote": "We identified two novel RYR2 variants (p.F4889L and p.R2420M) in two Chinese pediatric patients who respectively presented with epileptic seizures and recurrent syncope, both subsequently diagnosed with CPVT through genetic testing. ... Patient 2 (P2) experienced four syncopal episodes triggered by exercise or emotional stress ... This molecular evidence, coupled with exercise stress-induced ventricular arrhythmias (P1: VT; P2: PVCs), confirms CPVT diagnosis",
+        "notes": "One individually identified current case with this de novo allele and target diagnosis. Paternal syncope is not a confirmed carrier observation.",
+        "people": [
+          {
+            "label": "Patient 2",
+            "aliases": [
+              "P2",
+              "patient 2 (P2)",
+              "second boy"
+            ],
+            "group": "affected",
+            "anchor": "experienced four syncopal episodes triggered by exercise or emotional stress",
+            "locator": "Abstract (7), Results, Clinical findings and Molecular findings (37–41), Discussion (53–55)",
+            "quote": "Patient 2 (P2) experienced four syncopal episodes triggered by exercise or emotional stress ... This molecular evidence, coupled with exercise stress-induced ventricular arrhythmias (P1: VT; P2: PVCs), confirms CPVT diagnosis",
+            "identification": "patient_id"
+          }
+        ]
+      }
+    ],
+    "scope_note": "The two variants follow the order in the abstract. The supplement is a gene panel, not another patient roster. No unaffected carrier count was reported."
+  },
+  {
+    "gene": "RYR2",
+    "pmid": "25925909",
+    "variants": [
+      {
+        "variant": "p.Ser1400Gly",
+        "aliases": [
+          "S1400G"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": 6,
+        "locator": "Methods (91), Results Tables 1–2 (101–136)",
+        "quote": "| p.Ser1400Gly | 6/75 (8%) | 0/60 (0%) | ... Limited clinical information was provided with the samples in order to facilitate clinical sequence interpretations, and only this pre-existing information was used for this study.",
+        "notes": "Table 2 identifies CVS patients 1 through 6. The clinical records document CVS and noncardiac comorbidities, without CPVT-specific findings or testing. All six thus have unresolved target status. The zero counts this allele in the study's control group, not unaffected carriers for CPVT.",
+        "people": [
+          {
+            "label": "Patient 1",
+            "aliases": [
+              "CVS patient 1",
+              "CVS subject 1",
+              "Case 1",
+              "P1"
+            ],
+            "group": "unknown",
+            "anchor": "1  |  p.Ser1400Gly  |  Fatigue",
+            "locator": "Table 2, CVS patient 1, left-hand patient/variant/comorbidities columns",
+            "quote": "| 1 | p.Ser1400Gly | Fatigue | 1 | p.Arg1119His |",
+            "identification": "table_id"
+          },
+          {
+            "label": "Patient 2",
+            "aliases": [
+              "CVS patient 2",
+              "CVS subject 2",
+              "Case 2",
+              "P2"
+            ],
+            "group": "unknown",
+            "anchor": "2  |  p.Ser1400Gly, p.Cys2559Tyr  |  Chronic pain, GI dysmotility",
+            "locator": "Table 2, CVS patient 2, left-hand patient/variant/comorbidities columns",
+            "quote": "| 2 | p.Ser1400Gly, p.Cys2559Tyr | Chronic pain, GI dysmotility | 2 | p.Gly2145Arg |",
+            "identification": "table_id"
+          },
+          {
+            "label": "Patient 3",
+            "aliases": [
+              "CVS patient 3",
+              "CVS subject 3",
+              "Case 3",
+              "P3"
+            ],
+            "group": "unknown",
+            "anchor": "3  |  p.Ser1400Gly  |  GI dysmotility",
+            "locator": "Table 2, CVS patient 3, left-hand patient/variant/comorbidities columns",
+            "quote": "| 3 | p.Ser1400Gly | GI dysmotility | 3 | p.Gly1885Glu |",
+            "identification": "table_id"
+          },
+          {
+            "label": "Patient 4",
+            "aliases": [
+              "CVS patient 4",
+              "CVS subject 4",
+              "Case 4",
+              "P4"
+            ],
+            "group": "unknown",
+            "anchor": "| 4 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility",
+            "locator": "Table 2, CVS patient 4, left-hand patient/variant/comorbidities columns",
+            "quote": "| 4 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility |  |  |",
+            "identification": "table_id"
+          },
+          {
+            "label": "Patient 5",
+            "aliases": [
+              "CVS patient 5",
+              "CVS subject 5",
+              "Case 5",
+              "P5"
+            ],
+            "group": "unknown",
+            "anchor": "| 5 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility",
+            "locator": "Table 2, CVS patient 5, left-hand patient/variant/comorbidities columns",
+            "quote": "| 5 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility |  |  |",
+            "identification": "table_id"
+          },
+          {
+            "label": "Patient 6",
+            "aliases": [
+              "CVS patient 6",
+              "CVS subject 6",
+              "Case 6",
+              "P6"
+            ],
+            "group": "unknown",
+            "anchor": "| 6 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility",
+            "locator": "Table 2, CVS patient 6, left-hand patient/variant/comorbidities columns",
+            "quote": "| 6 | p.Ser1400Gly | Chronic pain, fatigue, GI dysmotility |  |  |",
+            "identification": "table_id"
+          }
+        ]
+      },
+      {
+        "variant": "p.Arg1119His",
+        "aliases": [
+          "R1119H"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": 1,
+        "locator": "Methods (91), Results Tables 1–2 (101–136)",
+        "quote": "| 1 | p.Ser1400Gly | Fatigue | 1 | p.Arg1119His | ... Control samples were obtained from self-declared ‘healthy’ Courtagen employees and their personal contacts; no clinical information was available beyond child vs adult, gender, and race/ethnicity.",
+        "notes": "The right-hand half of Table 2 explicitly identifies one heterozygous genotyped control for this allele. Self-declared general health is not a clinical CPVT screening result. The adjacent cells describing fatigue belong to CVS patient 1, who carries a different allele.",
+        "people": [
+          {
+            "label": "Control 1",
+            "aliases": [
+              "control subject 1",
+              "healthy control 1"
+            ],
+            "group": "unknown",
+            "anchor": "1 | p.Arg1119His",
+            "locator": "Methods (91), Results Tables 1–2 (101–136)",
+            "quote": "| 1 | p.Ser1400Gly | Fatigue | 1 | p.Arg1119His | ... Control samples were obtained from self-declared ‘healthy’ Courtagen employees and their personal contacts; no clinical information was available beyond child vs adult, gender, and race/ethnicity.",
+            "identification": "table_id"
+          }
+        ]
+      },
+      {
+        "variant": "p.Cys2559Tyr",
+        "aliases": [
+          "C2559Y"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": 1,
+        "locator": "Methods (91), Results Tables 1–2 (101–136)",
+        "quote": "| 2 | p.Ser1400Gly, p.Cys2559Tyr | Chronic pain, GI dysmotility | 2 | p.Gly2145Arg | ... Limited clinical information was provided with the samples in order to facilitate clinical sequence interpretations, and only this pre-existing information was used for this study.",
+        "notes": "CVS patient 2 carried both p.Ser1400Gly and p.Cys2559Tyr. Their chronic pain and GI dysmotility are documented without an adjacent cardiac phenotype or CPVT assessment.",
+        "people": [
+          {
+            "label": "Patient 2",
+            "aliases": [
+              "CVS patient 2",
+              "CVS subject 2",
+              "Case 2",
+              "P2"
+            ],
+            "group": "unknown",
+            "anchor": "2  |  p.Ser1400Gly, p.Cys2559Tyr  |  Chronic pain, GI dysmotility",
+            "locator": "Table 2, CVS patient 2, left-hand patient/variant/comorbidities columns",
+            "quote": "| 2 | p.Ser1400Gly, p.Cys2559Tyr | Chronic pain, GI dysmotility | 2 | p.Gly2145Arg |",
+            "identification": "table_id"
+          }
+        ]
+      }
+    ],
+    "scope_note": "The first three eligible alleles, in row-major order, are the common variant in Table 1, the genotyped right-hand control in Table 2 row 1, and the second allele of CVS patient 2 in Table 2 row 2. Patient numbers and control numbers denote distinct individuals. All listed variants are explicitly heterozygous; case/control status concerns cyclic vomiting, not CPVT. Controls without these genotypes and unrelated variants cited as prior work are excluded."
+  }
+]

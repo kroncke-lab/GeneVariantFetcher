@@ -1,0 +1,8 @@
+pmid,method,scope,molecular_identities,reviewed_positives,carrier_counts_supplied,carrier_mae,exact_carrier_counts,unaffected_role_cells_scored,unaffected_role_exact,source_sha256,raw_predictions_sha256
+26848529,astra,Review-reported Table 3 carrier counts; positive-only,3,3,3,0.0,3,0,,4888932616b5cef48066009f20cec9705fcce83297bfeb90cc6ed8cc80e391b8,e09aa72ba617f804c73c068dfbdfef9f04bad38b470ededd7b94f64d3eacb681
+26848529,azure,Review-reported Table 3 carrier counts; positive-only,3,3,3,0.0,3,0,,4888932616b5cef48066009f20cec9705fcce83297bfeb90cc6ed8cc80e391b8,a49741e2877bb19b09dba46b79855e5962a030c8dfef2b20b1301e376db7340d
+26848529,repo,Review-reported Table 3 carrier counts; positive-only,3,3,3,0.0,3,0,,4888932616b5cef48066009f20cec9705fcce83297bfeb90cc6ed8cc80e391b8,4f7d705cc0a5b9007b206b3ea1f0c1e5217580774d83568849c3c0957fef4f53
+26848529,repo_trusted,Review-reported Table 3 carrier counts; positive-only,3,3,0,,0,0,,4888932616b5cef48066009f20cec9705fcce83297bfeb90cc6ed8cc80e391b8,72d41766f67d38ff0c0efdfb7f1a8c31d2c52ca1766b5aa6d8d78473acd931d6
+26833046,astra_table_only,Publisher Table 2 family-table source only; full methods unavailable,4,4,4,0.0,4,4,4,769e79ad2a65288b5013ba605ee8dd8b9c55ba4c078b6ade38572f0438b57000,a51746573e17e51eda74cd155dbafb6b57f506f2b833c19f3425cf1ccf8ce910
+26833046,repo_trusted_table_only,"Publisher Table 2 converted to Markdown, full body unavailable",4,4,2,0.0,2,2,2,117d4cd398eb218881f6c5588b7e639a3d4f67cb4e84995d07001f7f155fba5a,19d463e0a49450f41b7b9beff7474a3d1a1e588c65baeb03806910bf91621923
+26833046,azure_table_only,"Publisher HTML Table 2, full body unavailable",4,4,4,0.0,4,4,4,769e79ad2a65288b5013ba605ee8dd8b9c55ba4c078b6ade38572f0438b57000,394ab07d0aa14c634da9f2946ef66ea13c89b29c56bdb85aa9905bdb02131dd0

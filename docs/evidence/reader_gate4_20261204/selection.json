@@ -1,0 +1,48 @@
+{
+  "by_gene": {
+    "KCNH2": 15,
+    "KCNQ1": 21,
+    "RYR2": 7,
+    "SCN5A": 17
+  },
+  "by_group": {
+    "different_gene": 20,
+    "non_clinical": 20,
+    "random_unreferenced": 20
+  },
+  "by_subgroup": {
+    "different_gene:from_KCNH2": 5,
+    "different_gene:from_KCNQ1": 6,
+    "different_gene:from_RYR2": 5,
+    "different_gene:from_SCN5A": 4,
+    "non_clinical:animal": 7,
+    "non_clinical:functional": 7,
+    "non_clinical:review": 6,
+    "random_unreferenced:abstract_or_short": 1,
+    "random_unreferenced:structured_body": 17,
+    "random_unreferenced:unstructured": 2
+  },
+  "corpus_index_sha256": "1c12b9dc0092de616466e2fb9b896c13163af35601b7b4b23985ac617d4f773b",
+  "input_tokens_total": 864952,
+  "jobs": 60,
+  "jobs_sha256": "6cced38950c25eb3ea67ade1cc9f5f40b554d25ecf943b3b958f815938ccfb3b",
+  "pools": {
+    "non_clinical": {
+      "animal": {
+        "pool": 115,
+        "selected": 7
+      },
+      "functional": {
+        "pool": 127,
+        "selected": 7
+      },
+      "review": {
+        "pool": 40,
+        "selected": 6
+      }
+    },
+    "single_gene_panel_papers": 126,
+    "unreferenced_admitted_jobs": 3470
+  },
+  "seed": "GVF-gate4-20261204"
+}

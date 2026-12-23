@@ -1,0 +1,21 @@
+{
+  "docs/evidence/fulltext_cardiac_effort_20261201/third50.json": "f0afbd87fdaf4b07ad16a855b61216913e4de84e5f414971633a25f5ef05846e",
+  "docs/evidence/fulltext_cardiac_effort_20261201/third50_targets.tsv": "4aa96dbc47a05dc3822aafc6da6dc2782b82ba3ea4c30c9fe77489ae435287be",
+  "docs/evidence/fulltext_cardiac_effort_20261201/third50_provenance.tsv": "de9c0fbfaf779a89cc78019ee59051533ede2a4eaa8e538c56917ebb5aac4d41",
+  "docs/evidence/fulltext_cardiac_effort_20261201/previous100.json": "ceaf7b90ce784436fcc23f59e44085f1e9b6c940473a28a94937a4f21d182916",
+  "docs/evidence/fulltext_cardiac_effort_20261201/previous100_targets.tsv": "de27198ce74c5295119ce55c11310e03dd832987a64b72ea7408960e1665cd77",
+  "docs/evidence/fulltext_cardiac_effort_20261201/prior_max_receipts.json": "bb1b503b371b40815dbc1666e1e232a667ea0511b6ce6a2c37bee53c5ba23655",
+  "docs/evidence/fulltext_cardiac_effort_20261201/PROTOCOL.md": "d5614c4698db9a7e7c817952fc36f5c61397355a78d91a91442d61ec2267cffb",
+  "docs/evidence/fulltext_cardiac_effort_20261201/staging_SCN5A.tsv": "90410e12e48fbefc06c497e5c99f13606756b918d746d7f91a6f69596fff3506",
+  "docs/evidence/fulltext_cardiac_effort_20261201/staging_KCNH2.tsv": "0284970490dc3ecb72300c7dbbe3768673a5efd19e1f090abe742268f735184a",
+  "docs/evidence/fulltext_cardiac_effort_20261201/staging_KCNQ1.tsv": "bb7aa281f266a69f7674182e093c887a8ae7ad250befe056e229d0b1fa9a9a45",
+  "docs/evidence/fulltext_cardiac_effort_20261201/staging_RYR2.tsv": "9714089e15a93330edd4b6bfd17cc415e1fab587052842289582973f6afa1788",
+  "gene_variant_fetcher_gold_standard/normalized/SCN5A_recall_input.csv": "2c8423512c441a734905f19d4d6bed00324cd472d5327ce4b0732ad824d77b85",
+  "gene_variant_fetcher_gold_standard/normalized/KCNH2_recall_input.csv": "1e1ea47caab96b89812f49208202143514b8596ee43dd64b9f1d738aa0cc81ad",
+  "gene_variant_fetcher_gold_standard/normalized/KCNQ1_recall_input.csv": "72472a17d8fe6e4330a663612dfdbd3fa3eee2dc33737d91e07155ce1700cab7",
+  "gene_variant_fetcher_gold_standard/normalized/RYR2_recall_input.csv": "b1a1e4eb69c73b448e15f8ea108f898c3319ba451e8c0b58fae328f50347ff0e",
+  "docs/evidence/fulltext_cardiac_replication_20261130/cohort_lock.json": "e90eeda166b333dd94fcdcd34dd9c7d33f08afda619b00f450da2e095b2f0b45",
+  "docs/EXTRACTION_CONTRACT.md": "1af3725ee2470f97481e8f1d592571b24f8441a3d037e1452cade7e002538de5",
+  "benchmarks/codex_paper_eval/whole_paper.py": "8b9dcca9e1680081663cc35486fd9bbcff241163ebaf32d611f96c1d5e3bb705",
+  "benchmarks/codex_paper_eval/score_fulltext_panel.py": "ed502eb6faecc6d08952d3c27a341fa12ca3c511e511ca8e20982e07bffaa4be"
+}

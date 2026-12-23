@@ -1,0 +1,132 @@
+{
+  "first": {
+    "asset_or_block_totals": {
+      "archived_document_members_by_name": 11,
+      "archived_image_members_by_name": 82,
+      "body_pipe_table_blocks": 41,
+      "figure_captions": 159,
+      "figure_directory_image_files": 167,
+      "packet_pipe_table_blocks": 104,
+      "supplement_descriptions": 21,
+      "supplement_directory_files": 126,
+      "supplement_document_files": 27,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 6,
+      "supplement_image_files": 82,
+      "supplement_nonempty_archives": 11,
+      "table_captions": 38
+    },
+    "fold_status": {
+      "article_copy_only": 2,
+      "figure_labels_or_captions": 2,
+      "no_marked_fold": 31,
+      "placeholder_or_invalid": 6,
+      "publisher_form_or_page": 3,
+      "readable_study_supplement": 6
+    },
+    "papers": 50,
+    "papers_with": {
+      "archived_document_members_by_name": 5,
+      "archived_image_members_by_name": 11,
+      "body_pipe_table_blocks": 15,
+      "figure_captions": 33,
+      "figure_directory_image_files": 24,
+      "packet_pipe_table_blocks": 20,
+      "supplement_descriptions": 8,
+      "supplement_directory_files": 22,
+      "supplement_document_files": 10,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 6,
+      "supplement_image_files": 11,
+      "supplement_nonempty_archives": 11,
+      "table_captions": 16
+    },
+    "source_bytes": 2753491
+  },
+  "second": {
+    "asset_or_block_totals": {
+      "archived_document_members_by_name": 3,
+      "archived_image_members_by_name": 72,
+      "body_pipe_table_blocks": 27,
+      "figure_captions": 118,
+      "figure_directory_image_files": 114,
+      "packet_pipe_table_blocks": 161,
+      "supplement_descriptions": 14,
+      "supplement_directory_files": 106,
+      "supplement_document_files": 21,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 5,
+      "supplement_image_files": 72,
+      "supplement_nonempty_archives": 8,
+      "table_captions": 19
+    },
+    "fold_status": {
+      "article_copy_and_publisher_page": 2,
+      "article_copy_only": 1,
+      "no_marked_fold": 29,
+      "placeholder_or_invalid": 6,
+      "readable_study_supplement": 12
+    },
+    "papers": 50,
+    "papers_with": {
+      "archived_document_members_by_name": 2,
+      "archived_image_members_by_name": 8,
+      "body_pipe_table_blocks": 10,
+      "figure_captions": 27,
+      "figure_directory_image_files": 20,
+      "packet_pipe_table_blocks": 17,
+      "supplement_descriptions": 8,
+      "supplement_directory_files": 21,
+      "supplement_document_files": 15,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 3,
+      "supplement_image_files": 8,
+      "supplement_nonempty_archives": 8,
+      "table_captions": 10
+    },
+    "source_bytes": 4364171
+  },
+  "third": {
+    "asset_or_block_totals": {
+      "archived_document_members_by_name": 4,
+      "archived_image_members_by_name": 80,
+      "body_pipe_table_blocks": 48,
+      "figure_captions": 105,
+      "figure_directory_image_files": 88,
+      "packet_pipe_table_blocks": 168,
+      "supplement_descriptions": 12,
+      "supplement_directory_files": 107,
+      "supplement_document_files": 23,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 5,
+      "supplement_image_files": 68,
+      "supplement_nonempty_archives": 11,
+      "table_captions": 27
+    },
+    "fold_status": {
+      "article_copy_only": 3,
+      "figure_labels_or_captions": 1,
+      "no_marked_fold": 27,
+      "placeholder_or_invalid": 6,
+      "readable_study_supplement": 13
+    },
+    "papers": 50,
+    "papers_with": {
+      "archived_document_members_by_name": 3,
+      "archived_image_members_by_name": 11,
+      "body_pipe_table_blocks": 17,
+      "figure_captions": 22,
+      "figure_directory_image_files": 16,
+      "packet_pipe_table_blocks": 25,
+      "supplement_descriptions": 6,
+      "supplement_directory_files": 24,
+      "supplement_document_files": 16,
+      "supplement_empty_archives_or_files": 0,
+      "supplement_html_or_other_files": 5,
+      "supplement_image_files": 8,
+      "supplement_nonempty_archives": 11,
+      "table_captions": 12
+    },
+    "source_bytes": 10158230
+  }
+}

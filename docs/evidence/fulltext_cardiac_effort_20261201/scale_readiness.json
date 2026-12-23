@@ -1,0 +1,170 @@
+{
+  "freeze_and_grounding": {
+    "papers": 150,
+    "packets_rendering_to_stored_prompt_hash": 150,
+    "results_bound_to_that_prompt_sol_max": 150,
+    "identity_quotes": {
+      "rows": 1387,
+      "verbatim": 1385
+    },
+    "count_evidence_quotes": {
+      "quotes": 1932,
+      "verbatim": 1926
+    }
+  },
+  "counts_on_every_reference_row": {
+    "matched": 1182,
+    "unmatched": 199,
+    "missed": 87,
+    "papers_with_full_recall": 121,
+    "papers_below_half_recall": 5,
+    "reference_rows_without_a_carrier_count": 363,
+    "largest_sources_of_missing_carrier_counts": [
+      {
+        "gene": "RYR2",
+        "pmid": "28404607",
+        "rows": 266
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "19841300",
+        "rows": 22
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "32893267",
+        "rows": 10
+      }
+    ],
+    "carriers": {
+      "reference_rows": 1269,
+      "supplied": 906,
+      "exact": 865,
+      "reference_nonzero": 1263,
+      "supplied_on_reference_nonzero": 903
+    },
+    "affected": {
+      "reference_rows": 1268,
+      "supplied": 687,
+      "exact": 624,
+      "reference_nonzero": 1188,
+      "supplied_on_reference_nonzero": 645
+    },
+    "unaffected": {
+      "reference_rows": 1267,
+      "supplied": 60,
+      "exact": 38,
+      "reference_nonzero": 117,
+      "supplied_on_reference_nonzero": 40
+    }
+  },
+  "token_estimate_against_billing": [
+    {
+      "band": "up to 10k",
+      "papers": 55,
+      "estimated_input_tokens": 405084,
+      "billed_input_tokens": 405036,
+      "billed_output_tokens": 480568
+    },
+    {
+      "band": "10k to 30k",
+      "papers": 84,
+      "estimated_input_tokens": 1325279,
+      "billed_input_tokens": 1325213,
+      "billed_output_tokens": 1123333
+    },
+    {
+      "band": "30k to 272k",
+      "papers": 10,
+      "estimated_input_tokens": 623911,
+      "billed_input_tokens": 623901,
+      "billed_output_tokens": 184875
+    },
+    {
+      "band": "above 272k",
+      "papers": 1,
+      "estimated_input_tokens": 801331,
+      "billed_input_tokens": 801329,
+      "billed_output_tokens": 61484
+    }
+  ],
+  "reference_rows_reached_by_screen": {
+    "reference_rows": 6971,
+    "reference_papers": 1501,
+    "reference_rows_without_a_corpus_directory": 7,
+    "by_screen": [
+      {
+        "screen": "structured_body_candidate",
+        "index_status": "ok",
+        "jobs": 3586,
+        "reference_papers": 855,
+        "reference_rows": 4829,
+        "share_of_reference_rows": 0.6927
+      },
+      {
+        "screen": "review_unstructured",
+        "index_status": "ok",
+        "jobs": 949,
+        "reference_papers": 262,
+        "reference_rows": 1055,
+        "share_of_reference_rows": 0.1513
+      },
+      {
+        "screen": "abstract_fallback",
+        "index_status": "stub",
+        "jobs": 910,
+        "reference_papers": 174,
+        "reference_rows": 494,
+        "share_of_reference_rows": 0.0709
+      },
+      {
+        "screen": "review_access",
+        "index_status": "ok",
+        "jobs": 324,
+        "reference_papers": 107,
+        "reference_rows": 223,
+        "share_of_reference_rows": 0.032
+      },
+      {
+        "screen": "empty_or_short",
+        "index_status": "stub",
+        "jobs": 85,
+        "reference_papers": 75,
+        "reference_rows": 208,
+        "share_of_reference_rows": 0.0298
+      },
+      {
+        "screen": "review_abstract_or_short",
+        "index_status": "ok",
+        "jobs": 83,
+        "reference_papers": 16,
+        "reference_rows": 126,
+        "share_of_reference_rows": 0.0181
+      },
+      {
+        "screen": "review_unstructured",
+        "index_status": "body_only",
+        "jobs": 1,
+        "reference_papers": 1,
+        "reference_rows": 13,
+        "share_of_reference_rows": 0.0019
+      },
+      {
+        "screen": "missing",
+        "index_status": "unindexed",
+        "jobs": 24,
+        "reference_papers": 6,
+        "reference_rows": 12,
+        "share_of_reference_rows": 0.0017
+      },
+      {
+        "screen": "review_unstructured",
+        "index_status": "stub",
+        "jobs": 1,
+        "reference_papers": 1,
+        "reference_rows": 4,
+        "share_of_reference_rows": 0.0006
+      }
+    ]
+  }
+}

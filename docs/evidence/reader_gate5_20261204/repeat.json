@@ -1,0 +1,57 @@
+{
+  "jobs": 22,
+  "valid_second_readings": 21,
+  "not_answered": [
+    {
+      "gene": "KCNQ1",
+      "pmid": "32893267",
+      "role": "large_catalog",
+      "run_status": "held_input_limit"
+    }
+  ],
+  "valid_on_first_attempt": 20,
+  "different_request": [],
+  "identity_overlap": {
+    "median": 1.0,
+    "minimum": 0.7778,
+    "papers_identical": 20,
+    "papers_below_0.90": 1,
+    "pooled": 0.994
+  },
+  "matched_reference_rows": {
+    "first": 284,
+    "second": 284,
+    "reference_rows": 320
+  },
+  "counts_on_paired_variants": {
+    "carriers": {
+      "compared": 54,
+      "same": 54
+    },
+    "affected": {
+      "compared": 47,
+      "same": 46
+    },
+    "unaffected": {
+      "compared": 12,
+      "same": 12
+    }
+  },
+  "verified_cells": {
+    "exact_in_first_reading": 34,
+    "unchanged": 34,
+    "share_unchanged": 1.0,
+    "by_outcome": {
+      "unchanged": 34
+    }
+  },
+  "run": {
+    "state": "incomplete",
+    "metered_usd": 3.524914,
+    "ceiling_usd": 12.0,
+    "status_counts": {
+      "complete": 21,
+      "held_input_limit": 1
+    }
+  }
+}

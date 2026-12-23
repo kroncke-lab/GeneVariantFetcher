@@ -1,0 +1,106 @@
+{
+  "scores": [
+    {
+      "kind": "previous",
+      "effort": "low",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/low/score.json",
+        "sha256": "ed5bfb10f62eca14cc375ba591c93b3e430f86577551016898da3915b990c01f"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/low/lock.json",
+        "sha256": "ab8c4f193652963442c1688f17307e7cc92f4ab53bebcee4f357f70d7ddba295"
+      }
+    },
+    {
+      "kind": "previous",
+      "effort": "medium",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/medium/score.json",
+        "sha256": "dad6cc45d27a0b7952cc0870689ab011b00b3f79985d6c9760d6b2fd0ec1724b"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/medium/lock.json",
+        "sha256": "5ccd96196381fa70553cad9d8061fd9f52983b8b21eab690cb59e89402075b8a"
+      }
+    },
+    {
+      "kind": "previous",
+      "effort": "max",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/max/score.json",
+        "sha256": "befcea502debb5c001fefc46c490b15b727c9594347ac44edf770a6e0a2b3912"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/previous/max/lock.json",
+        "sha256": "891fe75a607f32f2d03c3e24ce97c4fe01a983826169faded6b336481f74b8e5"
+      }
+    },
+    {
+      "kind": "third",
+      "effort": "low",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/third/low/score.json",
+        "sha256": "f36242f746490f95d15f4a9184f7763b11cd0f19d706fa43864d5200a53020bd"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/third/low/lock.json",
+        "sha256": "fc22997c701b5bf454f3cc27091940d1c078f58973fddde1450eb4558ab378f7"
+      }
+    },
+    {
+      "kind": "third",
+      "effort": "medium",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/third/medium/score.json",
+        "sha256": "b7b254c31b57e918e8d59ffe6d21622ca687a412c57a8836ef3c05aa92e1a7b0"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/third/medium/lock.json",
+        "sha256": "53605124e06f360694b83e60dcc46c8f08740c9506531449d9cc3a492a9a62c8"
+      }
+    },
+    {
+      "kind": "third",
+      "effort": "max",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/third/max/score.json",
+        "sha256": "61fb924967b374e611efd6fe6b34e35f76869c173c648f81c52c0ecaa4472e86"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/third/max/lock.json",
+        "sha256": "fe59cf42804d401881d9aaf3a9e2b03e16b6300dff9ef7a6da91a49483c9a574"
+      }
+    }
+  ],
+  "terminal_failures": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/terminal_failures.json",
+    "sha256": "bb841dcf899f20551feadb820b0ff29c9b14ef05742b8407ff89b31ccbc74be9"
+  },
+  "rates": {
+    "path": "docs/evidence/fulltext_cardiac_replication_20261130/cost_rates.json",
+    "sha256": "89a78d0ea7f51abae19f9047a3dd62571454d24d6d6ee93d923dad42d630e735"
+  },
+  "scoring_recipe": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/score_efforts.py",
+    "sha256": "ca0a5a53a6dc0ea8d34a7faac870cc7a7aa3a066c77d1de624de097204612f94"
+  },
+  "historical_attempt_ledgers": [
+    {
+      "path": "docs/evidence/fulltext_cardiac_replication_20261130/prior_cost_calls.csv",
+      "sha256": "e40543b7118fd0fbecc2d793e5373273100e3ba24e75518a0c20642965f298fb"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_replication_20261130/replication_cost_calls.csv",
+      "sha256": "fc899ce1fd2c1a49ea3b28e53c387529a62be3a87b2089282b9bf63e25fce954"
+    }
+  ],
+  "receipts": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/reader_receipts.csv",
+    "sha256": "f7921aa5078d35283397ee35714415a83c4cad744a1b1144c2c87549061eca19"
+  },
+  "costs": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/cost_attempts.csv",
+    "sha256": "7e4ff43947bd77490f3fdf9d6188ed8b3175d22db46128e6e575595e8a3febeb"
+  }
+}

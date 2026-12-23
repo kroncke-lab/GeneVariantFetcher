@@ -1,0 +1,30 @@
+{
+  "seed": "GVF-cardiac-oos-20261204",
+  "excluded_gene_pmids": 1296,
+  "unseen_fulltext_pool_by_gene": {
+    "KCNH2": 149,
+    "KCNQ1": 164,
+    "RYR2": 94,
+    "SCN5A": 420
+  },
+  "gate4_nonclinical_13": {
+    "count": 13,
+    "sha256": "3e01fbad5346a6a64b292e97dc0681f914764f671ba7f1b55ea6b5460d9828c6"
+  },
+  "oos_40": {
+    "count": 40,
+    "by_gene": {
+      "KCNH2": 10,
+      "KCNQ1": 10,
+      "RYR2": 10,
+      "SCN5A": 10
+    },
+    "by_body_screen": {
+      "unstructured": 8,
+      "structured_body": 32
+    },
+    "total_reference_rows": 167,
+    "total_input_tokens_v2_clinical": 534463,
+    "sha256": "4cb032951f3491bbdff7445d263475760fa75ab7a11b5ac9d6b2cd792ae760e2"
+  }
+}

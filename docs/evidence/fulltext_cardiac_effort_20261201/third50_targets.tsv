@@ -1,0 +1,51 @@
+gene	pmid	variant	carriers	affected	unaffected	source_lines	co_printed_alias	alias_source_line	clinical_scope
+SCN5A	28391114	E1053K		1		23,57,61	c.3157G>A	57	One sudden cardiac death proband was genotyped. The source identifies four carriers and incomplete examination of relatives. Only the sudden death count agrees with the historical target.
+SCN5A	20541041	A1746T	2	2		57-59,215-218,411			Supplemental Data 2 enumerates two single-mutation probands with A1746T in the genotyped LQTS cohort.
+SCN5A	28104484	P1372R	1	1		65-67,323-333			One genotyped sick sinus syndrome proband carried P1372R. The mother tested negative and the father declined testing.
+SCN5A	28370132	Q1832E	1	1		15,47-49,57,81-83	c.5504C>G	15	The investigators sequenced genomic DNA from one previously reported sudden infant death case to determine phase. The original and repeat tests describe the same infant.
+SCN5A	28018021	R34H	2	1	1	68,166-171,177-179,193-195	c.101G>A	195	An affected child with congenital complete heart block and the clinically unaffected mother both carried R34H.
+SCN5A	23538271	W1095X	3	3		15-23	c.3284G>A	23	The proband, father and paternal uncle had Brugada findings and were heterozygous for W1095X.
+SCN5A	20950709	A1924T	2	2		7,15-19			Both twin sisters had arrhythmia and were confirmed homozygous for the alanine-to-threonine substitution at codon 1924.
+SCN5A	18439184	W1440X	1	1		31-33,47-57,79			A single genotyped patient had syncope, a Brugada presentation and conduction disease with W1440X.
+SCN5A	23085483	D1690N	1	1		31,33-39	c.5068G>A	35	The genotyped proband with type 1 Brugada syndrome carried D1690N. The daughter carried the other reported substitution.
+SCN5A	29997009	P.M741_T742DELINSI		2		83-93	c.2223_2225delGAC	93	Two confirmed carriers exhibited spontaneous type 1 Brugada ECG. Two further genotyped relatives also carried the deletion, so the historical total of two carriers is excluded.
+SCN5A	21908450	R190Q	1	1		18-22,26-28			The original short report identifies one patient with recurrent torsades and long QT carrying heterozygous p.Arg190Gln.
+SCN5A	29672598	c.612-2A>G	3	1	2	297,313,381-385			The sudden unexplained death case carried the splice variant. Both additional genotyped carrier relatives had negative cardiac investigations.
+SCN5A	30371189	R893C	1	1		46-47,75	c.2677C>T	47	The sole genetically tested family member had dizziness, sick sinus syndrome and Brugada findings with p.Arg893Cys.
+KCNH2	22821100	G604S	1	1		16-20,87-93,101-105	G1810A	104-105	A genotyped eight-year-old boy with prolonged QT and documented torsades carried heterozygous G604S.
+KCNH2	7889573	G628S	1	1		11	1882G>A	11	The full article in the Content paragraph identifies de novo G628S in its sporadic LQT proband. Parental testing confirmed maternity and paternity.
+KCNH2	19490267	G584S	19			119-125			The authors report 19 gene-positive G584S carriers in the family; the symptom breakdown does not reproduce the historical phenotype cells.
+KCNH2	12442276	E444D	2	2		54,56-61	1332G>T	61	Family F3 includes two E444D-positive relatives with QTc of 600 and 520 ms, respectively, and syncope.
+KCNH2	17576861	R1014X	9			17-19,61-63			Among 22 relatives tested for R1014X, nine were identified as carriers. Several showed a prolonged QTc; pre-existing phenotype totals are not used.
+KCNH2	20197117	A561T		1		17,118,130,136,148			Patient 11 has A561T, QTc of 840 ms and bradycardia in the neonatal LQTS study. The affected cell is limited to that genotyped neonate.
+KCNH2	25914329	D219V	1	1		45-49	c.656A>T	49	Genotyping found this missense allele in the 11-year-old index patient who had syncope and a prolonged QT interval.
+KCNH2	19352046	A561V	1	1		16-23,125-136			Patient 1 in this two-case report carried A561V and continued to show prolonged QT. Patient 2 is described with a different substitution.
+KCNH2	24973560	T613M	2	1	1	15,41,51	c.1838C>T	41	Sanger testing confirmed paternal inheritance in the affected neonate. Her carrier father was clinically asymptomatic and had normal resting and standing QTc.
+KCNH2	27492745	G628S	1	1		33,39-47,57	c.1882G>A	57	The genotyped infant had fetal arrhythmia, prolonged postnatal QTc and torsades; the paper identifies a de novo G628S change.
+KCNH2	23010577	T473P	2	2		53-61	1417A>C	59	The proband and his father both carried T473P. ECGs showed prolonged QT and both had clinically documented arrhythmias. Two tested siblings were negative.
+KCNH2	28532774	G572S	1	1		56-58,68,70-72,83			Patient 11 carried G572S and had QTc 510 ms, exertional syncope and torsades in the paired patient tables.
+KCNH2	25935074	G262fsX	1	1		17-23	c.785delG	23	The Portuguese three-gene case report assigns heterozygous p.Gly262AlafsX98 to KCNH2 in a symptomatic 30-year-old with documented long QT. The lab uses the short G262fsX spelling.
+KCNQ1	16627448	A341V	7			16,20			Genotyping identified the five clinically definite family members and two additional children as A341V carriers.
+KCNQ1	29688407	A525V	2			52-54,340,348-352	c.1574C>T	349,352	Supplementary Table 1 lists A525V in patients 1 and 4 with separate identifiers.
+KCNQ1	12205113	G269S	10			214-231	G805A	219-222	Family genotyping confirmed two homozygous siblings and eight named heterozygous relatives, each counted once.
+KCNQ1	34130155	G314S	1	1		7,17	c.940G>A	7,17	The human cell donor was one 17-year-old man diagnosed with LQT1 and heterozygous for G314S.
+KCNQ1	26346102	R259H		2		39,85-87			The genotyped R259H proband had aborted cardiac arrest and a short QT; his genotyped mother had a short QT and paroxysmal VT. Other relatives had normal ECGs. The nucleotide label at line 87 is internally inconsistent with the printed protein and is not used as an alias.
+KCNQ1	27868350	R259G	2			63-67	c.775C>G	65	R259G was sequenced in the compound-heterozygous proband and her heterozygous sister. The sister had prolonged QTc despite lacking symptoms.
+KCNQ1	23714088	G643S	1			125-133	1927G>A	132	The KCNQ1 p.Gly643Ser row of Table 2 lists one under the number-of-patients column.
+KCNQ1	16542208	T265I	4			37,57,129-133	c.793C>T	133	Figure 2B identifies four T265I carriers assayed in the family: the patient P and S1 through S3. The count is scoped to those four genotyped lanes.
+KCNQ1	32893267	C34X	1	1		1084,1089-1091	c.102C>A	1091	Table S4 names unrelated LQTS cases and prints one European case and zero Japanese cases in the KCNQ1 C34-stop row.
+KCNQ1	17038145	G589D	9			43,49			Nine genetically verified G589D participants were recruited. They were symptom-free and had a range of resting QTc values.
+KCNQ1	14510661	Q530X	4			9,60,179			Both affected twins carried Q530X plus R518X. The father and the unaffected older brother also carried Q530X.
+KCNQ1	16818214	R591H	1			7,73,75,77			Four index cases had three named LQTS variants. E229X was explicitly present in two unrelated cases; R591H and R594Q identify the two KCNQ1 index cases.
+RYR2	27756708	V1024I	1	1		23,57,61	c.3070G>A	61	One of the seven short-coupled torsades cases carried V1024I. This is a case-cohort tally, without a claim of variant pathogenicity.
+RYR2	23684427	F2483I	1	1		23-27			Patient-derived cardiomyocytes came from a single affected CPVT donor with de novo F2483I, alongside a separate control.
+RYR2	30308486	L2483R	1	1		19,21-23,43	c.7448T>G	19	One person with ventricular septal defect and heart failure provided the sample from which the investigators derived cells carrying L2483R.
+RYR2	27225049	T2390I	2	1		43,53-55,65	c.7169C>T	55	Sequencing confirmed the variant in the CPVT proband and father. The father had bradycardia and exercise PVCs without syncope or induced VT, so an unaffected count is omitted.
+RYR2	32220801	R2267H	5		5	9-13	c.6800G>A	11	The proband, mother and three siblings were genotype-positive and all five had normal stress tests, echocardiograms and Holters. Unaffected refers to the evaluated ventricular arrhythmia phenotype. The mother reported neurocardiogenic syncope.
+RYR2	34110090	R176Q	1	1		23,47-49,53	c.527G>A	49	The original clinical and genetic results identify one CPVT patient with cardiac arrest, provoked bidirectional ventricular tachycardia and p.Arg176Gln.
+RYR2	26164358	Q1581P	1	1		117-119,169	c.4742A>C	117	The molecular autopsy identified one sudden unexplained death case carrying Q1581P. Family genotypes were unavailable.
+RYR2	28404607	G3946S	1			83,89			One WES referral had G3946S with syncope and family history of sudden death. The authors describe possible CPVT, so only the carrier count is admitted.
+RYR2	25835811	EXON 3 DELETION	2	2		87,93,99,107			The proband and one of four tested children carried the exon 3 deletion. Both had exercise-induced ventricular arrhythmia.
+RYR2	24978818	D4631V	1	1		63,65-69	c.13892A>T	67	One clinically diagnosed CPVT patient with bidirectional ventricular tachycardia carried D4631V.
+RYR2	18262818	V2321M	1	1		35-43			The molecular autopsy identified heterozygous V2321M in one sudden unexplained death case after emotional stress.
+RYR2	25041964	L4670V	3	2		71-73,95			The ARVC/D proband, affected sister and asymptomatic mother carried L4670V. The mother had positive late potentials and is excluded from phenotype scoring.

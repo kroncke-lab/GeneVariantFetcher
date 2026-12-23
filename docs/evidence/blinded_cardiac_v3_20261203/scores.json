@@ -1,0 +1,98 @@
+{
+  "v2": {
+    "affected": {
+      "exact": 9,
+      "eligible": 10,
+      "supplied": 10,
+      "issued_on_indeterminate": 2,
+      "people_correct": 0,
+      "people_total": 24,
+      "papers_with_people": 7,
+      "outcomes": {
+        "unrecovered": 24
+      }
+    },
+    "unaffected": {
+      "exact": 1,
+      "eligible": 2,
+      "supplied": 1,
+      "issued_on_indeterminate": 3,
+      "people_correct": 0,
+      "people_total": 0,
+      "papers_with_people": 0,
+      "outcomes": {}
+    },
+    "other": {
+      "exact": 0,
+      "eligible": 1,
+      "supplied": 0,
+      "issued_on_indeterminate": 0,
+      "people_correct": 0,
+      "people_total": 3,
+      "papers_with_people": 2,
+      "outcomes": {
+        "unrecovered": 3
+      }
+    },
+    "unknown": {
+      "exact": 0,
+      "eligible": 5,
+      "supplied": 0,
+      "issued_on_indeterminate": 0,
+      "people_correct": 0,
+      "people_total": 14,
+      "papers_with_people": 4,
+      "outcomes": {
+        "unrecovered": 14
+      }
+    }
+  },
+  "v3": {
+    "affected": {
+      "exact": 8,
+      "eligible": 10,
+      "supplied": 8,
+      "issued_on_indeterminate": 1,
+      "people_correct": 0,
+      "people_total": 24,
+      "papers_with_people": 7,
+      "outcomes": {
+        "unrecovered": 24
+      }
+    },
+    "unaffected": {
+      "exact": 0,
+      "eligible": 2,
+      "supplied": 0,
+      "issued_on_indeterminate": 0,
+      "people_correct": 0,
+      "people_total": 0,
+      "papers_with_people": 0,
+      "outcomes": {}
+    },
+    "other": {
+      "exact": 0,
+      "eligible": 1,
+      "supplied": 0,
+      "issued_on_indeterminate": 0,
+      "people_correct": 0,
+      "people_total": 3,
+      "papers_with_people": 2,
+      "outcomes": {
+        "unrecovered": 3
+      }
+    },
+    "unknown": {
+      "exact": 0,
+      "eligible": 5,
+      "supplied": 0,
+      "issued_on_indeterminate": 0,
+      "people_correct": 0,
+      "people_total": 14,
+      "papers_with_people": 4,
+      "outcomes": {
+        "unrecovered": 14
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+gene	rank	pmid	decision	source_review
+SCN5A	1	26498160	excluded	The packet contains an abstract and variant-bearing supplementary tables but no original article Methods or Results body.
+SCN5A	2	18088563	excluded	The paper prints N1986K in two confirmed affected carriers. The historical N1987K row lists three and no co-printed numbering bridge or third carrier was found.
+SCN5A	3	24815523	selected	The proband had ventricular ectopy and impaired contractility. Genetic testing showed de novo R225P, absent in both parents and the sibling.
+SCN5A	4	28491738	selected	The proband, father and son carried A735V. Only the proband had Brugada syndrome. The two carrier relatives had neither a Brugada ECG nor related arrhythmic symptoms.
+SCN5A	5	24439875	excluded	Only the proband and mother carried E1784K in the genetic study; the historic row lists four carriers and four affected. The noncarrier brother and father cannot supply this difference.
+SCN5A	6	17854786	excluded	Publisher abstract, login and access sections without the primary clinical body.
+SCN5A	7	27681629	excluded	R1193Q is present in the mosaicism proband and cited as a common population variant; the 11 unaffected carriers attributed to this paper by the curator cannot be located.
+SCN5A	8	24227891	selected	Five carriers in the prospectively followed family progressed to the paper's composite phenotype of severe dilated cardiomyopathy or atrioventricular block. This count excludes a separately discussed sporadic patient. The curated total and unaffected counts are ungraded.
+SCN5A	9	23571586	selected	Two independent fetal-death cases carried P2006A in the authors' molecular autopsy cohort. The clinical endpoint is fetal death, with no attribution of cause to the allele.
+SCN5A	10	19345130	selected	One person among nineteen with acute myocardial infarction carried G400A. This was the only patient with an arrhythmic storm and ventricular fibrillation.
+SCN5A	11	20875080	selected	The authors found Pro1090Leu once among the sudden unexpected death in epilepsy cases. This endpoint describes ascertainment.
+SCN5A	12	26392562	excluded	Results identify four carriers including the proband, mother, sister and niece. The two other deceased relatives had no DNA available. The historical count is six carriers and six affected.
+SCN5A	13	15120823	selected	One person among the twelve unexplained sudden-death cases carried K1500N. The paper describes it as a polymorphism; the observed endpoint is cohort membership.
+SCN5A	14	23840796	selected	All ten genetically confirmed lysine-deletion carriers showed cardiac conduction disease on resting ECG. The six additional obligate carriers are outside this endpoint. The historic total and unaffected columns disagree with this tested cohort and are ungraded.
+SCN5A	15	24096004	selected	The authors again report their study cohort of 30 juvenile-onset atrial fibrillation probands. Three different variants were present in three separate probands, including one with SCN5A M1875T. The same case was described in an earlier publication.
+SCN5A	16	24657429	selected	The genetic testing results assign Phe 355 Cys to only one unexplained cardiac arrest proband. A specific Brugada phenotype for this individual is left ungraded.
+SCN5A	17	26940925	excluded	The 34-person mexiletine cohort refers readers to the variant distribution in figure 1. No variant-specific person count is printed in the fixed Markdown packet.
+SCN5A	18	30116708	selected	Three members of a family carried R222G. All three showed permanent atrial standstill. The tested asymptomatic relative lacked the allele.
+SCN5A	19	26111534	selected	The genetically tested cohort identifies G1743R in one case. This patient had ventricular ectopy, atrioventricular block and left ventricular noncompaction; the seven variant-positive cases were individually described.
+SCN5A	20	28086167	selected	The authors mapped H445D to one autopsy subject. The cohort had microscopic cardiac ischemia or coronary thrombosis. Atrial fibrillation was previously reported for this variant in a different person.
+SCN5A	21	12569159	reserve	The proband with atrioventricular block and the mother were the only T512I carriers. The mother had a normal ECG and ambulatory assessment. The father and siblings lacked T512I.
+SCN5A	22	26846766	excluded	Publisher subscription preview followed by supplementary variant material; no original Methods/Results body is present.
+SCN5A	23	23376825	reserve	The proband and son with both R800L and the SNTA1 variant had prolonged QT and arrhythmic symptoms. R800L was also found in the deceased mother. The historic total of two is not evaluated.
+KCNH2	1	15242738	excluded	Abstract, institutional-access prompt and references only (lines 8–23).
+KCNH2	2	26066609	selected	Proband 2 has repeated prolonged QT, documented TdP and S620G. Both parents and a sister tested negative.
+KCNH2	3	15840476	selected	Table 3 lists two unrelated referred patients carrying A614V. The paper does not give their individual diagnoses.
+KCNH2	4	29497013	selected	Among 28 unrelated cases, Table 1 links the fourth case to Gly71Trp and TdP. The text independently identifies case 4 as a KCNH2-positive TdP case.
+KCNH2	5	20167303	selected	Case 3 and her father both tested positive. The father was asymptomatic with QTc 420 ms. The infant died in sleep and had no explicit clinical LQTS diagnosis.
+KCNH2	6	27555138	selected	One female patient with clinical LQTS developed intraoperative TdP and postoperative testing showed A614V.
+KCNH2	7	16922724	excluded	Abstract is followed by references and site navigation (65–69); no primary body.
+KCNH2	8	15670565	excluded	Abstract and subscription notice only (5–12).
+KCNH2	9	17531263	excluded	Dutch proband plus eight relatives = nine, but an independent genotyped Canadian patient brings the primary report to ten (81,165). The normalized count of nine cannot be applied to the whole paper; phenotype categories are not unambiguously partitioned.
+KCNH2	10	9693036	excluded	Abstract and subscription notice only (5–12).
+KCNH2	11	16116052	selected	A1116V was found in the proband, her brother and both his children. Phenotype depended on provocation in two relatives.
+KCNH2	12	10491368	excluded	Paper describes two homozygous and two heterozygous people at 92–94,202–225. The normalized count of six includes the second alleles; parents have abnormal T waves despite lack of symptoms. Residue 186 is not printed.
+KCNH2	13	21185499	selected	Family 1 proband and six genotyped relatives shared the deletion detected across exons 4–14; exon 15 was also included when retested. Table 1 classifies all seven affected; the normalized phenotype split disagrees.
+KCNH2	14	25987402	excluded	Full content leads to permission and cookie text and license appendices (22–35); no case-level article body.
+KCNH2	15	29331839	selected	Mother and son were living carriers with no elicitable LQTS phenotype; authors removed their LQTS diagnosis. Two additional genotyped infants died from SIDS. Four carriers are explicit although the normalized total is two.
+KCNH2	16	24334129	excluded	The body enumerates two mutation-positive relatives with prolonged QT within one family, a separate Polish woman and a cited prior affected family (95). The normalized whole-paper count of 14 and phenotype split cannot be verified from the available packet.
+KCNH2	17	24103226	excluded	Patient mutation data are said to be in Table 2, but only its caption and a link are present at 59–61. None of seven annotated allele tokens is present.
+KCNH2	18	19187913	excluded	Variant cosegregation is explicit (69–75), but the proband, mother and deceased sister precede 'seven other affected'; available Table 1 is incomplete. Whether the deceased sister was tested and the exact total of nine cannot be independently reconciled.
+KCNH2	19	29449639	excluded	Six single-mutation carriers and three compound carriers are explicit (23–25). Human normalized total six matches only a subgroup, raw CAR is nine; disease and QT prolongation also differ by subgroup.
+KCNH2	20	28491588	excluded	Three family members carry K897T, one homozygous and two heterozygous (25); normalized total of one is not a person-level numerator. T618I lacks positive normalized counts.
+KCNH2	21	26076856	excluded	Four-line publisher metadata feed. No narrative case or allele-level result.
+KCNH2	22	15973763	selected	The authors enumerate four affected and two unaffected relatives heterozygous for the same 11-bp intronic deletion at the exon 9 acceptor.
+KCNH2	23	23899126	selected	Two dizygotic sisters had marked QT prolongation and both tested positive. Deceased relatives lacked a confirmed genotype.
+KCNH2	24	21164565	selected	One woman with prolonged QT and syncope carried K897T alongside the KCNQ1 V110I mutation. The affected count describes the patient, without attributing causality to K897T.
+KCNH2	25	16253915	selected	The proband had the compound KCNQ1/KCNH2 genotype and LQTS. Relative 18.7 carried KCNH2-R328C alone and had a normal QT interval.
+KCNH2	26	12402336	excluded	Cached article begins with a 2022 Chen et al. Orphanet article. Human source is an older publication, and the body is wrong.
+KCNH2	27	15572050	selected	The 17-year-old male patient with LQTS and TdP had the 3366insC frameshift following Pro1122. Relatives lack documented positive genotyping.
+KCNH2	28	27345990	reserve	One 32-year-old donor with LQT2 carried the heterozygous frameshift at Leu1012, documented from the human source before cell reprogramming.
+KCNH2	29	32253972	reserve	The index woman had QTc 478 ms and recorded TdP. Direct sequencing identified the heterozygous L69P substitution.
+KCNQ1	1	23000022	selected	One genotyped index patient had prolonged QT and a clinical LQTS diagnosis. Other relatives were unavailable for genotyping.
+KCNQ1	2	15159330	excluded	Local body is a pharmacology database entry.
+KCNQ1	3	24596401	excluded	The sibling references overlap ambiguously between deceased and subsequently screened relatives. Neither the unique total nor symptom status of four was unequivocal.
+KCNQ1	4	30878014	selected	A single affected donor supplied the fibroblasts and the derived cell line. Both samples belong to the same person.
+KCNQ1	5	33876311	excluded	Publisher paywall plus supplement, no full article body.
+KCNQ1	6	33574382	excluded	Body reports 30 carriers, abstract and historical row say 24. Ten probands do not establish ten affected carriers.
+KCNQ1	7	32145446	selected	The authors describe one Surinamese SIDS case with this allele. The aggregate supplemental row counts one heterozygote across the two case series.
+KCNQ1	8	11162126	excluded	Metadata, duplicated abstract and bibliography without the primary body.
+KCNQ1	9	30170673	selected	One clinical LQTS patient was homozygous. Several heterozygous descendants also carried the allele, so the historical one-carrier cell is excluded.
+KCNQ1	10	28491806	selected	One homozygous affected child and four explicitly asymptomatic heterozygous relatives underwent genetic testing.
+KCNQ1	11	26344792	excluded	Cambridge abstract with sharing navigation and no primary results.
+KCNQ1	12	32329955	selected	Five of ten interviewed women had received a positive result. The 22 positives in the parent research cohort have a different denominator.
+KCNQ1	13	23193492	selected	The index patient, mother and maternal cousin were genetically confirmed. The index patient and cousin had clinical presentations. The mother had a normal ECG and was asymptomatic. The grandmother was an untested obligate carrier.
+KCNQ1	14	12051962	selected	Three family members carried D202N, the proband, mother and maternal grandmother. The other allele segregated on the paternal side.
+KCNQ1	15	21138517	selected	All nine genotype-positive study participants were explicitly asymptomatic. Eight healthy controls formed a separate group.
+KCNQ1	16	20186784	excluded	The human row labels G186R while the article identifies G168R.
+KCNQ1	17	30816480	excluded	Pooled and individual-genotyping frequencies do not give an unambiguous one-person allele count.
+KCNQ1	18	33664273	selected	The proband and his mother carried the exonic variant. The father and sister carried the intronic variant.
+KCNQ1	19	18266681	selected	P1, P2 and P3 each had a clinical LQT1 diagnosis and the double-nucleotide change encoding I313K.
+KCNQ1	20	32470535	excluded	Publisher navigation and abstract with missing source table and genotyped cases.
+KCNQ1	21	19841300	selected	Original supplementary compendium labels one white case with this allele in the Number Ethnicity and Status columns.
+KCNQ1	22	19808498	reserve	In the reported index-patient series for nine variants, the T265I index case had Romano-Ward syndrome. Additional family carriers are outside this witness.
+KCNQ1	23	27810088	excluded	Clinical re-evaluation has a different denominator from the historical total of 20.
+KCNQ1	24	32508908	reserve	The compound heterozygous proband and the heterozygous parent who transmitted K581X carry this allele. The other parent transmitted the splice variant.
+RYR2	1	30471092	excluded	Four RYR2 alleles are listed without per-study-person counts. Family 2 has two LVNC carriers but its allele is unspecified in the frozen figure caption; the table’s numeric prediction scores are not carrier counts.
+RYR2	2	33897349	selected	One de novo p.Asp785Asn carrier (case 2) in the authors’ series. The proband had epilepsy and normal ECG.
+RYR2	3	12093772	excluded	S2246L and G3946S each occurred in two affected sporadic cases; their individual duplicate historic rows each report one. Figure references for numbered pedigrees lack allele-specific text. One cannot assign one person to a row with identical variant identity.
+RYR2	4	32259298	selected	The case report follows one RYR2 exon 3 deletion carrier with malignant syncope and documented severe CPVT.
+RYR2	5	29668588	excluded	Only historic row 812 is 7580 T>C; the case report title, genetic findings and chromatogram caption document c.7580T>G.
+RYR2	6	34730774	selected	One Q2275H carrier in eTable 1, proband 1, had syncope, supraventricular tachycardia and subsequent cardiac arrest.
+RYR2	7	25844899	selected	Supplementary Table 2 lists each of the 27 genotyped CPVT participants once. Patient #1 is the single P2404T carrier in the human glucose challenge.
+RYR2	8	24950728	excluded	Abstract, purchase prompt, references and author information only; complete main body absent.
+RYR2	9	15544015	excluded	The study abstract lists six alleles in seven decedents without per-allele counts. The appended PDF is a publisher author-rights document and the main packet lacks the complete original article body.
+RYR2	10	33500567	selected	Supplemental Table 2 gives one LMM case with this substitution. Methods identify LMM as a previously unpublished study cohort of LVNC patients.
+RYR2	11	35245853	selected	One human donor carried p.Arg169Pro and experienced stress-induced cardiac arrhythmias with CPVT. The patient supplied the blood for the study.
+RYR2	12	27646203	selected	Genetic testing found I4855M in two affected family members, mother and child. The maternal grandmother was untested and is outside the count.
+RYR2	13	34546788	selected	One R4147K carrier had ventricular fibrillation and cardiac arrest. Four additional named carrier relatives were asymptomatic with normal ECGs, echocardiograms and exercise testing.
+RYR2	14	21954897	selected	The authors recruited 17 E243K carriers for provocative testing. Responses and symptoms vary within this group.
+RYR2	15	19597050	selected	Table 2 assigns p.Met3978Ile, CPVT and exercise-induced polymorphic VT to one genotyped patient (patient 5).
+RYR2	16	27256466	selected	Table 2 identifies patients 2 and 10 with Q4159K. Table 1 documents syncope in both and diagnosis was established by electrocardiography or provocation.
+RYR2	17	27491078	selected	The proband, brother and mother all carried L3741P on genotyping. The printed figure legend does not identify individual phenotype symbols.
+RYR2	18	33562224	reserve	One Sanger-confirmed carrier, patient 2 in a dementia case series. The patient reported no arrhythmia attacks.
+RYR2	19	31624606	reserve	One tested patient with recurrent VT/VF carried p.Thr2914Met. The authors consider primary hyperparathyroidism as a contributor and the RYR2 finding uncertain.

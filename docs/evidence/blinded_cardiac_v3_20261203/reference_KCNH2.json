@@ -1,0 +1,179 @@
+[
+  {
+    "gene": "KCNH2",
+    "pmid": "41508831",
+    "variants": [
+      {
+        "variant": "S1021Qfs*98",
+        "aliases": [
+          "p.(S1021Qfs*98)",
+          "c.3060dup"
+        ],
+        "affected": 2,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Results, proband with two KCNH2 variants (lines 93–95); Discussion, KCNH2 variants associated with idiopathic VF (line 153); Conclusions (line 167)",
+        "quote": "The only family member positive for the S1021Qfs*98 variant was the daughter of the proband. ... who also carries the S1021Qfs*98 variant and developed symptoms of LQT2. ... the proband can finally be diagnosed as LQT2.",
+        "notes": "The mother had a final LQT2 diagnosis despite an initially equivocal QTc. Her daughter also had documented LQT2. No formal count of assessed disease-negative carriers was reported.",
+        "people": [
+          {
+            "label": "proband",
+            "aliases": [
+              "the proband",
+              "female proband",
+              "index patient",
+              "index case"
+            ],
+            "group": "affected",
+            "anchor": "experienced her first VF episode at the age of 22",
+            "locator": "Results, proband with two KCNH2 variants (lines 93–95); Discussion, KCNH2 variants associated with idiopathic VF (line 153); Conclusions (line 167)",
+            "quote": "The proband is a female who experienced her first VF episode at the age of 22. ... the proband can finally be diagnosed as LQT2.",
+            "identification": "distinctive_relationship"
+          },
+          {
+            "label": "daughter of the proband",
+            "aliases": [
+              "the daughter",
+              "proband's daughter",
+              "the proband’s daughter",
+              "daughter"
+            ],
+            "group": "affected",
+            "anchor": "a prolonged QTc interval during sleep was detected",
+            "locator": "Results, proband with two KCNH2 variants (lines 93–95); Discussion, KCNH2 variants associated with idiopathic VF (line 153); Conclusions (line 167)",
+            "quote": "The only family member positive for the S1021Qfs*98 variant was the daughter of the proband. ... a prolonged QTc interval during sleep was detected ... who also carries the S1021Qfs*98 variant and developed symptoms of LQT2.",
+            "identification": "distinctive_relationship"
+          }
+        ]
+      },
+      {
+        "variant": "A228V",
+        "aliases": [
+          "p.(A228V)",
+          "c.683C>T"
+        ],
+        "affected": 1,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Results, proband with two KCNH2 variants (lines 93–95); Discussion, KCNH2 variants associated with idiopathic VF (line 153); Conclusions (line 167)",
+        "quote": "the clinical phenotype of the proband carrying the S1021Qfs*98/A228V variant ... the proband can finally be diagnosed as LQT2. ... The A228V variant was also detected in seven asymptomatic relatives of the proband",
+        "notes": "One documented LQT2 patient carried this allele in trans with the causal frameshift. A228V was classified as benign. The seven pooled asymptomatic relatives have no individual disease-negative ECG or diagnostic assignment in the supplied packet; exact other categories are unresolved. An affected observation is not evidence of independent causal attribution to A228V.",
+        "people": [
+          {
+            "label": "proband",
+            "aliases": [
+              "the proband",
+              "female proband",
+              "index patient",
+              "index case"
+            ],
+            "group": "affected",
+            "anchor": "experienced her first VF episode at the age of 22",
+            "locator": "Results, proband with two KCNH2 variants (lines 93–95); Discussion, KCNH2 variants associated with idiopathic VF (line 153); Conclusions (line 167)",
+            "quote": "The proband is a female who experienced her first VF episode at the age of 22. ... the proband can finally be diagnosed as LQT2.",
+            "identification": "distinctive_relationship"
+          }
+        ]
+      }
+    ],
+    "scope_note": "Both current-study alleles, in order of first appearance in the abstract. The same proband occurs on both rows. The text of the pedigree caption does not enumerate the seven asymptomatic relatives by ID."
+  },
+  {
+    "gene": "KCNH2",
+    "pmid": "32311972",
+    "variants": [
+      {
+        "variant": "p.N128fsX156",
+        "aliases": [
+          "c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC",
+          "c.381_408del",
+          "N128fsX156"
+        ],
+        "affected": 2,
+        "unaffected": 0,
+        "other": null,
+        "unknown": null,
+        "locator": "Patients and methods, Proband and family investigation and NGS (lines 23–33); Results, Clinical data and Mutation detection (49–59); Discussion (63)",
+        "quote": "in exon 3 of KCNH2 gene, was revealed in both the proband and her mother. ... No mutation at this site was found in available unaffected family members or in 50 unaffected, unrelated healthy controls. ... All patients have typical features of the LQTS, and QTc in the resting 12-lead ECG of living affected members is more than 480 ms",
+        "notes": "Two living affected carriers were sequenced. The explicit negative genetic result in the tested unaffected group supports zero unaffected carriers among study observations. Two deceased sisters lacked confirmed genotypes.",
+        "people": [
+          {
+            "label": "II-6",
+            "aliases": [
+              "II:6",
+              "the proband",
+              "proband",
+              "47 year old Chinese Han female"
+            ],
+            "group": "affected",
+            "anchor": "a prolonged QTc interval of 481 ms",
+            "locator": "Patients and methods, Proband and family investigation and NGS (lines 23–33); Results, Clinical data and Mutation detection (49–59); Discussion (63)",
+            "quote": "The proband (II-6) was a 47 year old Chinese Han female ... prolonged QTc interval of 481 ms ... The proband was clinically diagnosed as LQTS.",
+            "identification": "pedigree_id"
+          },
+          {
+            "label": "I-2",
+            "aliases": [
+              "I:2",
+              "mother",
+              "her mother",
+              "proband’s mother"
+            ],
+            "group": "affected",
+            "anchor": "Her mother also had the symptom of syncope",
+            "locator": "Patients and methods, Proband and family investigation and NGS (lines 23–33); Results, Clinical data and Mutation detection (49–59); Discussion (63)",
+            "quote": "Her mother also had the symptom of syncope. ... NGS was performed on the proband and her mother (II-6; I-2). ... living affected family member ... QTc in the resting 12-lead ECG of living affected members is more than 480 ms",
+            "identification": "pedigree_id"
+          }
+        ]
+      }
+    ],
+    "scope_note": "Only the named current-study KCNH2 deletion is eligible. The 85 initially detected panel variants have no additional allocatable identities."
+  },
+  {
+    "gene": "KCNH2",
+    "pmid": "35125346",
+    "variants": [],
+    "scope_note": "No current-study human carrier was recruited or genotyped. Methods, Molecular Biology and Stable Cell Line Generation (line 27), describes purchased plasmids and transfection. Results (line 83) identifies the truncation in selected HEK-293 clones. Patient-derived cells or patients elsewhere in the paper refer to cited work."
+  },
+  {
+    "gene": "KCNH2",
+    "pmid": "41816791",
+    "variants": [
+      {
+        "variant": "p.Arg356Cys",
+        "aliases": [
+          "R356C",
+          "c.1066C>T"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": 1,
+        "unknown": null,
+        "locator": "Results, Clinical features (44–50), Genetic analysis (54); Other data (136)",
+        "quote": "Genetic sequencing revealed a single variant of uncertain significance (VUS) in KCNH2 (NM_000238.4):c.1066C>T (p.Arg356Cys). ... Given the episode of a definitive drug-induced QT prolongation ... A Schwartz-score of zero was calculated",
+        "notes": "One carrier had reversible QT prolongation on ciprofloxacin and additional conduction/ectopy findings. The paper does not diagnose congenital LQTS or report an unaffected carrier count. The acquired drug reaction is a documented adjacent phenotype.",
+        "people": [
+          {
+            "label": "48-year-old female",
+            "aliases": [
+              "the patient",
+              "the proband",
+              "index patient",
+              "48-year-old woman",
+              "patient"
+            ],
+            "group": "other",
+            "anchor": "premature ventricular contractions (PVC) noted on a pre-operative electrocardiogram",
+            "locator": "Results, Clinical features (44–50), Genetic analysis (54); Other data (136)",
+            "quote": "A 48-year-old female with a medical history of Crohn’s disease ... the corrected QT interval was noted to be significantly prolonged to 545 ms ... her repeat ECG demonstrated normalization of the QT interval to her original baseline ... Genetic sequencing revealed a single variant of uncertain significance (VUS) in KCNH2 (NM_000238.4):c.1066C>T (p.Arg356Cys).",
+            "identification": "anonymous_single_case"
+          }
+        ]
+      }
+    ],
+    "scope_note": "One current case. Biological relatives were unavailable. The eight-year-old girl and father mentioned in the variant interpretation were from an earlier publication."
+  }
+]

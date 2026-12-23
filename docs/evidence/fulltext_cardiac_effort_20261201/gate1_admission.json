@@ -1,0 +1,94 @@
+{
+  "reference_rows": 6971,
+  "reference_papers": 1501,
+  "jobs": 4943,
+  "reference_rows_in_jobs": 6246,
+  "share_of_reference_rows_in_jobs": 0.896,
+  "pass_share": 0.89,
+  "passes": true,
+  "reference_papers_in_jobs": 1241,
+  "jobs_without_a_reference_row": 3702,
+  "jobs_by_gene": [
+    {
+      "gene": "SCN5A",
+      "papers": 1316,
+      "reference_papers": 585,
+      "reference_rows": 2769,
+      "share_of_reference_rows": 0.3972
+    },
+    {
+      "gene": "KCNQ1",
+      "papers": 1896,
+      "reference_papers": 260,
+      "reference_rows": 1561,
+      "share_of_reference_rows": 0.2239
+    },
+    {
+      "gene": "RYR2",
+      "papers": 598,
+      "reference_papers": 160,
+      "reference_rows": 972,
+      "share_of_reference_rows": 0.1394
+    },
+    {
+      "gene": "KCNH2",
+      "papers": 1133,
+      "reference_papers": 236,
+      "reference_rows": 944,
+      "share_of_reference_rows": 0.1354
+    }
+  ],
+  "jobs_by_body_screen": [
+    {
+      "body_screen": "structured_body",
+      "papers": 3582,
+      "reference_papers": 851,
+      "reference_rows": 4812,
+      "share_of_reference_rows": 0.6903
+    },
+    {
+      "body_screen": "unstructured",
+      "papers": 954,
+      "reference_papers": 267,
+      "reference_rows": 1085,
+      "share_of_reference_rows": 0.1556
+    },
+    {
+      "body_screen": "access_page",
+      "papers": 324,
+      "reference_papers": 107,
+      "reference_rows": 223,
+      "share_of_reference_rows": 0.032
+    },
+    {
+      "body_screen": "abstract_or_short",
+      "papers": 83,
+      "reference_papers": 16,
+      "reference_rows": 126,
+      "share_of_reference_rows": 0.0181
+    }
+  ],
+  "not_sent_by_reason": [
+    {
+      "reason": "no_article_text",
+      "papers": 996,
+      "reference_papers": 250,
+      "reference_rows": 706,
+      "share_of_reference_rows": 0.1013
+    },
+    {
+      "reason": "not_in_index",
+      "papers": 24,
+      "reference_papers": 6,
+      "reference_rows": 12,
+      "share_of_reference_rows": 0.0017
+    }
+  ],
+  "reference_rows_with_no_corpus_folder": 7,
+  "against_the_earlier_screen": {
+    "jobs_also_in_audit": 4943,
+    "same_packet_bytes": 4939,
+    "same_body_screen_label": 4939,
+    "earlier_queue_jobs": 3605
+  }
+}

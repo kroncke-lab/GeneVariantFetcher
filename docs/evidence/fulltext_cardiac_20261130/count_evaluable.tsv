@@ -1,0 +1,51 @@
+gene	pmid	variant	carriers	affected	unaffected	source_lines	co_printed_alias	alias_source_line	clinical_scope
+SCN5A	27566755	D1790G	30			177-186,283			Supplemental Table S1 enumerates mutation frequencies among genotyped LQT3 patients.
+SCN5A	29709101	D349N	3	3		138-144	c.1045G>A	144	Table 2 enumerates Brugada-positive and Brugada-negative genotype carriers in separate patient columns.
+SCN5A	25051102	F1596I	1			528-532	4786T>A	495	AMI with VF cohort table and its footnote assign one patient to each rare variant.
+SCN5A	17675083	G400A	1	1		65,87,93			The only mutation-positive participant experienced an arrhythmic storm during myocardial infarction.
+SCN5A	19406494	R808C		3		31	c.2422C>T	31	Three genotyped relatives including the proband have a type-1 Brugada ECG. A fourth genotyped relative has a normal ECG. The human carrier label disagrees and is excluded.
+SCN5A	21193062	V411M	1	1		51-53			One affected proband with this de novo mutation and two genotype-negative parents.
+SCN5A	24581105	D785N	2			19			The proband and son carried the variant; the tested daughter was negative.
+SCN5A	25171853	T220I	1			15-17	c.659C>T	17	Single clinical case with two different alleles. Published findings about different patients are outside the count.
+SCN5A	26820365	A572D	1			159			Study patient 10 carried this SCN5A change together with a TRPM4 change.
+SCN5A	19808432	G1631D	2	2		37-39			Two distinct affected neonatal probands were genotyped.
+KCNH2	29622001	R176W	86			915-923			Table 1S labels n and families separately for the Finnish founder cohort.
+KCNH2	11854117	L552S	4			19-28			Table column No. of Subjects is distinct from exon and functional effect.
+KCNH2	19160088	L552S	2			39			Genotyped carriers of one specific Finnish founder allele in this study.
+KCNH2	10841244	L552S	42			67			Two genotyped homozygous daughters and 40 heterozygous individuals constitute distinct carriers. The corrected human total is 42.
+KCNH2	18675227	R954C	2			73	2860C>T	29	Carrier mother and carrier daughter comprise the named family. Assay replicates are outside this count.
+KCNH2	18808722	A490T	7			59-69			Seven separately identified people appear in the clinical carrier table. Both cis alleles occur in those same people.
+KCNH2	19034806	Y652X	6	6		63,71			The six carriers all manifested a prolonged QTc in the published family.
+KCNH2	22338672	R744X	4		3	59			Affected proband plus three screened, explicitly asymptomatic genotype-positive relatives. The asymptomatic role is symptom-based and the ECG can still be abnormal.
+KCNH2	25819988	H562R	13			51,57	c.1685A>G	71	Thirteen mutation carriers are the denominator in the clinical family study.
+KCNQ1	28720088	Y111C	148			67			Genotype-positive participants in the named Swedish founder subgroup.
+KCNQ1	21129503	Y111C	170			65			The 170 mutation carriers are counted separately from their families.
+KCNQ1	25087618	A341V	168			7,13,59-65			Evaluated founder-cohort carriers of one allele. Noncarrier relatives comprise a separate group.
+KCNQ1	24052033	Y111C	60			8			The genetically confirmed enrollment cohort includes 60 carriers of this allele before exclusion of three children from analytic procedures.
+KCNQ1	18713323	A341V	20			82-88			Disjoint Caucasian and Japanese study-patient columns enumerate four and sixteen carriers respectively.
+KCNQ1	33141630	T224M	124			107	c.671C>T	15	Genotype-confirmed carriers offered return of results. Eighty-eight enrolled in follow-up, a separate denominator.
+KCNQ1	18580685	V205M	22			34			Genotype-positive people include one without an available ECG.
+KCNQ1	21070882	T96R	3			57			The case and two tested relatives carried this mutation. Clinical attribution in relatives is uncertain.
+KCNQ1	25471708	R192CFS91X	2			59	c.572_576del	59	Two homozygous patients carried this allele. The other genotypes in the exhaustive case listing do not contain this allele.
+KCNQ1	28491547	V141M		3		59			All three unrelated patients had the specified short-QT presentation and the same de novo mutation. The historical all-carrier total differs and is excluded.
+KCNQ1	31899541	A150T	1			83,149	c.448G>A	117	One of two separately genotyped probands had this allele; the other had a different allele.
+RYR2	33315912	P2328S	62			35	c.6982C>T	25	Sixty-two living descendants carried the allele, among 1837 tested.
+RYR2	33686871	G3118R		6		180			The study describes four homozygous family members with severe arrhythmic outcomes and two additional homozygotes with exercise-induced ventricular arrhythmias.
+RYR2	22677073	W4645R	1			125	13933T>A	125	One distinct genotype-positive decedent row in the case table.
+RYR2	30403697	R485Q	1			103-109			The third patient had two alleles at different sites; table provides one carrier for this variant.
+RYR2	17161793	S2246L	1	1		17-21			One genotyped proband with CPVT. Tested siblings were negative and parents declined testing.
+RYR2	19216760	N3308S	4			99			Proband, father and two descendants carried this variant. Separate control allele is outside the family count.
+RYR2	21652165	S4153R	1	1		7,15			One CPVT case underwent sequencing; the cardiac arrest and repeated treatments describe that same individual.
+KCNH2	30036649	L776P	1			69	c.2327T>C	69	One additional patient carried this specific VUS, separately from the other KCNH2 alleles.
+KCNH2	30246897	R312C	1			128	c.934C>T	128	Genotype confirmed in patient 3 within the case series.
+KCNH2	23995044	G628S	1			49			The fetal cohort enumerates one individual with this allele in group 1.
+KCNH2	24112685	G628D	1			59,133-135	c.1883G>A	113	The case series identifies one infant with this KCNH2 substitution.
+KCNQ1	25616976	R397Q	1			77			One index case was genotyped and no family members were available for testing.
+KCNQ1	21964171	V524G	1			41			The molecular autopsy study gives one decedent with both this variant and a separate second variant.
+KCNQ1	17224687	F339S	1			36	1016T>C	36	The newborn had the mutation and neither parent carried it.
+KCNQ1	32164657	R670K	1			21			Two individuals are differentiated by gene and genotype; one had KCNQ1 R670K.
+SCN5A	22028457	A226D	1	1		32-37			Study patient 1 uniquely carried this variant and had ventricular fibrillation.
+SCN5A	29759671	R1897W	1			182-190	c.5689C>T	190	One individual in the study table with the DPP6 haplotype also carried this SCN5A substitution.
+RYR2	24793461	Q4159P	1			19			The genotyped proband carried a sporadic mutation and both tested parents were negative.
+RYR2	34393635	S3006R	1			29	c.9018C>G	29	One genotyped individual in the case report; relatives unavailable for segregation.
+RYR2	34597909	P1584T	1			59,101			One sequenced decedent carried the RYR2 change. The uncertain causal classification is independent of carrier status.

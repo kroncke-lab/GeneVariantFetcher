@@ -1,0 +1,213 @@
+{
+ "reference_rows_by_set_and_carriers": {
+  "gate3|0": 36,
+  "oos40_v1|0": 6,
+  "oos40_v2c|0": 6,
+  "panel150|1": 1
+ },
+ "papers": [
+  {
+   "set": "panel150",
+   "gene": "RYR2",
+   "pmid": "23684427",
+   "reference_carriers": [
+    1
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "KCNH2",
+   "pmid": "16043162",
+   "reference_carriers": [
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "KCNQ1",
+   "pmid": "22309168",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "KCNQ1",
+   "pmid": "29213224",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "11013131",
+   "reference_carriers": [
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "16505387",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "16674915",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "17205354",
+   "reference_carriers": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "17363383",
+   "reference_carriers": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "17490620",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "18503232",
+   "reference_carriers": [
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "19808664",
+   "reference_carriers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "25501501",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "gate3",
+   "gene": "SCN5A",
+   "pmid": "8917568",
+   "reference_carriers": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "oos40_v1",
+   "gene": "KCNQ1",
+   "pmid": "19041715",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "oos40_v1",
+   "gene": "KCNQ1",
+   "pmid": "19114714",
+   "reference_carriers": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "oos40_v1",
+   "gene": "SCN5A",
+   "pmid": "17331104",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "oos40_v1",
+   "gene": "SCN5A",
+   "pmid": "24117196",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "oos40_v2c",
+   "gene": "KCNQ1",
+   "pmid": "19041715",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "oos40_v2c",
+   "gene": "KCNQ1",
+   "pmid": "19114714",
+   "reference_carriers": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "set": "oos40_v2c",
+   "gene": "SCN5A",
+   "pmid": "17331104",
+   "reference_carriers": [
+    0
+   ]
+  },
+  {
+   "set": "oos40_v2c",
+   "gene": "SCN5A",
+   "pmid": "24117196",
+   "reference_carriers": [
+    0
+   ]
+  }
+ ]
+}

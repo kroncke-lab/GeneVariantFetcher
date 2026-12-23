@@ -1,0 +1,157 @@
+[
+  {
+    "gene": "SCN5A",
+    "pmid": "32824506",
+    "scope_note": "Three variant-positive carriers have diagnostic Brugada assessments. The mother is asymptomatic but tests positive. The Figure 4 caption says aunt while the family narrative explicitly identifies the mother for both tests. Deceased relatives lack genotype; the cases do not establish zeros for the other categories across the family. Table 1 contains external hotspot catalog variants.",
+    "variants": [
+      {
+        "variant": "p.Val1429Met",
+        "aliases": [
+          "V1429M",
+          "c.4285G>A"
+        ],
+        "affected": 3,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Case Presentation and §2.1, lines 23–31",
+        "quote": "Her maternal uncle experienced an aborted cardiac arrest ... The proband’s 59-year-old mother is asymptomatic. ... revealing by Sanger sequencing the presence of the familial variant",
+        "notes": "Three variant-positive carriers have diagnostic Brugada assessments. The mother is asymptomatic but tests positive. The Figure 4 caption says aunt while the family narrative explicitly identifies the mother for both tests. Deceased relatives lack genotype; the cases do not establish zeros for the other categories across the family. Table 1 contains external hotspot catalog variants.",
+        "people": [
+          {
+            "label": "proband",
+            "aliases": [
+              "the proband",
+              "38-year-old female",
+              "female proband"
+            ],
+            "group": "affected",
+            "locator": "Case Presentation, lines 23 and 25",
+            "anchor": "The proband is a 38-year-old female with a personal history of syncope.",
+            "quote": "the proband underwent an ajmaline challenge at our facility, which resulted positive ... confirmed by Sanger sequencing revealed the novel heterozygous variants NM_198056.2:c.4285G>A (p.Val1429Met) in the SCN5A gene"
+          },
+          {
+            "label": "proband’s mother",
+            "aliases": [
+              "mother",
+              "59-year-old mother",
+              "the proband’s 59-year-old mother"
+            ],
+            "group": "affected",
+            "locator": "Assessment of Family Members, line 29",
+            "anchor": "The proband’s 59-year-old mother is asymptomatic.",
+            "quote": "she underwent an ajmaline challenge at our facility, which resulted positive ... Genetic testing by Sanger sequencing was positive for the familial variant NM_198056.2:c.4285G>A (p.Val1429Met) in the SCN5A gene"
+          },
+          {
+            "label": "proband’s maternal uncle",
+            "aliases": [
+              "maternal uncle",
+              "uncle",
+              "the maternal uncle"
+            ],
+            "group": "affected",
+            "locator": "Case Presentation and §2.1, lines 23 and 31",
+            "anchor": "The proband’s maternal uncle experienced an aborted cardiac arrest",
+            "quote": "was diagnosed with BrS due to the presence of the type 1 BrS ECG pattern ... revealing by Sanger sequencing the presence of the familial variant NM_198056.2:c.4285G>A (p.Val1429Met) in the SCN5A gene in him as well."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "gene": "SCN5A",
+    "pmid": "30828344",
+    "scope_note": "Six current-study SCN5A-positive people and their individual diagnoses are documented. Two tested noncarriers are excluded; a clinically affected relative III-5 is not molecularly confirmed in the text. No independently closed negative/other/unknown family counts. NF1 is a separate gene and its clinical findings do not change the Brugada endpoint.",
+    "variants": [
+      {
+        "variant": "p.Arg1316*",
+        "aliases": [
+          "R1316X",
+          "R1316*",
+          "c.3946C>T"
+        ],
+        "affected": 6,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Case Presentation, sections Proband through Nephew IV-2, lines 19–47",
+        "quote": "However, the patient tested positive for BrS during a Flecainide test. ... This patient was inducible during an EPS and diagnosed with BrS after a positive ajmaline test.",
+        "notes": "Six current-study SCN5A-positive people and their individual diagnoses are documented. Two tested noncarriers are excluded; a clinically affected relative III-5 is not molecularly confirmed in the text. No independently closed negative/other/unknown family counts. NF1 is a separate gene and its clinical findings do not change the Brugada endpoint.",
+        "people": [
+          {
+            "label": "III-3",
+            "aliases": [
+              "proband",
+              "Proband (III-3)",
+              "patient III-3"
+            ],
+            "group": "affected",
+            "locator": "Proband (III-3), lines 21–25",
+            "anchor": "The proband is a 46-year-old male of Italian/Caucasian descent",
+            "quote": "However, the patient tested positive for BrS during a Flecainide test. ... Results revealed a heterozygous nonsense mutation [c.3946C > T (p.Arg1316*)] in the SCN5A gene"
+          },
+          {
+            "label": "IV-9",
+            "aliases": [
+              "older son",
+              "Older Son (IV-9)",
+              "patient IV-9"
+            ],
+            "group": "affected",
+            "locator": "Older Son (IV-9), line 29",
+            "anchor": "This 23-year-old male patient is the older son of the proband.",
+            "quote": "This patient was inducible during an EPS and diagnosed with BrS after a positive ajmaline test. ... This patient was found to carry the same SCN5A mutation found in the proband"
+          },
+          {
+            "label": "IV-10",
+            "aliases": [
+              "youngest son",
+              "Youngest Son (IV-10)",
+              "patient IV-10"
+            ],
+            "group": "affected",
+            "locator": "Youngest Son (IV-10), line 33",
+            "anchor": "This 16-year-old male patient is the youngest son of the proband.",
+            "quote": "An ajmaline test confirmed the diagnosis of BrS. ... has been found to carry the same SCN5A mutation present in the proband."
+          },
+          {
+            "label": "III-1",
+            "aliases": [
+              "eldest brother",
+              "Eldest Brother (III-1)",
+              "patient III-1"
+            ],
+            "group": "affected",
+            "locator": "Eldest Brother (III-1), line 37",
+            "anchor": "This 42-year-old male patient is the eldest brother of the proband.",
+            "quote": "An ajmaline test confirmed the diagnosis of BrS, and an EPS was positive for induction of VA. ... This patient was found to have both the NF1 and SCN5A mutations found in the proband"
+          },
+          {
+            "label": "IV-1",
+            "aliases": [
+              "nephew IV-1",
+              "Nephew (IV-1)",
+              "patient IV-1"
+            ],
+            "group": "affected",
+            "locator": "Nephew (IV-1), lines 41–43",
+            "anchor": "This 18-year-old male patient is the nephew of the proband and son of patient #III-1.",
+            "quote": "this patient underwent an EPS and ajmaline test, which were both positive for VA inducibility and for the type 1 pattern. ... This patient was found to have both the NF1 and SCN5A mutations found in other family members"
+          },
+          {
+            "label": "IV-2",
+            "aliases": [
+              "nephew IV-2",
+              "Nephew (IV-2)",
+              "patient IV-2"
+            ],
+            "group": "affected",
+            "locator": "Nephew (IV-2), line 47",
+            "anchor": "This 18-year-old male patient is the twin brother of patient #IV-1",
+            "quote": "this patient also underwent an EPS and ajmaline test, which were positive for VA inducibility and the type 1 pattern. ... This patient was found to have both the NF1 and SCN5A mutations found in other family members"
+          }
+        ]
+      }
+    ]
+  }
+]

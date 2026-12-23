@@ -1,0 +1,48 @@
+{
+  "pmid": "26833046",
+  "gene": "BRCA2",
+  "doi": "10.1007/s10689-016-9875-7",
+  "source_scope": "Publisher Table 2 only",
+  "publisher_table_url": "https://link.springer.com/article/10.1007/s10689-016-9875-7/tables/2",
+  "verification": "Read-only local comparison; filesystem timestamps use America/Chicago.",
+  "stored_predecessors": [
+    {
+      "path": "~/GVF-Experiments/2026-11-28-tier1-source-audit/public/26833046_table2.html",
+      "sha256": "b3d2f818183aef17bf4e0a34bdbf9abc78e6b6dd367945a28988655e8531e530",
+      "bytes": 214987,
+      "file_created_local": "2026-11-28T08:57:10.460970-06:00",
+      "file_modified_local": "2026-11-28T08:57:10.461022-06:00",
+      "matches_all_cells_and_spans": true,
+      "reconstructed_input_sha256": "769e79ad2a65288b5013ba605ee8dd8b9c55ba4c078b6ade38572f0438b57000",
+      "reconstructed_input_identical": true
+    },
+    {
+      "path": "~/GVF-Experiments/2026-11-29-fixed50-people-count-audit/fixtures/Danish_full.html",
+      "sha256": "b3d2f818183aef17bf4e0a34bdbf9abc78e6b6dd367945a28988655e8531e530",
+      "bytes": 214987,
+      "file_created_local": "2026-11-29T15:30:38.997336-06:00",
+      "file_modified_local": "2026-11-29T15:30:38.997457-06:00",
+      "matches_all_cells_and_spans": true,
+      "reconstructed_input_sha256": "769e79ad2a65288b5013ba605ee8dd8b9c55ba4c078b6ade38572f0438b57000",
+      "reconstructed_input_identical": true
+    }
+  ],
+  "isolated_experiment_input": {
+    "path": "validation_runs/fulltext52/danish_table/table2.html",
+    "sha256": "769e79ad2a65288b5013ba605ee8dd8b9c55ba4c078b6ade38572f0438b57000",
+    "bytes": 4330,
+    "file_created_local": "2026-11-30T15:49:18.935888-06:00",
+    "file_modified_local": "2026-11-30T15:49:18.936011-06:00"
+  },
+  "grid": {
+    "table_rows": 11,
+    "header_rows": 2,
+    "body_rows": 9,
+    "physical_cells": 92,
+    "sha256": "85cadd86f65683791b3ba3d04c4f34588ce567611b0ad9dd14c3b51eb5a3313a",
+    "serialization": "Parse the first table with BeautifulSoup(html.parser); in each tr take direct th/td children in order as [tag, rowspan default '1', colspan default '1', joined stripped_strings with spaces]. Hash UTF-8 json.dumps(grid, ensure_ascii=False) using default separators."
+  },
+  "reconstruction": "s = BeautifulSoup(original_bytes, 'html.parser'); ('<html><head>'+str(s.title)+'</head><body>'+str(s.select_one('.c-article-table-container'))+'</body></html>\\n').encode('utf-8')",
+  "equal_source_bytes": 4330,
+  "full_article_coverage": false
+}

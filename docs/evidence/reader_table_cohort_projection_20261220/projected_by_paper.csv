@@ -1,0 +1,4 @@
+gene,pmid,tier,rows,exact,over,under,recovered,beyond
+KCNQ1,19716085,title_ascertainment,180,179,0,1,441.0,0.0
+SCN5A,19716085,title_ascertainment,110,109,0,1,146.0,0.0
+SCN5A,17697823,title_ascertainment,6,6,0,0,6.0,0.0

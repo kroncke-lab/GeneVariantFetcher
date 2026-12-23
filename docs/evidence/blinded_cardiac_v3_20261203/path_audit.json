@@ -1,0 +1,4326 @@
+{
+  "reference_lock_sha256": "4edcdcd118212bad8d67a2c351977006f0046621e1e041509ee0619867eed03f",
+  "alignment_sha256": null,
+  "method": "Diagnostic on locked alleles. Raw group is derived from the proposed target status and adjacent finding phrase before source validation. Distinct normalized labels are counted once per allele/PMID. Array [] means no matched row; [null] means a matched row abstained. Adapter rules are per allele, not adjudicated per-person causes.",
+  "missing": [],
+  "summary": {
+    "v2": {
+      "raw": {
+        "unique_people_by_group": {},
+        "reference_person_correct": {
+          "affected": 0,
+          "unaffected": 0,
+          "other": 0,
+          "unknown": 0
+        },
+        "primary_exact": {
+          "affected": 9,
+          "unaffected": 1
+        }
+      },
+      "adapted": {
+        "unique_people_by_group": {},
+        "reference_person_correct": {
+          "affected": 0,
+          "unaffected": 0,
+          "other": 0,
+          "unknown": 0
+        },
+        "primary_exact": {
+          "affected": 9,
+          "unaffected": 1
+        }
+      },
+      "trusted": {
+        "unique_people_by_group": {},
+        "reference_person_correct": {
+          "affected": 0,
+          "unaffected": 0,
+          "other": 0,
+          "unknown": 0
+        },
+        "primary_exact": {
+          "affected": 9,
+          "unaffected": 1
+        }
+      },
+      "raw_to_adapted": {},
+      "adapted_to_trusted": {}
+    },
+    "v3": {
+      "raw": {
+        "unique_people_by_group": {
+          "affected": 23,
+          "unknown": 11,
+          "other": 4
+        },
+        "reference_person_correct": {
+          "affected": 22,
+          "unaffected": 0,
+          "other": 2,
+          "unknown": 11
+        },
+        "primary_exact": {
+          "affected": 9,
+          "unaffected": 2
+        }
+      },
+      "adapted": {
+        "unique_people_by_group": {
+          "unknown": 3
+        },
+        "reference_person_correct": {
+          "affected": 0,
+          "unaffected": 0,
+          "other": 0,
+          "unknown": 3
+        },
+        "primary_exact": {
+          "affected": 8,
+          "unaffected": 0
+        }
+      },
+      "trusted": {
+        "unique_people_by_group": {},
+        "reference_person_correct": {
+          "affected": 0,
+          "unaffected": 0,
+          "other": 0,
+          "unknown": 0
+        },
+        "primary_exact": {
+          "affected": 8,
+          "unaffected": 0
+        }
+      },
+      "raw_to_adapted": {
+        "affected -> absent": 23,
+        "other -> absent": 4,
+        "unknown -> absent": 8
+      },
+      "adapted_to_trusted": {
+        "unknown -> absent": 3
+      }
+    }
+  },
+  "alleles": [
+    {
+      "arm": "v2",
+      "gene": "KCNH2",
+      "pmid": "41508831",
+      "variant": "S1021Qfs*98",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "S1021Qfs*98"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.S1021Qfs*98 c.3060dup"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "daughter of the proband",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.S1021Qfs*98 c.3060dup",
+          "exportable_notation": "p.S1021Qfs*98 c.3060dup",
+          "variant_id": 6,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNH2",
+      "pmid": "41508831",
+      "variant": "A228V",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "A228V"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.A228V c.683C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            7
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            7
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            7
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.A228V c.683C>T",
+          "exportable_notation": "p.A228V c.683C>T",
+          "variant_id": 5,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNH2",
+      "pmid": "41508831",
+      "variant": "S1021Qfs*98",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "S1021Qfs*98"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.S1021Qfs*98 c.3060dup"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 2
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "daughter of the proband",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "proband",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "label": "proband",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "daughter of the proband",
+          "reference": "affected",
+          "raw": {
+            "label": "daughter of the proband",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 2
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.S1021Qfs*98 c.3060dup",
+          "exportable_notation": "p.S1021Qfs*98 c.3060dup",
+          "variant_id": 5,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNH2",
+      "pmid": "41508831",
+      "variant": "A228V",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "A228V"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.A228V c.683C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "proband",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "label": "proband",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.A228V c.683C>T",
+          "exportable_notation": "p.A228V c.683C>T",
+          "variant_id": 6,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNH2",
+      "pmid": "32311972",
+      "variant": "p.N128fsX156",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": 0
+      },
+      "raw_labels": [
+        "p.N128fsX156"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "II-6",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "I-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC",
+          "exportable_notation": "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNH2",
+      "pmid": "32311972",
+      "variant": "p.N128fsX156",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": 0
+      },
+      "raw_labels": [
+        "p.N128fsX156"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            0
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 2
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "I-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "II-6",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "II-6",
+          "reference": "affected",
+          "raw": {
+            "label": "II-6",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "I-2",
+          "reference": "affected",
+          "raw": {
+            "label": "I-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 2,
+        "unverified_primary_affected/affected": 1,
+        "unverified_primary_unaffected/unaffected": 1,
+        "unverified_reported_partition": 1
+      },
+      "adapter_flags": [
+        {
+          "affected": {
+            "raw": 2,
+            "rule": "unverified_primary_affected"
+          },
+          "unaffected": {
+            "raw": 0,
+            "rule": "unverified_primary_unaffected"
+          }
+        }
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC",
+          "exportable_notation": "p.N128fsX156 c.381_408delCAATTTCGAGGTGGTGATGGAGAAGGAC",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNH2",
+      "pmid": "41816791",
+      "variant": "p.Arg356Cys",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg356Cys"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg356Cys c.1066C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "48-year-old female",
+          "reference": "other",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg356Cys c.1066C>T",
+          "exportable_notation": "p.Arg356Cys c.1066C>T",
+          "variant_id": 7,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNH2",
+      "pmid": "41816791",
+      "variant": "p.Arg356Cys",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg356Cys"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg356Cys c.1066C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "48-year-old female",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "48-year-old female",
+          "reference": "other",
+          "raw": {
+            "label": "48-year-old female",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg356Cys c.1066C>T",
+          "exportable_notation": "p.Arg356Cys c.1066C>T",
+          "variant_id": 7,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNQ1",
+      "pmid": "28595573",
+      "variant": "p.Glu39Ter",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Glu39X"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Glu39X c.115G>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "II-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "I-2",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Glu39X c.115G>T",
+          "exportable_notation": "p.Glu39X c.115G>T",
+          "variant_id": 9,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNQ1",
+      "pmid": "28595573",
+      "variant": "p.Pro448Arg",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Pro448Arg"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Pro448Arg c.1343C>G"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "II-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II-3",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Pro448Arg c.1343C>G",
+          "exportable_notation": "p.Pro448Arg c.1343C>G",
+          "variant_id": 10,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNQ1",
+      "pmid": "28595573",
+      "variant": "p.Glu39Ter",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Glu39X"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Glu39X c.115G>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 3
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "II-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III-1",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "II-2",
+          "reference": "affected",
+          "raw": {
+            "label": "II-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "label": "III-1",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-2",
+          "reference": "affected",
+          "raw": {
+            "label": "III-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "I-2",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 3
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Glu39X c.115G>T",
+          "exportable_notation": "p.Glu39X c.115G>T",
+          "variant_id": 9,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNQ1",
+      "pmid": "28595573",
+      "variant": "p.Pro448Arg",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Pro448Arg"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Pro448Arg c.1343C>G"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 3
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "II-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III-1",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "II-2",
+          "reference": "affected",
+          "raw": {
+            "label": "II-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "label": "III-1",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-2",
+          "reference": "affected",
+          "raw": {
+            "label": "III-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II-3",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 3
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Pro448Arg c.1343C>G",
+          "exportable_notation": "p.Pro448Arg c.1343C>G",
+          "variant_id": 10,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs2237895",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs2237895"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            110
+          ],
+          "unaffected": [
+            181
+          ]
+        },
+        "adapted": {
+          "affected": [
+            110
+          ],
+          "unaffected": [
+            181
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "H2",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "H3",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "H5",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs2237895",
+          "exportable_notation": null,
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs2237892",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs2237892"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            9
+          ],
+          "unaffected": [
+            23
+          ]
+        },
+        "adapted": {
+          "affected": [
+            9
+          ],
+          "unaffected": [
+            23
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs2237892",
+          "exportable_notation": null,
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs8234",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs8234"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            91
+          ],
+          "unaffected": [
+            159
+          ]
+        },
+        "adapted": {
+          "affected": [
+            91
+          ],
+          "unaffected": [
+            159
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs8234",
+          "exportable_notation": null,
+          "variant_id": 3,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs2237895",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs2237895"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "unknown": 3
+        },
+        "adapted": {
+          "unknown": 3
+        },
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "H2",
+          "raw": "unknown",
+          "adapted": "unknown",
+          "trusted": null
+        },
+        {
+          "label": "H3",
+          "raw": "unknown",
+          "adapted": "unknown",
+          "trusted": null
+        },
+        {
+          "label": "H5",
+          "raw": "unknown",
+          "adapted": "unknown",
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "H2",
+          "reference": "unknown",
+          "raw": {
+            "label": "H2",
+            "group": "unknown"
+          },
+          "adapted": {
+            "label": "H2",
+            "group": "unknown"
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "H3",
+          "reference": "unknown",
+          "raw": {
+            "label": "H3",
+            "group": "unknown"
+          },
+          "adapted": {
+            "label": "H3",
+            "group": "unknown"
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "H5",
+          "reference": "unknown",
+          "raw": {
+            "label": "H5",
+            "group": "unknown"
+          },
+          "adapted": {
+            "label": "H5",
+            "group": "unknown"
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_finding": 3
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs2237895",
+          "exportable_notation": null,
+          "variant_id": 1,
+          "stored_person_labels": [
+            "H2",
+            "H3",
+            "H5"
+          ],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": null,
+          "field_trust": {},
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs2237892",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs2237892"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs2237892",
+          "exportable_notation": null,
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": null,
+          "field_trust": {},
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "KCNQ1",
+      "pmid": "21355884",
+      "variant": "rs8234",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "rs8234"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [],
+          "unaffected": []
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "rs8234",
+          "exportable_notation": null,
+          "variant_id": 3,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "no_notation_suspect",
+          "trust_tier": null,
+          "field_trust": {},
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "40606665",
+      "variant": "c.1006-44_1007delinsATTTTG",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.(Glu336_Lys390del)"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            2
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "III:1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II:3",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG",
+          "exportable_notation": "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG",
+          "variant_id": 16,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "40606665",
+      "variant": "c.1006-44_1007delinsATTTTG",
+      "reference_primary": {
+        "affected": 2,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.(Glu336_Lys390del)"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "other": 2
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "II:3",
+          "raw": "other",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III:1",
+          "raw": "other",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "III:1",
+          "reference": "affected",
+          "raw": {
+            "label": "III:1",
+            "group": "other"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II:3",
+          "reference": "affected",
+          "raw": {
+            "label": "II:3",
+            "group": "other"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 2
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG",
+          "exportable_notation": "p.Glu336_Lys390del c.1006-44_1007delinsATTTTG",
+          "variant_id": 16,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "39956048",
+      "variant": "p.(Arg4608Gln)",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": 7
+      },
+      "raw_labels": [
+        "p.(Arg4608Gln)"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg4608Gln c.13823G>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            5
+          ],
+          "unaffected": [
+            7
+          ]
+        },
+        "adapted": {
+          "affected": [
+            5
+          ],
+          "unaffected": [
+            7
+          ]
+        },
+        "trusted": {
+          "affected": [
+            5
+          ],
+          "unaffected": [
+            7
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "II6",
+          "reference": "other",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s 20-year-old daughter",
+          "reference": "other",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II8",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg4608Gln c.13823G>A",
+          "exportable_notation": "p.Arg4608Gln c.13823G>A",
+          "variant_id": 15,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "39956048",
+      "variant": "p.(Arg4608Gln)",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": 7
+      },
+      "raw_labels": [
+        "p.(Arg4608Gln)"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg4608Gln c.13823G>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            7
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "other": 2
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Daughter of proband II6",
+          "raw": "other",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "II6",
+          "raw": "other",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "II6",
+          "reference": "other",
+          "raw": {
+            "label": "II6",
+            "group": "other"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s 20-year-old daughter",
+          "reference": "other",
+          "raw": {
+            "label": "Daughter of proband II6",
+            "group": "other"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "II8",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 2,
+        "unverified_primary_unaffected/unaffected": 1,
+        "unverified_reported_partition": 1
+      },
+      "adapter_flags": [
+        {
+          "unaffected": {
+            "raw": 7,
+            "rule": "unverified_primary_unaffected"
+          }
+        }
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg4608Gln c.13823G>A",
+          "exportable_notation": "p.Arg4608Gln c.13823G>A",
+          "variant_id": 15,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "40987431",
+      "variant": "p.F4889L",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.F4889L"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.F4889L c.14667C>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "Patient 1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.F4889L c.14667C>A",
+          "exportable_notation": "p.F4889L c.14667C>A",
+          "variant_id": 17,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "40987431",
+      "variant": "p.R2420M",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.R2420M"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.R2420M c.7259G>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "Patient 2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.R2420M c.7259G>T",
+          "exportable_notation": "p.R2420M c.7259G>T",
+          "variant_id": 18,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "40987431",
+      "variant": "p.F4889L",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.F4889L"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.F4889L c.14667C>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Patient 1 (P1)",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "Patient 1",
+          "reference": "affected",
+          "raw": {
+            "label": "Patient 1 (P1)",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.F4889L c.14667C>A",
+          "exportable_notation": "p.F4889L c.14667C>A",
+          "variant_id": 17,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "40987431",
+      "variant": "p.R2420M",
+      "reference_primary": {
+        "affected": 1,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.R2420M"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.R2420M c.7259G>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            1
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Patient 2 (P2)",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "Patient 2",
+          "reference": "affected",
+          "raw": {
+            "label": "Patient 2 (P2)",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.R2420M c.7259G>T",
+          "exportable_notation": "p.R2420M c.7259G>T",
+          "variant_id": 18,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Ser1400Gly",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Ser1400Gly"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Ser1400Gly"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            0
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            0
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            0
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "Patient 1",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 2",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 3",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 4",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 5",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 6",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Ser1400Gly",
+          "exportable_notation": "p.Ser1400Gly",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Arg1119His",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg1119His"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg1119His"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            1
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            1
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            1
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "Control 1",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg1119His",
+          "exportable_notation": "p.Arg1119His",
+          "variant_id": 13,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Cys2559Tyr",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Cys2559Tyr"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Cys2559Tyr"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "Patient 2",
+          "reference": "unknown",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Cys2559Tyr",
+          "exportable_notation": "p.Cys2559Tyr",
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Ser1400Gly",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Ser1400Gly"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Ser1400Gly"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "unknown": 6
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Patient 1",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "Patient 2",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "Patient 3",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "Patient 4",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "Patient 5",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "Patient 6",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "Patient 1",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 1",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 2",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 2",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 3",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 3",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 4",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 4",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 5",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 5",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "Patient 6",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 6",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 6
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Ser1400Gly",
+          "exportable_notation": "p.Ser1400Gly",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Arg1119His",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg1119His"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg1119His"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "unknown": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Control 1",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "Control 1",
+          "reference": "unknown",
+          "raw": {
+            "label": "Control 1",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg1119His",
+          "exportable_notation": "p.Arg1119His",
+          "variant_id": 13,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "RYR2",
+      "pmid": "25925909",
+      "variant": "p.Cys2559Tyr",
+      "reference_primary": {
+        "affected": null,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Cys2559Tyr"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Cys2559Tyr"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            null
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "unknown": 1
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "Patient 2",
+          "raw": "unknown",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "Patient 2",
+          "reference": "unknown",
+          "raw": {
+            "label": "Patient 2",
+            "group": "unknown"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 1
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Cys2559Tyr",
+          "exportable_notation": "p.Cys2559Tyr",
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "SCN5A",
+      "pmid": "32824506",
+      "variant": "p.Val1429Met",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Val1429Met"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Val1429Met c.4285G>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s mother",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s maternal uncle",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Val1429Met c.4285G>A",
+          "exportable_notation": "p.Val1429Met c.4285G>A",
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "SCN5A",
+      "pmid": "32824506",
+      "variant": "p.Val1429Met",
+      "reference_primary": {
+        "affected": 3,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Val1429Met"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Val1429Met c.4285G>A"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            3
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 3
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "proband",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "proband’s maternal uncle",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "proband’s mother",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "proband",
+          "reference": "affected",
+          "raw": {
+            "label": "proband",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s mother",
+          "reference": "affected",
+          "raw": {
+            "label": "proband’s mother",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "proband’s maternal uncle",
+          "reference": "affected",
+          "raw": {
+            "label": "proband’s maternal uncle",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 3
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Val1429Met c.4285G>A",
+          "exportable_notation": "p.Val1429Met c.4285G>A",
+          "variant_id": 2,
+          "stored_person_labels": [],
+          "vf_matched": 1,
+          "vf_class": null,
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v2",
+      "gene": "SCN5A",
+      "pmid": "30828344",
+      "variant": "p.Arg1316*",
+      "reference_primary": {
+        "affected": 6,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg1316*"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg1316* c.3946C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {},
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [],
+      "reference_people": [
+        {
+          "label": "III-3",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-9",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-10",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-1",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-2",
+          "reference": "affected",
+          "raw": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {},
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg1316* c.3946C>T",
+          "exportable_notation": "p.Arg1316* c.3946C>T",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    },
+    {
+      "arm": "v3",
+      "gene": "SCN5A",
+      "pmid": "30828344",
+      "variant": "p.Arg1316*",
+      "reference_primary": {
+        "affected": 6,
+        "unaffected": null
+      },
+      "raw_labels": [
+        "p.Arg1316*"
+      ],
+      "adapted_rows": 1,
+      "trusted_labels": [
+        "p.Arg1316* c.3946C>T"
+      ],
+      "primary": {
+        "raw": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "adapted": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        },
+        "trusted": {
+          "affected": [
+            6
+          ],
+          "unaffected": [
+            null
+          ]
+        }
+      },
+      "unique_people_by_group": {
+        "raw": {
+          "affected": 6
+        },
+        "adapted": {},
+        "trusted": {}
+      },
+      "people_flow": [
+        {
+          "label": "III-1",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "III-3",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "IV-1",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "IV-10",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "IV-2",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        },
+        {
+          "label": "IV-9",
+          "raw": "affected",
+          "adapted": null,
+          "trusted": null
+        }
+      ],
+      "reference_people": [
+        {
+          "label": "III-3",
+          "reference": "affected",
+          "raw": {
+            "label": "III-3",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-9",
+          "reference": "affected",
+          "raw": {
+            "label": "IV-9",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-10",
+          "reference": "affected",
+          "raw": {
+            "label": "IV-10",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "III-1",
+          "reference": "affected",
+          "raw": {
+            "label": "III-1",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-1",
+          "reference": "affected",
+          "raw": {
+            "label": "IV-1",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        },
+        {
+          "label": "IV-2",
+          "reference": "affected",
+          "raw": {
+            "label": "IV-2",
+            "group": "affected"
+          },
+          "adapted": {
+            "group": "unrecovered",
+            "candidates": []
+          },
+          "trusted": {
+            "group": "unrecovered",
+            "candidates": []
+          }
+        }
+      ],
+      "adapter_rules": {
+        "unverified_or_duplicate_person": 6
+      },
+      "adapter_flags": [
+        {}
+      ],
+      "db_evidence": [
+        {
+          "variant": "p.Arg1316* c.3946C>T",
+          "exportable_notation": "p.Arg1316* c.3946C>T",
+          "variant_id": 1,
+          "stored_person_labels": [],
+          "vf_matched": 0,
+          "vf_class": "novel_in_range",
+          "trust_tier": "trusted",
+          "field_trust": {
+            "affected": "trusted",
+            "total_carriers": "trusted",
+            "unaffected": "trusted",
+            "uncertain": "trusted"
+          },
+          "trust_reasons": []
+        }
+      ]
+    }
+  ]
+}

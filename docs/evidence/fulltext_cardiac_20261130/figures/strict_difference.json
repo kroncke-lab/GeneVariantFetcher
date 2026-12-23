@@ -1,0 +1,103 @@
+{
+  "scope": "Paper-scoped cardiac study, independent of historical stratified figures",
+  "inputs_sha256": {
+    "metrics.csv": "2c783b6eadb33b0c0861d62fd96a0fa38c2c0bc183ebcc7670f4065374e7b531",
+    "count_pairs.csv": "31b8667686c1b78a584e5eac6b73f7b4dffb3e894e02a73a341313b2cd38a9f6",
+    "paper_metrics.csv": "5a1a573c7c3d5876c7f55d99fb9bd3d203cfb2e715451adfaf3e97b87f516e31",
+    "score_receipts.json": "d0f4055315b8e92b59cfea4d97ed0d22b38bec2ef6461e297c8214f659489dec",
+    "manifest.strict.json": "9928fc6bd11e251d6deb85758fab5aaf97cb281da718c73d8ea516a71756c5a1",
+    "manifest.v3.json": "2197de3f9eda7b595eb140e3f170e438cb121f645284c7da964df267e495acfc",
+    "count_evaluable.tsv": "f953f4abe8663881939e8f07c48dc95af96839e5d5d2ea988eead178d266622f",
+    "azure_deployment.json": "d6ae2afa875dfe33c0653164d1a2fddce8eaae10183b9130733023038849392d"
+  },
+  "locks": {
+    "trusted_baseline/strict": {
+      "score_sha256": "6b1d65530e32798e5187745bd8c7ee72c69607ac08be87d1ece676a6eb33426b",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "trusted_paired/strict": {
+      "score_sha256": "09cd5435f5d9b6ffb9b87a4c5c55c34f1b0ecfb85d8890b8388111e9b6954c53",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "trusted_catalog_combined/strict": {
+      "score_sha256": "55368764a1dd8c7ccf6088d61d543608f18676852bb4d056e9aecce3dc833a72",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "astra_subagent/strict": {
+      "score_sha256": "ea568f8e18c9bd1f5e3b34f568cf38e7db51cf086809844e4a3e666fe75f1d69",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 64,
+      "prediction_files_unavailable": 0
+    },
+    "azure_api/strict": {
+      "score_sha256": "8222f310114c5521547c16524bfad16fdda5c6094f6d7fba424b12fa96944193",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 63,
+      "prediction_files_unavailable": 0
+    },
+    "trusted_baseline/broad": {
+      "score_sha256": "4b7d8c31a8e15e22f73e9db7698ab56de8e376e05c9ad3c481bf87d982e0a47c",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "trusted_paired/broad": {
+      "score_sha256": "c081ca279da0a98fedbb2202ba4d6e4cd1ed520be27326ade68edd42bf4bfad1",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "trusted_catalog_combined/broad": {
+      "score_sha256": "0e6add09594606949ccf6f39a73d52576dc8a317f7519b6b237f2ee24379991e",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 1,
+      "prediction_files_unavailable": 0
+    },
+    "astra_subagent/broad": {
+      "score_sha256": "ffb39bf4c1ef36a07a085c46b88425e5f087af0af53636b946182a1dadbd6a1b",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 64,
+      "prediction_files_unavailable": 0
+    },
+    "azure_api/broad": {
+      "score_sha256": "7b9970e1bb0bfb5fa64f07a2c6b9567b37503ee8126e50bf2defbff66678895e",
+      "local_score_verified": true,
+      "prediction_hashes_verified": 63,
+      "prediction_files_unavailable": 0
+    }
+  },
+  "view": "difference",
+  "panel": "strict",
+  "methods": [
+    "trusted_baseline",
+    "trusted_paired",
+    "trusted_catalog_combined",
+    "astra_subagent",
+    "azure_api"
+  ],
+  "unit": "person count per variant-paper row",
+  "denominator": "all asserted reference counts (including identity misses)",
+  "zero_imputation": "Evaluation only; empty stored values remain empty in tidy CSV.",
+  "legend": "Reported = supplied count; open minus = matched without a value; cross = identity missed. Sectors preserve proportions within coincident points.",
+  "reference_line": "zero difference",
+  "axes": {
+    "x": [
+      0,
+      185
+    ],
+    "y": [
+      -170,
+      193
+    ],
+    "scale": "signed log(1 + abs(value))"
+  },
+  "size": "half of the shared bubble_radius(n) in SVG user-space units; n counts rows at these coordinates in one facet.",
+  "tidy_rows": 4410,
+  "tidy_sha256": "2fce2d7dce4ec0d290b3006596689f7b377d096a22fd334c39823e66ca649cef"
+}

@@ -1,0 +1,1136 @@
+{
+  "protocol_selection": "The source guard and router used the previous 50 for development. Later EVS adjustment is post hoc to third-panel exposure.",
+  "preregistered_router": {
+    "change_frozen_before_new_inference": true,
+    "timestamp": "2026-12-01T11:06:35.086985+00:00",
+    "protocol_fingerprint": "161e5e496e9b3293a89004a80231c47607c35897fa228977e3fc4ffdf1f2fc39",
+    "router_sha256": "301c94701b0a2a3803c3be62866f682a739294667846ff2e179d2dc88b00a146",
+    "tests_sha256": "b155c55262091d4e4b0783eaf34a89f57b4a5a9528a96aa64fe37175fe86568d",
+    "scope": "Only adjacent unpunctuated numbered Summary of captions and validated low-asterisk footnotes in the table parser. No additional changes on the new 50."
+  },
+  "phenotype_guard_freeze": {
+    "time": "2026-12-01T11:20:30.121652+00:00",
+    "scope": "Old fifty only, pending third seal, including field-level disease-association abstention; no third results/labels used.",
+    "files": {
+      "pipeline/table_cohort_phenotype.py": "68159fd5b78758bc48773c161ff7c4290962a4fe94190991120dd26256fef33f",
+      "tests/unit/test_table_cohort_phenotype.py": "0912d46325f669d634ddafd8e87eea4222c2cf4dd2587d96b25043657118b0b2"
+    },
+    "production_direct_fingerprint": "b2990e49ec04dc93e3249aac44335ff1f88eb90f7151e5279e8cc68e487cc5a9",
+    "router_sha256": "301c94701b0a2a3803c3be62866f682a739294667846ff2e179d2dc88b00a146"
+  },
+  "measurements": {
+    "previous50_baseline": {
+      "source": "validation_runs/fulltext_next50/scores/gvf/score.json",
+      "sha256": "2e6382f83e1000a5ccd9924ccf4303dd64d8cd637c5808f27f82625841f11d98",
+      "identity": {
+        "papers": 50,
+        "tp": 237,
+        "fp": 66,
+        "fn": 83,
+        "precision": 0.7821782178217822,
+        "recall": 0.740625,
+        "f1": 0.7608346709470306
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 320,
+          "predicted": 199,
+          "exact": 195,
+          "mae": 0.04020100502512563
+        },
+        "affected": {
+          "gold_asserted": 320,
+          "predicted": 135,
+          "exact": 127,
+          "mae": 0.06666666666666667
+        },
+        "unaffected": {
+          "gold_asserted": 320,
+          "predicted": 79,
+          "exact": 76,
+          "mae": 0.08860759493670886
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 46,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 34,
+            "exact": 34,
+            "coverage": 0.7391304347826086,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 32,
+            "supplied": 18,
+            "exact": 18,
+            "coverage": 0.5625,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 9,
+            "supplied": 5,
+            "exact": 5,
+            "coverage": 0.5555555555555556,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "previous50_router_only": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_previous50_router_only/score.json",
+      "sha256": "a4291178711f56c4b61f552edae9b49eeb71c0c9a2247816a34d67f76b9f853f",
+      "identity": {
+        "papers": 50,
+        "tp": 276,
+        "fp": 44,
+        "fn": 44,
+        "precision": 0.8625,
+        "recall": 0.8625,
+        "f1": 0.8625
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 320,
+          "predicted": 238,
+          "exact": 234,
+          "mae": 0.03361344537815126
+        },
+        "affected": {
+          "gold_asserted": 320,
+          "predicted": 200,
+          "exact": 192,
+          "mae": 0.045
+        },
+        "unaffected": {
+          "gold_asserted": 320,
+          "predicted": 79,
+          "exact": 76,
+          "mae": 0.08860759493670886
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 46,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 34,
+            "exact": 34,
+            "coverage": 0.7391304347826086,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 32,
+            "supplied": 18,
+            "exact": 18,
+            "coverage": 0.5625,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 9,
+            "supplied": 5,
+            "exact": 5,
+            "coverage": 0.5555555555555556,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "previous50_guarded": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_previous50_guarded/score.json",
+      "sha256": "c00d93db8fcfae203925f0f99a3212ee22d8aa9bc7d6cf0c7d60b60a7ed3cf6f",
+      "identity": {
+        "papers": 50,
+        "tp": 276,
+        "fp": 44,
+        "fn": 44,
+        "precision": 0.8625,
+        "recall": 0.8625,
+        "f1": 0.8625
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 320,
+          "predicted": 238,
+          "exact": 234,
+          "mae": 0.03361344537815126
+        },
+        "affected": {
+          "gold_asserted": 320,
+          "predicted": 135,
+          "exact": 127,
+          "mae": 0.06666666666666667
+        },
+        "unaffected": {
+          "gold_asserted": 320,
+          "predicted": 79,
+          "exact": 76,
+          "mae": 0.08860759493670886
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 46,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 34,
+            "exact": 34,
+            "coverage": 0.7391304347826086,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 32,
+            "supplied": 18,
+            "exact": 18,
+            "coverage": 0.5625,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 9,
+            "supplied": 5,
+            "exact": 5,
+            "coverage": 0.5555555555555556,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "third50_prospective": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_third_guarded/score.json",
+      "sha256": "8152849eff18240923da849da6c687285f3a3d247f34ab257a3964337e722871",
+      "identity": {
+        "papers": 50,
+        "tp": 581,
+        "fp": 244,
+        "fn": 73,
+        "precision": 0.7042424242424242,
+        "recall": 0.8883792048929664,
+        "f1": 0.7856659905341447
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 654,
+          "predicted": 548,
+          "exact": 530,
+          "mae": 0.043795620437956206
+        },
+        "affected": {
+          "gold_asserted": 654,
+          "predicted": 203,
+          "exact": 187,
+          "mae": 0.12807881773399016
+        },
+        "unaffected": {
+          "gold_asserted": 654,
+          "predicted": 19,
+          "exact": 14,
+          "mae": 0.47368421052631576
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 49,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 37,
+            "exact": 36,
+            "coverage": 0.8043478260869565,
+            "mae": 0.05405405405405406
+          },
+          "affected": {
+            "eligible": 37,
+            "supplied": 25,
+            "exact": 25,
+            "coverage": 0.6756756756756757,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 4,
+            "exact": 4,
+            "coverage": 1.0,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "previous50_posthoc_catalog": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_previous50_catalog_final/score.json",
+      "sha256": "c00d93db8fcfae203925f0f99a3212ee22d8aa9bc7d6cf0c7d60b60a7ed3cf6f",
+      "identity": {
+        "papers": 50,
+        "tp": 276,
+        "fp": 44,
+        "fn": 44,
+        "precision": 0.8625,
+        "recall": 0.8625,
+        "f1": 0.8625
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 320,
+          "predicted": 238,
+          "exact": 234,
+          "mae": 0.03361344537815126
+        },
+        "affected": {
+          "gold_asserted": 320,
+          "predicted": 135,
+          "exact": 127,
+          "mae": 0.06666666666666667
+        },
+        "unaffected": {
+          "gold_asserted": 320,
+          "predicted": 79,
+          "exact": 76,
+          "mae": 0.08860759493670886
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 46,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 34,
+            "exact": 34,
+            "coverage": 0.7391304347826086,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 32,
+            "supplied": 18,
+            "exact": 18,
+            "coverage": 0.5625,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 9,
+            "supplied": 5,
+            "exact": 5,
+            "coverage": 0.5555555555555556,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "tables_all150": {
+      "source": "validation_runs/fulltext_effort150/scores/tables150/all150/score.json",
+      "sha256": "3681b587aeaf1905b00c10e0b8faa4397eaced3e74f613e0c7cf821c35611218",
+      "identity": {
+        "papers": 150,
+        "tp": 435,
+        "fp": 274,
+        "fn": 834,
+        "precision": 0.613540197461213,
+        "recall": 0.34278959810874704,
+        "f1": 0.43983822042467136
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 1269,
+          "predicted": 390,
+          "exact": 373,
+          "mae": 0.05897435897435897
+        },
+        "affected": {
+          "gold_asserted": 1268,
+          "predicted": 254,
+          "exact": 252,
+          "mae": 0.011811023622047244
+        },
+        "unaffected": {
+          "gold_asserted": 1267,
+          "predicted": 11,
+          "exact": 11,
+          "mae": 0.0
+        }
+      },
+      "verified": {
+        "target_papers": 150,
+        "matched": 15,
+        "count": {
+          "carriers": {
+            "eligible": 139,
+            "supplied": 11,
+            "exact": 7,
+            "coverage": 0.07913669064748201,
+            "mae": 0.5454545454545454
+          },
+          "affected": {
+            "eligible": 80,
+            "supplied": 2,
+            "exact": 2,
+            "coverage": 0.025,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 14,
+            "supplied": 0,
+            "exact": 0,
+            "coverage": 0.0,
+            "mae": null
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "tables_pipe62": {
+      "source": "validation_runs/fulltext_effort150/scores/tables150/pipe62/score.json",
+      "sha256": "1bfa9f8350e8b94c97cb4d557494643fd780f1947fa74c89ce32549eda9405e5",
+      "identity": {
+        "papers": 62,
+        "tp": 435,
+        "fp": 274,
+        "fn": 367,
+        "precision": 0.613540197461213,
+        "recall": 0.5423940149625935,
+        "f1": 0.5757776307081404
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 802,
+          "predicted": 390,
+          "exact": 373,
+          "mae": 0.05897435897435897
+        },
+        "affected": {
+          "gold_asserted": 802,
+          "predicted": 254,
+          "exact": 252,
+          "mae": 0.011811023622047244
+        },
+        "unaffected": {
+          "gold_asserted": 801,
+          "predicted": 11,
+          "exact": 11,
+          "mae": 0.0
+        }
+      },
+      "verified": {
+        "target_papers": 62,
+        "matched": 15,
+        "count": {
+          "carriers": {
+            "eligible": 60,
+            "supplied": 11,
+            "exact": 7,
+            "coverage": 0.18333333333333332,
+            "mae": 0.5454545454545454
+          },
+          "affected": {
+            "eligible": 30,
+            "supplied": 2,
+            "exact": 2,
+            "coverage": 0.06666666666666667,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 0,
+            "exact": 0,
+            "coverage": 0.0,
+            "mae": null
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "tables_third50": {
+      "source": "validation_runs/fulltext_effort150/scores/tables150/third50/score.json",
+      "sha256": "478a871aa583582e7024ef04320380b09d0c549661fabf14861c200afaccc1f1",
+      "identity": {
+        "papers": 50,
+        "tp": 270,
+        "fp": 192,
+        "fn": 384,
+        "precision": 0.5844155844155844,
+        "recall": 0.41284403669724773,
+        "f1": 0.48387096774193544
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 654,
+          "predicted": 259,
+          "exact": 248,
+          "mae": 0.06177606177606178
+        },
+        "affected": {
+          "gold_asserted": 654,
+          "predicted": 242,
+          "exact": 240,
+          "mae": 0.012396694214876033
+        },
+        "unaffected": {
+          "gold_asserted": 654,
+          "predicted": 0,
+          "exact": 0,
+          "mae": null
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 6,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 4,
+            "exact": 1,
+            "coverage": 0.08695652173913043,
+            "mae": 1.25
+          },
+          "affected": {
+            "eligible": 37,
+            "supplied": 1,
+            "exact": 1,
+            "coverage": 0.02702702702702703,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 0,
+            "exact": 0,
+            "coverage": 0.0,
+            "mae": null
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "third50_posthoc_source_bound_diagnostic": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_third_catalog_hybrid/score.json",
+      "sha256": "2dc206e1931963a3956014290c384546477ede3dc9fc13e702527c00d32e4b45",
+      "identity": {
+        "papers": 50,
+        "tp": 579,
+        "fp": 85,
+        "fn": 75,
+        "precision": 0.8719879518072289,
+        "recall": 0.8853211009174312,
+        "f1": 0.8786039453717756
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 654,
+          "predicted": 548,
+          "exact": 530,
+          "mae": 0.043795620437956206
+        },
+        "affected": {
+          "gold_asserted": 654,
+          "predicted": 203,
+          "exact": 187,
+          "mae": 0.12807881773399016
+        },
+        "unaffected": {
+          "gold_asserted": 654,
+          "predicted": 19,
+          "exact": 14,
+          "mae": 0.47368421052631576
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 49,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 37,
+            "exact": 36,
+            "coverage": 0.8043478260869565,
+            "mae": 0.05405405405405406
+          },
+          "affected": {
+            "eligible": 37,
+            "supplied": 25,
+            "exact": 25,
+            "coverage": 0.6756756756756757,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 4,
+            "exact": 4,
+            "coverage": 1.0,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "third50_posthoc_initial_fallback": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_third_catalog_native/score.json",
+      "sha256": "1e93e50cb3e84cc2d343529b040c4e8089d07dfd99ec4dc9b355e4179fcc0f2a",
+      "identity": {
+        "papers": 50,
+        "tp": 583,
+        "fp": 244,
+        "fn": 71,
+        "precision": 0.7049576783555018,
+        "recall": 0.8914373088685015,
+        "f1": 0.7873058744091829
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 654,
+          "predicted": 552,
+          "exact": 536,
+          "mae": 0.036231884057971016
+        },
+        "affected": {
+          "gold_asserted": 654,
+          "predicted": 208,
+          "exact": 192,
+          "mae": 0.1201923076923077
+        },
+        "unaffected": {
+          "gold_asserted": 654,
+          "predicted": 22,
+          "exact": 17,
+          "mae": 0.4090909090909091
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 49,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 37,
+            "exact": 37,
+            "coverage": 0.8043478260869565,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 37,
+            "supplied": 26,
+            "exact": 26,
+            "coverage": 0.7027027027027027,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 4,
+            "exact": 4,
+            "coverage": 1.0,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    },
+    "third50_final": {
+      "source": "validation_runs/fulltext_effort150/scores/gvf_third_source_final/score.json",
+      "sha256": "67c11a78e955ac99708b237245ad6ef5e52dcc260727edaf19a349577d751e98",
+      "identity": {
+        "papers": 50,
+        "tp": 583,
+        "fp": 85,
+        "fn": 71,
+        "precision": 0.8727544910179641,
+        "recall": 0.8914373088685015,
+        "f1": 0.8819969742813919
+      },
+      "count": {
+        "carriers": {
+          "gold_asserted": 654,
+          "predicted": 552,
+          "exact": 536,
+          "mae": 0.036231884057971016
+        },
+        "affected": {
+          "gold_asserted": 654,
+          "predicted": 208,
+          "exact": 192,
+          "mae": 0.1201923076923077
+        },
+        "unaffected": {
+          "gold_asserted": 654,
+          "predicted": 22,
+          "exact": 17,
+          "mae": 0.4090909090909091
+        }
+      },
+      "verified": {
+        "target_papers": 50,
+        "matched": 49,
+        "count": {
+          "carriers": {
+            "eligible": 46,
+            "supplied": 37,
+            "exact": 37,
+            "coverage": 0.8043478260869565,
+            "mae": 0.0
+          },
+          "affected": {
+            "eligible": 37,
+            "supplied": 26,
+            "exact": 26,
+            "coverage": 0.7027027027027027,
+            "mae": 0.0
+          },
+          "unaffected": {
+            "eligible": 4,
+            "supplied": 4,
+            "exact": 4,
+            "coverage": 1.0,
+            "mae": 0.0
+          }
+        }
+      },
+      "matcher_sha256": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466"
+    }
+  },
+  "runs": {
+    "gvf_third": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_third/lock.json",
+      "lock_sha256": "3e5a79065b80e1bc4af22637d492e6069a5cb3f39cfc6513ad6d3067b2b58b8d",
+      "predictions_sha256": "dcf78b9bb0f1f8393e0ad26ae89161f8e39ea1cd76459a8fbaf16daeab99c847",
+      "protocol": "7c3bef3c393ccd6130c16d731bbe19c9fb61e936c856bd50ee46a2c4ff2e302b",
+      "physical_request_log_bytes": 198880
+    },
+    "gvf_third_guarded": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_third_guarded/lock.json",
+      "lock_sha256": "d6cf1bf0005ce6c5da702b366ff322d6597e4b814600f89d477a34b0b5ba7455",
+      "predictions_sha256": "59d695a24c5db260d3bce05ffd7a5f441094ab5532aa43f21dc7e6412e925a39",
+      "protocol": "fbe4408cecd253260f968416f334e29e4af4b43f277dac35e97d38838d07ec4b",
+      "request_reuse_modes": {
+        "replayed": 147
+      },
+      "physical_request_log_bytes": 0
+    },
+    "gvf_previous50_guarded": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_previous50_guarded/lock.json",
+      "lock_sha256": "3c5812bf857f3929817fe320df3e7192b7304112fa719ca3e56eebc22cdae1ed",
+      "predictions_sha256": "8be1e970070fa77b661707b5fde273eada8f76f77d57f1d3b8f1bd9d78002f89",
+      "protocol": "fbe4408cecd253260f968416f334e29e4af4b43f277dac35e97d38838d07ec4b",
+      "request_reuse_modes": {
+        "replayed": 120
+      },
+      "physical_request_log_bytes": 0
+    },
+    "tables150": {
+      "lock_path": "validation_runs/fulltext_effort150/tables150/lock.json",
+      "lock_sha256": "840033806daf00e62583597caf68e888c883536dee273a8526704c3ccc2ebef1",
+      "predictions_sha256": "68e1f96740d3230b5608e10603e39c0aaa97e4263ce3f5f826a7b1e72ebec933",
+      "protocol": "fbe4408cecd253260f968416f334e29e4af4b43f277dac35e97d38838d07ec4b",
+      "physical_request_log_bytes": 0
+    },
+    "gvf_evs_final_source_bound": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_evs_final_source_bound/lock.json",
+      "lock_sha256": "13337c2d0307b85ace3c37f5a6fea796dfaf4127376f5f99c19444502022ac74",
+      "predictions_sha256": "2ddaed2d2bce92c6ebbaddd8ac62c34021b9af395ac68fc5383db79744a4138d",
+      "protocol": "86a82aeb9d3fa44377606efe4a290fb121fdf5548a1778ce5e5dea10e0059180"
+    },
+    "gvf_third49_catalog_final": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_third49_catalog_final/lock.json",
+      "lock_sha256": "c5ff612bd98f44245837b2c21c52891e8a67a2f957a39688fec5c92757ba038c",
+      "predictions_sha256": "db70375cca95e0641965bfef830cccf49916a8942401e387b5595f7967c5a160",
+      "protocol": "86a82aeb9d3fa44377606efe4a290fb121fdf5548a1778ce5e5dea10e0059180",
+      "request_reuse_modes": {
+        "replayed": 147
+      },
+      "physical_request_log_bytes": 0
+    },
+    "gvf_previous50_catalog_final": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_previous50_catalog_final/lock.json",
+      "lock_sha256": "20c22cc8b419de7bd1bf75e74953bada47d589ed07c884f3900f6cc1d6f712d9",
+      "predictions_sha256": "84fcbd4d3277d654a6f28e5935d070b09fba23759f477c9e291d4ace3b60b395",
+      "protocol": "86a82aeb9d3fa44377606efe4a290fb121fdf5548a1778ce5e5dea10e0059180",
+      "request_reuse_modes": {
+        "replayed": 120
+      },
+      "physical_request_log_bytes": 0
+    },
+    "gvf_previous50_source_final": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_previous50_source_final/lock.json",
+      "lock_sha256": "ae30bf332d2ac7685ceed90e18b9a125a935c89606abd1cc612bd289e58e3a0d",
+      "predictions_sha256": "3ec59a122cdf035ddaab3f26acb606a8d8464944feb08c097c667f0f22f00029",
+      "protocol": "36d4cfb3dae9d36bf9cabc8c6d6e088d09009665a612f168b0340eac65ab14b4",
+      "request_reuse_modes": {
+        "replayed": 120
+      },
+      "physical_request_log_bytes": 0
+    },
+    "gvf_evs_fresh": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_evs_fresh/lock.json",
+      "lock_sha256": "e2eecf245c9830843f2effbc015d7e8becc4025edbc27c29a1745fd1734f2657",
+      "predictions_sha256": "9c5e215b4f022ff32387ef70633d023745798e14898e844661a14ca17c6c6553",
+      "protocol": "86a82aeb9d3fa44377606efe4a290fb121fdf5548a1778ce5e5dea10e0059180",
+      "physical_request_log_bytes": 10300
+    },
+    "gvf_evs_final_replay": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_evs_final_replay/lock.json",
+      "lock_sha256": "4b661bf94e47957301a6136f8c1257a7fc65085c031b329f216b51692f2cb5f3",
+      "predictions_sha256": "7cc850a019dcbdddbebfe0dccb335d3bb5dd9bd9da4605b138ab9e8ff802f323",
+      "protocol": "36d4cfb3dae9d36bf9cabc8c6d6e088d09009665a612f168b0340eac65ab14b4",
+      "request_reuse_modes": {
+        "replayed": 8
+      },
+      "physical_request_log_bytes": 0
+    },
+    "gvf_third49_source_final": {
+      "lock_path": "validation_runs/fulltext_effort150/gvf_third49_source_final/lock.json",
+      "lock_sha256": "c7ac25e52180e9821be84fd20f3db0ba395f95b2e8835037b6c5c7a7389b553c",
+      "predictions_sha256": "5b0e5b08880f9257936e28679b96a40277f3ec8bf15c0cbed8c4b3b642968e97",
+      "protocol": "36d4cfb3dae9d36bf9cabc8c6d6e088d09009665a612f168b0340eac65ab14b4",
+      "request_reuse_modes": {
+        "replayed": 147
+      },
+      "physical_request_log_bytes": 0
+    }
+  },
+  "meter": {
+    "attempts": 164,
+    "unique_successful_response_ids": 147,
+    "trace_matches": 147,
+    "physical_statuses": {
+      "200": 147,
+      "429": 16,
+      "transport_error": 1
+    },
+    "usd": "2.891264260",
+    "models": {
+      "grok-4.3": {
+        "attempts": 64,
+        "usd": "1.109241450",
+        "input_total": 572809,
+        "input": 413133,
+        "cache_read": 159676,
+        "cache_write": 0,
+        "output": 224356,
+        "reasoning": 99733
+      },
+      "Kimi-K2.6": {
+        "attempts": 16,
+        "usd": "0.243248010",
+        "input_total": 18447,
+        "input": 15631,
+        "cache_read": 2816,
+        "cache_write": 0,
+        "output": 56987,
+        "reasoning": 56298,
+        "cache_partition_unknown": 12
+      },
+      "gpt-5.6-sol-2026-07-09": {
+        "attempts": 84,
+        "usd": "1.538774800",
+        "input_total": 231530,
+        "input": 252,
+        "cache_read": 109892,
+        "cache_write": 121386,
+        "output": 44344,
+        "reasoning": 24974
+      }
+    },
+    "provider_quoted_cost_responses": 0,
+    "file": "validation_runs/fulltext_effort150/scores/gvf_physical_meter.json",
+    "file_sha256": "7b5d4737bcef6587c814fbc7b5617d047e4cf65ad54432178c5264b419d76d0b",
+    "physical_meter_sha256": "ec4fd36096b7ca821f6cf504a890b14d713752eb93ebe7b4775862c9e5bd6c2c"
+  },
+  "external_origin_audit": {
+    "panels": {
+      "first": 50,
+      "second": 50,
+      "third": 50
+    },
+    "audited_rows": {
+      "first/fresh_source_pipe_rows": 210,
+      "first/archived_all_raw_rows": 377,
+      "second/fresh_source_pipe_rows": 99,
+      "second/archived_all_raw_rows": 342,
+      "third/fresh_source_pipe_rows": 2130,
+      "third/archived_all_raw_rows": 1003
+    },
+    "changed": [
+      {
+        "pmid": "25041964",
+        "changed_rows": {
+          "fresh_source_pipe_rows": 161,
+          "archived_all_raw_rows": 161
+        }
+      }
+    ],
+    "old50_replay_exact": 50,
+    "third49_replay_exact": 49,
+    "terminal_request_sha256": "9d447de84b41e77a6730d66bb2080917c1c4b4d2964064a21712c33e8dd7ab53",
+    "terminal_physical_requests": 0,
+    "isolated_change_pmid": "25041964",
+    "isolated_dropped": 161
+  },
+  "unlabelled_catalog_row_audit": {
+    "stats": {
+      "first/papers": 50,
+      "first/mentions_source_origin": 3,
+      "second/papers": 50,
+      "third/papers": 50,
+      "third/mentions_source_origin": 4,
+      "second/mentions_source_origin": 3
+    },
+    "changes": [
+      {
+        "pmid": "25041964",
+        "gene": "RYR2",
+        "panel": "third",
+        "candidates": 326,
+        "changed": 320,
+        "new_captions": [
+          "Table 2: Nonsynonymous changes observed in EVS one to five times."
+        ]
+      }
+    ]
+  },
+  "one_paper_additional_meter": {
+    "attempts": 8,
+    "unique_successful_response_ids": 8,
+    "trace_matches": 8,
+    "physical_statuses": {
+      "200": 8
+    },
+    "usd": "0.142541000",
+    "models": {
+      "Kimi-K2.6": {
+        "attempts": 1,
+        "usd": "0.007859350",
+        "input_total": 913,
+        "input": 913,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 1748,
+        "reasoning": 1741,
+        "cache_partition_unknown": 1
+      },
+      "grok-4.3": {
+        "attempts": 1,
+        "usd": "0.034417050",
+        "input_total": 17729,
+        "input": 17725,
+        "cache_read": 4,
+        "cache_write": 0,
+        "output": 4904,
+        "reasoning": 2196
+      },
+      "gpt-5.6-sol-2026-07-09": {
+        "attempts": 6,
+        "usd": "0.100264600",
+        "input_total": 15629,
+        "input": 18,
+        "cache_read": 7944,
+        "cache_write": 7667,
+        "output": 2934,
+        "reasoning": 1565
+      }
+    }
+  },
+  "projected_standalone_panel_list_usd": "3.033805260",
+  "table_vs_medium": {
+    "all150": {
+      "eligible": 150,
+      "paired_papers": 148,
+      "missing": [
+        "28404607",
+        "32893267"
+      ],
+      "table_only": 6,
+      "medium_only": 511,
+      "both": 188,
+      "examples_table_only": [
+        [
+          "15840476",
+          "A715SP"
+        ],
+        [
+          "15840476",
+          "L799SP"
+        ],
+        [
+          "15840476",
+          "Q376SP"
+        ],
+        [
+          "29709101",
+          "c.2268_2271del"
+        ],
+        [
+          "29759671",
+          "c.4086delG"
+        ],
+        [
+          "33897349",
+          "14361DUP"
+        ]
+      ],
+      "examples_medium_only": [
+        [
+          "10841244",
+          "L552S"
+        ],
+        [
+          "11854117",
+          "A83fsX"
+        ],
+        [
+          "11854117",
+          "C44X"
+        ],
+        [
+          "11854117",
+          "G925fsX"
+        ],
+        [
+          "11854117",
+          "I593X"
+        ],
+        [
+          "11854117",
+          "L799SP"
+        ],
+        [
+          "11854117",
+          "P968fsX"
+        ],
+        [
+          "11854117",
+          "Q376SP"
+        ]
+      ]
+    },
+    "pipe62": {
+      "eligible": 62,
+      "paired_papers": 61,
+      "missing": [
+        "32893267"
+      ],
+      "table_only": 6,
+      "medium_only": 330,
+      "both": 188,
+      "examples_table_only": [
+        [
+          "15840476",
+          "A715SP"
+        ],
+        [
+          "15840476",
+          "L799SP"
+        ],
+        [
+          "15840476",
+          "Q376SP"
+        ],
+        [
+          "29709101",
+          "c.2268_2271del"
+        ],
+        [
+          "29759671",
+          "c.4086delG"
+        ],
+        [
+          "33897349",
+          "14361DUP"
+        ]
+      ],
+      "examples_medium_only": [
+        [
+          "11854117",
+          "A83fsX"
+        ],
+        [
+          "11854117",
+          "C44X"
+        ],
+        [
+          "11854117",
+          "G925fsX"
+        ],
+        [
+          "11854117",
+          "I593X"
+        ],
+        [
+          "11854117",
+          "L799SP"
+        ],
+        [
+          "11854117",
+          "P968fsX"
+        ],
+        [
+          "11854117",
+          "Q376SP"
+        ],
+        [
+          "11854117",
+          "R744X"
+        ]
+      ]
+    },
+    "third50": {
+      "eligible": 50,
+      "paired_papers": 48,
+      "missing": [
+        "28404607",
+        "32893267"
+      ],
+      "table_only": 0,
+      "medium_only": 92,
+      "both": 29,
+      "examples_table_only": [],
+      "examples_medium_only": [
+        [
+          "12205113",
+          "G269S"
+        ],
+        [
+          "12442276",
+          "L413P"
+        ],
+        [
+          "14510661",
+          "Q530X"
+        ],
+        [
+          "14510661",
+          "R518X"
+        ],
+        [
+          "16542208",
+          "T265I"
+        ],
+        [
+          "16627448",
+          "A341V"
+        ],
+        [
+          "16818214",
+          "R591H"
+        ],
+        [
+          "16818214",
+          "R594Q"
+        ]
+      ]
+    }
+  },
+  "test_outcomes": {
+    "focused_tests": 296,
+    "release_unit_tests_passed": 4265,
+    "release_hygiene_tests_passed": 7,
+    "unchanged_real_git_index_sha256": "a532505bba7f0f86c982865eae1076ece85a0b78ab41e4316f4efd3204223685",
+    "live_index_only_failure": "tests/unit/test_repository_freshness.py::test_local_markdown_links_resolve_without_editor_line_suffixes",
+    "release_inventory_hygiene_fixes": {
+      "december_mounted_targets": 4,
+      "november_mounted_targets": 1
+    }
+  }
+}

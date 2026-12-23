@@ -1,0 +1,235 @@
+[
+  {
+    "gene": "KCNQ1",
+    "pmid": "28595573",
+    "variants": [
+      {
+        "variant": "p.Glu39Ter",
+        "aliases": [
+          "E39X",
+          "p.Glu39X",
+          "p.E39X",
+          "p.E39*",
+          "c.115G>T",
+          "NM_000218.2:c.115G>T"
+        ],
+        "affected": 3,
+        "unaffected": null,
+        "other": null,
+        "unknown": 1,
+        "locator": "Genomic report, paragraph 1; Case presentation, paragraphs 1–2; Discussion, paragraph 2",
+        "quote": "We detected a novel homozygous nonsense variant, NM_000218.2:c.115G > T (p.Glu39X, in exon 1a), in the KCNQ1 gene of the proband",
+        "notes": "Three confirmed carriers meet the target in the packet: the proband has JLNS and both children have neonatal QTc of at least 500 ms. I-2 is the fourth explicitly genotyped carrier; her own endpoint is unresolved. The pedigree image is referenced by filename. Its caption supplies no person-specific QTc for I-2. No genotype is inferred for the maternal grandfather.",
+        "people": [
+          {
+            "label": "II-2",
+            "aliases": [
+              "proband",
+              "the proband",
+              "index patient"
+            ],
+            "group": "affected",
+            "anchor": "in the proband is the cause of her JLNS1",
+            "locator": "Genomic report, paragraph 1; Case presentation, paragraphs 1–2",
+            "quote": "The proband is a child from a first-cousin marriage, and we have concluded the homozygous nonsense variant in the proband is the cause of her JLNS1."
+          },
+          {
+            "label": "III-1",
+            "aliases": [
+              "son",
+              "her son",
+              "proband’s son"
+            ],
+            "group": "affected",
+            "anchor": "QTc of the son (III-1 in Fig. 2) was measured as 500 ms one month after birth",
+            "locator": "Case presentation, paragraph 2; Genomic report and Discussion, paragraph 2",
+            "quote": "Indeed, the son (III-1 in Fig. 2) of the proband was heterozygous both for p.E39X and p.P448R, which would have been inherited in cis from the proband."
+          },
+          {
+            "label": "III-2",
+            "aliases": [
+              "daughter",
+              "her daughter",
+              "proband’s daughter"
+            ],
+            "group": "affected",
+            "anchor": "the QTc of his sister (III-2) was 530 ms at birth.",
+            "locator": "Case presentation, paragraph 2; Discussion, paragraph 2",
+            "quote": "The son (III-1) has an equally convincing LQTS phenotype to his sister (III-2), who has inherited the two variants on one chromosome from her mother as well as the p.P448R common variant from her father."
+          },
+          {
+            "label": "I-2",
+            "aliases": [
+              "her mother",
+              "mother of the proband",
+              "proband’s mother"
+            ],
+            "group": "unknown",
+            "anchor": "Genetic screening of her mother (I-2)",
+            "locator": "Genomic report, paragraph 1",
+            "quote": "Genetic screening of her mother (I-2) and children (III-1 and III-2) revealed that they were heterozygous for the nonsense variant"
+          }
+        ]
+      },
+      {
+        "variant": "p.Pro448Arg",
+        "aliases": [
+          "P448R",
+          "p.P448R",
+          "c.1343C>G",
+          "NM_000218.2:c.1343C>G"
+        ],
+        "affected": 3,
+        "unaffected": null,
+        "other": null,
+        "unknown": 1,
+        "locator": "Genomic report, paragraph 1; Case presentation, paragraph 2; Discussion, paragraph 2",
+        "quote": "A homozygous common variant (NM_000218.2:c.1343C > G, p.Pro448Arg) was also detected in the KCNQ1 gene of the proband.",
+        "notes": "Common co-observed allele. The proband, son and daughter each have LQTS and also carry E39X. The authors attribute familial disease to E39X. Count each identified person once within this allele, without inferring causality or pooling across alleles. II-3 is genotyped, but the packet supplies no personal ECG interpretation. The packet explicitly assigns P448R to four people.",
+        "people": [
+          {
+            "label": "II-2",
+            "aliases": [
+              "proband",
+              "the proband",
+              "index patient"
+            ],
+            "group": "affected",
+            "anchor": "in the proband is the cause of her JLNS1",
+            "locator": "Discussion, paragraph 2; Genomic report, paragraph 1; Case presentation, paragraph 2",
+            "quote": "A homozygous common variant (NM_000218.2:c.1343C > G, p.Pro448Arg) was also detected in the KCNQ1 gene of the proband."
+          },
+          {
+            "label": "III-1",
+            "aliases": [
+              "son",
+              "her son",
+              "proband’s son"
+            ],
+            "group": "affected",
+            "anchor": "QTc of the son (III-1 in Fig. 2) was measured as 500 ms one month after birth",
+            "locator": "Case presentation, paragraph 2; Genomic report and Discussion, paragraph 2",
+            "quote": "Indeed, the son (III-1 in Fig. 2) of the proband was heterozygous both for p.E39X and p.P448R, which would have been inherited in cis from the proband."
+          },
+          {
+            "label": "III-2",
+            "aliases": [
+              "daughter",
+              "her daughter",
+              "proband’s daughter"
+            ],
+            "group": "affected",
+            "anchor": "the QTc of his sister (III-2) was 530 ms at birth.",
+            "locator": "Case presentation, paragraph 2; Discussion, paragraph 2",
+            "quote": "The son (III-1) has an equally convincing LQTS phenotype to his sister (III-2), who has inherited the two variants on one chromosome from her mother as well as the p.P448R common variant from her father."
+          },
+          {
+            "label": "II-3",
+            "aliases": [
+              "her husband",
+              "husband of the proband",
+              "proband’s husband"
+            ],
+            "group": "unknown",
+            "anchor": "Her husband (II-3) was also screened",
+            "locator": "Genomic report, paragraph 1",
+            "quote": "Her husband (II-3) was also screened and found to be heterozygous for the common variant (NM_000218.2:c.1343C > G, p.Pro448Arg)."
+          }
+        ]
+      }
+    ],
+    "scope_note": "Family study. Counts describe the genotyped people explicitly identified for each allele in the frozen text. General family history, genotype inferred by descent and variants cited solely from prior reports do not add people. Unassessed relatives do not establish an unaffected zero."
+  },
+  {
+    "gene": "KCNQ1",
+    "pmid": "40158693",
+    "variants": [],
+    "scope_note": "The case report describes LQTS and cardiomyopathy in a woman with KCNQ1 and RBM20 findings. Neither the prose nor the converted genetic-report figure caption identifies the KCNQ1 allele. The figure is represented by a filename and caption; the underlying image is outside the frozen text."
+  },
+  {
+    "gene": "KCNQ1",
+    "pmid": "22328875",
+    "variants": [],
+    "scope_note": "Current-study RNA expression groups include 60 patients with clinically diagnosed LQT1, 38 with LQT2 and 65 healthy relatives or controls. Methods and results identify the expression assays and gene-level clinical groups without assigning any individual a sequence-defined KCNQ1 allele."
+  },
+  {
+    "gene": "KCNQ1",
+    "pmid": "21355884",
+    "variants": [
+      {
+        "variant": "rs2237895",
+        "aliases": [
+          "rs2237895 C"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract; Methods, KCNQ1 SNPs genotyping; Results, Table 2; Supporting Information, Figure S1B",
+        "quote": "| KCNQ1 rs2237895* |  |  |",
+        "notes": "The genotyped study allele is C. Table 2 separates post-transplant diabetes outcomes. It reports no LQTS endpoint by genotype or individual. A separate heart-tissue substudy identifies three C carriers by specimen ID. Transplantation supplies no diagnostic or electrical phenotype for those patients. The three identifiable unresolved individuals do not supply a paper-wide total.",
+        "people": [
+          {
+            "label": "H2",
+            "aliases": [
+              "heart tissue H2"
+            ],
+            "group": "unknown",
+            "anchor": "H2, AC",
+            "locator": "Supporting Information, Figure S1B; Methods, KCNQ1 transcript analysis",
+            "quote": "The four heart were from patients with rs2237895 genotypes: H1, AA; H2, AC; H3, CC; H5, AC."
+          },
+          {
+            "label": "H3",
+            "aliases": [
+              "heart tissue H3"
+            ],
+            "group": "unknown",
+            "anchor": "H3, CC",
+            "locator": "Supporting Information, Figure S1B; Methods, KCNQ1 transcript analysis",
+            "quote": "The four heart were from patients with rs2237895 genotypes: H1, AA; H2, AC; H3, CC; H5, AC."
+          },
+          {
+            "label": "H5",
+            "aliases": [
+              "heart tissue H5"
+            ],
+            "group": "unknown",
+            "anchor": "H5, AC",
+            "locator": "Supporting Information, Figure S1B; Methods, KCNQ1 transcript analysis",
+            "quote": "The four heart were from patients with rs2237895 genotypes: H1, AA; H2, AC; H3, CC; H5, AC."
+          }
+        ]
+      },
+      {
+        "variant": "rs2237892",
+        "aliases": [
+          "rs2237892 T"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract; Methods, KCNQ1 SNPs genotyping; Results, Table 2",
+        "quote": "| KCNQ1 rs2237892 |  |  |",
+        "notes": "The genotyped study allele is T. Table 2 separates post-transplant diabetes outcomes. It reports no LQTS endpoint by genotype or individual. Genotype-group totals give no identifiable carrier with a personal rhythm phenotype or LQTS assessment.",
+        "people": []
+      },
+      {
+        "variant": "rs8234",
+        "aliases": [
+          "rs8234 G"
+        ],
+        "affected": null,
+        "unaffected": null,
+        "other": null,
+        "unknown": null,
+        "locator": "Abstract; Methods, KCNQ1 SNPs genotyping; Results, Table 2",
+        "quote": "| KCNQ1 rs8234 |  |  |",
+        "notes": "The genotyped study allele is G. Table 2 separates post-transplant diabetes outcomes. It reports no LQTS endpoint by genotype or individual. Genotype-group totals give no identifiable carrier with a personal rhythm phenotype or LQTS assessment.",
+        "people": []
+      }
+    ],
+    "scope_note": "Current-study genotyping in kidney transplant recipients, with a separate heart-tissue expression experiment. The tracked alleles are the first three current-study SNPs identified in packet order. Renal transplant status, diabetes and post-transplant grouping do not classify a carrier for long QT syndrome. No overlap between the renal and heart-tissue cohorts is assumed."
+  }
+]

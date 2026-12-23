@@ -1,0 +1,11 @@
+gene,pmid,refusal_reason,affected_count,against_reference,rows
+KCNH2,12442276,count_column_excluded,withheld,identity_not_in_reference,1
+KCNH2,15840476,patient_count_without_disease_context,kept,equals_reference,73
+KCNH2,15840476,patient_count_without_disease_context,kept,identity_not_in_reference,4
+KCNH2,15840476,patient_count_without_disease_context,withheld,equals_reference,10
+KCNH2,15840476,patient_count_without_disease_context,withheld,identity_not_in_reference,2
+KCNQ1,19841300,no_cohort_evidence,kept,equals_reference,47
+KCNQ1,19841300,no_cohort_evidence,kept,identity_not_in_reference,2
+KCNQ1,19841300,no_cohort_evidence,withheld,equals_reference,21
+RYR2,25844899,count_column_not_a_people_count,kept,equals_reference,23
+RYR2,33500567,count_column_excluded,withheld,identity_not_in_reference,1

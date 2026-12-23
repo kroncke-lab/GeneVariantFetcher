@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.2-sol",
+  "deployment_type": "Global Standard",
+  "currency_per_million_tokens": "USD",
+  "cache_duration": "30 minutes (default)",
+  "effective_source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-2-astra-and-gpt-6-2-sol-now-generally-available-in-microsoft-foundry/4574122",
+  "publication_date": "2026-11-17",
+  "checked_date": "2026-12-01",
+  "context_rule": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+  "long_context_min_input_tokens": 272001,
+  "meters": {
+    "input": {"usd_per_million": 2},
+    "cache_read": {"usd_per_million": 0.1},
+    "cache_write": {"usd_per_million": 2.5},
+    "output": {"usd_per_million": 10}
+  },
+  "long_meters": {
+    "input": {"usd_per_million": 4},
+    "cache_read": {"usd_per_million": 0.2},
+    "cache_write": {"usd_per_million": 5},
+    "output": {"usd_per_million": 15}
+  }
+}

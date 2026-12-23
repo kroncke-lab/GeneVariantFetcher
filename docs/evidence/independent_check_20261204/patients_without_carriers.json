@@ -1,0 +1,311 @@
+{
+ "gate3_full_text": {
+  "tally": {
+   "ref0/none": 17,
+   "ref0/wrong": 4,
+   "ref>=1/exact": 41,
+   "ref>=1/none": 17,
+   "ref>=1/wrong": 18
+  },
+  "rows": [
+   {
+    "gene": "KCNH2",
+    "pmid": "12808265",
+    "design": null,
+    "study_type": "Observational cross-sectional ECG comparison of familial LQT1 and LQT2 patients ",
+    "variant": "E637K",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Methods > Subjects, first paragraph, HERG missense mutation ",
+    "quote": "among the LQT2 patients, the mutated nucleotides of the 3 HERG missense mutations  were  H492Y,  R534C,  and  E637K."
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "12808265",
+    "design": null,
+    "study_type": "Observational cross-sectional ECG comparison of familial LQT1 and LQT2 patients ",
+    "variant": "H492Y",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Methods > Subjects, first paragraph, HERG missense mutation ",
+    "quote": "among the LQT2 patients, the mutated nucleotides of the 3 HERG missense mutations  were  H492Y,  R534C,  and  E637K."
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "12808265",
+    "design": null,
+    "study_type": "Observational cross-sectional ECG comparison of familial LQT1 and LQT2 patients ",
+    "variant": "R534C",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Methods > Subjects, first paragraph, HERG missense mutation ",
+    "quote": "among the LQT2 patients, the mutated nucleotides of the 3 HERG missense mutations  were  H492Y,  R534C,  and  E637K."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "26801742",
+    "design": null,
+    "study_type": "Family case report with cascade genetic screening and functional characterizatio",
+    "variant": "p.Arg1309His c.3926G>A",
+    "ref_carriers": 7,
+    "ref_affected": 2,
+    "raw_carriers": null,
+    "where": "Methods > Case Report, paragraph 4 (genetic testing and casc",
+    "quote": "homozygous and previously unreported missense mutation in exon 22 of the SCN5A gene (c.3926 G>A; p.Arg1309His, Figure 1D)"
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "18593567",
+    "design": null,
+    "study_type": "Clinical genetic screening of a congenital long QT syndrome case series with in ",
+    "variant": "c.1682C>T",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Genetic analysis, paragraph 1, sentence 2",
+    "quote": "The four HERG mutations were c.1682C>T, c.1897A>G, c.2230 delC and c.2768 delC."
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "18593567",
+    "design": null,
+    "study_type": "Clinical genetic screening of a congenital long QT syndrome case series with in ",
+    "variant": "p.N633D c.1897A>G",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Genetic analysis, paragraph 1, sentence 4",
+    "quote": "The missense mutation, c.1897A>G led to an amino acid change at residue 633 from asparagine to aspartic acid (p.N633D)."
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "18593567",
+    "design": null,
+    "study_type": "Clinical genetic screening of a congenital long QT syndrome case series with in ",
+    "variant": "p.P923RfsX51 c.2768delC",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Genetic analysis, paragraph 1, sentence 8",
+    "quote": "The other deletion mutation, c.2768 delC, introduced a premature stop codon at amino acid position 972 with a change at amino acid residue 923 and introduced a "
+   },
+   {
+    "gene": "KCNH2",
+    "pmid": "18593567",
+    "design": null,
+    "study_type": "Clinical genetic screening of a congenital long QT syndrome case series with in ",
+    "variant": "p.R744EfsX13 c.2230delC",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Genetic analysis, paragraph 1, sentences 6\u20137",
+    "quote": "The deletion did not change the amino acid at position 743, but produced a 12 amino acid new segment afterward instead of the C-terminal 416 amino acids in the "
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "25757662",
+    "design": null,
+    "study_type": "Retrospective nationwide nonreferred SIDS genetic-screening study with healthy b",
+    "variant": "Q1909R",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Pathogenicity of variants, paragraph 2",
+    "quote": "Of the remaining 8 variants, 3 were considered likely pathogenic ( SCN5A R458C, S1609L, and Q1909R)."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "25757662",
+    "design": null,
+    "study_type": "Retrospective nationwide nonreferred SIDS genetic-screening study with healthy b",
+    "variant": "R458C",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Pathogenicity of variants, paragraph 2",
+    "quote": "Of the remaining 8 variants, 3 were considered likely pathogenic ( SCN5A R458C, S1609L, and Q1909R)."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "25757662",
+    "design": null,
+    "study_type": "Retrospective nationwide nonreferred SIDS genetic-screening study with healthy b",
+    "variant": "R535*",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Pathogenicity of variants, paragraph 1",
+    "quote": "Of the 9 variants found, one was a nonsense ( SCN5A R535*) variant and was subsequently denoted likely pathogenic."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "25757662",
+    "design": null,
+    "study_type": "Retrospective nationwide nonreferred SIDS genetic-screening study with healthy b",
+    "variant": "S1103Y",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Pathogenicity of variants, paragraph 2",
+    "quote": "The remaining 5 were denoted VUS ( SCN5A S1103Y, R1193Q, GPD1L R220H, CAV3 T78M, and SCN3B L10P) ( Table 1 )."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "25757662",
+    "design": null,
+    "study_type": "Retrospective nationwide nonreferred SIDS genetic-screening study with healthy b",
+    "variant": "S1609L",
+    "ref_carriers": 1,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Results > Pathogenicity of variants, paragraph 2",
+    "quote": "Of the remaining 8 variants, 3 were considered likely pathogenic ( SCN5A R458C, S1609L, and Q1909R)."
+   },
+   {
+    "gene": "KCNQ1",
+    "pmid": "29978770",
+    "design": null,
+    "study_type": "Family-based observational genotype\u2013phenotype study using echocardiography and e",
+    "variant": "R190W",
+    "ref_carriers": 4,
+    "ref_affected": 2,
+    "raw_carriers": null,
+    "where": "Main text, Abstract, Results",
+    "quote": "The KCNQ1-R190W carriers showed significantly prolonged QTc intervals"
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "29402340",
+    "design": null,
+    "study_type": "Family-based whole-exome sequencing and Sanger segregation study",
+    "variant": "C335R",
+    "ref_carriers": 2,
+    "ref_affected": 2,
+    "raw_carriers": null,
+    "where": "Abstract, Results and conclusions",
+    "quote": "A novel missense mutation in SCN5A (C335R) was identified, and this mutation co-segregated within the affected family members."
+   },
+   {
+    "gene": "KCNQ1",
+    "pmid": "10482963",
+    "design": null,
+    "study_type": "Single-family case report with segregation analysis",
+    "variant": "A525T",
+    "ref_carriers": 7,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Abstract, sentence 1 (first occurrence)",
+    "quote": "We describe a Swedish family with the proband and his brother suffering from severe Romano-Ward syndome (RWS) associated with compound heterozygosity for two mu"
+   },
+   {
+    "gene": "KCNQ1",
+    "pmid": "10482963",
+    "design": null,
+    "study_type": "Single-family case report with segregation analysis",
+    "variant": "R518X",
+    "ref_carriers": 9,
+    "ref_affected": 1,
+    "raw_carriers": null,
+    "where": "Abstract, sentence 1 (first occurrence)",
+    "quote": "We describe a Swedish family with the proband and his brother suffering from severe Romano-Ward syndome (RWS) associated with compound heterozygosity for two mu"
+   }
+  ]
+ },
+ "oos40_frozen": {
+  "tally": {
+   "ref0/none": 12,
+   "ref0/wrong": 5,
+   "ref>=1/exact": 80,
+   "ref>=1/none": 3,
+   "ref>=1/wrong": 16
+  },
+  "rows": [
+   {
+    "gene": "KCNQ1",
+    "pmid": "14998624",
+    "design": null,
+    "study_type": "Observational neonatal long QT syndrome case series with targeted genotyping, fa",
+    "variant": "p.Ala590Thr",
+    "ref_carriers": 1,
+    "ref_affected": 0,
+    "raw_carriers": null,
+    "where": "Results, Genetic results, sentence 5",
+    "quote": "Two novel nonsense mutations were identified in KCNQ1(K422fsX and L175fsX), as well as a novel missense mutation (A590T)."
+   },
+   {
+    "gene": "RYR2",
+    "pmid": "19781797",
+    "design": null,
+    "study_type": "Molecular-autopsy case series with family genotyping, clinical follow-up, and in",
+    "variant": "R3570W",
+    "ref_carriers": 19,
+    "ref_affected": 6,
+    "raw_carriers": null,
+    "where": "Results, second paragraph (R3570W index cases in Families A ",
+    "quote": "The second mutation R3570W was detected independently in two victims of SCD from Eastern Finland."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "23276942",
+    "design": null,
+    "study_type": "Family-based observational plasma proteomics study of Brugada syndrome",
+    "variant": "Q1118X",
+    "ref_carriers": 6,
+    "ref_affected": 2,
+    "raw_carriers": null,
+    "where": "Main text, abstract-style summary, sentence 2",
+    "quote": "BS patients and family members sharing the same gene mutation (SCN5AQ1118X)"
+   }
+  ]
+ },
+ "oos40_v2clinical": {
+  "tally": {
+   "ref0/none": 11,
+   "ref0/wrong": 5,
+   "ref>=1/exact": 81,
+   "ref>=1/none": 3,
+   "ref>=1/wrong": 16
+  },
+  "rows": [
+   {
+    "gene": "KCNQ1",
+    "pmid": "14998624",
+    "design": "case_series",
+    "study_type": "Clinical and genetic case series of neonates with congenital long QT syndrome an",
+    "variant": "p.Ala590Thr",
+    "ref_carriers": 1,
+    "ref_affected": 0,
+    "raw_carriers": null,
+    "where": "Results > Genetic results, sentence 5",
+    "quote": "Two novel nonsense mutations were identified in KCNQ1(K422fsX and L175fsX), as well as a novel missense mutation (A590T)."
+   },
+   {
+    "gene": "RYR2",
+    "pmid": "19781797",
+    "design": "family_segregation",
+    "study_type": "Finnish sudden cardiac death molecular-autopsy series with extended pedigree eva",
+    "variant": "p.Arg3570Trp",
+    "ref_carriers": 19,
+    "ref_affected": 6,
+    "raw_carriers": null,
+    "where": "Results, paragraph 2 (R3570W index cases)",
+    "quote": "The second mutation R3570W was detected independently in two victims of SCD from Eastern Finland."
+   },
+   {
+    "gene": "SCN5A",
+    "pmid": "23276942",
+    "design": "case_control",
+    "study_type": "Case-control plasma proteomics study of familial Brugada syndrome",
+    "variant": "p.Gln1118Ter",
+    "ref_carriers": 6,
+    "ref_affected": 2,
+    "raw_carriers": null,
+    "where": "Main text, abstract, sentence 2",
+    "quote": "BS patients and family members sharing the same gene mutation (SCN5AQ1118X)"
+   }
+  ]
+ }
+}

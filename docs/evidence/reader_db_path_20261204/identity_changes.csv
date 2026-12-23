@@ -1,0 +1,9 @@
+gene,pmid,raw_first_fit,database_first_fit,raw_maximum,database_maximum,rows_rejected_by_quote_check,cause
+SCN5A,29709101,10,11,10,11,0,notation clean-up pairs c.2268_2271del
+SCN5A,29759671,10,11,10,11,0,notation clean-up pairs c.4086delG
+KCNH2,15840476,83,86,83,86,0,"notation clean-up pairs A671del, A715SP and Q376SP"
+KCNQ1,32329955,1,0,1,0,1,V205M rejected: the reader's quote joins lines of two PDF columns and is not in the packet
+KCNQ1,19841300,87,88,87,88,0,the loader keeps the source-only label 392insW; one more reference row pairs
+SCN5A,20541041,24,25,24,25,0,the loader keeps the source-only label 1617delF, which pairs F1617del
+KCNH2,7889573,4,5,4,5,0,notation clean-up pairs I500del
+KCNQ1,32893267,242,241,242,242,0,first-fit pairing differs by one; maximum matching is equal

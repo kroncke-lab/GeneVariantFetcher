@@ -1,0 +1,16 @@
+{
+  "docs/evidence/fulltext_cardiac_replication_20261130/manifest.json": "fac9ee77de3327f5cfbbcefe667972fa7e8a1443464f63f33d42f4dfb4b3dda2",
+  "docs/evidence/fulltext_cardiac_replication_20261130/count_evaluable.tsv": "c22f89b2405e8a6fda05ca9fe652da32cb1521bab58dfb9e9a1102f3b76e952d",
+  "docs/evidence/fulltext_cardiac_replication_20261130/provenance.tsv": "5b27be21f700bb7a88b5370ae20e09273c3bdf99ba8d7d7a9006c549946abf95",
+  "docs/evidence/fulltext_cardiac_replication_20261130/PROTOCOL.md": "8be899391bf1c36ae04e1bc072fca1cf985a5cedf7779e5098d08bde0d21ee28",
+  "gene_variant_fetcher_gold_standard/normalized/SCN5A_recall_input.csv": "2c8423512c441a734905f19d4d6bed00324cd472d5327ce4b0732ad824d77b85",
+  "gene_variant_fetcher_gold_standard/normalized/KCNH2_recall_input.csv": "1e1ea47caab96b89812f49208202143514b8596ee43dd64b9f1d738aa0cc81ad",
+  "gene_variant_fetcher_gold_standard/normalized/KCNQ1_recall_input.csv": "72472a17d8fe6e4330a663612dfdbd3fa3eee2dc33737d91e07155ce1700cab7",
+  "gene_variant_fetcher_gold_standard/normalized/RYR2_recall_input.csv": "b1a1e4eb69c73b448e15f8ea108f898c3319ba451e8c0b58fae328f50347ff0e",
+  "benchmarks/codex_paper_eval/score_fulltext_panel.py": "ed502eb6faecc6d08952d3c27a341fa12ca3c511e511ca8e20982e07bffaa4be",
+  "benchmarks/codex_paper_eval/run_eval.py": "24760f2c23fa524fe20ce2479d254c8c65ee9cc75f894f3175594695b7778466",
+  "benchmarks/codex_paper_eval/whole_paper.py": "8b9dcca9e1680081663cc35486fd9bbcff241163ebaf32d611f96c1d5e3bb705",
+  "benchmarks/codex_paper_eval/whole_paper_azure.py": "2e951912c705fba916d8e039ad6233abdfd1a29ec04ab2748c18bee237b5a7fb",
+  "benchmarks/codex_paper_eval/whole_paper_codex.py": "f2dba834fc273c8e8f484610d93b24b99fb7e671a7624a25a35287ec36af94f9",
+  "benchmarks/codex_paper_eval/whole_paper_gvf.py": "3ad19a257167cd85e236c142bd5fd984994086d7c5266682304bf65891035fcc"
+}

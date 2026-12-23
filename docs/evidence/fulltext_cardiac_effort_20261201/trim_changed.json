@@ -1,0 +1,784 @@
+{
+  "papers": [
+    {
+      "gene": "SCN5A",
+      "pmid": "29709101",
+      "title": "Genotype–phenotype relationship and risk stratification in loss‐of‐function SCN5A mutation carriers",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/29709101/29709101_FULL_CONTEXT.md",
+      "source_sha256": "143aa1c300e96f5e3dd1de8cde02e5a6e2329a0b3bbf1c39bcbbef476b4ebe38",
+      "source_bytes": 56395,
+      "panel": "first",
+      "prompt_sha256": "118b97fce4ff8d78eda285eb6481d6a04b1a758a63d5a8c8ea6b9cc8ddac8d86"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "25051102",
+      "title": "SCN5A mutations and polymorphisms in patients with ventricular fibrillation during acute myocardial infarction",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/25051102/25051102_FULL_CONTEXT.md",
+      "source_sha256": "678e9957cfe9a6920fd9fc0e7a449c2a22db2977a932bd61580c34127330a019",
+      "source_bytes": 36529,
+      "panel": "first",
+      "prompt_sha256": "bea45e8f21ad58bf55020a86c3ee21d05945ab2b7141727589cc58392b719d85"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "17675083",
+      "title": "NOVEL MUTATION IN THE SCN5A GENE ASSOCIATED WITH ARRHYTHMIC STORM DEVELOPING DURING ACUTE MYOCARDIAL INFARCTION",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/17675083/17675083_FULL_CONTEXT.md",
+      "source_sha256": "905ef9183c6b2168ee2124500d1ddb215edd82a8e1230fed8d0a01573ac9ef66",
+      "source_bytes": 31432,
+      "panel": "first",
+      "prompt_sha256": "27c4bc2dd8b8e3961cd512bf023ce4bf3d642b01daeec5ac91415f976029da75"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "26820365",
+      "title": "Targeted resequencing identifies TRPM4 as a major gene predisposing to progressive familial heart block type I",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/26820365/26820365_FULL_CONTEXT.md",
+      "source_sha256": "0dd1c30447a32857c5d6b149d3e80a712de126d2b2122162fb839c452b67c0ed",
+      "source_bytes": 59630,
+      "panel": "first",
+      "prompt_sha256": "0d438d042e9757c6cbedd94ef740a55303bd1802aec20612dcdb422c0adc9573"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "29622001",
+      "title": "Clinical and molecular genetic risk determinants in adult long QT syndrome type 1 and 2 patients",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/29622001/29622001_FULL_CONTEXT.md",
+      "source_sha256": "1ce1ae47b3150d1f11b37b4511af244a80b3cb7cadb25ea3bebf8513b6f8b8d7",
+      "source_bytes": 73957,
+      "panel": "first",
+      "prompt_sha256": "4e7d43a8db287ea16a094c67388af9070f89f0d26772f9b5307c4b387ec59553"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "11854117",
+      "title": "Increased Risk of Arrhythmic Events in Long-QT Syndrome With Mutations in the Pore Region of the Human Ether-a-go-go–Related Gene Potassium Channel \\| Circulation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/11854117/11854117_FULL_CONTEXT.md",
+      "source_sha256": "33d272bda1946c323ce62a4778d9dcd0d1b426e68b49308ca2f8b057936a47de",
+      "source_bytes": 12701,
+      "panel": "first",
+      "prompt_sha256": "6210cee5b87d09eb5c6e506c66add9f6a27cf8f51f5ec05dbccbb2aedbf039b5"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "18808722",
+      "title": "Protective effect of KCNH2 single nucleotide polymorphism K897T in LQTS families and identification of novel KCNQ1 and KCNH2 mutations",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/18808722/18808722_FULL_CONTEXT.md",
+      "source_sha256": "d02f2b25039b5c6f1235521002208429c7e3eb7fe8f5b1d8aaf90d5c5f3cad8d",
+      "source_bytes": 29026,
+      "panel": "first",
+      "prompt_sha256": "e74dd1a73ccfda6d27f8d42c415607abad1a880791b90f3e73d58eb9901a14cf"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "28720088",
+      "title": "Sex is a moderator of the association between NOS1AP sequence variants and QTc in two long QT syndrome founder populations: a pedigree-based measured genotype association analysis",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/28720088/28720088_FULL_CONTEXT.md",
+      "source_sha256": "8426c025c400f0b36ce02bd55a57bdf19699e011a10ec35b221b1a53d996f8fc",
+      "source_bytes": 159351,
+      "panel": "first",
+      "prompt_sha256": "488c02d93d824fd64233c62a16f3b1d3856e8d8a703f11fdbbf8039221fe441b"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "25087618",
+      "title": "AKAP9 is a Genetic Modifier of Congenital Long-QT Syndrome Type 1",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/25087618/25087618_FULL_CONTEXT.md",
+      "source_sha256": "7fc11fe83ce79808f0b5fd544533a17793b624a33e2cd40c2b3608ed96fdba81",
+      "source_bytes": 33769,
+      "panel": "first",
+      "prompt_sha256": "c0a7739e35f48d775e02562bae895009aa4bb28d3fb77d6f1725f091c293d211"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "18713323",
+      "title": "Phenotypic Variability in Caucasian and Japanese Patients with Matched LQT1 Mutations",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/18713323/18713323_FULL_CONTEXT.md",
+      "source_sha256": "c1ef2de3e1ecec3784515e16d81da665ffee61158d50fec340fd10d0b86fffda",
+      "source_bytes": 34502,
+      "panel": "first",
+      "prompt_sha256": "241a23395130ec613be81cab25e1bf0839400b4cfa97cb2429c26efecb5c9234"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "33141630",
+      "title": "KCNQ1 and Long QT Syndrome in 1/45 Amish",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/33141630/33141630_FULL_CONTEXT.md",
+      "source_sha256": "33ca97711178f7b9674b5cedf4b1cc2904503f130affee7410c3b91186208f90",
+      "source_bytes": 243527,
+      "panel": "first",
+      "prompt_sha256": "cc21b5da17b9981e2c974ae2b14541768457fe8731bcfb8dfb984d09235b8372"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "25471708",
+      "title": "Vestibular dysfunction is a clinical feature of the Jervell and Lange-Nielsen Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/25471708/25471708_FULL_CONTEXT.md",
+      "source_sha256": "4a2f85d3be8f5cb4b210b2ed881eef57812bcb1038aec1bbc2d287fd734aec6f",
+      "source_bytes": 28426,
+      "panel": "first",
+      "prompt_sha256": "fc3ae75d1c26d5ac40df0237782b3a5b48561b98a74b309e72f011aabd2cc5e7"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "31899541",
+      "title": "Functional phenotype variations of two novel K V 7.1 mutations identified in patients with Long QT syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/31899541/31899541_FULL_CONTEXT.md",
+      "source_sha256": "2e2327ac92014c59950e4dc31fd5e4997011d4281413fbe89a3f4effd0cb3d5c",
+      "source_bytes": 31937,
+      "panel": "first",
+      "prompt_sha256": "4ff8da3b4fcffde4c527e9bd7eb7036982c547e680522919643eb0b866799582"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "33315912",
+      "title": "Genealogy and clinical course of catecholaminergic polymorphic ventricular tachycardia caused by the ryanodine receptor type 2 P2328S mutation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/33315912/33315912_FULL_CONTEXT.md",
+      "source_sha256": "f4105d28872f83c54300117b3481790a7c418504ffb8b05757ddc4d36ae33a8b",
+      "source_bytes": 47624,
+      "panel": "first",
+      "prompt_sha256": "846e85669c56468a9ebf3afdac7c750c4ca59db466210c8d43621d7b3f357c89"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "33686871",
+      "title": "Novel RyR2 Mutation (G3118R) Is Associated With Autosomal Recessive Ventricular Fibrillation and Sudden Death: Clinical, Functional, and Computational Analysis",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/33686871/33686871_FULL_CONTEXT.md",
+      "source_sha256": "700e4a36db5f422221dab1df5e29e796bd4fc4112191c9c131cc5c6d02be82d0",
+      "source_bytes": 113527,
+      "panel": "first",
+      "prompt_sha256": "033811128b07e3b4bb6f2045df6443521552a4ea716b302e3387714c648688f7"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "22677073",
+      "title": "Cardiac Channel Molecular Autopsy: Insights From 173 Consecutive Cases of Autopsy-Negative Sudden Unexplained Death Referred for Postmortem Genetic Testing",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/22677073/22677073_FULL_CONTEXT.md",
+      "source_sha256": "5514995f1d72b57d7bec646881812e03b567a26b9b54f944efa28a682db30d56",
+      "source_bytes": 45354,
+      "panel": "first",
+      "prompt_sha256": "f48573172aaabd46a95d94e8d49f4d44c6fde61941602469a862ed1c46a462b7"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "30403697",
+      "title": "Catecholaminergic polymorphic ventricular tachycardia patients with multiple genetic variants in the PACES CPVT Registry",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/30403697/30403697_FULL_CONTEXT.md",
+      "source_sha256": "cebf26c87d36308e4eb666bbf8e1aeb8f34d6d00dad07dc86356c3886085f3d5",
+      "source_bytes": 174113,
+      "panel": "first",
+      "prompt_sha256": "c1a9593697cebae50f7fb3074fddcd5e0105b490424888cdddaa16804fac8f9f"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "19216760",
+      "title": "Search for cardiac calcium cycling gene mutations in familial ventricular arrhythmias resembling catecholaminergic polymorphic ventricular tachycardia",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/19216760/19216760_FULL_CONTEXT.md",
+      "source_sha256": "0df61b61c2c94898cb5517e31f474ae63a44df29efd2d34cc3cc263f5bc56dbb",
+      "source_bytes": 58523,
+      "panel": "first",
+      "prompt_sha256": "2fed9aacfaeb6d5412bf01fdfa8a729c3c3874dd80c9fe1092f9836486ae1f59"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "30246897",
+      "title": "Patients diagnosed with long QT syndrome after repair of congenital heart disease",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/30246897/30246897_FULL_CONTEXT.md",
+      "source_sha256": "8befbf2efdc19ed8839cb592fad7d59727a0e36e83b8b907a969e3477faca69f",
+      "source_bytes": 26967,
+      "panel": "first",
+      "prompt_sha256": "a7b6d97a5c6661997b43f4873a856a30796e7f877d0aba7c466b600c0fff6348"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "24112685",
+      "title": "Cardiac Channelopathies Associated with Infantile Fatal Ventricular Arrhythmias: From the Cradle to the Bench",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/24112685/24112685_FULL_CONTEXT.md",
+      "source_sha256": "6d6ebfa6d9c709293bcb86d5a26c1c25f5746cf5d527024c815ce731c5a26917",
+      "source_bytes": 34413,
+      "panel": "first",
+      "prompt_sha256": "d0579e43cb56a2fc1e4087a494e73956fa131d43be04faf82bab4bd5de23eae6"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "25616976",
+      "title": "Arrhythmogenic Cardiomyopathy in a Patient With a Rare Loss‐of‐Function KCNQ1 Mutation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/25616976/25616976_FULL_CONTEXT.md",
+      "source_sha256": "1cf9a9910aa23437dfffaf094d888e69275d09ef156ec4cd8e701195b91fa209",
+      "source_bytes": 25650,
+      "panel": "first",
+      "prompt_sha256": "ed33b9d595541ce4b2407479c839d0cd797ee7af89eae40b6b03af5bf4fde179"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "21964171",
+      "title": "Unexplained Drownings and the Cardiac Channelopathies: A Molecular Autopsy Series",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/21964171/21964171_FULL_CONTEXT.md",
+      "source_sha256": "d7a372f1aae8dcdee9d93b1cc8cf391a0845284fa00453fec995fe3ed8a0fd84",
+      "source_bytes": 21090,
+      "panel": "first",
+      "prompt_sha256": "6d3f6d112ea825fcc29210a52fff2d3c52ad306eb5f5cebe592afdacf60c879a"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "29759671",
+      "title": "Yield and Pitfalls of Ajmaline Testing in the Evaluation of Unexplained Cardiac Arrest and Sudden Unexplained Death Single-Center Experience With 482 Families",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/29759671/29759671_FULL_CONTEXT.md",
+      "source_sha256": "16bc797b176c892e7032dd2cf1552c8e8f069f4458a36d4357c5ba092872bcb1",
+      "source_bytes": 42578,
+      "panel": "first",
+      "prompt_sha256": "87e27c01310d19f37de9bb380c0a5d2d66e230cf682c6316ab3b448a0b30a0ce"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "34597909",
+      "title": "Sudden Unexpected Death after a mild trauma: The complex forensic interpretation of cardiac and genetic findings",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/34597909/34597909_FULL_CONTEXT.md",
+      "source_sha256": "017191c0a5290f16b71a32c42810f04b60aa7a48b794de634c96c91ac8568f0a",
+      "source_bytes": 43557,
+      "panel": "first",
+      "prompt_sha256": "da6f705e9822486fe530270fe219c7755052c26a9fcd4ef9d372ba644ad56fbe"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "24815523",
+      "title": "Novel SCN5A Mutation in Amiodarone-responsive Multifocal Ventricular Ectopy-associated Cardiomyopathy",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/24815523/24815523_FULL_CONTEXT.md",
+      "source_sha256": "87017fd1e7bf09eec09627fedb7f4c955bcadb08405767357408d69e22d0e201",
+      "source_bytes": 50440,
+      "panel": "second",
+      "prompt_sha256": "48fc1b2a0931302c7654a2d2f7e1965fe54a85b5bf5f6b3bbafa3c5c38b22a15"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "23571586",
+      "title": "Long QT Syndrome–Associated Mutations in Intrauterine Fetal Death",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/23571586/23571586_FULL_CONTEXT.md",
+      "source_sha256": "97d652e69e8b90c376ed7792d377f99e5cd49709b00729e26dd44050a274c096",
+      "source_bytes": 46370,
+      "panel": "second",
+      "prompt_sha256": "ed75db01838c6b01aa2b6800e8392dc316dce2f5959d2e30e08db1564a1e8389"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "20875080",
+      "title": "Post‐Mortem Review and Genetic Analysis of Sudden Unexpected Death in Epilepsy (SUDEP) Cases",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/20875080/20875080_FULL_CONTEXT.md",
+      "source_sha256": "56967f61cd9f27b1c47c0cd84d994665aff1582a09a9710c1525ad9cc8c49a50",
+      "source_bytes": 35730,
+      "panel": "second",
+      "prompt_sha256": "d8d570c1ddc05c0788a90e6149aad41eee6b3bb2c20049fd40c1e688e07788ec"
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "23840796",
+      "title": "A Heterozygous Deletion Mutation in the Cardiac Sodium Channel Gene SCN5A with Loss- and Gain-of-Function Characteristics Manifests as Isolated Conduction Disease, without Signs of Brugada or Long QT Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/23840796/23840796_FULL_CONTEXT.md",
+      "source_sha256": "90cbfc61754b74eebc2d42b563be55319a2bb3e28b6f20721c1f7bf2c69f4dbc",
+      "source_bytes": 37264,
+      "panel": "second",
+      "prompt_sha256": "203a624591ed8f90998f71dfb799964f0833cfd3cfb0eadd0ea6b6002ca40a97"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "26066609",
+      "title": "High incidence of functional ion-channel abnormalities in a consecutive Long QT cohort with novel missense genetic variants of unknown significance",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/26066609/26066609_FULL_CONTEXT.md",
+      "source_sha256": "bb54de6f23bb6cf6b5fff75affc18949e367e29021051d944d6015d10c3c113d",
+      "source_bytes": 45300,
+      "panel": "second",
+      "prompt_sha256": "1bfa710162a0dbac5b8200d872b61093022676465524ae105b79fb24678c0ede"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "15840476",
+      "title": "Compendium of cardiac channel mutations in 541 consecutive unrelated patients referred for long QT syndrome genetic testing",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/15840476/15840476_FULL_CONTEXT.md",
+      "source_sha256": "eeec8cf52d3b5c9ac41ad9cd15859607b70b6321d04e956e4bcb80843461381a",
+      "source_bytes": 37380,
+      "panel": "second",
+      "prompt_sha256": "ec49f42f7d299dfc6c309f62e18633607ba748de5c0a51d024371f65ab1e9482"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "29497013",
+      "title": "Genetic basis of channelopathies and cardiomyopathies in Hong Kong Chinese patients: a 10-year regional laboratory experience",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/29497013/29497013_FULL_CONTEXT.md",
+      "source_sha256": "e506c1fbbbb60dbe4cead53f696e3733180d13aa2faa70f16b3b4a9f88327b9d",
+      "source_bytes": 152991,
+      "panel": "second",
+      "prompt_sha256": "cfc730a1012f7f4cd913a3f8dc18d168d60943989b4a8f2926cfc5289e62f4e1"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "20167303",
+      "title": "Posthumous diagnosis of long QT syndrome from neonatal screening cards",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/20167303/20167303_FULL_CONTEXT.md",
+      "source_sha256": "046a68e1f8f3054f1a35728a94ed04a9b7e6534f61009c474fddf60442747ecf",
+      "source_bytes": 48978,
+      "panel": "second",
+      "prompt_sha256": "63f49c77433f90bf36789627428a7dee021d897c1a44d4862bb0e81627c7cdec"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "21185499",
+      "title": "Screening for Copy Number Variation in Genes Associated With the Long QT Syndrome Clinical Relevance",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/21185499/21185499_FULL_CONTEXT.md",
+      "source_sha256": "ccbb241b5d5bfcbab3e0056dee05e3370b1ee66f571eac93f9c920e9b594d6c4",
+      "source_bytes": 27811,
+      "panel": "second",
+      "prompt_sha256": "cb6849ceb38b1aa223f32af78fb4f0877aa741e738955aa912cbbac65b78e3c8"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "15973763",
+      "title": "A novel splice mutation of HERG in a Chinese family with long QT syndrome*",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/15973763/15973763_FULL_CONTEXT.md",
+      "source_sha256": "c02d497fbd4a119ddd80c7500c5cf68767e35c118fcd3cfb61c7ff9ebb7a78e6",
+      "source_bytes": 36939,
+      "panel": "second",
+      "prompt_sha256": "3ba6c135047bca7794f16ab9c3a6d387ce92699fcd1a3bca8d7d111487105554"
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "23899126",
+      "title": "Loss-of-function KCNH2 mutation in a family with long QT syndrome, epilepsy, and sudden death",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/23899126/23899126_FULL_CONTEXT.md",
+      "source_sha256": "029acc5ab83b9513660ad4a8a04e4930028dda71efe973630de77f0cd824dae1",
+      "source_bytes": 18672,
+      "panel": "second",
+      "prompt_sha256": "b61c44891ebb11cf9f0c755214e96defdf3d3b9f668b1a4b60bbf96ee5f6f3d5"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "32145446",
+      "title": "Explaining sudden infant death with cardiac arrhythmias: Complete exon sequencing of nine cardiac arrhythmia genes in Dutch SIDS cases highlights new and known DNA variants",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/32145446/32145446_FULL_CONTEXT.md",
+      "source_sha256": "fd02d3168a31e29a0ad8f88e525d760d070b1afb9202ade9ab77300987eab240",
+      "source_bytes": 113047,
+      "panel": "second",
+      "prompt_sha256": "8a2840953783efee4d788be6c25572a97851e3e071930ce2fec3e60425999968"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "18266681",
+      "title": "A Double-Point Mutation in the Selectivity Filter Site of the KCNQ1 Potassium Channel Results in a Severe Phenotype, LQT1, of Long QT Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/18266681/18266681_FULL_CONTEXT.md",
+      "source_sha256": "5a6cc02d64b365ac02cd74f43821f66600f78b35ab7dd5ba3d4b4c4065cc0ea3",
+      "source_bytes": 46872,
+      "panel": "second",
+      "prompt_sha256": "303a9724d9865a70fcfc5e3490f028a4351a416470101653590f914a1afeac52"
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "19841300",
+      "title": "Genetic Testing for Long QT Syndrome - Distinguishing Pathogenic Mutations from Benign Variants",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/19841300/19841300_FULL_CONTEXT.md",
+      "source_sha256": "aaa0fc171b1c369aeec695bb4c68384b5fcc17f3daefd3c4d00ab2443f7bfd84",
+      "source_bytes": 84754,
+      "panel": "second",
+      "prompt_sha256": "c866fcaed7676135cfd400ad802a891761fad69b9469f7eb5fb237e38ef65140"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "33897349",
+      "title": "RYR2 Mutations Are Associated With Benign Epilepsy of Childhood With Centrotemporal Spikes With or Without Arrhythmia",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/33897349/33897349_FULL_CONTEXT.md",
+      "source_sha256": "6ee4c7fb074d98ba3ed6960966836f46964971c1959c47bb75d97df309662d65",
+      "source_bytes": 48596,
+      "panel": "second",
+      "prompt_sha256": "aa68db488d6f4797dad020241412a0bb65a9575133109f06d911cddc9fed5c8d"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "32259298",
+      "title": "Ventricular arrhythmia suppression with ivabradine in a patient with catecholaminergic polymorphic ventricular tachycardia refractory to nadolol, flecainide, and sympathectomy",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/32259298/32259298_FULL_CONTEXT.md",
+      "source_sha256": "e7b3875c7b71a4caac74f92d5b607d0b2eebdf05757f4190fe3e9189345286da",
+      "source_bytes": 21702,
+      "panel": "second",
+      "prompt_sha256": "5e02b9361871eaa40cf408b1bfc45a9ae41a8712233dfc8c0fc0606b9537895f"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "34730774",
+      "title": "Clinical and Functional Characterization of Ryanodine Receptor 2 Variants Implicated in Calcium-Release Deficiency Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/34730774/34730774_FULL_CONTEXT.md",
+      "source_sha256": "c16ef887cdde11e387810b0108a467760d008dc0bfe9be2d50ed10ca944615a1",
+      "source_bytes": 60234,
+      "panel": "second",
+      "prompt_sha256": "9b92b320848bf3e9970038b01d97b4afae9287d5f325d08e2fc789acdcd7cede"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "25844899",
+      "title": "Calcium release channel RyR2 regulates insulin release and glucose homeostasis",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/25844899/25844899_FULL_CONTEXT.md",
+      "source_sha256": "4111b783a8262c974b5953e99f57fca76f84557a9f24726c43608840c2a73ebb",
+      "source_bytes": 126157,
+      "panel": "second",
+      "prompt_sha256": "e7073626dc0e7aadb99ec248193f17d1d38d5cec7b35fc05dbbf0c860012bd0b"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "33500567",
+      "title": "Systematic large-scale assessment of the genetic architecture of left ventricular noncompaction reveals diverse etiologies",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/33500567/33500567_FULL_CONTEXT.md",
+      "source_sha256": "d19265a517460dab5825061120a3f1803911584143b175d0bef5da353ac50200",
+      "source_bytes": 160776,
+      "panel": "second",
+      "prompt_sha256": "f8fba243507b32710ee4f75573c1e17b24f4740f9b28ed3b74b98717e25d0156"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "35245853",
+      "title": "Generation of catecholaminergic polymorphic ventricular tachycardia patient-specific induced pluripotent stem cell line",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/35245853/35245853_FULL_CONTEXT.md",
+      "source_sha256": "156883414f8cf891ccd5cc74f1b17356d0291c21ffea2f78e52c57d303e2043a",
+      "source_bytes": 18476,
+      "panel": "second",
+      "prompt_sha256": "01893d957e4dfef65beff341a704508aa644705f91d923ceda9c49bf1df20ab5"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "34546788",
+      "title": "Human RyR2 (Ryanodine Receptor 2) Loss-of-Function Mutations Clinical Phenotypes and In Vitro Characterization",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/34546788/34546788_FULL_CONTEXT.md",
+      "source_sha256": "2b4c7af262b8e7f2c4d71cb45bb861d62539e7b5b757fac24e44a1347e325aef",
+      "source_bytes": 41676,
+      "panel": "second",
+      "prompt_sha256": "a8a3a22ac318c46a4db99e3a227173496df1f74fe9de24fae839e2ab930109c8"
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "21954897",
+      "title": "Intravenous Epinephrine Infusion Test in Diagnosis of Catecholaminergic Polymorphic Ventricular Tachycardia",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/21954897/21954897_FULL_CONTEXT.md",
+      "source_sha256": "fb5d7e50f3154c5eda69b4e677f127daa6d6e8b2b65ed6b44dcf34b0a217c55d",
+      "source_bytes": 29301,
+      "panel": "second",
+      "prompt_sha256": "90cdf2bfccdd0bf4929f19894f015cdf51479b5ff192cd2650223d5cf5a3b221"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "20541041",
+      "title": "Long QT syndrome with compound mutations is associated with a more severe phenotype: A Japanese multicenter study",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/20541041/20541041_FULL_CONTEXT.md",
+      "source_sha256": "5a92dbb7a27752a6cc5c76498e823d450b831abf7ce6f4a221dc0c054f514b19",
+      "source_bytes": 43755,
+      "prompt_sha256": "9c0c4109f2ced380f523d81a51d7abea96f8b58ec208ce0789bb83cfe26a94b8"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "28104484",
+      "title": "Sick sinus syndrome with HCN4 mutations shows early onset and frequent association with atrial fibrillation and left ventricular noncompaction",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/28104484/28104484_FULL_CONTEXT.md",
+      "source_sha256": "6d1148c48d7a46cb4123314705ff34c4c44866ce373e4e61dc73eb192b708523",
+      "source_bytes": 61537,
+      "prompt_sha256": "abd017ff3bf0d921556997697d5ca07b15b28c5d6cc534d17d063fbbb672c91e"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "28018021",
+      "title": "Exome Sequencing Identifies Compound Heterozygous Mutations in SCN5A Associated with Congenital Complete Heart Block in the Thai Population",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/28018021/28018021_FULL_CONTEXT.md",
+      "source_sha256": "eea94dbc0be1624e475d507f2aa64ec79095f291f5f2ab31e57671c36f0a6a2f",
+      "source_bytes": 69123,
+      "prompt_sha256": "258f5a14003c5d97599ce568849d2574f660b754ed89e30ab4e34990224c1071"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "18439184",
+      "title": "Brugada Syndrome with Marked Conduction Disease: Dual Implications of a SCN5A Mutation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/18439184/18439184_FULL_CONTEXT.md",
+      "source_sha256": "b306e19f0c5f48bf582e66846d55fa4785926f5a6ca252af027a13356f500cb0",
+      "source_bytes": 14655,
+      "prompt_sha256": "af2dae2ecd63905bb838d1eef01567061533eaf3dbb34be96f1d8cd55e94908d"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "23085483",
+      "title": "p.D1690N Nav1.5 rescues p.G1748D mutation gating defects in a compound heterozygous Brugada syndrome patient",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/23085483/23085483_FULL_CONTEXT.md",
+      "source_sha256": "e0cbb4c342f7fc7450766c0aa3866296cdc4249c725159251d8b58a40e6c52c8",
+      "source_bytes": 69721,
+      "prompt_sha256": "e3ea3227eb1c8898e959a23ad7f183bf62cd4a06874c1d9d2f5f039854351816"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "21908450",
+      "title": "Recurrent torsades de pointes after catheter ablation of incessant ventricular bigeminy in combination with QT prolongation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/21908450/21908450_FULL_CONTEXT.md",
+      "source_sha256": "5d118abd9460744159a7c19f1b2713c2af0a5ff99a002ea402306c95429f2af3",
+      "source_bytes": 6234,
+      "prompt_sha256": "20f0611a92720d69e6a92ab499ac5443046a1a91372851e1eb24ddf5e40c4230"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "29672598",
+      "title": "Long QT molecular autopsy in sudden unexplained death in the young",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/29672598/29672598_FULL_CONTEXT.md",
+      "source_sha256": "e1b41d24166559ed8b66a6cef905b79c96eccda3f6b6f3108669fa8437ba705c",
+      "source_bytes": 38914,
+      "prompt_sha256": "3827fba362ee92feae93e92a418806b2e4cfc6e76b0f6bd8afbf81e9550e34b6"
+    },
+    {
+      "panel": "third",
+      "gene": "SCN5A",
+      "pmid": "30371189",
+      "title": "Sex‐Dependent Phenotypic Variability of an SCN5A Mutation: Brugada Syndrome and Sick Sinus Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/SCN5A/30371189/30371189_FULL_CONTEXT.md",
+      "source_sha256": "b7b2309d2da9b855b32f020163b8ac94312940e356159b401586dfcab6251bfc",
+      "source_bytes": 26739,
+      "prompt_sha256": "b1ad789562aa8850dc5a5ecf05a14b63143a2b6de2d179f86e8c9f5fbc72f146"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "22821100",
+      "title": "Long QT Syndrome with Nocturnal Cardiac Events Caused by a KCNH2 Missense Mutation (G604S)",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/22821100/22821100_FULL_CONTEXT.md",
+      "source_sha256": "bd677d7d38ef6b52323233aa01ecf355a4c0b9c3d1b5b4e4fe24e7837b95f0b7",
+      "source_bytes": 21063,
+      "prompt_sha256": "d443722210e63f542a7ef55884b94eff6a42eb31b7b38140199a7bae971af3a5"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "19490267",
+      "title": "Not All hERG Pore Domain Mutations Have a Severe Phenotype: G584S Has an Inactivation Gating Defect with Mild Phenotype Compared to G572S, Which Has a Dominant Negative Trafficking Defect and a Severe Phenotype",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/19490267/19490267_FULL_CONTEXT.md",
+      "source_sha256": "95f5fe3ff998ab010a6d27c1a62e186b7f80e549af5cb0999ba017906c6b2ac9",
+      "source_bytes": 41234,
+      "prompt_sha256": "b951d547723e59aecb025143a719542dec65d31e0a99612d6c654eec75b1dea1"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "12442276",
+      "title": "KCNQ1 and KCNH2 Mutations Associated with Long QT Syndrome in a Chinese Population",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/12442276/12442276_FULL_CONTEXT.md",
+      "source_sha256": "9c4dcb5feecf126ca9401db126a316d4093b148caafc38275c3c2a3d79368537",
+      "source_bytes": 16896,
+      "prompt_sha256": "63d8c86a4e285f0292170e0cd84208e9168b094fa8370653ce000800f3b9f932"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "17576861",
+      "title": "Nonsense Mutations in hERG Cause a Decrease in Mutant mRNA Transcripts by Nonsense-Mediated mRNA Decay in Human Long QT Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/17576861/17576861_FULL_CONTEXT.md",
+      "source_sha256": "bac04a5fbb348de45953e6015cc849d34ce149331bc3d80fbccbf71ab7d7e6ac",
+      "source_bytes": 24727,
+      "prompt_sha256": "6d063c866a13cb68c7d8b2c370d0853a8d44e87badcbc387e8d2dd286ffbd83f"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "20197117",
+      "title": "Congenital long QT syndrome and 2:1 atrioventricular block: An optimistic outcome in the current era",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/20197117/20197117_FULL_CONTEXT.md",
+      "source_sha256": "1269396684317bf645d76e3607be3267c55d4a247f89e11a6078166e3c91cb15",
+      "source_bytes": 23701,
+      "prompt_sha256": "3a9eee44b04b536c49c70a8dbd71b8ba988ba2af94721422932c81481ff46d51"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "24973560",
+      "title": "Molecular Diagnosis of Long-QT syndrome at 10 Days of Life by Rapid Whole Genome Sequencing",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/24973560/24973560_FULL_CONTEXT.md",
+      "source_sha256": "79a55353244140ee4bf9587aa30052fdf53d674f27c1c65aa196fba6afe668bb",
+      "source_bytes": 41430,
+      "prompt_sha256": "921055f3b767285806b7221af986c58b9a1752a3c1e43a668033fc4216b20a80"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "27492745",
+      "title": "A multidisciplinary approach to prenatal treatment of congenital long QT syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/27492745/27492745_FULL_CONTEXT.md",
+      "source_sha256": "6b11cde19d63840d86603e07cf4fb27eefdd76ec41c2a274360cde72a9638cba",
+      "source_bytes": 14687,
+      "prompt_sha256": "976d4189fa5f494211dfb590a9a2fab6013cd4fb9d0a4054c2959e946865d9a9"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNH2",
+      "pmid": "28532774",
+      "title": "Genotype Positive Long QT Syndrome in Patients With Coexisting Congenital Heart Disease",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNH2/28532774/28532774_FULL_CONTEXT.md",
+      "source_sha256": "a6823788c72218d4df748563133ce20321968c9b66b8b6183573792f90f858d3",
+      "source_bytes": 16537,
+      "prompt_sha256": "34b6d2c4360a83de44063082823331b24f15f98e3adc38ca744eed9bea2e133e"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "16627448",
+      "title": "Phenotype reveals genotype in a Greek long QT syndrome family",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/16627448/16627448_FULL_CONTEXT.md",
+      "source_sha256": "1d2fedcdaad42c7e9bbd58c8b5c11bfa7463b244767c395887f074cd58662254",
+      "source_bytes": 13659,
+      "prompt_sha256": "ee59ac887f67d3dc7e364d6ba9f5af8cc7eb188893fdc0ca7f76a4acc04d4749"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "29688407",
+      "title": "Mental stress test: a rapid, simple, and efficient test to unmask long QT syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/29688407/29688407_FULL_CONTEXT.md",
+      "source_sha256": "0f6299dd3f4ca0d28dae986ab4186ec1df403f523609784bd8fb1a1ae104ca2d",
+      "source_bytes": 37544,
+      "prompt_sha256": "80f6a735fd4b99ee75964420f2e1671d97fc02e28a0dff461f7216931985caf4"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "12205113",
+      "title": "Mutation inKCNQ1that has both recessive and dominant characteristics",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/12205113/12205113_FULL_CONTEXT.md",
+      "source_sha256": "19e04c32721edc61dfd6da36d1cdfbb777fac347a19c02002d53a02de33231d1",
+      "source_bytes": 27738,
+      "prompt_sha256": "50a26679ab1b2d1cc7257e7af5f86a230debf9f185d6214bbf8270c14866d2d6"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "27868350",
+      "title": "An elderly Jervell and Lange-Nielsen patient heterozygous compound for two new KCNQ1 mutations",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/27868350/27868350_FULL_CONTEXT.md",
+      "source_sha256": "04971704db47ca50b1db1bf95d8912f8ebe74a692930a599f01c7c7ef19cfafa",
+      "source_bytes": 13575,
+      "prompt_sha256": "959022b2bb0a5c9f07cafbbbb5c6f27b3d8749479891098c6b7d5a5b4368aa0b"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "23714088",
+      "title": "Do LQTS Gene Single Nucleotide Polymorphisms Alter QTc Intervals at Rest and during Exercise Stress Testing?",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/23714088/23714088_FULL_CONTEXT.md",
+      "source_sha256": "df4fb0cf26401813eca6259e1faa91d341ee8f1414969db3f432cbe82af250c3",
+      "source_bytes": 47228,
+      "prompt_sha256": "2677e635504235b001d9eec16e3a17abdd363ea25c80622735bcb4aebdb26f53"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "16542208",
+      "title": "QT interval prolongation associated with sibutramine treatment",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/16542208/16542208_FULL_CONTEXT.md",
+      "source_sha256": "e7bfeea47000673d4be495ff9c36ba04bffdbc7c0b4be716abdbde67c7c5daad",
+      "source_bytes": 20332,
+      "prompt_sha256": "02f57d6e5e1560de2529ab441f88e6e2950adb2162d036997cf5d93a81a42dc9"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "32893267",
+      "title": "Enhancing rare variant interpretation in inherited arrhythmias through quantitative analysis of consortium disease cohorts and population controls",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/32893267/32893267_FULL_CONTEXT.md",
+      "source_sha256": "cfc0fc9d52e55282652484010e00ca2e37488789c26ed016dcd382927b102d58",
+      "source_bytes": 425802,
+      "prompt_sha256": "05479622a46f637294ff45c49e590fe40a89dae49b3d87533720f9fa6ed72dcc"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "17038145",
+      "title": "Ventricular Repolarization and Heart Rate Responses During Cardiovascular Autonomic Function Testing in LQT1 Subtype of Long QT Syndrome",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/17038145/17038145_FULL_CONTEXT.md",
+      "source_sha256": "4fa92e9bdfbbc1f0c7b16b6b196e18923666424f21d860698faf1e84b7c6d7af",
+      "source_bytes": 32569,
+      "prompt_sha256": "fe53b9964d3bec29ac04914c0db375ff4c891b3389d7ef2dcb07e6bd1330dff3"
+    },
+    {
+      "panel": "third",
+      "gene": "KCNQ1",
+      "pmid": "14510661",
+      "title": "Novel Compound Heterozygous Mutations in the KCNQ1 Gene Associated with Autosomal Recessive Long QT Syndrome (Jervell and Lange‐Nielsen syndrome)",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/KCNQ1/14510661/14510661_FULL_CONTEXT.md",
+      "source_sha256": "0cf9367d3b3ed60107f2f836fdd0c480276655748289a38d4f0de8e0bb072d17",
+      "source_bytes": 16632,
+      "prompt_sha256": "070a30853ec7903499930eafb3744677c66cd042e473170d1879e2aa690c9701"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "27756708",
+      "title": "A type 2 ryanodine receptor variant associated with reduced Ca2+ release and short-coupled torsades de pointes ventricular arrhythmia",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/27756708/27756708_FULL_CONTEXT.md",
+      "source_sha256": "fafe9dbfc783d818666728d5177b6cf3f37e84bb559ba7b2a39cf5a3cc45545b",
+      "source_bytes": 37371,
+      "prompt_sha256": "2dfb9461f5acf68850d91b3559d3ca0c42b72544cf258b9aea5b67d89751abb0"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "27225049",
+      "title": "Inherited catecholaminergic polymorphic ventricular tachycardia due to RYR2 mutation",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/27225049/27225049_FULL_CONTEXT.md",
+      "source_sha256": "63f2f55744741d95e969dae5c375bec39ea302cc6df512e3bf9a7e4a1e46d698",
+      "source_bytes": 20594,
+      "prompt_sha256": "681c5bd7cff41070372a63b26fedcc6a95d9782b4733f857b51d980672acc099"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "34110090",
+      "title": "Efficacy of RyR2 inhibitor EL20 in induced pluripotent stem cell‐derived cardiomyocytes from a patient with catecholaminergic polymorphic ventricular tachycardia",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/34110090/34110090_FULL_CONTEXT.md",
+      "source_sha256": "3805b82e93ff09df2eb970a615755a824ee5985a71c767928372879bf6cb9895",
+      "source_bytes": 52557,
+      "prompt_sha256": "edfca6db491b5f1860ca57c76ca49be9d6b3bcd8e0a706b62a2d5402a274b784"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "26164358",
+      "title": "Targeted next generation sequencing application in cardiac channelopathies: Analysis of a cohort of autopsy-negative sudden unexplained deaths",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/26164358/26164358_FULL_CONTEXT.md",
+      "source_sha256": "3c91e66694c23135c514a187533e02f7b54002ad2381bb40847ec9301d9c4b7d",
+      "source_bytes": 64693,
+      "prompt_sha256": "7d1ba5f95b53592ce1671a8cfa5b76e3222727e395184c03a4a77b3083fd8372"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "25835811",
+      "title": "Array comparative genomic hybridization identifies a heterozygous deletion of exon 3 of the RYR2 gene",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/25835811/25835811_FULL_CONTEXT.md",
+      "source_sha256": "82bdbdf409dff821c4b85f60d869bdd3e696490afd99d4eadc8bf193ca6839ec",
+      "source_bytes": 28126,
+      "prompt_sha256": "7746cc5ac9d5179ab592e0a828c5b0cf3137e493856d12209babcd9808cf16ee"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "24978818",
+      "title": "RYR2 Sequencing Reveals Novel Missense Mutations in a Kazakh Idiopathic Ventricular Tachycardia Study Cohort",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/24978818/24978818_FULL_CONTEXT.md",
+      "source_sha256": "89ac6ca31941ba01f0eb5b28548d671e045bacc8c6e0e5d395eb2da1ad7d1210",
+      "source_bytes": 34229,
+      "prompt_sha256": "027fb718eb7d503e963a45da41794ba018edcff19464fb235dc2827cdc67bb42"
+    },
+    {
+      "panel": "third",
+      "gene": "RYR2",
+      "pmid": "25041964",
+      "title": "Prevalence and significance of rare RYR2 variants in arrhythmogenic right ventricular cardiomyopathy/dysplasia: Results of a systematic screening",
+      "source": "validation_runs/fulltext_effort150/trim150/sources/RYR2/25041964/25041964_FULL_CONTEXT.md",
+      "source_sha256": "c840c3463468f3e170f5883d5019bc704d93d27516977fee42ecb6b5d8d54bec",
+      "source_bytes": 68484,
+      "prompt_sha256": "64f692a54db034f55a1637cf1936a9eb02052a441558b98bd66a9e92ec695551"
+    }
+  ]
+}

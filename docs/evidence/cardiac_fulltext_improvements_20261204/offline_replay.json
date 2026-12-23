@@ -1,0 +1,1156 @@
+{
+  "gate2_150": {
+    "before_trusted": {
+      "tp": 1179,
+      "fp": 149,
+      "fn": 90,
+      "recall": 0.9290780141843972,
+      "precision": 0.8878012048192772,
+      "carriers": {
+        "gold_asserted": 1269,
+        "predicted": 901,
+        "recall": 0.7100078802206462,
+        "mae": 0.1509433962264151,
+        "rmse": 2.0574436473012327,
+        "gold_asserted_zero": 6,
+        "gold_asserted_nonzero": 1263,
+        "predicted_on_zero_gold": 3,
+        "predicted_on_nonzero_gold": 898,
+        "recall_zero_gold": 0.5,
+        "recall_nonzero_gold": 0.7110055423594616,
+        "exact": 858,
+        "e2e_mae": 0.6887
+      },
+      "affected": {
+        "gold_asserted": 1268,
+        "predicted": 655,
+        "recall": 0.5165615141955836,
+        "mae": 0.35419847328244275,
+        "rmse": 3.8747568256621303,
+        "gold_asserted_zero": 80,
+        "gold_asserted_nonzero": 1188,
+        "predicted_on_zero_gold": 42,
+        "predicted_on_nonzero_gold": 613,
+        "recall_zero_gold": 0.525,
+        "recall_nonzero_gold": 0.515993265993266,
+        "exact": 593,
+        "e2e_mae": 1.3297
+      },
+      "unaffected": {
+        "gold_asserted": 1267,
+        "predicted": 59,
+        "recall": 0.04656669297553275,
+        "mae": 2.593220338983051,
+        "rmse": 8.66221093630747,
+        "gold_asserted_zero": 1150,
+        "gold_asserted_nonzero": 117,
+        "predicted_on_zero_gold": 18,
+        "predicted_on_nonzero_gold": 41,
+        "recall_zero_gold": 0.01565217391304348,
+        "recall_nonzero_gold": 0.3504273504273504,
+        "exact": 36,
+        "e2e_mae": 0.3915
+      },
+      "mae_missing_as_zero": {
+        "carriers": 0.6887,
+        "affected": 1.3297,
+        "unaffected": 0.3915
+      },
+      "verified": {
+        "target_papers": 150,
+        "matched": 147,
+        "count": {
+          "carriers": {
+            "eligible": 139,
+            "supplied": 134,
+            "exact": 131,
+            "coverage": 0.9640287769784173,
+            "mae": 0.022388059701492536
+          },
+          "affected": {
+            "eligible": 80,
+            "supplied": 75,
+            "exact": 73,
+            "coverage": 0.9375,
+            "mae": 0.05333333333333334
+          },
+          "unaffected": {
+            "eligible": 14,
+            "supplied": 11,
+            "exact": 11,
+            "coverage": 0.7857142857142857,
+            "mae": 0.0
+          }
+        }
+      }
+    },
+    "after_trusted": {
+      "tp": 1181,
+      "fp": 150,
+      "fn": 88,
+      "recall": 0.9306540583136328,
+      "precision": 0.8873027798647634,
+      "carriers": {
+        "gold_asserted": 1269,
+        "predicted": 1155,
+        "recall": 0.9101654846335697,
+        "mae": 0.12380952380952381,
+        "rmse": 1.8193286426472568,
+        "gold_asserted_zero": 6,
+        "gold_asserted_nonzero": 1263,
+        "predicted_on_zero_gold": 3,
+        "predicted_on_nonzero_gold": 1152,
+        "recall_zero_gold": 0.5,
+        "recall_nonzero_gold": 0.9121140142517815,
+        "exact": 1106,
+        "e2e_mae": 0.3783
+      },
+      "affected": {
+        "gold_asserted": 1268,
+        "predicted": 706,
+        "recall": 0.556782334384858,
+        "mae": 0.3286118980169972,
+        "rmse": 3.7321814626642897,
+        "gold_asserted_zero": 80,
+        "gold_asserted_nonzero": 1188,
+        "predicted_on_zero_gold": 61,
+        "predicted_on_nonzero_gold": 645,
+        "recall_zero_gold": 0.7625,
+        "recall_nonzero_gold": 0.5429292929292929,
+        "exact": 644,
+        "e2e_mae": 1.2579
+      },
+      "unaffected": {
+        "gold_asserted": 1267,
+        "predicted": 78,
+        "recall": 0.06156274664561957,
+        "mae": 1.9615384615384615,
+        "rmse": 7.533685038306968,
+        "gold_asserted_zero": 1150,
+        "gold_asserted_nonzero": 117,
+        "predicted_on_zero_gold": 18,
+        "predicted_on_nonzero_gold": 60,
+        "recall_zero_gold": 0.01565217391304348,
+        "recall_nonzero_gold": 0.5128205128205128,
+        "exact": 55,
+        "e2e_mae": 0.3149
+      },
+      "mae_missing_as_zero": {
+        "carriers": 0.3783,
+        "affected": 1.2579,
+        "unaffected": 0.3149
+      },
+      "verified": {
+        "target_papers": 150,
+        "matched": 147,
+        "count": {
+          "carriers": {
+            "eligible": 139,
+            "supplied": 134,
+            "exact": 131,
+            "coverage": 0.9640287769784173,
+            "mae": 0.022388059701492536
+          },
+          "affected": {
+            "eligible": 80,
+            "supplied": 75,
+            "exact": 73,
+            "coverage": 0.9375,
+            "mae": 0.05333333333333334
+          },
+          "unaffected": {
+            "eligible": 14,
+            "supplied": 11,
+            "exact": 11,
+            "coverage": 0.7857142857142857,
+            "mae": 0.0
+          }
+        }
+      }
+    },
+    "after_db_all": {
+      "tp": 1188,
+      "fp": 153,
+      "fn": 81,
+      "recall": 0.9361702127659575,
+      "precision": 0.8859060402684564,
+      "carriers": {
+        "gold_asserted": 1269,
+        "predicted": 1162,
+        "recall": 0.9156816390858944,
+        "mae": 0.12306368330464716,
+        "rmse": 1.81384045927528,
+        "gold_asserted_zero": 6,
+        "gold_asserted_nonzero": 1263,
+        "predicted_on_zero_gold": 3,
+        "predicted_on_nonzero_gold": 1159,
+        "recall_zero_gold": 0.5,
+        "recall_nonzero_gold": 0.9176563737133808,
+        "exact": 1113,
+        "e2e_mae": 0.3727
+      },
+      "affected": {
+        "gold_asserted": 1268,
+        "predicted": 707,
+        "recall": 0.557570977917981,
+        "mae": 0.32814710042432815,
+        "rmse": 3.729541079268589,
+        "gold_asserted_zero": 80,
+        "gold_asserted_nonzero": 1188,
+        "predicted_on_zero_gold": 61,
+        "predicted_on_nonzero_gold": 646,
+        "recall_zero_gold": 0.7625,
+        "recall_nonzero_gold": 0.5437710437710438,
+        "exact": 645,
+        "e2e_mae": 1.2571
+      },
+      "unaffected": {
+        "gold_asserted": 1267,
+        "predicted": 78,
+        "recall": 0.06156274664561957,
+        "mae": 1.9615384615384615,
+        "rmse": 7.533685038306968,
+        "gold_asserted_zero": 1150,
+        "gold_asserted_nonzero": 117,
+        "predicted_on_zero_gold": 18,
+        "predicted_on_nonzero_gold": 60,
+        "recall_zero_gold": 0.01565217391304348,
+        "recall_nonzero_gold": 0.5128205128205128,
+        "exact": 55,
+        "e2e_mae": 0.3149
+      },
+      "mae_missing_as_zero": {
+        "carriers": 0.3727,
+        "affected": 1.2571,
+        "unaffected": 0.3149
+      },
+      "verified": {
+        "target_papers": 150,
+        "matched": 147,
+        "count": {
+          "carriers": {
+            "eligible": 139,
+            "supplied": 134,
+            "exact": 131,
+            "coverage": 0.9640287769784173,
+            "mae": 0.022388059701492536
+          },
+          "affected": {
+            "eligible": 80,
+            "supplied": 75,
+            "exact": 73,
+            "coverage": 0.9375,
+            "mae": 0.05333333333333334
+          },
+          "unaffected": {
+            "eligible": 14,
+            "supplied": 11,
+            "exact": 11,
+            "coverage": 0.7857142857142857,
+            "mae": 0.0
+          }
+        }
+      }
+    },
+    "raw_reader": {
+      "tp": 1182,
+      "fp": 199,
+      "fn": 87,
+      "recall": 0.9314420803782506,
+      "precision": 0.8559015206372194,
+      "carriers": {
+        "gold_asserted": 1269,
+        "predicted": 906,
+        "recall": 0.7139479905437353,
+        "mae": 0.152317880794702,
+        "rmse": 2.057667510796864,
+        "gold_asserted_zero": 6,
+        "gold_asserted_nonzero": 1263,
+        "predicted_on_zero_gold": 3,
+        "predicted_on_nonzero_gold": 903,
+        "recall_zero_gold": 0.5,
+        "recall_nonzero_gold": 0.7149643705463183,
+        "exact": 865,
+        "e2e_mae": 0.6359
+      },
+      "affected": {
+        "gold_asserted": 1268,
+        "predicted": 687,
+        "recall": 0.5417981072555205,
+        "mae": 0.34643377001455605,
+        "rmse": 3.7888213727317237,
+        "gold_asserted_zero": 80,
+        "gold_asserted_nonzero": 1188,
+        "predicted_on_zero_gold": 42,
+        "predicted_on_nonzero_gold": 645,
+        "recall_zero_gold": 0.525,
+        "recall_nonzero_gold": 0.5429292929292929,
+        "exact": 624,
+        "e2e_mae": 1.2555
+      },
+      "unaffected": {
+        "gold_asserted": 1267,
+        "predicted": 60,
+        "recall": 0.0473559589581689,
+        "mae": 2.533333333333333,
+        "rmse": 8.588752334691382,
+        "gold_asserted_zero": 1150,
+        "gold_asserted_nonzero": 117,
+        "predicted_on_zero_gold": 20,
+        "predicted_on_nonzero_gold": 40,
+        "recall_zero_gold": 0.017391304347826087,
+        "recall_nonzero_gold": 0.3418803418803419,
+        "exact": 38,
+        "e2e_mae": 0.3931
+      },
+      "mae_missing_as_zero": {
+        "carriers": 0.6359,
+        "affected": 1.2555,
+        "unaffected": 0.3931
+      },
+      "verified": {
+        "target_papers": 150,
+        "matched": 146,
+        "count": {
+          "carriers": {
+            "eligible": 139,
+            "supplied": 135,
+            "exact": 132,
+            "coverage": 0.9712230215827338,
+            "mae": 0.022222222222222223
+          },
+          "affected": {
+            "eligible": 80,
+            "supplied": 75,
+            "exact": 72,
+            "coverage": 0.9375,
+            "mae": 0.08
+          },
+          "unaffected": {
+            "eligible": 14,
+            "supplied": 11,
+            "exact": 11,
+            "coverage": 0.7857142857142857,
+            "mae": 0.0
+          }
+        }
+      }
+    },
+    "gate2_acceptance": {
+      "raw_sol_matched_tp": 1182,
+      "pre_trust_matched_tp": 1188,
+      "raw_sol_max_matched": 1182,
+      "pre_trust_max_matched": 1189,
+      "identity_losses_not_from_quote_check": [],
+      "pre_identity_diffs": [
+        {
+          "gene": "SCN5A",
+          "pmid": "29709101",
+          "raw_tp": 10,
+          "pre_trust_tp": 11,
+          "raw_max_matched": 10,
+          "pre_trust_max_matched": 11,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "c.2268_2271del"
+          ],
+          "pre_missed": []
+        },
+        {
+          "gene": "SCN5A",
+          "pmid": "29759671",
+          "raw_tp": 10,
+          "pre_trust_tp": 11,
+          "raw_max_matched": 10,
+          "pre_trust_max_matched": 11,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "c.4086delG"
+          ],
+          "pre_missed": []
+        },
+        {
+          "gene": "KCNH2",
+          "pmid": "15840476",
+          "raw_tp": 83,
+          "pre_trust_tp": 86,
+          "raw_max_matched": 83,
+          "pre_trust_max_matched": 86,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "A671del",
+            "A715SP",
+            "L799SP",
+            "L799SP",
+            "Q376SP",
+            "R1033fsX"
+          ],
+          "pre_missed": [
+            "L799SP",
+            "L799SP",
+            "R1033fsX"
+          ]
+        },
+        {
+          "gene": "KCNQ1",
+          "pmid": "32329955",
+          "raw_tp": 1,
+          "pre_trust_tp": 0,
+          "raw_max_matched": 1,
+          "pre_trust_max_matched": 0,
+          "rejected_ungrounded_rows": 1,
+          "raw_missed": [],
+          "pre_missed": [
+            "V205M"
+          ]
+        },
+        {
+          "gene": "KCNQ1",
+          "pmid": "19841300",
+          "raw_tp": 87,
+          "pre_trust_tp": 88,
+          "raw_max_matched": 87,
+          "pre_trust_max_matched": 88,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "73-73 DEL AAP",
+            "I54ins",
+            "Y315F"
+          ],
+          "pre_missed": [
+            "73-73 DEL AAP",
+            "I54ins"
+          ]
+        },
+        {
+          "gene": "SCN5A",
+          "pmid": "20541041",
+          "raw_tp": 24,
+          "pre_trust_tp": 25,
+          "raw_max_matched": 24,
+          "pre_trust_max_matched": 25,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "A1180V",
+            "P.F1617DEL"
+          ],
+          "pre_missed": [
+            "A1180V"
+          ]
+        },
+        {
+          "gene": "KCNH2",
+          "pmid": "7889573",
+          "raw_tp": 4,
+          "pre_trust_tp": 5,
+          "raw_max_matched": 4,
+          "pre_trust_max_matched": 5,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "I500del"
+          ],
+          "pre_missed": []
+        },
+        {
+          "gene": "KCNQ1",
+          "pmid": "32893267",
+          "raw_tp": 242,
+          "pre_trust_tp": 241,
+          "raw_max_matched": 242,
+          "pre_trust_max_matched": 242,
+          "rejected_ungrounded_rows": 0,
+          "raw_missed": [
+            "M1",
+            "Y51",
+            "Y51",
+            "P67RFS*214",
+            "G179S",
+            "K421",
+            "K422",
+            "K422SFS*10",
+            "D603AFS*63",
+            "R632QFS*20"
+          ],
+          "pre_missed": [
+            "M1",
+            "Y51",
+            "Y51",
+            "P67RFS*214",
+            "S182LFS*105",
+            "K421",
+            "K422",
+            "F423VFS*40",
+            "E449RFS*14",
+            "D603AFS*63",
+            "R632QFS*20"
+          ]
+        }
+      ],
+      "all_genes_idempotent": true,
+      "all_masked_have_rules": true,
+      "synthetic_ungrounded_quote_rejected": true,
+      "by_gene": {
+        "KCNH2": {
+          "migration": {
+            "total_files": 39,
+            "successful": 39,
+            "failed": 0,
+            "errors": []
+          },
+          "idempotent": true,
+          "reload_deltas": {
+            "papers": 0,
+            "variants": 0,
+            "variant_papers": 0,
+            "penetrance_data": 0,
+            "variant_phenotype_context": 0,
+            "fact_provenance": 0,
+            "extraction_metadata": 0,
+            "tables_processed": 0
+          },
+          "trust_audit": {
+            "total_penetrance_rows": 251,
+            "quarantined_rows": 0,
+            "masked_fields": 0,
+            "unnamed_masks": 0,
+            "all_masked_have_rules": true,
+            "reason_counts": {}
+          },
+          "pre_trust_dropped": 18,
+          "post_trust_dropped": 20
+        },
+        "KCNQ1": {
+          "migration": {
+            "total_files": 39,
+            "successful": 39,
+            "failed": 0,
+            "errors": []
+          },
+          "idempotent": true,
+          "reload_deltas": {
+            "papers": 0,
+            "variants": 0,
+            "variant_papers": 0,
+            "penetrance_data": 0,
+            "variant_phenotype_context": 0,
+            "fact_provenance": 0,
+            "extraction_metadata": 0,
+            "tables_processed": 0
+          },
+          "trust_audit": {
+            "total_penetrance_rows": 448,
+            "quarantined_rows": 0,
+            "masked_fields": 0,
+            "unnamed_masks": 0,
+            "all_masked_have_rules": true,
+            "reason_counts": {}
+          },
+          "pre_trust_dropped": 4,
+          "post_trust_dropped": 5
+        },
+        "RYR2": {
+          "migration": {
+            "total_files": 34,
+            "successful": 34,
+            "failed": 0,
+            "errors": []
+          },
+          "idempotent": true,
+          "reload_deltas": {
+            "papers": 0,
+            "variants": 0,
+            "variant_papers": 0,
+            "penetrance_data": 0,
+            "variant_phenotype_context": 0,
+            "fact_provenance": 0,
+            "extraction_metadata": 0,
+            "tables_processed": 0
+          },
+          "trust_audit": {
+            "total_penetrance_rows": 430,
+            "quarantined_rows": 0,
+            "masked_fields": 0,
+            "unnamed_masks": 0,
+            "all_masked_have_rules": true,
+            "reason_counts": {}
+          },
+          "pre_trust_dropped": 13,
+          "post_trust_dropped": 14
+        },
+        "SCN5A": {
+          "migration": {
+            "total_files": 38,
+            "successful": 38,
+            "failed": 0,
+            "errors": []
+          },
+          "idempotent": true,
+          "reload_deltas": {
+            "papers": 0,
+            "variants": 0,
+            "variant_papers": 0,
+            "penetrance_data": 0,
+            "variant_phenotype_context": 0,
+            "fact_provenance": 0,
+            "extraction_metadata": 0,
+            "tables_processed": 0
+          },
+          "trust_audit": {
+            "total_penetrance_rows": 184,
+            "quarantined_rows": 3,
+            "masked_fields": 12,
+            "unnamed_masks": 0,
+            "all_masked_have_rules": true,
+            "reason_counts": {
+              "paper_outlier": 3
+            }
+          },
+          "pre_trust_dropped": 2,
+          "post_trust_dropped": 8
+        }
+      }
+    },
+    "verified_cells": {
+      "total": 233,
+      "raw_sol_exact": 215,
+      "after_trusted_supplied": 217,
+      "after_trusted_exact": 212,
+      "differences_vs_raw": [
+        {
+          "gene": "KCNQ1",
+          "pmid": "32329955",
+          "variant": "V205M",
+          "field": "carriers",
+          "gold": 5,
+          "raw_val": "5",
+          "trusted_after": null
+        },
+        {
+          "gene": "KCNH2",
+          "pmid": "22821100",
+          "variant": "G604S",
+          "field": "carriers",
+          "gold": 1,
+          "raw_val": "1",
+          "trusted_after": null
+        },
+        {
+          "gene": "KCNH2",
+          "pmid": "22821100",
+          "variant": "G604S",
+          "field": "affected",
+          "gold": 1,
+          "raw_val": "1",
+          "trusted_after": null
+        }
+      ]
+    },
+    "stdout_tail": []
+  },
+  "gate3_100": {
+    "before_full_text_70_trusted": {
+      "papers": 70,
+      "reference_rows": 112,
+      "matched": 93,
+      "unmatched": 28,
+      "missed": 19,
+      "recall": 0.8303571428571429,
+      "precision": 0.768595041322314,
+      "matched_by_maximum_matching": 93,
+      "papers_with_every_reference_row_matched": 57,
+      "papers_with_no_reference_row_matched": 9,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 60,
+          "exact": 39,
+          "mae_on_supplied": 1.0833333333333333,
+          "mae_missing_as_zero": 1.1875
+        },
+        "affected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 47,
+          "exact": 29,
+          "mae_on_supplied": 0.851063829787234,
+          "mae_missing_as_zero": 0.9643
+        },
+        "unaffected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 10,
+          "exact": 3,
+          "mae_on_supplied": 2.5,
+          "mae_missing_as_zero": 0.5804
+        }
+      }
+    },
+    "after_full_text_70_trusted": {
+      "papers": 70,
+      "reference_rows": 112,
+      "matched": 97,
+      "unmatched": 27,
+      "missed": 15,
+      "recall": 0.8660714285714286,
+      "precision": 0.782258064516129,
+      "matched_by_maximum_matching": 97,
+      "papers_with_every_reference_row_matched": 61,
+      "papers_with_no_reference_row_matched": 8,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 63,
+          "exact": 41,
+          "mae_on_supplied": 1.0476190476190477,
+          "mae_missing_as_zero": 1.0357
+        },
+        "affected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 49,
+          "exact": 31,
+          "mae_on_supplied": 0.8163265306122449,
+          "mae_missing_as_zero": 0.9107
+        },
+        "unaffected": {
+          "reference_rows_with_count": 112,
+          "supplied_on_matched_rows": 10,
+          "exact": 3,
+          "mae_on_supplied": 2.5,
+          "mae_missing_as_zero": 0.5804
+        }
+      }
+    },
+    "after_full_text_67_after_stub_screen_trusted": {
+      "papers": 67,
+      "reference_rows": 109,
+      "matched": 97,
+      "unmatched": 27,
+      "missed": 12,
+      "recall": 0.8899082568807339,
+      "precision": 0.782258064516129,
+      "matched_by_maximum_matching": 97,
+      "papers_with_every_reference_row_matched": 61,
+      "papers_with_no_reference_row_matched": 5,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 109,
+          "supplied_on_matched_rows": 63,
+          "exact": 41,
+          "mae_on_supplied": 1.0476190476190477,
+          "mae_missing_as_zero": 1.0183
+        },
+        "affected": {
+          "reference_rows_with_count": 109,
+          "supplied_on_matched_rows": 49,
+          "exact": 31,
+          "mae_on_supplied": 0.8163265306122449,
+          "mae_missing_as_zero": 0.8899
+        },
+        "unaffected": {
+          "reference_rows_with_count": 109,
+          "supplied_on_matched_rows": 10,
+          "exact": 3,
+          "mae_on_supplied": 2.5,
+          "mae_missing_as_zero": 0.5963
+        }
+      }
+    },
+    "before_structured_body_trusted": {
+      "papers": 40,
+      "reference_rows": 70,
+      "matched": 63,
+      "unmatched": 17,
+      "missed": 7,
+      "recall": 0.9,
+      "precision": 0.7875,
+      "matched_by_maximum_matching": 63,
+      "papers_with_every_reference_row_matched": 34,
+      "papers_with_no_reference_row_matched": 2,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 38,
+          "exact": 26,
+          "mae_on_supplied": 1.1578947368421053,
+          "mae_missing_as_zero": 1.1429
+        },
+        "affected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 29,
+          "exact": 18,
+          "mae_on_supplied": 0.896551724137931,
+          "mae_missing_as_zero": 0.9714
+        },
+        "unaffected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 8,
+          "exact": 2,
+          "mae_on_supplied": 2.625,
+          "mae_missing_as_zero": 0.6286
+        }
+      }
+    },
+    "after_structured_body_trusted": {
+      "papers": 40,
+      "reference_rows": 70,
+      "matched": 66,
+      "unmatched": 16,
+      "missed": 4,
+      "recall": 0.9428571428571428,
+      "precision": 0.8048780487804879,
+      "matched_by_maximum_matching": 66,
+      "papers_with_every_reference_row_matched": 37,
+      "papers_with_no_reference_row_matched": 2,
+      "count": {
+        "carriers": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 40,
+          "exact": 27,
+          "mae_on_supplied": 1.125,
+          "mae_missing_as_zero": 0.9714
+        },
+        "affected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 30,
+          "exact": 19,
+          "mae_on_supplied": 0.8666666666666667,
+          "mae_missing_as_zero": 0.9571
+        },
+        "unaffected": {
+          "reference_rows_with_count": 70,
+          "supplied_on_matched_rows": 8,
+          "exact": 2,
+          "mae_on_supplied": 2.625,
+          "mae_missing_as_zero": 0.6286
+        }
+      }
+    },
+    "reclassified_publisher_stubs": [
+      {
+        "gene": "SCN5A",
+        "pmid": "19075524",
+        "new_screen": "access_page"
+      },
+      {
+        "gene": "RYR2",
+        "pmid": "18554199",
+        "new_screen": "access_page"
+      },
+      {
+        "gene": "SCN5A",
+        "pmid": "23955615",
+        "new_screen": "access_page"
+      }
+    ],
+    "database_checks": {
+      "KCNH2": {
+        "second_load_inserts_nothing": true,
+        "every_masked_count_names_its_rule": true,
+        "trust_reasons": {}
+      },
+      "KCNQ1": {
+        "second_load_inserts_nothing": true,
+        "every_masked_count_names_its_rule": true,
+        "trust_reasons": {}
+      },
+      "RYR2": {
+        "second_load_inserts_nothing": true,
+        "every_masked_count_names_its_rule": true,
+        "trust_reasons": {}
+      },
+      "SCN5A": {
+        "second_load_inserts_nothing": true,
+        "every_masked_count_names_its_rule": true,
+        "trust_reasons": {}
+      }
+    }
+  },
+  "gate4_60": {
+    "before_by_group": {
+      "different_gene": {
+        "papers": 20,
+        "raw_empty_papers": 19,
+        "raw_papers_with_rows": 1,
+        "raw_rows": 1,
+        "raw_rows_with_counts": 1,
+        "raw_nonnull_counts": 2,
+        "db_rows": 1,
+        "trusted_empty_papers": 19,
+        "trusted_papers_with_rows": 1,
+        "trusted_rows": 1,
+        "trusted_rows_with_counts": 1,
+        "trusted_nonnull_counts": 2
+      },
+      "non_clinical": {
+        "papers": 20,
+        "raw_empty_papers": 12,
+        "raw_papers_with_rows": 8,
+        "raw_rows": 20,
+        "raw_rows_with_counts": 0,
+        "raw_nonnull_counts": 0,
+        "db_rows": 17,
+        "trusted_empty_papers": 14,
+        "trusted_papers_with_rows": 6,
+        "trusted_rows": 16,
+        "trusted_rows_with_counts": 0,
+        "trusted_nonnull_counts": 0
+      },
+      "random_unreferenced": {
+        "papers": 20,
+        "raw_empty_papers": 9,
+        "raw_papers_with_rows": 11,
+        "raw_rows": 78,
+        "raw_rows_with_counts": 5,
+        "raw_nonnull_counts": 10,
+        "db_rows": 64,
+        "trusted_empty_papers": 11,
+        "trusted_papers_with_rows": 9,
+        "trusted_rows": 64,
+        "trusted_rows_with_counts": 5,
+        "trusted_nonnull_counts": 10
+      }
+    },
+    "after_adapter_only_by_group": {
+      "different_gene": {
+        "papers": 20,
+        "trusted_empty_papers": 19,
+        "trusted_rows": 1,
+        "trusted_nonnull_counts": 2
+      },
+      "non_clinical": {
+        "papers": 20,
+        "trusted_empty_papers": 15,
+        "trusted_rows": 9,
+        "trusted_nonnull_counts": 0
+      },
+      "random_unreferenced": {
+        "papers": 20,
+        "trusted_empty_papers": 11,
+        "trusted_rows": 64,
+        "trusted_nonnull_counts": 10
+      }
+    },
+    "after_triage_plus_adapter_by_group": {
+      "different_gene": {
+        "papers": 20,
+        "trusted_empty_papers": 19,
+        "trusted_rows": 1,
+        "trusted_nonnull_counts": 2
+      },
+      "non_clinical": {
+        "papers": 20,
+        "trusted_empty_papers": 18,
+        "trusted_rows": 6,
+        "trusted_nonnull_counts": 0
+      },
+      "random_unreferenced": {
+        "papers": 20,
+        "trusted_empty_papers": 11,
+        "trusted_rows": 64,
+        "trusted_nonnull_counts": 10
+      }
+    },
+    "review_meta_rejected": [
+      {
+        "gene": "KCNQ1",
+        "pmid": "24373634",
+        "group": "non_clinical",
+        "sub_group": null,
+        "rejected_rows": 1,
+        "reason": "study_type:review_meta"
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "23029294",
+        "group": "non_clinical",
+        "sub_group": null,
+        "rejected_rows": 2,
+        "reason": "study_type:review_meta"
+      },
+      {
+        "gene": "SCN5A",
+        "pmid": "31865891",
+        "group": "non_clinical",
+        "sub_group": null,
+        "rejected_rows": 7,
+        "reason": "study_type:no_primary_genotyping"
+      }
+    ],
+    "triage_filtered": [
+      {
+        "gene": "SCN5A",
+        "pmid": "19371746",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "title and body indicate a non-human source"
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "21224236",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "title and body indicate a non-human source"
+      },
+      {
+        "gene": "RYR2",
+        "pmid": "30541771",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "source is explicitly non-human/veterinary"
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "31649729",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "title and body indicate a non-human source"
+      },
+      {
+        "gene": "RYR2",
+        "pmid": "25850710",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_ortholog",
+        "triage_reason": "title names non-human RYR2 ortholog"
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "35129069",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "title and body indicate a non-human source"
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "17660684",
+        "group": "non_clinical",
+        "sub_group": null,
+        "triage_label": "nonhuman_source",
+        "triage_reason": "title and body indicate a non-human source"
+      }
+    ]
+  },
+  "v3_blinded_16": {
+    "before_v3": {
+      "affected": {
+        "exact": 9,
+        "eligible": 10,
+        "supplied": 9,
+        "issued_on_indeterminate": 1,
+        "people_correct": 12,
+        "people_total": 24,
+        "papers_with_people": 7,
+        "outcomes": {
+          "unknown": 8,
+          "affected": 12,
+          "unrecovered": 2,
+          "other": 2
+        }
+      },
+      "unaffected": {
+        "exact": 2,
+        "eligible": 2,
+        "supplied": 2,
+        "issued_on_indeterminate": 0,
+        "people_correct": 0,
+        "people_total": 0,
+        "papers_with_people": 0,
+        "outcomes": {}
+      },
+      "other": {
+        "exact": 0,
+        "eligible": 1,
+        "supplied": 1,
+        "issued_on_indeterminate": 9,
+        "people_correct": 0,
+        "people_total": 3,
+        "papers_with_people": 2,
+        "outcomes": {
+          "unknown": 2,
+          "unrecovered": 1
+        }
+      },
+      "unknown": {
+        "exact": 3,
+        "eligible": 5,
+        "supplied": 3,
+        "issued_on_indeterminate": 7,
+        "people_correct": 8,
+        "people_total": 14,
+        "papers_with_people": 4,
+        "outcomes": {
+          "unrecovered": 6,
+          "unknown": 8
+        }
+      }
+    },
+    "after_v3": {
+      "affected": {
+        "exact": 9,
+        "eligible": 10,
+        "supplied": 9,
+        "issued_on_indeterminate": 0,
+        "people_correct": 19,
+        "people_total": 24,
+        "papers_with_people": 7,
+        "outcomes": {
+          "affected": 19,
+          "unknown": 2,
+          "other": 2,
+          "unrecovered": 1
+        }
+      },
+      "unaffected": {
+        "exact": 2,
+        "eligible": 2,
+        "supplied": 2,
+        "issued_on_indeterminate": 0,
+        "people_correct": 0,
+        "people_total": 0,
+        "papers_with_people": 0,
+        "outcomes": {}
+      },
+      "other": {
+        "exact": 1,
+        "eligible": 1,
+        "supplied": 1,
+        "issued_on_indeterminate": 9,
+        "people_correct": 2,
+        "people_total": 3,
+        "papers_with_people": 2,
+        "outcomes": {
+          "other": 2,
+          "unknown": 1
+        }
+      },
+      "unknown": {
+        "exact": 3,
+        "eligible": 5,
+        "supplied": 3,
+        "issued_on_indeterminate": 7,
+        "people_correct": 8,
+        "people_total": 14,
+        "papers_with_people": 4,
+        "outcomes": {
+          "unrecovered": 6,
+          "unknown": 8
+        }
+      }
+    },
+    "dilqts_tagged_people": [
+      {
+        "gene": "KCNH2",
+        "pmid": "41816791",
+        "person": "48-year-old female",
+        "primary_group": "other",
+        "tags": [
+          "diLQTS"
+        ],
+        "affected_count": null
+      }
+    ]
+  }
+}

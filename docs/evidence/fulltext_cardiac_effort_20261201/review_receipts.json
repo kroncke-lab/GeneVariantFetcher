@@ -1,0 +1,219 @@
+{
+  "Claude": {
+    "requested_model": "claude-fable-5-2",
+    "reported_model_usage": [
+      "claude-fable-5-2"
+    ],
+    "cli_effort": "max",
+    "provider_usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 109740,
+      "cache_read_input_tokens": 57798,
+      "output_tokens": 88695,
+      "output_tokens_details": {
+        "thinking_tokens": 83324
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 109740
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 86390,
+          "cache_read_input_tokens": 56482,
+          "cache_creation_input_tokens": 53258,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 53258,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cli_reported_cost_usd": 4.656823599999999,
+    "receipt": "validation_runs/fulltext_effort150/reviews/claude-max.json",
+    "receipt_sha256": "ed14760906fca18635cc3cf70b7360a629a5132f930aa4a96427b68794d37507"
+  },
+  "Grok": {
+    "requested_model": "grok-4.7",
+    "reported_model_usage": [
+      "grok-4.7-build"
+    ],
+    "cli_effort": "xhigh",
+    "provider_usage": {
+      "input_tokens": 112027,
+      "cache_read_input_tokens": 437632,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 22747,
+      "reasoning_tokens": 19898,
+      "total_tokens": 572406
+    },
+    "cli_reported_cost_usd": 0.579352,
+    "receipt": "validation_runs/fulltext_effort150/reviews/grok47-xhigh.json",
+    "receipt_sha256": "abde14670e068cd58cb0a3567ecf579aed86a242a98c529199360fb9e4a92458"
+  },
+  "Gemini": {
+    "requested_model": "gemini-4-neon",
+    "reported_model_usage": [],
+    "cli_effort": "xhigh",
+    "provider_usage": {
+      "input_tokens": 142055,
+      "output_tokens": 39880,
+      "thinking_tokens": 28259,
+      "cache_read_tokens": 162669,
+      "total_tokens": 181935
+    },
+    "cli_reported_cost_usd": null,
+    "receipt": "validation_runs/fulltext_effort150/reviews/gemini-xhigh.json",
+    "receipt_sha256": "ef5d13ee347af6dd7f377ec3bc7fc165875ac873cb3a465826859c5db94f4ed5",
+    "plan_sha256": "fa9af17ba40bede8a0ec01b56fb1e3148aecb89b8b80636b58cd4502376d2592"
+  },
+  "Claude trim": {
+    "requested_model": "claude-fable-5-2",
+    "cli_effort": "max",
+    "reported_model_usage": [
+      "claude-fable-5-2"
+    ],
+    "provider_usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 110100,
+      "cache_read_input_tokens": 57943,
+      "output_tokens": 71156,
+      "output_tokens_details": {
+        "thinking_tokens": 65414
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 110100
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 69625,
+          "cache_read_input_tokens": 56724,
+          "cache_creation_input_tokens": 53376,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 53376,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cli_reported_cost_usd": 3.9588926,
+    "receipt": "validation_runs/fulltext_effort150/reviews/claude-trimming-max.json",
+    "receipt_sha256": "9e8ca955c64791f1d8b23258eb7cd9b679b5a0caa7615b874e8720992edd183b"
+  },
+  "Grok trim": {
+    "requested_model": "grok-4.7",
+    "cli_effort": "xhigh",
+    "reported_model_usage": [
+      "grok-4.7-build"
+    ],
+    "provider_usage": {
+      "input_tokens": 115393,
+      "cache_read_input_tokens": 352512,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 15209,
+      "reasoning_tokens": 11626,
+      "total_tokens": 483114
+    },
+    "cli_reported_cost_usd": 0.498296,
+    "receipt": "validation_runs/fulltext_effort150/reviews/grok-trimming-xhigh.json",
+    "receipt_sha256": "fd98ccd0da631b903d3887ff829a0813687e0ebd3d1ed6b43385bdc8798b1f24"
+  },
+  "Claude figures": {
+    "requested_model": "claude-fable-5-2",
+    "cli_effort": "max",
+    "reported_model_usage": [
+      "claude-fable-5-2"
+    ],
+    "provider_usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 158544,
+      "cache_read_input_tokens": 292765,
+      "output_tokens": 69713,
+      "output_tokens_details": {
+        "thinking_tokens": 63111
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 158544
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 61828,
+          "cache_read_input_tokens": 134528,
+          "cache_creation_input_tokens": 24742,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 24742,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cli_reported_cost_usd": 4.432609,
+    "receipt": "validation_runs/fulltext_effort150/reviews/claude-figures-max.json",
+    "receipt_sha256": "9c285333582152256b78833381cd9b979ab7f832d0d05978518fd7fdb26e27f9"
+  },
+  "Grok figures": {
+    "requested_model": "grok-4.7",
+    "cli_effort": "xhigh",
+    "reported_model_usage": [
+      "grok-4.7-build"
+    ],
+    "provider_usage": {
+      "input_tokens": 80489,
+      "cache_read_input_tokens": 213888,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 11580,
+      "reasoning_tokens": 9170,
+      "total_tokens": 305957
+    },
+    "cli_reported_cost_usd": 0.337402,
+    "receipt": "validation_runs/fulltext_effort150/reviews/grok-figures-xhigh.json",
+    "receipt_sha256": "5247f922c8060609865fd6193596dc5d9f75f5275b27dd363b3999c1434654b3"
+  },
+  "Gemini figures": {
+    "requested_model": "gemini-4-neon",
+    "cli_effort": "xhigh",
+    "reported_model_usage": [],
+    "provider_usage": {
+      "input_tokens": 133812,
+      "output_tokens": 27008,
+      "thinking_tokens": 18654,
+      "cache_read_tokens": 486727,
+      "total_tokens": 160820
+    },
+    "cli_reported_cost_usd": null,
+    "receipt": "validation_runs/fulltext_effort150/reviews/gemini-figures-readonly-xhigh.json",
+    "receipt_sha256": "552ac15bc822ab6e531597e91f26a9db961c9d8a94ff4891a26708a9c2f25302"
+  }
+}

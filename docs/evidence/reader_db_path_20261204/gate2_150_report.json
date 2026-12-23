@@ -1,0 +1,2116 @@
+{
+  "variantfeatures_db": "/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/variantFeatures/data/variants.db",
+  "v1_prompt_freeze": {
+    "papers": 150,
+    "matched": 150,
+    "mismatches": []
+  },
+  "gate1_150_positives": {
+    "papers": 150,
+    "body_screens": {
+      "abstract_or_short": 2,
+      "access_page": 1,
+      "structured_body": 131,
+      "unstructured": 16
+    },
+    "triage_statuses": {
+      "clinical_candidate": 150
+    },
+    "dropped_by_screen": [],
+    "dropped_by_triage": []
+  },
+  "corpus_gate1": {
+    "total_reference_rows": 6971,
+    "legacy_unscreened": {
+      "jobs": 4943,
+      "reference_rows": 6246,
+      "reference_share": 0.896,
+      "reference_papers": 1241,
+      "acquisition_by_reason": {
+        "no_article_text": 996,
+        "not_in_index": 24,
+        "supplement_incomplete": 1
+      }
+    },
+    "gate1_screen_tightened": {
+      "jobs": 4609,
+      "reference_rows": 6031,
+      "reference_share": 0.8652,
+      "reference_papers": 1139,
+      "newly_excluded_by_screen": {
+        "abstract_or_short": 38,
+        "access_page": 296
+      }
+    },
+    "gate1_screen_plus_triage": {
+      "jobs": 4470,
+      "reference_rows": 6021,
+      "reference_share": 0.8637,
+      "reference_papers": 1130,
+      "newly_filtered_by_triage": {
+        "low_clinical_signal": 14,
+        "nonhuman_ortholog": 4,
+        "nonhuman_source": 121
+      }
+    }
+  },
+  "gate2_acceptance": {
+    "raw_sol_matched_tp": 1182,
+    "pre_trust_matched_tp": 1188,
+    "raw_sol_max_matched": 1182,
+    "pre_trust_max_matched": 1189,
+    "identity_losses_not_from_quote_check": [],
+    "pre_identity_diffs": [
+      {
+        "gene": "SCN5A",
+        "pmid": "29709101",
+        "raw_tp": 10,
+        "pre_trust_tp": 11,
+        "raw_max_matched": 10,
+        "pre_trust_max_matched": 11,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "c.2268_2271del"
+        ],
+        "pre_missed": []
+      },
+      {
+        "gene": "SCN5A",
+        "pmid": "29759671",
+        "raw_tp": 10,
+        "pre_trust_tp": 11,
+        "raw_max_matched": 10,
+        "pre_trust_max_matched": 11,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "c.4086delG"
+        ],
+        "pre_missed": []
+      },
+      {
+        "gene": "KCNH2",
+        "pmid": "15840476",
+        "raw_tp": 83,
+        "pre_trust_tp": 86,
+        "raw_max_matched": 83,
+        "pre_trust_max_matched": 86,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "A671del",
+          "A715SP",
+          "L799SP",
+          "L799SP",
+          "Q376SP",
+          "R1033fsX"
+        ],
+        "pre_missed": [
+          "L799SP",
+          "L799SP",
+          "R1033fsX"
+        ]
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "32329955",
+        "raw_tp": 1,
+        "pre_trust_tp": 0,
+        "raw_max_matched": 1,
+        "pre_trust_max_matched": 0,
+        "rejected_ungrounded_rows": 1,
+        "raw_missed": [],
+        "pre_missed": [
+          "V205M"
+        ]
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "19841300",
+        "raw_tp": 87,
+        "pre_trust_tp": 88,
+        "raw_max_matched": 87,
+        "pre_trust_max_matched": 88,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "73-73 DEL AAP",
+          "I54ins",
+          "Y315F"
+        ],
+        "pre_missed": [
+          "73-73 DEL AAP",
+          "I54ins"
+        ]
+      },
+      {
+        "gene": "SCN5A",
+        "pmid": "20541041",
+        "raw_tp": 24,
+        "pre_trust_tp": 25,
+        "raw_max_matched": 24,
+        "pre_trust_max_matched": 25,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "A1180V",
+          "P.F1617DEL"
+        ],
+        "pre_missed": [
+          "A1180V"
+        ]
+      },
+      {
+        "gene": "KCNH2",
+        "pmid": "7889573",
+        "raw_tp": 4,
+        "pre_trust_tp": 5,
+        "raw_max_matched": 4,
+        "pre_trust_max_matched": 5,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "I500del"
+        ],
+        "pre_missed": []
+      },
+      {
+        "gene": "KCNQ1",
+        "pmid": "32893267",
+        "raw_tp": 242,
+        "pre_trust_tp": 241,
+        "raw_max_matched": 242,
+        "pre_trust_max_matched": 242,
+        "rejected_ungrounded_rows": 0,
+        "raw_missed": [
+          "M1",
+          "Y51",
+          "Y51",
+          "P67RFS*214",
+          "G179S",
+          "K421",
+          "K422",
+          "K422SFS*10",
+          "D603AFS*63",
+          "R632QFS*20"
+        ],
+        "pre_missed": [
+          "M1",
+          "Y51",
+          "Y51",
+          "P67RFS*214",
+          "S182LFS*105",
+          "K421",
+          "K422",
+          "F423VFS*40",
+          "E449RFS*14",
+          "D603AFS*63",
+          "R632QFS*20"
+        ]
+      }
+    ],
+    "all_genes_idempotent": true,
+    "all_masked_have_rules": true,
+    "synthetic_ungrounded_quote_rejected": true,
+    "by_gene": {
+      "KCNH2": {
+        "migration": {
+          "total_files": 39,
+          "successful": 39,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 251,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "pre_trust_dropped": 18,
+        "post_trust_dropped": 20
+      },
+      "KCNQ1": {
+        "migration": {
+          "total_files": 39,
+          "successful": 39,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 427,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "pre_trust_dropped": 4,
+        "post_trust_dropped": 5
+      },
+      "RYR2": {
+        "migration": {
+          "total_files": 34,
+          "successful": 34,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 169,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "pre_trust_dropped": 13,
+        "post_trust_dropped": 14
+      },
+      "SCN5A": {
+        "migration": {
+          "total_files": 38,
+          "successful": 38,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 184,
+          "quarantined_rows": 3,
+          "masked_fields": 12,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {
+            "paper_outlier": 3
+          }
+        },
+        "pre_trust_dropped": 3,
+        "post_trust_dropped": 11
+      }
+    }
+  },
+  "adapter_summary": {
+    "total_input_rows": 1387,
+    "total_adapted_rows": 1385,
+    "rejected_ungrounded_rows": 2,
+    "rejected_external_db_rows": 0,
+    "nulled_counts": 3,
+    "arithmetic_violations_nulled": 0,
+    "demoted_unverified_case_rows": 184,
+    "demoted_by_pmid": {
+      "15840476": 89,
+      "19841300": 70,
+      "25844899": 23,
+      "33500567": 1,
+      "12442276": 1
+    },
+    "verified_table_cohort_rows": 0,
+    "phenotype_guard_cleared_rows": 36,
+    "cross_gene_quote_collisions": 0
+  },
+  "hybrid_routing": {
+    "papers_deterministic_table": [
+      [
+        "KCNQ1",
+        "32893267"
+      ]
+    ],
+    "db_checks": {
+      "KCNH2": {
+        "migration": {
+          "total_files": 39,
+          "successful": 39,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 251,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "post_trust_dropped": 20
+      },
+      "KCNQ1": {
+        "migration": {
+          "total_files": 39,
+          "successful": 39,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 427,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "post_trust_dropped": 5
+      },
+      "RYR2": {
+        "migration": {
+          "total_files": 34,
+          "successful": 34,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 169,
+          "quarantined_rows": 0,
+          "masked_fields": 0,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {}
+        },
+        "post_trust_dropped": 14
+      },
+      "SCN5A": {
+        "migration": {
+          "total_files": 38,
+          "successful": 38,
+          "failed": 0,
+          "errors": []
+        },
+        "idempotent": true,
+        "reload_deltas": {
+          "papers": 0,
+          "variants": 0,
+          "variant_papers": 0,
+          "penetrance_data": 0,
+          "variant_phenotype_context": 0,
+          "fact_provenance": 0,
+          "extraction_metadata": 0,
+          "tables_processed": 0
+        },
+        "trust_audit": {
+          "total_penetrance_rows": 184,
+          "quarantined_rows": 3,
+          "masked_fields": 12,
+          "unnamed_masks": 0,
+          "all_masked_have_rules": true,
+          "reason_counts": {
+            "paper_outlier": 3
+          }
+        },
+        "post_trust_dropped": 11
+      }
+    }
+  },
+  "arms": {
+    "raw_sol_max": {
+      "pooled150": {
+        "papers": 150,
+        "tp": 1182,
+        "fp": 199,
+        "fn": 87,
+        "merged_notation_twin_rows": 6,
+        "precision": 0.8559015206372194,
+        "recall": 0.9314420803782506,
+        "f1": 0.8920754716981132,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 1269,
+            "predicted": 906,
+            "recall": 0.7139479905437353,
+            "mae": 0.152317880794702,
+            "rmse": 2.057667510796864,
+            "gold_asserted_zero": 6,
+            "gold_asserted_nonzero": 1263,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 903,
+            "recall_zero_gold": 0.5,
+            "recall_nonzero_gold": 0.7149643705463183,
+            "exact": 865,
+            "e2e_mae": 0.6359
+          },
+          "affected": {
+            "gold_asserted": 1268,
+            "predicted": 687,
+            "recall": 0.5417981072555205,
+            "mae": 0.34643377001455605,
+            "rmse": 3.7888213727317237,
+            "gold_asserted_zero": 80,
+            "gold_asserted_nonzero": 1188,
+            "predicted_on_zero_gold": 42,
+            "predicted_on_nonzero_gold": 645,
+            "recall_zero_gold": 0.525,
+            "recall_nonzero_gold": 0.5429292929292929,
+            "exact": 624,
+            "e2e_mae": 1.2555
+          },
+          "unaffected": {
+            "gold_asserted": 1267,
+            "predicted": 60,
+            "recall": 0.0473559589581689,
+            "mae": 2.533333333333333,
+            "rmse": 8.588752334691382,
+            "gold_asserted_zero": 1150,
+            "gold_asserted_nonzero": 117,
+            "predicted_on_zero_gold": 20,
+            "predicted_on_nonzero_gold": 40,
+            "recall_zero_gold": 0.017391304347826087,
+            "recall_nonzero_gold": 0.3418803418803419,
+            "exact": 38,
+            "e2e_mae": 0.3931
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 1182,
+          "counted_extra_rows": 121,
+          "precision_vs_counted_gold_pmids": 0.9071373752877974,
+          "count_bearing_matched_rows": 908,
+          "precision_among_count_bearing_predictions": 0.8824101068999028
+        },
+        "cost": {
+          "metered_usd": 29.6644,
+          "fresh_cache_usd": 33.565,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 150,
+          "matched": 146,
+          "count": {
+            "carriers": {
+              "eligible": 139,
+              "supplied": 135,
+              "exact": 132,
+              "coverage": 0.9712230215827338,
+              "mae": 0.022222222222222223
+            },
+            "affected": {
+              "eligible": 80,
+              "supplied": 75,
+              "exact": 72,
+              "coverage": 0.9375,
+              "mae": 0.08
+            },
+            "unaffected": {
+              "eligible": 14,
+              "supplied": 11,
+              "exact": 11,
+              "coverage": 0.7857142857142857,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "first50": {
+        "papers": 50,
+        "tp": 278,
+        "fp": 28,
+        "fn": 17,
+        "merged_notation_twin_rows": 0,
+        "precision": 0.9084967320261438,
+        "recall": 0.9423728813559322,
+        "f1": 0.9251247920133111,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 295,
+            "predicted": 272,
+            "recall": 0.9220338983050848,
+            "mae": 0.3639705882352941,
+            "rmse": 3.713548326933499,
+            "gold_asserted_zero": 2,
+            "gold_asserted_nonzero": 293,
+            "predicted_on_zero_gold": 2,
+            "predicted_on_nonzero_gold": 270,
+            "recall_zero_gold": 1.0,
+            "recall_nonzero_gold": 0.9215017064846417,
+            "exact": 257,
+            "e2e_mae": 0.9966
+          },
+          "affected": {
+            "gold_asserted": 294,
+            "predicted": 98,
+            "recall": 0.3333333333333333,
+            "mae": 1.653061224489796,
+            "rmse": 9.903617149964008,
+            "gold_asserted_zero": 27,
+            "gold_asserted_nonzero": 267,
+            "predicted_on_zero_gold": 16,
+            "predicted_on_nonzero_gold": 82,
+            "recall_zero_gold": 0.5925925925925926,
+            "recall_nonzero_gold": 0.30711610486891383,
+            "exact": 76,
+            "e2e_mae": 3.6905
+          },
+          "unaffected": {
+            "gold_asserted": 293,
+            "predicted": 26,
+            "recall": 0.08873720136518772,
+            "mae": 5.076923076923077,
+            "rmse": 12.97927341809003,
+            "gold_asserted_zero": 252,
+            "gold_asserted_nonzero": 41,
+            "predicted_on_zero_gold": 10,
+            "predicted_on_nonzero_gold": 16,
+            "recall_zero_gold": 0.03968253968253968,
+            "recall_nonzero_gold": 0.3902439024390244,
+            "exact": 17,
+            "e2e_mae": 0.9556
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 278,
+          "counted_extra_rows": 22,
+          "precision_vs_counted_gold_pmids": 0.9266666666666666,
+          "count_bearing_matched_rows": 273,
+          "precision_among_count_bearing_predictions": 0.9254237288135593
+        },
+        "cost": {
+          "metered_usd": 7.9885,
+          "fresh_cache_usd": 7.9885,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 47,
+              "supplied": 47,
+              "exact": 45,
+              "coverage": 1.0,
+              "mae": 0.0425531914893617
+            },
+            "affected": {
+              "eligible": 11,
+              "supplied": 11,
+              "exact": 10,
+              "coverage": 1.0,
+              "mae": 0.18181818181818182
+            },
+            "unaffected": {
+              "eligible": 1,
+              "supplied": 0,
+              "exact": 0,
+              "coverage": 0.0,
+              "mae": null
+            }
+          }
+        }
+      },
+      "second50": {
+        "papers": 50,
+        "tp": 302,
+        "fp": 66,
+        "fn": 18,
+        "merged_notation_twin_rows": 1,
+        "precision": 0.8206521739130435,
+        "recall": 0.94375,
+        "f1": 0.8779069767441859,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 320,
+            "predicted": 270,
+            "recall": 0.84375,
+            "mae": 0.05925925925925926,
+            "rmse": 0.3651483716701107,
+            "gold_asserted_zero": 4,
+            "gold_asserted_nonzero": 316,
+            "predicted_on_zero_gold": 1,
+            "predicted_on_nonzero_gold": 269,
+            "recall_zero_gold": 0.25,
+            "recall_nonzero_gold": 0.8512658227848101,
+            "exact": 260,
+            "e2e_mae": 0.5406
+          },
+          "affected": {
+            "gold_asserted": 320,
+            "predicted": 264,
+            "recall": 0.825,
+            "mae": 0.10227272727272728,
+            "rmse": 0.4035824424808243,
+            "gold_asserted_zero": 33,
+            "gold_asserted_nonzero": 287,
+            "predicted_on_zero_gold": 9,
+            "predicted_on_nonzero_gold": 255,
+            "recall_zero_gold": 0.2727272727272727,
+            "recall_nonzero_gold": 0.8885017421602788,
+            "exact": 244,
+            "e2e_mae": 0.3094
+          },
+          "unaffected": {
+            "gold_asserted": 320,
+            "predicted": 15,
+            "recall": 0.046875,
+            "mae": 0.6,
+            "rmse": 1.4375905768565218,
+            "gold_asserted_zero": 277,
+            "gold_asserted_nonzero": 43,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.010830324909747292,
+            "recall_nonzero_gold": 0.27906976744186046,
+            "exact": 11,
+            "e2e_mae": 0.4344
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 302,
+          "counted_extra_rows": 52,
+          "precision_vs_counted_gold_pmids": 0.8531073446327684,
+          "count_bearing_matched_rows": 271,
+          "precision_among_count_bearing_predictions": 0.8390092879256966
+        },
+        "cost": {
+          "metered_usd": 8.5038,
+          "fresh_cache_usd": 8.5038,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 46,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 43,
+              "exact": 43,
+              "coverage": 0.9347826086956522,
+              "mae": 0.0
+            },
+            "affected": {
+              "eligible": 32,
+              "supplied": 29,
+              "exact": 27,
+              "coverage": 0.90625,
+              "mae": 0.13793103448275862
+            },
+            "unaffected": {
+              "eligible": 9,
+              "supplied": 7,
+              "exact": 7,
+              "coverage": 0.7777777777777778,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "third50": {
+        "papers": 50,
+        "tp": 602,
+        "fp": 105,
+        "fn": 52,
+        "merged_notation_twin_rows": 5,
+        "precision": 0.8514851485148515,
+        "recall": 0.9204892966360856,
+        "f1": 0.8846436443791329,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 654,
+            "predicted": 364,
+            "recall": 0.5565749235474006,
+            "mae": 0.06318681318681318,
+            "rmse": 0.36689969285267143,
+            "gold_asserted_zero": 0,
+            "gold_asserted_nonzero": 654,
+            "predicted_on_zero_gold": 0,
+            "predicted_on_nonzero_gold": 364,
+            "recall_zero_gold": null,
+            "recall_nonzero_gold": 0.5565749235474006,
+            "exact": 348,
+            "e2e_mae": 0.5199
+          },
+          "affected": {
+            "gold_asserted": 654,
+            "predicted": 325,
+            "recall": 0.4969418960244648,
+            "mae": 0.15076923076923077,
+            "rmse": 0.7980746061134115,
+            "gold_asserted_zero": 20,
+            "gold_asserted_nonzero": 634,
+            "predicted_on_zero_gold": 17,
+            "predicted_on_nonzero_gold": 308,
+            "recall_zero_gold": 0.85,
+            "recall_nonzero_gold": 0.48580441640378547,
+            "exact": 304,
+            "e2e_mae": 0.6239
+          },
+          "unaffected": {
+            "gold_asserted": 654,
+            "predicted": 19,
+            "recall": 0.0290519877675841,
+            "mae": 0.5789473684210527,
+            "rmse": 0.8885233166386386,
+            "gold_asserted_zero": 621,
+            "gold_asserted_nonzero": 33,
+            "predicted_on_zero_gold": 7,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.011272141706924315,
+            "recall_nonzero_gold": 0.36363636363636365,
+            "exact": 10,
+            "e2e_mae": 0.1208
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 602,
+          "counted_extra_rows": 47,
+          "precision_vs_counted_gold_pmids": 0.9275808936825886,
+          "count_bearing_matched_rows": 364,
+          "precision_among_count_bearing_predictions": 0.8856447688564477
+        },
+        "cost": {
+          "metered_usd": 13.172,
+          "fresh_cache_usd": 17.0726,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 45,
+              "exact": 44,
+              "coverage": 0.9782608695652174,
+              "mae": 0.022222222222222223
+            },
+            "affected": {
+              "eligible": 37,
+              "supplied": 35,
+              "exact": 35,
+              "coverage": 0.9459459459459459,
+              "mae": 0.0
+            },
+            "unaffected": {
+              "eligible": 4,
+              "supplied": 4,
+              "exact": 4,
+              "coverage": 1.0,
+              "mae": 0.0
+            }
+          }
+        }
+      }
+    },
+    "pre_trust_sol_max": {
+      "pooled150": {
+        "papers": 150,
+        "tp": 1188,
+        "fp": 152,
+        "fn": 81,
+        "merged_notation_twin_rows": 6,
+        "precision": 0.8865671641791045,
+        "recall": 0.9361702127659575,
+        "f1": 0.910693752395554,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 1269,
+            "predicted": 910,
+            "recall": 0.7171000788022065,
+            "mae": 0.14945054945054945,
+            "rmse": 2.0472441943277775,
+            "gold_asserted_zero": 6,
+            "gold_asserted_nonzero": 1263,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 907,
+            "recall_zero_gold": 0.5,
+            "recall_nonzero_gold": 0.7181314330958036,
+            "exact": 867,
+            "e2e_mae": 0.6328
+          },
+          "affected": {
+            "gold_asserted": 1268,
+            "predicted": 656,
+            "recall": 0.5173501577287066,
+            "mae": 0.35365853658536583,
+            "rmse": 3.871802378548857,
+            "gold_asserted_zero": 80,
+            "gold_asserted_nonzero": 1188,
+            "predicted_on_zero_gold": 42,
+            "predicted_on_nonzero_gold": 614,
+            "recall_zero_gold": 0.525,
+            "recall_nonzero_gold": 0.5168350168350169,
+            "exact": 594,
+            "e2e_mae": 1.3289
+          },
+          "unaffected": {
+            "gold_asserted": 1267,
+            "predicted": 59,
+            "recall": 0.04656669297553275,
+            "mae": 2.593220338983051,
+            "rmse": 8.66221093630747,
+            "gold_asserted_zero": 1150,
+            "gold_asserted_nonzero": 117,
+            "predicted_on_zero_gold": 18,
+            "predicted_on_nonzero_gold": 41,
+            "recall_zero_gold": 0.01565217391304348,
+            "recall_nonzero_gold": 0.3504273504273504,
+            "exact": 36,
+            "e2e_mae": 0.3915
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 1188,
+          "counted_extra_rows": 105,
+          "precision_vs_counted_gold_pmids": 0.9187935034802784,
+          "count_bearing_matched_rows": 911,
+          "precision_among_count_bearing_predictions": 0.8966535433070866
+        },
+        "cost": {
+          "metered_usd": 29.6644,
+          "fresh_cache_usd": 33.565,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 150,
+          "matched": 147,
+          "count": {
+            "carriers": {
+              "eligible": 139,
+              "supplied": 134,
+              "exact": 131,
+              "coverage": 0.9640287769784173,
+              "mae": 0.022388059701492536
+            },
+            "affected": {
+              "eligible": 80,
+              "supplied": 75,
+              "exact": 73,
+              "coverage": 0.9375,
+              "mae": 0.05333333333333334
+            },
+            "unaffected": {
+              "eligible": 14,
+              "supplied": 11,
+              "exact": 11,
+              "coverage": 0.7857142857142857,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "first50": {
+        "papers": 50,
+        "tp": 280,
+        "fp": 21,
+        "fn": 15,
+        "merged_notation_twin_rows": 0,
+        "precision": 0.9302325581395349,
+        "recall": 0.9491525423728814,
+        "f1": 0.9395973154362416,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 295,
+            "predicted": 274,
+            "recall": 0.9288135593220339,
+            "mae": 0.3613138686131387,
+            "rmse": 3.699970408246235,
+            "gold_asserted_zero": 2,
+            "gold_asserted_nonzero": 293,
+            "predicted_on_zero_gold": 2,
+            "predicted_on_nonzero_gold": 272,
+            "recall_zero_gold": 1.0,
+            "recall_nonzero_gold": 0.9283276450511946,
+            "exact": 259,
+            "e2e_mae": 0.9797
+          },
+          "affected": {
+            "gold_asserted": 294,
+            "predicted": 99,
+            "recall": 0.336734693877551,
+            "mae": 1.6363636363636365,
+            "rmse": 9.853471930792166,
+            "gold_asserted_zero": 27,
+            "gold_asserted_nonzero": 267,
+            "predicted_on_zero_gold": 16,
+            "predicted_on_nonzero_gold": 83,
+            "recall_zero_gold": 0.5925925925925926,
+            "recall_nonzero_gold": 0.31086142322097376,
+            "exact": 77,
+            "e2e_mae": 3.6871
+          },
+          "unaffected": {
+            "gold_asserted": 293,
+            "predicted": 25,
+            "recall": 0.08532423208191127,
+            "mae": 5.28,
+            "rmse": 13.236313686219438,
+            "gold_asserted_zero": 252,
+            "gold_asserted_nonzero": 41,
+            "predicted_on_zero_gold": 8,
+            "predicted_on_nonzero_gold": 17,
+            "recall_zero_gold": 0.031746031746031744,
+            "recall_nonzero_gold": 0.4146341463414634,
+            "exact": 16,
+            "e2e_mae": 0.9454
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 280,
+          "counted_extra_rows": 19,
+          "precision_vs_counted_gold_pmids": 0.9364548494983278,
+          "count_bearing_matched_rows": 275,
+          "precision_among_count_bearing_predictions": 0.935374149659864
+        },
+        "cost": {
+          "metered_usd": 7.9885,
+          "fresh_cache_usd": 7.9885,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 47,
+              "supplied": 47,
+              "exact": 45,
+              "coverage": 1.0,
+              "mae": 0.0425531914893617
+            },
+            "affected": {
+              "eligible": 11,
+              "supplied": 11,
+              "exact": 10,
+              "coverage": 1.0,
+              "mae": 0.18181818181818182
+            },
+            "unaffected": {
+              "eligible": 1,
+              "supplied": 0,
+              "exact": 0,
+              "coverage": 0.0,
+              "mae": null
+            }
+          }
+        }
+      },
+      "second50": {
+        "papers": 50,
+        "tp": 305,
+        "fp": 54,
+        "fn": 15,
+        "merged_notation_twin_rows": 1,
+        "precision": 0.8495821727019499,
+        "recall": 0.953125,
+        "f1": 0.898379970544919,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 320,
+            "predicted": 273,
+            "recall": 0.853125,
+            "mae": 0.06227106227106227,
+            "rmse": 0.3681455358022633,
+            "gold_asserted_zero": 4,
+            "gold_asserted_nonzero": 316,
+            "predicted_on_zero_gold": 1,
+            "predicted_on_nonzero_gold": 272,
+            "recall_zero_gold": 0.25,
+            "recall_nonzero_gold": 0.8607594936708861,
+            "exact": 262,
+            "e2e_mae": 0.5469
+          },
+          "affected": {
+            "gold_asserted": 320,
+            "predicted": 234,
+            "recall": 0.73125,
+            "mae": 0.10256410256410256,
+            "rmse": 0.40298034988465925,
+            "gold_asserted_zero": 33,
+            "gold_asserted_nonzero": 287,
+            "predicted_on_zero_gold": 9,
+            "predicted_on_nonzero_gold": 225,
+            "recall_zero_gold": 0.2727272727272727,
+            "recall_nonzero_gold": 0.7839721254355401,
+            "exact": 216,
+            "e2e_mae": 0.6031
+          },
+          "unaffected": {
+            "gold_asserted": 320,
+            "predicted": 15,
+            "recall": 0.046875,
+            "mae": 0.6666666666666666,
+            "rmse": 1.460593486680443,
+            "gold_asserted_zero": 277,
+            "gold_asserted_nonzero": 43,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.010830324909747292,
+            "recall_nonzero_gold": 0.27906976744186046,
+            "exact": 10,
+            "e2e_mae": 0.4375
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 305,
+          "counted_extra_rows": 41,
+          "precision_vs_counted_gold_pmids": 0.8815028901734104,
+          "count_bearing_matched_rows": 273,
+          "precision_among_count_bearing_predictions": 0.8694267515923567
+        },
+        "cost": {
+          "metered_usd": 8.5038,
+          "fresh_cache_usd": 8.5038,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 47,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 43,
+              "exact": 43,
+              "coverage": 0.9347826086956522,
+              "mae": 0.0
+            },
+            "affected": {
+              "eligible": 32,
+              "supplied": 30,
+              "exact": 29,
+              "coverage": 0.9375,
+              "mae": 0.06666666666666667
+            },
+            "unaffected": {
+              "eligible": 9,
+              "supplied": 7,
+              "exact": 7,
+              "coverage": 0.7777777777777778,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "third50": {
+        "papers": 50,
+        "tp": 603,
+        "fp": 77,
+        "fn": 51,
+        "merged_notation_twin_rows": 5,
+        "precision": 0.8867647058823529,
+        "recall": 0.9220183486238532,
+        "f1": 0.9040479760119939,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 654,
+            "predicted": 363,
+            "recall": 0.555045871559633,
+            "mae": 0.05509641873278237,
+            "rmse": 0.26762911716144994,
+            "gold_asserted_zero": 0,
+            "gold_asserted_nonzero": 654,
+            "predicted_on_zero_gold": 0,
+            "predicted_on_nonzero_gold": 363,
+            "recall_zero_gold": null,
+            "recall_nonzero_gold": 0.555045871559633,
+            "exact": 346,
+            "e2e_mae": 0.5183
+          },
+          "affected": {
+            "gold_asserted": 654,
+            "predicted": 323,
+            "recall": 0.4938837920489297,
+            "mae": 0.14241486068111456,
+            "rmse": 0.7547578702633436,
+            "gold_asserted_zero": 20,
+            "gold_asserted_nonzero": 634,
+            "predicted_on_zero_gold": 17,
+            "predicted_on_nonzero_gold": 306,
+            "recall_zero_gold": 0.85,
+            "recall_nonzero_gold": 0.48264984227129337,
+            "exact": 301,
+            "e2e_mae": 0.6239
+          },
+          "unaffected": {
+            "gold_asserted": 654,
+            "predicted": 19,
+            "recall": 0.0290519877675841,
+            "mae": 0.5789473684210527,
+            "rmse": 0.8885233166386386,
+            "gold_asserted_zero": 621,
+            "gold_asserted_nonzero": 33,
+            "predicted_on_zero_gold": 7,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.011272141706924315,
+            "recall_nonzero_gold": 0.36363636363636365,
+            "exact": 10,
+            "e2e_mae": 0.1208
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 603,
+          "counted_extra_rows": 45,
+          "precision_vs_counted_gold_pmids": 0.9305555555555556,
+          "count_bearing_matched_rows": 363,
+          "precision_among_count_bearing_predictions": 0.8897058823529411
+        },
+        "cost": {
+          "metered_usd": 13.172,
+          "fresh_cache_usd": 17.0726,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 44,
+              "exact": 43,
+              "coverage": 0.9565217391304348,
+              "mae": 0.022727272727272728
+            },
+            "affected": {
+              "eligible": 37,
+              "supplied": 34,
+              "exact": 34,
+              "coverage": 0.918918918918919,
+              "mae": 0.0
+            },
+            "unaffected": {
+              "eligible": 4,
+              "supplied": 4,
+              "exact": 4,
+              "coverage": 1.0,
+              "mae": 0.0
+            }
+          }
+        }
+      }
+    },
+    "trusted_sol_max": {
+      "pooled150": {
+        "papers": 150,
+        "tp": 1179,
+        "fp": 149,
+        "fn": 90,
+        "merged_notation_twin_rows": 6,
+        "precision": 0.8878012048192772,
+        "recall": 0.9290780141843972,
+        "f1": 0.9079707354639969,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 1269,
+            "predicted": 901,
+            "recall": 0.7100078802206462,
+            "mae": 0.1509433962264151,
+            "rmse": 2.0574436473012327,
+            "gold_asserted_zero": 6,
+            "gold_asserted_nonzero": 1263,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 898,
+            "recall_zero_gold": 0.5,
+            "recall_nonzero_gold": 0.7110055423594616,
+            "exact": 858,
+            "e2e_mae": 0.6887
+          },
+          "affected": {
+            "gold_asserted": 1268,
+            "predicted": 655,
+            "recall": 0.5165615141955836,
+            "mae": 0.35419847328244275,
+            "rmse": 3.8747568256621303,
+            "gold_asserted_zero": 80,
+            "gold_asserted_nonzero": 1188,
+            "predicted_on_zero_gold": 42,
+            "predicted_on_nonzero_gold": 613,
+            "recall_zero_gold": 0.525,
+            "recall_nonzero_gold": 0.515993265993266,
+            "exact": 593,
+            "e2e_mae": 1.3297
+          },
+          "unaffected": {
+            "gold_asserted": 1267,
+            "predicted": 59,
+            "recall": 0.04656669297553275,
+            "mae": 2.593220338983051,
+            "rmse": 8.66221093630747,
+            "gold_asserted_zero": 1150,
+            "gold_asserted_nonzero": 117,
+            "predicted_on_zero_gold": 18,
+            "predicted_on_nonzero_gold": 41,
+            "recall_zero_gold": 0.01565217391304348,
+            "recall_nonzero_gold": 0.3504273504273504,
+            "exact": 36,
+            "e2e_mae": 0.3915
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 1179,
+          "counted_extra_rows": 100,
+          "precision_vs_counted_gold_pmids": 0.9218139171227522,
+          "count_bearing_matched_rows": 902,
+          "precision_among_count_bearing_predictions": 0.9001996007984032
+        },
+        "cost": {
+          "metered_usd": 29.6644,
+          "fresh_cache_usd": 33.565,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 150,
+          "matched": 147,
+          "count": {
+            "carriers": {
+              "eligible": 139,
+              "supplied": 134,
+              "exact": 131,
+              "coverage": 0.9640287769784173,
+              "mae": 0.022388059701492536
+            },
+            "affected": {
+              "eligible": 80,
+              "supplied": 75,
+              "exact": 73,
+              "coverage": 0.9375,
+              "mae": 0.05333333333333334
+            },
+            "unaffected": {
+              "eligible": 14,
+              "supplied": 11,
+              "exact": 11,
+              "coverage": 0.7857142857142857,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "first50": {
+        "papers": 50,
+        "tp": 275,
+        "fp": 20,
+        "fn": 20,
+        "merged_notation_twin_rows": 0,
+        "precision": 0.9322033898305084,
+        "recall": 0.9322033898305084,
+        "f1": 0.9322033898305084,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 295,
+            "predicted": 269,
+            "recall": 0.911864406779661,
+            "mae": 0.3680297397769517,
+            "rmse": 3.7341984304821847,
+            "gold_asserted_zero": 2,
+            "gold_asserted_nonzero": 293,
+            "predicted_on_zero_gold": 2,
+            "predicted_on_nonzero_gold": 267,
+            "recall_zero_gold": 1.0,
+            "recall_nonzero_gold": 0.9112627986348123,
+            "exact": 254,
+            "e2e_mae": 1.2068
+          },
+          "affected": {
+            "gold_asserted": 294,
+            "predicted": 99,
+            "recall": 0.336734693877551,
+            "mae": 1.6363636363636365,
+            "rmse": 9.853471930792166,
+            "gold_asserted_zero": 27,
+            "gold_asserted_nonzero": 267,
+            "predicted_on_zero_gold": 16,
+            "predicted_on_nonzero_gold": 83,
+            "recall_zero_gold": 0.5925925925925926,
+            "recall_nonzero_gold": 0.31086142322097376,
+            "exact": 77,
+            "e2e_mae": 3.6871
+          },
+          "unaffected": {
+            "gold_asserted": 293,
+            "predicted": 25,
+            "recall": 0.08532423208191127,
+            "mae": 5.28,
+            "rmse": 13.236313686219438,
+            "gold_asserted_zero": 252,
+            "gold_asserted_nonzero": 41,
+            "predicted_on_zero_gold": 8,
+            "predicted_on_nonzero_gold": 17,
+            "recall_zero_gold": 0.031746031746031744,
+            "recall_nonzero_gold": 0.4146341463414634,
+            "exact": 16,
+            "e2e_mae": 0.9454
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 275,
+          "counted_extra_rows": 15,
+          "precision_vs_counted_gold_pmids": 0.9482758620689655,
+          "count_bearing_matched_rows": 270,
+          "precision_among_count_bearing_predictions": 0.9473684210526315
+        },
+        "cost": {
+          "metered_usd": 7.9885,
+          "fresh_cache_usd": 7.9885,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 47,
+              "supplied": 47,
+              "exact": 45,
+              "coverage": 1.0,
+              "mae": 0.0425531914893617
+            },
+            "affected": {
+              "eligible": 11,
+              "supplied": 11,
+              "exact": 10,
+              "coverage": 1.0,
+              "mae": 0.18181818181818182
+            },
+            "unaffected": {
+              "eligible": 1,
+              "supplied": 0,
+              "exact": 0,
+              "coverage": 0.0,
+              "mae": null
+            }
+          }
+        }
+      },
+      "second50": {
+        "papers": 50,
+        "tp": 304,
+        "fp": 53,
+        "fn": 16,
+        "merged_notation_twin_rows": 1,
+        "precision": 0.8515406162464986,
+        "recall": 0.95,
+        "f1": 0.8980797636632201,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 320,
+            "predicted": 272,
+            "recall": 0.85,
+            "mae": 0.0625,
+            "rmse": 0.36882165305836623,
+            "gold_asserted_zero": 4,
+            "gold_asserted_nonzero": 316,
+            "predicted_on_zero_gold": 1,
+            "predicted_on_nonzero_gold": 271,
+            "recall_zero_gold": 0.25,
+            "recall_nonzero_gold": 0.8575949367088608,
+            "exact": 261,
+            "e2e_mae": 0.55
+          },
+          "affected": {
+            "gold_asserted": 320,
+            "predicted": 233,
+            "recall": 0.728125,
+            "mae": 0.10300429184549356,
+            "rmse": 0.40384418871065214,
+            "gold_asserted_zero": 33,
+            "gold_asserted_nonzero": 287,
+            "predicted_on_zero_gold": 9,
+            "predicted_on_nonzero_gold": 224,
+            "recall_zero_gold": 0.2727272727272727,
+            "recall_nonzero_gold": 0.7804878048780488,
+            "exact": 215,
+            "e2e_mae": 0.6062
+          },
+          "unaffected": {
+            "gold_asserted": 320,
+            "predicted": 15,
+            "recall": 0.046875,
+            "mae": 0.6666666666666666,
+            "rmse": 1.460593486680443,
+            "gold_asserted_zero": 277,
+            "gold_asserted_nonzero": 43,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.010830324909747292,
+            "recall_nonzero_gold": 0.27906976744186046,
+            "exact": 10,
+            "e2e_mae": 0.4375
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 304,
+          "counted_extra_rows": 41,
+          "precision_vs_counted_gold_pmids": 0.881159420289855,
+          "count_bearing_matched_rows": 272,
+          "precision_among_count_bearing_predictions": 0.8690095846645367
+        },
+        "cost": {
+          "metered_usd": 8.5038,
+          "fresh_cache_usd": 8.5038,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 47,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 43,
+              "exact": 43,
+              "coverage": 0.9347826086956522,
+              "mae": 0.0
+            },
+            "affected": {
+              "eligible": 32,
+              "supplied": 30,
+              "exact": 29,
+              "coverage": 0.9375,
+              "mae": 0.06666666666666667
+            },
+            "unaffected": {
+              "eligible": 9,
+              "supplied": 7,
+              "exact": 7,
+              "coverage": 0.7777777777777778,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "third50": {
+        "papers": 50,
+        "tp": 600,
+        "fp": 76,
+        "fn": 54,
+        "merged_notation_twin_rows": 5,
+        "precision": 0.8875739644970414,
+        "recall": 0.9174311926605505,
+        "f1": 0.9022556390977444,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 654,
+            "predicted": 360,
+            "recall": 0.5504587155963303,
+            "mae": 0.05555555555555555,
+            "rmse": 0.268741924943285,
+            "gold_asserted_zero": 0,
+            "gold_asserted_nonzero": 654,
+            "predicted_on_zero_gold": 0,
+            "predicted_on_nonzero_gold": 360,
+            "recall_zero_gold": null,
+            "recall_nonzero_gold": 0.5504587155963303,
+            "exact": 343,
+            "e2e_mae": 0.5229
+          },
+          "affected": {
+            "gold_asserted": 654,
+            "predicted": 323,
+            "recall": 0.4938837920489297,
+            "mae": 0.14241486068111456,
+            "rmse": 0.7547578702633436,
+            "gold_asserted_zero": 20,
+            "gold_asserted_nonzero": 634,
+            "predicted_on_zero_gold": 17,
+            "predicted_on_nonzero_gold": 306,
+            "recall_zero_gold": 0.85,
+            "recall_nonzero_gold": 0.48264984227129337,
+            "exact": 301,
+            "e2e_mae": 0.6239
+          },
+          "unaffected": {
+            "gold_asserted": 654,
+            "predicted": 19,
+            "recall": 0.0290519877675841,
+            "mae": 0.5789473684210527,
+            "rmse": 0.8885233166386386,
+            "gold_asserted_zero": 621,
+            "gold_asserted_nonzero": 33,
+            "predicted_on_zero_gold": 7,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.011272141706924315,
+            "recall_nonzero_gold": 0.36363636363636365,
+            "exact": 10,
+            "e2e_mae": 0.1208
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 600,
+          "counted_extra_rows": 44,
+          "precision_vs_counted_gold_pmids": 0.9316770186335404,
+          "count_bearing_matched_rows": 360,
+          "precision_among_count_bearing_predictions": 0.8910891089108911
+        },
+        "cost": {
+          "metered_usd": 13.172,
+          "fresh_cache_usd": 17.0726,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 44,
+              "exact": 43,
+              "coverage": 0.9565217391304348,
+              "mae": 0.022727272727272728
+            },
+            "affected": {
+              "eligible": 37,
+              "supplied": 34,
+              "exact": 34,
+              "coverage": 0.918918918918919,
+              "mae": 0.0
+            },
+            "unaffected": {
+              "eligible": 4,
+              "supplied": 4,
+              "exact": 4,
+              "coverage": 1.0,
+              "mae": 0.0
+            }
+          }
+        }
+      }
+    },
+    "trusted_hybrid": {
+      "pooled150": {
+        "papers": 150,
+        "tp": 1179,
+        "fp": 149,
+        "fn": 90,
+        "merged_notation_twin_rows": 6,
+        "precision": 0.8878012048192772,
+        "recall": 0.9290780141843972,
+        "f1": 0.9079707354639969,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 1269,
+            "predicted": 901,
+            "recall": 0.7100078802206462,
+            "mae": 0.1509433962264151,
+            "rmse": 2.0574436473012327,
+            "gold_asserted_zero": 6,
+            "gold_asserted_nonzero": 1263,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 898,
+            "recall_zero_gold": 0.5,
+            "recall_nonzero_gold": 0.7110055423594616,
+            "exact": 858,
+            "e2e_mae": 0.6887
+          },
+          "affected": {
+            "gold_asserted": 1268,
+            "predicted": 655,
+            "recall": 0.5165615141955836,
+            "mae": 0.35419847328244275,
+            "rmse": 3.8747568256621303,
+            "gold_asserted_zero": 80,
+            "gold_asserted_nonzero": 1188,
+            "predicted_on_zero_gold": 42,
+            "predicted_on_nonzero_gold": 613,
+            "recall_zero_gold": 0.525,
+            "recall_nonzero_gold": 0.515993265993266,
+            "exact": 593,
+            "e2e_mae": 1.3297
+          },
+          "unaffected": {
+            "gold_asserted": 1267,
+            "predicted": 59,
+            "recall": 0.04656669297553275,
+            "mae": 2.593220338983051,
+            "rmse": 8.66221093630747,
+            "gold_asserted_zero": 1150,
+            "gold_asserted_nonzero": 117,
+            "predicted_on_zero_gold": 18,
+            "predicted_on_nonzero_gold": 41,
+            "recall_zero_gold": 0.01565217391304348,
+            "recall_nonzero_gold": 0.3504273504273504,
+            "exact": 36,
+            "e2e_mae": 0.3915
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 1179,
+          "counted_extra_rows": 100,
+          "precision_vs_counted_gold_pmids": 0.9218139171227522,
+          "count_bearing_matched_rows": 902,
+          "precision_among_count_bearing_predictions": 0.9001996007984032
+        },
+        "cost": {
+          "metered_usd": 24.0952,
+          "fresh_cache_usd": 24.1494,
+          "papers_llm_avoided": 1
+        },
+        "verified": {
+          "target_papers": 150,
+          "matched": 147,
+          "count": {
+            "carriers": {
+              "eligible": 139,
+              "supplied": 134,
+              "exact": 131,
+              "coverage": 0.9640287769784173,
+              "mae": 0.022388059701492536
+            },
+            "affected": {
+              "eligible": 80,
+              "supplied": 75,
+              "exact": 73,
+              "coverage": 0.9375,
+              "mae": 0.05333333333333334
+            },
+            "unaffected": {
+              "eligible": 14,
+              "supplied": 11,
+              "exact": 11,
+              "coverage": 0.7857142857142857,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "first50": {
+        "papers": 50,
+        "tp": 275,
+        "fp": 20,
+        "fn": 20,
+        "merged_notation_twin_rows": 0,
+        "precision": 0.9322033898305084,
+        "recall": 0.9322033898305084,
+        "f1": 0.9322033898305084,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 295,
+            "predicted": 269,
+            "recall": 0.911864406779661,
+            "mae": 0.3680297397769517,
+            "rmse": 3.7341984304821847,
+            "gold_asserted_zero": 2,
+            "gold_asserted_nonzero": 293,
+            "predicted_on_zero_gold": 2,
+            "predicted_on_nonzero_gold": 267,
+            "recall_zero_gold": 1.0,
+            "recall_nonzero_gold": 0.9112627986348123,
+            "exact": 254,
+            "e2e_mae": 1.2068
+          },
+          "affected": {
+            "gold_asserted": 294,
+            "predicted": 99,
+            "recall": 0.336734693877551,
+            "mae": 1.6363636363636365,
+            "rmse": 9.853471930792166,
+            "gold_asserted_zero": 27,
+            "gold_asserted_nonzero": 267,
+            "predicted_on_zero_gold": 16,
+            "predicted_on_nonzero_gold": 83,
+            "recall_zero_gold": 0.5925925925925926,
+            "recall_nonzero_gold": 0.31086142322097376,
+            "exact": 77,
+            "e2e_mae": 3.6871
+          },
+          "unaffected": {
+            "gold_asserted": 293,
+            "predicted": 25,
+            "recall": 0.08532423208191127,
+            "mae": 5.28,
+            "rmse": 13.236313686219438,
+            "gold_asserted_zero": 252,
+            "gold_asserted_nonzero": 41,
+            "predicted_on_zero_gold": 8,
+            "predicted_on_nonzero_gold": 17,
+            "recall_zero_gold": 0.031746031746031744,
+            "recall_nonzero_gold": 0.4146341463414634,
+            "exact": 16,
+            "e2e_mae": 0.9454
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 275,
+          "counted_extra_rows": 15,
+          "precision_vs_counted_gold_pmids": 0.9482758620689655,
+          "count_bearing_matched_rows": 270,
+          "precision_among_count_bearing_predictions": 0.9473684210526315
+        },
+        "cost": {
+          "metered_usd": 7.9885,
+          "fresh_cache_usd": 7.9885,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 47,
+              "supplied": 47,
+              "exact": 45,
+              "coverage": 1.0,
+              "mae": 0.0425531914893617
+            },
+            "affected": {
+              "eligible": 11,
+              "supplied": 11,
+              "exact": 10,
+              "coverage": 1.0,
+              "mae": 0.18181818181818182
+            },
+            "unaffected": {
+              "eligible": 1,
+              "supplied": 0,
+              "exact": 0,
+              "coverage": 0.0,
+              "mae": null
+            }
+          }
+        }
+      },
+      "second50": {
+        "papers": 50,
+        "tp": 304,
+        "fp": 53,
+        "fn": 16,
+        "merged_notation_twin_rows": 1,
+        "precision": 0.8515406162464986,
+        "recall": 0.95,
+        "f1": 0.8980797636632201,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 320,
+            "predicted": 272,
+            "recall": 0.85,
+            "mae": 0.0625,
+            "rmse": 0.36882165305836623,
+            "gold_asserted_zero": 4,
+            "gold_asserted_nonzero": 316,
+            "predicted_on_zero_gold": 1,
+            "predicted_on_nonzero_gold": 271,
+            "recall_zero_gold": 0.25,
+            "recall_nonzero_gold": 0.8575949367088608,
+            "exact": 261,
+            "e2e_mae": 0.55
+          },
+          "affected": {
+            "gold_asserted": 320,
+            "predicted": 233,
+            "recall": 0.728125,
+            "mae": 0.10300429184549356,
+            "rmse": 0.40384418871065214,
+            "gold_asserted_zero": 33,
+            "gold_asserted_nonzero": 287,
+            "predicted_on_zero_gold": 9,
+            "predicted_on_nonzero_gold": 224,
+            "recall_zero_gold": 0.2727272727272727,
+            "recall_nonzero_gold": 0.7804878048780488,
+            "exact": 215,
+            "e2e_mae": 0.6062
+          },
+          "unaffected": {
+            "gold_asserted": 320,
+            "predicted": 15,
+            "recall": 0.046875,
+            "mae": 0.6666666666666666,
+            "rmse": 1.460593486680443,
+            "gold_asserted_zero": 277,
+            "gold_asserted_nonzero": 43,
+            "predicted_on_zero_gold": 3,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.010830324909747292,
+            "recall_nonzero_gold": 0.27906976744186046,
+            "exact": 10,
+            "e2e_mae": 0.4375
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 304,
+          "counted_extra_rows": 41,
+          "precision_vs_counted_gold_pmids": 0.881159420289855,
+          "count_bearing_matched_rows": 272,
+          "precision_among_count_bearing_predictions": 0.8690095846645367
+        },
+        "cost": {
+          "metered_usd": 8.5038,
+          "fresh_cache_usd": 8.5038,
+          "papers_llm_avoided": 0
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 47,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 43,
+              "exact": 43,
+              "coverage": 0.9347826086956522,
+              "mae": 0.0
+            },
+            "affected": {
+              "eligible": 32,
+              "supplied": 30,
+              "exact": 29,
+              "coverage": 0.9375,
+              "mae": 0.06666666666666667
+            },
+            "unaffected": {
+              "eligible": 9,
+              "supplied": 7,
+              "exact": 7,
+              "coverage": 0.7777777777777778,
+              "mae": 0.0
+            }
+          }
+        }
+      },
+      "third50": {
+        "papers": 50,
+        "tp": 600,
+        "fp": 76,
+        "fn": 54,
+        "merged_notation_twin_rows": 5,
+        "precision": 0.8875739644970414,
+        "recall": 0.9174311926605505,
+        "f1": 0.9022556390977444,
+        "elapsed_seconds": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "count": {
+          "carriers": {
+            "gold_asserted": 654,
+            "predicted": 360,
+            "recall": 0.5504587155963303,
+            "mae": 0.05555555555555555,
+            "rmse": 0.268741924943285,
+            "gold_asserted_zero": 0,
+            "gold_asserted_nonzero": 654,
+            "predicted_on_zero_gold": 0,
+            "predicted_on_nonzero_gold": 360,
+            "recall_zero_gold": null,
+            "recall_nonzero_gold": 0.5504587155963303,
+            "exact": 343,
+            "e2e_mae": 0.5229
+          },
+          "affected": {
+            "gold_asserted": 654,
+            "predicted": 323,
+            "recall": 0.4938837920489297,
+            "mae": 0.14241486068111456,
+            "rmse": 0.7547578702633436,
+            "gold_asserted_zero": 20,
+            "gold_asserted_nonzero": 634,
+            "predicted_on_zero_gold": 17,
+            "predicted_on_nonzero_gold": 306,
+            "recall_zero_gold": 0.85,
+            "recall_nonzero_gold": 0.48264984227129337,
+            "exact": 301,
+            "e2e_mae": 0.6239
+          },
+          "unaffected": {
+            "gold_asserted": 654,
+            "predicted": 19,
+            "recall": 0.0290519877675841,
+            "mae": 0.5789473684210527,
+            "rmse": 0.8885233166386386,
+            "gold_asserted_zero": 621,
+            "gold_asserted_nonzero": 33,
+            "predicted_on_zero_gold": 7,
+            "predicted_on_nonzero_gold": 12,
+            "recall_zero_gold": 0.011272141706924315,
+            "recall_nonzero_gold": 0.36363636363636365,
+            "exact": 10,
+            "e2e_mae": 0.1208
+          }
+        },
+        "counted_precision": {
+          "matched_rows": 600,
+          "counted_extra_rows": 44,
+          "precision_vs_counted_gold_pmids": 0.9316770186335404,
+          "count_bearing_matched_rows": 360,
+          "precision_among_count_bearing_predictions": 0.8910891089108911
+        },
+        "cost": {
+          "metered_usd": 7.6028,
+          "fresh_cache_usd": 7.6571,
+          "papers_llm_avoided": 1
+        },
+        "verified": {
+          "target_papers": 50,
+          "matched": 50,
+          "count": {
+            "carriers": {
+              "eligible": 46,
+              "supplied": 44,
+              "exact": 43,
+              "coverage": 0.9565217391304348,
+              "mae": 0.022727272727272728
+            },
+            "affected": {
+              "eligible": 37,
+              "supplied": 34,
+              "exact": 34,
+              "coverage": 0.918918918918919,
+              "mae": 0.0
+            },
+            "unaffected": {
+              "eligible": 4,
+              "supplied": 4,
+              "exact": 4,
+              "coverage": 1.0,
+              "mae": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

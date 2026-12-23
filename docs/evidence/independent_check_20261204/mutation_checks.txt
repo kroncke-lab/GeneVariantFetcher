@@ -1,0 +1,16 @@
+none: 344 passed in 3.08s
+no_assay_or_count_refusal: 1 failed, 343 passed in 1.37s
+no_caption_refusal: 4 failed, 340 passed in 2.01s
+nonclinical_never: 7 failed, 337 passed in 1.40s
+review_never: 2 failed, 342 passed in 1.38s
+case_stratum_any_cell: 3 failed, 341 passed in 1.39s
+control_poly_always_defined: 1 failed, 343 passed in 1.39s
+stub_never: 2 failed, 342 passed in 1.38s
+supplement_threshold_huge: 1 failed, 343 passed in 1.39s
+supplement_threshold_zero: 2 failed, 342 passed in 1.38s
+triage_always_candidate: 4 failed, 340 passed in 1.37s
+dilqts_never: 1 failed, 343 passed in 1.38s
+single_base_indel_always: 12 failed, 332 passed in 1.49s
+delta_peptide_none: 1 failed, 343 passed in 1.37s
+hyphen_repair_off: 4 failed, 340 passed in 1.39s
+breakages caught: 14 of 14; unexpected: none

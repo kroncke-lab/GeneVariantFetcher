@@ -1,0 +1,82 @@
+ranked_by,group,effort,reference,gene,pmid,historical_tp_delta,historical_fp_delta,verified_exact_delta,carrier_change
+verified_exact_delta,first50,sol_max,max,KCNH2,29622001,0,0,1,numeric_disagreement to exact
+historical_fp_delta,second50,sol_max,max,RYR2,33500567,0,14,0,exact to exact
+historical_fp_delta,second50,sol_max,max,KCNH2,15572050,0,1,0,witness_identity_missing to witness_identity_missing
+historical_tp_delta,second50,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+historical_tp_delta,second50,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,second50,medium,max,KCNH2,15840476,0,-1,0,exact to exact
+historical_fp_delta,second50,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,second50,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+verified_exact_delta,second50,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_tp_delta,third50,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_tp_delta,third50,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+historical_fp_delta,third50,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_fp_delta,third50,sol_max,max,RYR2,28404607,0,-2,0,exact to exact
+historical_fp_delta,third50,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+verified_exact_delta,third50,sol_max,max,KCNQ1,16818214,0,0,-1,exact to numeric_value_missing
+historical_tp_delta,third50,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_tp_delta,third50,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_tp_delta,third50,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third50,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_fp_delta,third50,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_fp_delta,third50,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third50,medium,max,KCNH2,24973560,0,-2,0,exact to exact
+historical_fp_delta,third50,medium,max,KCNH2,23010577,0,-1,0,exact to exact
+verified_exact_delta,third50,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+verified_exact_delta,third50,medium,max,KCNQ1,16542208,0,0,-1,exact to numeric_value_missing
+verified_exact_delta,third50,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_fp_delta,previous100,sol_max,max,RYR2,33500567,0,14,0,exact to exact
+historical_fp_delta,previous100,sol_max,max,KCNH2,15572050,0,1,0,witness_identity_missing to witness_identity_missing
+verified_exact_delta,previous100,sol_max,max,KCNH2,29622001,0,0,1,numeric_disagreement to exact
+historical_tp_delta,previous100,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+historical_tp_delta,previous100,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,previous100,medium,max,KCNH2,15840476,0,-1,0,exact to exact
+historical_fp_delta,previous100,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,previous100,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+verified_exact_delta,previous100,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_tp_delta,pooled150,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_tp_delta,pooled150,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+historical_fp_delta,pooled150,sol_max,max,RYR2,33500567,0,14,0,exact to exact
+historical_fp_delta,pooled150,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_fp_delta,pooled150,sol_max,max,RYR2,28404607,0,-2,0,exact to exact
+historical_fp_delta,pooled150,sol_max,max,KCNH2,15572050,0,1,0,witness_identity_missing to witness_identity_missing
+historical_fp_delta,pooled150,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+verified_exact_delta,pooled150,sol_max,max,KCNQ1,16818214,0,0,-1,exact to numeric_value_missing
+verified_exact_delta,pooled150,sol_max,max,KCNH2,29622001,0,0,1,numeric_disagreement to exact
+historical_tp_delta,pooled150,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_tp_delta,pooled150,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_tp_delta,pooled150,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_tp_delta,pooled150,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+historical_tp_delta,pooled150,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,pooled150,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_fp_delta,pooled150,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_fp_delta,pooled150,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,pooled150,medium,max,KCNH2,24973560,0,-2,0,exact to exact
+historical_fp_delta,pooled150,medium,max,KCNH2,15840476,0,-1,0,exact to exact
+historical_fp_delta,pooled150,medium,max,KCNH2,23010577,0,-1,0,exact to exact
+historical_fp_delta,pooled150,medium,max,SCN5A,23840796,1,-1,1,ineligible
+historical_fp_delta,pooled150,medium,max,RYR2,34546788,-3,-1,0,exact to exact
+verified_exact_delta,pooled150,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+verified_exact_delta,pooled150,medium,max,KCNQ1,16542208,0,0,-1,exact to numeric_value_missing
+verified_exact_delta,pooled150,medium,max,SCN5A,23840796,1,-1,1,ineligible
+verified_exact_delta,pooled150,medium,max,RYR2,28404607,-236,-32,-1,exact to paper_missing
+historical_tp_delta,third_registry_unopened26,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_tp_delta,third_registry_unopened26,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+historical_fp_delta,third_registry_unopened26,sol_max,max,KCNQ1,32893267,3,-3,0,exact to exact
+historical_fp_delta,third_registry_unopened26,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+verified_exact_delta,third_registry_unopened26,sol_max,max,KCNQ1,16818214,0,0,-1,exact to numeric_value_missing
+historical_tp_delta,third_registry_unopened26,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_tp_delta,third_registry_unopened26,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third_registry_unopened26,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_fp_delta,third_registry_unopened26,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third_registry_unopened26,medium,max,KCNH2,24973560,0,-2,0,exact to exact
+historical_fp_delta,third_registry_unopened26,medium,max,KCNH2,23010577,0,-1,0,exact to exact
+verified_exact_delta,third_registry_unopened26,medium,max,KCNQ1,32893267,-239,-31,-2,exact to paper_missing
+historical_tp_delta,third_excluding_two_catalogs48,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+historical_fp_delta,third_excluding_two_catalogs48,sol_max,max,SCN5A,20541041,-1,1,0,exact to exact
+verified_exact_delta,third_excluding_two_catalogs48,sol_max,max,KCNQ1,16818214,0,0,-1,exact to numeric_value_missing
+historical_tp_delta,third_excluding_two_catalogs48,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third_excluding_two_catalogs48,medium,max,SCN5A,20541041,-4,4,0,exact to exact
+historical_fp_delta,third_excluding_two_catalogs48,medium,max,KCNH2,24973560,0,-2,0,exact to exact
+historical_fp_delta,third_excluding_two_catalogs48,medium,max,KCNH2,23010577,0,-1,0,exact to exact
+verified_exact_delta,third_excluding_two_catalogs48,medium,max,KCNQ1,16542208,0,0,-1,exact to numeric_value_missing

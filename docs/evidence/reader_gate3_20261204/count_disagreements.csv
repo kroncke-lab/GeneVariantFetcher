@@ -1,0 +1,78 @@
+gene,pmid,group,variant,field,reader_value,reference_value,reader_quote,reader_locator
+KCNQ1,21895724,structured_body,p.(Ser277Leu),affected,3,1,Leads II and V3 from 12-lead ECGs obtained at rest are shown for the proband and two affected offspring labeled with age and corrected QT interval (QTc).,"Figure 1 caption; see also Discussion, paragraph 1, and Results > Case Presentation, final paragraph"
+KCNQ1,20487114,structured_body,p.(Thr587Met),affected,2,1,This case is the first report of fetal 2:1 AV block with KCNQ1 mutation (T587M) and unmasked maternal QT prolongation in the postpartum period.,"Abstract, final clinical sentence; Case Report, paragraph 1 (individual QTc findings)"
+KCNH2,29330128,structured_body,p.Ser55Leu,carriers,1,4,"A 27-year-old female was seen for long QT syndrome. She was found to be a carrier of two variants, KCNQ1 Val162Met and KCNH2 Ser55Leu","Abstract, Background"
+KCNH2,29330128,structured_body,p.Ser55Leu,affected,1,4,"She was diagnosed with Long QT Syndrome when multiple electrocardiograms showed a corrected QT interval >500 msec without any secondary causes, and an ICD was placed.",=
+KCNH2,23207121,structured_body,p.Arg694His,affected,1,0,"However, epinephrine infusion un- masked her prolonged QT interval, and a genetic analysis revealed a KCNH2 mutation (R694H) as the cause of latent type-2 long QT syndrome (LQTS).",=
+SCN5A,20877689,structured_body,p.Val95Ile,carriers,2,1,the proband's father had the same mutations as the proband but had normal ECG and no symptoms,"DISCUSSION, paragraph 3; RESULTS > Patients diagnosed with Brugada syndrome, paragraph 2"
+SCN5A,20877689,structured_body,p.Ala1649Val,carriers,2,1,the proband's father had the same mutations as the proband but had normal ECG and no symptoms,"DISCUSSION, paragraph 3; RESULTS > Patients diagnosed with Brugada syndrome, paragraph 2"
+SCN5A,20877689,structured_body,p.Val95Ile,unaffected,1,0,The father (II-1) was a heterozygous carrier of V95I and A1649V mutations. But he was asymptomatic with normal ECG.,"RESULTS > Patients diagnosed with Brugada syndrome, paragraph 2 (father II-1)"
+SCN5A,20877689,structured_body,p.Ala1649Val,unaffected,1,0,The father (II-1) was a heterozygous carrier of V95I and A1649V mutations. But he was asymptomatic with normal ECG.,"RESULTS > Patients diagnosed with Brugada syndrome, paragraph 2 (father II-1)"
+SCN5A,19632629,structured_body,p.Arg1195His,carriers,2,1,"The infant had two SCN5A mutations: a maternally inherited N-terminal frameshift/deletion (R34fs/60) and a paternally inherited missense mutation, R1195H.","Abstract, Results"
+SCN5A,19632629,structured_body,p.Arg1195His,unaffected,1,0,The father was also asymptomatic at age of 47 years with a reportedly normal ECG.,=
+SCN5A,21498565,structured_body,S1103Y,carriers,20,0,"92 patients homozygous for the S1103 allele (SS), 19 heterozygous (SY) and 1 homozygous for the Y1103 allele (YY)","Results > Association of S1103Y and ICD therapy, genotype breakdown in prose"
+SCN5A,21498565,structured_body,S1103Y,affected,8,0,"the Y1103 allele in patients that received appropriate ICD therapy versus no appropriate ICD therapy, (8 of 23 [35%] vs. 12 of 89 [13%], p=0.03)","Results > Association of S1103Y and ICD therapy, dominant-model comparison in prose"
+SCN5A,21498565,structured_body,S1103Y,unaffected,12,0,"the Y1103 allele in patients that received appropriate ICD therapy versus no appropriate ICD therapy, (8 of 23 [35%] vs. 12 of 89 [13%], p=0.03)","Results > Association of S1103Y and ICD therapy, dominant-model comparison in prose"
+SCN5A,29062695,structured_body,p.F532C,unaffected,2,0,"The patient did not show any Brugada pattern at rest […] After review of her son’s ECGs, including high lead placement, it was determined that there was no suggestion of Brugada pattern","Case report, paragraphs 5–6: one phenotype-negative proband and one phenotype-negative son at clinical review"
+SCN5A,28493952,structured_body,p.R1193Q,carriers,6,0,"all male individuals carrying the CACNA1C-Q1916R mutation with (II-4, III-1, III-5 and IV-3) or without (III-7) concomitant SCN5A-R1193Q showed the ERS phenotypes. The female CACNA1C-Q1916R mutation carriers with SCN5A-R1193Q variant (II-3, II-6, III-4 and IV-1) were not affected","Results, Genetic analysis, paragraph following Table 2; Table 3, Male and Female individual-ID rows"
+SCN5A,28493952,structured_body,p.R1193Q,affected,2,0,"| Male | 100% (4/4 cases) | 100% (1/1 case) | 0 (0/1 cases) |
+| II-4, III-1, III-5, IV-3 | III-7 | III-3 |  |","Table 3, Male count and individual-ID rows; Results, Genetic analysis, paragraph following Table 2; Table 1, III-5 and IV-3 rows"
+SCN5A,28493952,structured_body,p.R1193Q,unaffected,4,0,"The female CACNA1C-Q1916R mutation carriers with SCN5A-R1193Q variant (II-3, II-6, III-4 and IV-1) were not affected","Results, Genetic analysis, paragraph following Table 2; Table 3, Female count and individual-ID rows"
+SCN5A,26467377,structured_body,p.Arg222Ter,carriers,8,7,| BrSb | 16 | 8 | 32±5 | 7 | 4 | Nonsense mutation in exon 6 |,"Table 1, BrSb row"
+SCN5A,26467377,structured_body,p.Met1498Arg,carriers,5,6,| SSSc | 9 | 5 | 25±3 | 7 | 4 | Missense mutation in exon 26 |,"Table 1, SSSc row"
+KCNQ1,17997361,structured_body,p.Gln147Arg,affected,1,0,This study investigated the novel missense mutation Q147R in KCNQ1 identified in an otherwise healthy patient diagnosed with AF. The patient showed concomitant prolonged QT interval as determined using the Fridericia formula.,"Discussion, first paragraph"
+SCN5A,17544529,structured_body,H558R,carriers,5,1,This variant was identified in 5 of the sudden unexplained death cases.,"Results, first paragraph, immediately after the exon 12 codon 558 description (prose)"
+SCN5A,17544529,structured_body,H558R,affected,5,1,This variant was identified in 5 of the sudden unexplained death cases.,"Results, first paragraph, immediately after the exon 12 codon 558 description (prose)"
+SCN5A,23692053,structured_body,p.R689H,carriers,5,1,the p.R689H variant was found in 5 females from a single Russian family,"Introduction, first sentence of the paragraph following Table 1"
+SCN5A,23692053,structured_body,p.R689H,affected,3,1,"The clinical description of the cases of 3 Russian siblings, suffering from unexplained arrhythmias, was recently published.","Results > Clinical Description, opening sentence and family genotyping sentence in the same paragraph"
+SCN5A,16325048,structured_body,T187I,carriers,1,2,"We identified four heterozygous SCN5A mutations in four unrelated patients: T187I (c559t), D356N (g1066a), K1578fs/52 (4729 aa insertion), and R1623X (c4864t).",=
+SCN5A,16325048,structured_body,T187I,affected,1,2,"His electrocardiogram (ECG) at rest displayed a typical Brugada syndrome pattern ( Fig. 3 A, left).",Results > Clinical features > Family K-115 (T187I)
+SCN5A,28638671,structured_body,R1193Q,carriers,1,0,=,=
+SCN5A,28638671,structured_body,R1193Q,affected,1,0,"We report a case of fetal trisomy 18 with SCN5A R1193Q variant that presented with sinus bradycardia, 2 : 1 atrioventricular block (AVB), and QT interval prolongation.","Abstract, sentence 1"
+SCN5A,15135718,unstructured,4189delT,carriers,1,4,=,=
+SCN5A,24365614,unstructured,p.Gly752Arg,carriers,3,1,"The boy was initially screened because his older sister, who had presented with near syncope during cycling, had already been diagnosed with the same mutation in the SCN5A gene and also a mutation in the HCN4 gene, the latter was not present in the boy.","Main text, Content, index diagnosis, sibling history, and family genetic screening"
+SCN5A,24365614,unstructured,p.Gly752Arg,affected,2,1,"Her ECG showed first degree AV block, intraventricular conduction delay and sinus arrests.","Main text, Content, clinical findings in the boy and his sister"
+SCN5A,19875396,unstructured,p.W822X,carriers,3,1,=,=
+SCN5A,19875396,unstructured,p.W822X,affected,2,1,"his brother had been resuscitated due to Brugada syndrome-associated ventricular fibrillation. His index ECG, recorded before the implantation of the ICD, was normal (  Figure  1 A  ), but a Brugada-Type-1-ECG pattern 1 was unmasked during ajmaline infusion.","Abstract, opening paragraph, first two sentences"
+SCN5A,15121794,unstructured,p.Arg1193Gln,carriers,5,1,"Anomalous SSCP conformers were identified in
+4 of 2087 individuals (0.2%). We sequenced these abnormal
+conformers and found that they contained the R/Q mutation.","Supplemental File 1, p. 3, Results, High population prevalence rate of SCN5A R/Q, first paragraph"
+KCNQ1,26279191,unstructured,V141M,carriers,1,2,=,=
+SCN5A,27915266,unstructured,E1784K,affected,12,16,Ajmaline challenge was positive in 12 out of 16 (75%) SCN5A-E1784K mutation carriers,"Main text, ajmaline challenge results immediately after Table 2"
+SCN5A,27915266,unstructured,E1784K,unaffected,4,0,It remains speculative why the ajmaline challenge was negative in four SCN5A-E1784K mutation carriers.,"Main text, discussion of negative ajmaline challenges"
+SCN5A,18156160,unstructured,P1438L,carriers,5,0,=,=
+SCN5A,18156160,unstructured,P1438L,affected,5,0,=,=
+KCNH2,15242738,unstructured,p.His562Pro,carriers,1,3,=,=
+KCNH2,15242738,unstructured,p.Ala422Thr,carriers,1,2,=,=
+KCNQ1,10482963,unstructured,p.Arg518Ter,affected,2,1,=,=
+KCNQ1,10482963,unstructured,p.Ala525Thr,affected,2,1,=,=
+SCN5A,22519808,unstructured,p.R1193Q,carriers,2,3,"After placement of the ICD, genetic testing revealed a rare polymorphism (c.3578G > A, p.R1193Q) in the SCN5A gene ( Fig. 3 ). His parents and second elder brother were tested, but only his father was found to carry the same polymorphism.",=
+SCN5A,22519808,unstructured,p.R1193Q,affected,1,2,The LQTS with DCM and sinus node dysfunction observed in this patient were considered to be features of mixed phenotype SCN5A overlap syndrome.,"Main text, discussion paragraph beginning 'Some mutations in the SCN5A gene'"
+KCNH2,23546179,access_or_short_page,c.1735_1736del,carriers,1,0,the patient who was heterozygous for hERG(ΔAT),"Abstract preview, Introduction, paragraph 3"
+KCNH2,23546179,access_or_short_page,c.1735_1736del,affected,1,0,We identified a novel hERG frameshift mutation (hERG(ΔAT)) in the S5-pore region from a LQTS patient who died suddenly,"Abstract preview, Introduction, paragraph 1"
+KCNQ1,19880070,access_or_short_page,p.Ala341Val,carriers,184,0,166 were mutation carriers (MCs) (currently 184),"Characteristics of the LQTS South African founder population, paragraph 2 (prose)"
+KCNH2,16043162,access_or_short_page,G873S,carriers,1,0,=,=
+KCNH2,16043162,access_or_short_page,N985S,carriers,1,0,=,=
+KCNQ1,32830254,abstract_only,p.I145Sfs*92,affected,2,1,"QTc was prolonged in 
+both ECG and Holter recording. Hearing tests confirmed bilateral sensorineural 
+hearing loss. Genetic testing demonstrated that the infant carried a novel 
+frameshift c.431delC (p.I145Sfs*92) and a novel nonsense c.1175G>A (p.W392X) 
+compound variants of KCNQ1 inherited from mother and father, respectively, in 
+autosomal recessive inheritance. Only relative II-5 carrying heterozygous 
+KCNQ1-I145Sfs*92 variant had prolonged QTc","Abstract, METHODS AND RESULTS, proband phenotype and genetic testing and relative II-5"
+KCNQ1,32830254,abstract_only,p.W392X,affected,1,0,"QTc was prolonged in 
+both ECG and Holter recording. Hearing tests confirmed bilateral sensorineural 
+hearing loss. Genetic testing demonstrated that the infant carried a novel 
+frameshift c.431delC (p.I145Sfs*92) and a novel nonsense c.1175G>A (p.W392X)","Abstract, METHODS AND RESULTS, proband phenotype and genetic testing"
+SCN5A,12574143,abstract_only,W156X,affected,2,1,"the proband was born in severe distress with irregular wide complex 
+tachycardia. His older sister died at 1 year of age from severe conduction 
+disease with similarly widened QRS-complexes.","Abstract, clinical presentation of the same proband and sister identified in the genotyping sentences"
+SCN5A,12574143,abstract_only,R225W,affected,2,1,"the proband was born in severe distress with irregular wide complex 
+tachycardia. His older sister died at 1 year of age from severe conduction 
+disease with similarly widened QRS-complexes.","Abstract, clinical presentation of the same proband and sister identified in the genotyping sentences"
+KCNQ1,12820704,abstract_only,p.Val254Met,carriers,1,4,"Here we describe a mutation analysis of an LQTS patient who carries two 
+heterozygous missense mutations in two different LQTS genes.","Abstract, proband description"
+KCNQ1,12820704,abstract_only,p.Val254Met,affected,1,2,"Here we describe a mutation analysis of an LQTS patient who carries two 
+heterozygous missense mutations in two different LQTS genes.","Abstract, proband description"
+SCN5A,16864729,abstract_only,p.Arg282His,carriers,1,0,=,=
+SCN5A,16864729,abstract_only,p.His558Arg,carriers,1,0,=,=

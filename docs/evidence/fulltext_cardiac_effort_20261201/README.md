@@ -1,0 +1,34 @@
+# Choosing a reader for cardiac genetics papers
+
+We compared three Azure GPT-6.2 Astra reasoning levels and GPT-6.2 Sol max on 150 local publications covering SCN5A, KCNH2, KCNQ1 and RYR2. Each paper has a prior human variant annotation, a complete locally available article and at least one matching clinical count or status located in the input. The original 100 and additional 50 have disjoint PMIDs. The third set contains 654 historic variant identities, of which 521 are in two large catalogs. The three-panel total is 1,269 identities and 139 directly checked carrier targets. Each count target is one variant per paper. Broad historical matching and direct count verification use different denominators. [Protocol](PROTOCOL.md) · [Sealed sources and labels](cohort_lock.json)
+
+## All packets, same prompt and gold
+
+| Azure reader | Valid papers | Rows matched on prior 100 | Rows matched on new 50 | Total recall | Reference precision | Exact carriers / eligible | Carrier MAE when supplied | All-attempt USD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Astra low | 147/150 | 492/615 | 125/654 | 48.6% | 82.7% | 129/139 | 0.023 | $49.75 |
+| Astra medium | 148/150 | 578/615 | 121/654 | 55.1% | 85.0% | 129/139 | 0.038 | $52.43 |
+| Astra max | 150/150 | 580/615 | 600/654 | 93.0% | 86.3% | 132/139 | 0.037 | $182.88 |
+| Sol max | 150/150 | 580/615 | 602/654 | 93.1% | 85.6% | 132/139 | 0.022 | $29.66 |
+
+Sol max completed both large catalogs. On the third 50 it recovered 602/654 identities; Astra max recovered 600. On the previous 100 both recovered 580/615. The paired 95% intervals for Sol minus Astra max across all 150 were −0.3 to +0.5 percentage points for recall, −3.3 to +0.5 for reference precision and −2.1 to +2.1 for exact carrier counts. The results support investing in Sol for curator-assisted extraction. The data still allow a clinically meaningful loss on some fields or subgroups. The two large catalogs account for most of the apparent collapse at lower Astra effort: whole-response schema validation rejected their row representations. On the remaining 48 new papers, low, medium, Astra max and Sol max recovered 125, 121, 125 and 124 of 133 identities. [Paired effort results](EFFORT_RESULTS.md) · [Sol comparison and intervals](SOL_RESULTS.md) · [Receipt reconciliation](joint_validation.json)
+
+On the same 150 papers, conservatively trimmed Sol max returned every paper for $25.09. It recovered 1,177/1,269 identities (92.8%), with 85.2% reference precision and 131/139 exact carrier counts. The original inputs cost $4.57 more, recovered five more identities and gave one more exact carrier count. A single catalog accounted for $4.17 of the saving. We favor full Sol max as the default for curator-assisted reading and reserve compaction for size or cost outliers. [Matched Sol trimming experiment](SOL_TRIM.md)
+
+## Price boundary
+
+Prices apply published Global Standard rates to recorded provider usage, from an already-local publication packet until returned extraction. Billable intermediary calls and recorded retries are included. A service invoice would be needed for cash reconciliation. The prior 100 max responses were reused only after verifying their paper, prompt, model and effort; reusing them added zero to this run. The standalone prices include those original attempts. An equal fresh-cache assumption gives $33.56 for Sol max and $199.85 for Astra max. On the new 50, the trusted repo cost $2.89, standalone Sol max $13.17 and Astra max $73.23. Isolated Codex Astra ultra cost $14.51 in Enterprise-equivalent usage and returned 49/50; the largest packet exceeded the single-turn character limit. The corresponding previous panel repo costs were $3.86 and $2.40, with different dated versions and replay conditions. [Repo metering and source verification](GVF_TABLES.md) · [Codex comparison](CLI_THIRD.md) · [Earlier cost scopes](../fulltext_cardiac_replication_20261130/COSTS.md)
+
+## Where to use deterministic code
+
+The source-only Azure readers interpret published tables as text inside a single request. The repo has separate code for column mapping, row parsing, identity reconciliation and trust. Its standalone deterministic table component recovered 34.3% of historical identities on all 150; the whole-paper Sol reader recovered 93.1%. The third-panel prospective trusted repo run recovered 581/654 at 70.4% reference precision. After inspecting that panel, fixing external-database row attribution and reusing the validated responses, the current repo recovered 583/654 (89.1%) at 87.3% reference precision, with 37/46 exact verified carrier counts and $3.03 in known model usage. The scored change is post hoc. It removed 159 unmatched identities from a single paper and preserved all six current-study identities there. [What each reader sees](READERS.md) · [Repo changes and tests](GVF_TABLES.md)
+
+The conservative trimmer preserves cases, captions, tables, footnotes and unknown sections. The evaluation bound original and derived bytes and checked every target source line. A separate fallback study forced named variant rows with a typed compact API schema; all four previously unusable catalog calls tested returned valid output. The equivalent two-stage compacted Astra medium workflow recovered 1,178/1,269 variants for $40.63, including initial failures and extra requests. [Compacted Astra](TRIM.md) · [Typed-output results](TYPED.md) · [Exploratory routing rules](routing_rule.md) · [Routing scores](routing_metrics.csv)
+
+## Figures and full-scale use
+
+Preserve captions, request an image against a specific clinical question and require a source-linked roster before changing a patient count. A controlled 12-figure pilot found one family in which the image and the historic annotation supported different case scopes. The expert reviews support targeted images, explicit handling of missing assets and auditing skipped images. [Image pilot and published pedigree](FIGURES.md) · [Claude, Grok and Gemini review](MODEL_REVIEW.md) · [Text and attachment audit](SOURCE_COVERAGE.md)
+
+The four-gene corpus dry run prepared 3,605 source candidates across 3,063 publications. Full-source Sol max has a working inference budget near $781 for the 3,577 jobs estimated to fit as single requests. Publication acquisition, curator time, image review and the 28 full packets exceeding the model input limit are separate. [Size-banded projection, operating batches and assumptions](SCALE.md)
+
+Applying the same frozen trim across the corpus reduced estimated first-pass input tokens by 23%. Six more jobs fit the input limit. With output and retries included, the trimmed Sol projection is $736 for the same 3,577 jobs or $789 for all 3,583 that fit after trimming. The longest 23 runnable trimmed inputs are outside the observed trimmed benchmark range. [Corpus-wide trim measurements and sensitivity](SCALE_TRIM.md)

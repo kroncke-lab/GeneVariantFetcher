@@ -1,0 +1,291 @@
+{
+  "as_of": "2026-11-30",
+  "currency": "USD",
+  "sku": "GlobalStandard",
+  "region": "eastus",
+  "models": {
+    "gpt-6.2-astra": {
+      "version": "2026-11-17",
+      "source": "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&%24filter=armRegionName+eq+%27eastus%27+and+contains%28meterName%2C+%276.2-astra%27%29+and+priceType+eq+%27Consumption%27",
+      "announcement": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-2-astra-and-gpt-6-2-sol-now-generally-available-in-microsoft-foundry/4574122",
+      "meters": {
+        "input": {
+          "usd_per_million": 8.0,
+          "skuName": "6.2-astra ShCo Inp Std Gl",
+          "meterName": "6.2-astra ShCo Inp Std Gl 1M Tokens",
+          "meterId": "a97b87d5-6e92-54b0-ba69-695e10370a9f",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 8.0
+        },
+        "cache_read": {
+          "usd_per_million": 0.4,
+          "skuName": "6.2-astra ShCo Cd Inp Std Gl",
+          "meterName": "6.2-astra ShCo Cd Inp Std Gl 1M Tokens",
+          "meterId": "ac0d6cb3-868c-5818-8f5e-b617a3645d11",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 0.4
+        },
+        "cache_write": {
+          "usd_per_million": 10.0,
+          "skuName": "6.2-astra ShCo Cd Wr Std Gl",
+          "meterName": "6.2-astra ShCo Cd Wr Std Gl 1M Tokens",
+          "meterId": "c146edac-9dc2-5376-980b-c6e247f84bbc",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 10.0
+        },
+        "output": {
+          "usd_per_million": 40.0,
+          "skuName": "6.2-astra ShCo Opt Std Gl",
+          "meterName": "6.2-astra ShCo Opt Std Gl 1M Tokens",
+          "meterId": "6f5e8f2f-2d8b-5ace-bd65-7da249850e3f",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 40.0
+        }
+      },
+      "long_context_min_input_tokens": 272001,
+      "context_rule": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "long_meters": {
+        "input": {
+          "usd_per_million": 16.0,
+          "skuName": "6.2-astra LoCo Inp Std Gl",
+          "meterName": "6.2-astra LoCo Inp Std Gl 1M Tokens",
+          "meterId": "cf5ff95c-1983-5dc7-b35c-ce8418d88631",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 16.0
+        },
+        "cache_read": {
+          "usd_per_million": 0.8,
+          "skuName": "6.2-astra LoCo Cd Inp Std Gl",
+          "meterName": "6.2-astra LoCo Cd Inp Std Gl 1M Tokens",
+          "meterId": "12a60b1d-43a2-5efa-98c5-349a9a77f2a2",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 0.8
+        },
+        "cache_write": {
+          "usd_per_million": 20.0,
+          "skuName": "6.2-astra LoCo Cd Wr Std Gl",
+          "meterName": "6.2-astra LoCo Cd Wr Std Gl 1M Tokens",
+          "meterId": "5262ee98-411f-5713-97d9-930f2944d18f",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 20.0
+        },
+        "output": {
+          "usd_per_million": 60.0,
+          "skuName": "6.2-astra LoCo Opt Std Gl",
+          "meterName": "6.2-astra LoCo Opt Std Gl 1M Tokens",
+          "meterId": "1f9f9521-0b98-5624-90dc-e200c54a5aa3",
+          "effectiveStartDate": "2026-11-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 60.0
+        }
+      }
+    },
+    "gpt-5.6-sol": {
+      "version": "2026-07-09",
+      "source": "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&%24filter=armRegionName+eq+%27eastus%27+and+contains%28meterName%2C+%275.6%27%29+and+priceType+eq+%27Consumption%27",
+      "announcement": "https://azure.microsoft.com/en-us/blog/gpt-5-6-now-available-in-microsoft-foundry/",
+      "meters": {
+        "input": {
+          "usd_per_million": 4.0,
+          "skuName": "5.6 sol ShortCo Inp Std Gl",
+          "meterName": "5.6 sol ShortCo Inp Std Gl 1M Tokens",
+          "meterId": "e2bf7eb4-434d-50eb-b43d-8c460215898e",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 4.0
+        },
+        "cache_read": {
+          "usd_per_million": 0.4,
+          "skuName": "5.6 sol ShortCo Cd Inp Std Gl",
+          "meterName": "5.6 sol ShortCo Cd Inp Std Gl 1M Tokens",
+          "meterId": "5de340b0-2e35-59a3-a664-ac42dc155ee6",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 0.4
+        },
+        "cache_write": {
+          "usd_per_million": 5.0,
+          "skuName": "5.6 sol ShortCo Cd Wr Std Gl",
+          "meterName": "5.6 sol ShortCo Cd Wr Std Gl 1M Tokens",
+          "meterId": "efeaefa1-a2c0-5955-ac04-21ac08ecf0c2",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 5.0
+        },
+        "output": {
+          "usd_per_million": 20.0,
+          "skuName": "5.6 sol ShortCo Opt Std Gl",
+          "meterName": "5.6 sol ShortCo Opt Std Gl 1M Tokens",
+          "meterId": "b51a42bc-7467-57e8-b9c1-cf832af75c79",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 20.0
+        }
+      },
+      "long_context_min_input_tokens": 272001,
+      "context_rule": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "long_meters": {
+        "input": {
+          "usd_per_million": 8.0,
+          "skuName": "5.6 sol LongCo Inp Std Gl",
+          "meterName": "5.6 sol LongCo Inp Std Gl 1M Tokens",
+          "meterId": "2a405c70-47be-5b00-bd01-cfaabdea502f",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 8.0
+        },
+        "cache_read": {
+          "usd_per_million": 0.8,
+          "skuName": "5.6 sol LongCo Cd Inp Std Gl",
+          "meterName": "5.6 sol LongCo Cd Inp Std Gl 1M Tokens",
+          "meterId": "cb6c2174-02bc-5e09-acb8-181951e32299",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 0.8
+        },
+        "cache_write": {
+          "usd_per_million": 10.0,
+          "skuName": "5.6 sol LongCo Cd Wr Std Gl",
+          "meterName": "5.6 sol LongCo Cd Wr Std Gl 1M Tokens",
+          "meterId": "4fd6af84-0eb1-5abd-abd0-3412dd6a05fa",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 10.0
+        },
+        "output": {
+          "usd_per_million": 30.0,
+          "skuName": "5.6 sol LongCo Opt Std Gl",
+          "meterName": "5.6 sol LongCo Opt Std Gl 1M Tokens",
+          "meterId": "98faffbd-fd5b-5133-9f8e-6a5e5c27260a",
+          "effectiveStartDate": "2026-09-01T00:00:00Z",
+          "unitOfMeasure": "1M",
+          "retailPrice": 30.0
+        }
+      }
+    },
+    "grok-4.3": {
+      "version": "1",
+      "source": "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&%24filter=armRegionName+eq+%27eastus%27+and+contains%28meterName%2C+%274.3%27%29+and+priceType+eq+%27Consumption%27",
+      "announcement": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-grok-4-3-on-microsoft-foundry-latest-generation-agentic-capabilities/4517096",
+      "meters": {
+        "input": {
+          "usd_per_million": 1.25,
+          "skuName": "4.3 Inp Glbl",
+          "meterName": "4.3 Inp Glbl Tokens",
+          "meterId": "0fd50016-7575-52b1-950e-55409436edcf",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.00125
+        },
+        "cache_read": {
+          "usd_per_million": 0.2,
+          "skuName": "4.3 Cached Inp Glbl",
+          "meterName": "4.3 Cached Inp Glbl Tokens",
+          "meterId": "20997616-2637-5de8-8d4f-f16fc712e5c8",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.0002
+        },
+        "output": {
+          "usd_per_million": 2.5,
+          "skuName": "4.3 Outp Glbl",
+          "meterName": "4.3 Outp Glbl Tokens",
+          "meterId": "ed4effc9-2624-5b61-9b1c-df3fd534c166",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.0025
+        }
+      },
+      "long_context_min_input_tokens": 200000,
+      "context_rule": "https://docs.x.ai/developers/pricing",
+      "long_meters": {
+        "input": {
+          "usd_per_million": 2.5,
+          "skuName": "4.3 Inp Glbl L",
+          "meterName": "4.3 Inp Glbl L Tokens",
+          "meterId": "55cac8b1-6217-51e5-b2b9-c591e94b023f",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.0025
+        },
+        "cache_read": {
+          "usd_per_million": 0.4,
+          "skuName": "4.3 Cached Inp Glbl L",
+          "meterName": "4.3 Cached Inp Glbl L Tokens",
+          "meterId": "acfea0d8-1304-51fe-82e9-153d0b27265c",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.0004
+        },
+        "output": {
+          "usd_per_million": 5.0,
+          "skuName": "4.3 Outp Glbl L",
+          "meterName": "4.3 Outp Glbl L Tokens",
+          "meterId": "2eb31346-2de9-5faa-8ff5-63b530c0486d",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.005
+        }
+      }
+    },
+    "kimi-k2.6": {
+      "version": "2026-04-20",
+      "source": "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&%24filter=armRegionName+eq+%27eastus%27+and+contains%28meterName%2C+%27K2.6%27%29+and+priceType+eq+%27Consumption%27",
+      "announcement": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-kimi-k2-6-in-microsoft-foundry/4513125",
+      "meters": {
+        "input": {
+          "usd_per_million": 0.95,
+          "skuName": "K2.6 Thinking Inp glbl",
+          "meterName": "K2.6 Thinking Inp glbl Tokens",
+          "meterId": "1b0e81c0-8707-5f51-aae5-b32e9b4102c8",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.00095
+        },
+        "cache_read": {
+          "usd_per_million": 0.16,
+          "skuName": "K2.6 cached glbl",
+          "meterName": "K2.6 cached glbl Tokens",
+          "meterId": "531f0a72-a9a6-5f4d-8089-3f758a02f573",
+          "effectiveStartDate": "2026-07-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.00016
+        },
+        "output": {
+          "usd_per_million": 4.0,
+          "skuName": "K2.6 Thinking Outp glbl",
+          "meterName": "K2.6 Thinking Outp glbl Tokens",
+          "meterId": "25869377-0946-5d07-8ec6-1717cb2d222e",
+          "effectiveStartDate": "2026-05-01T00:00:00Z",
+          "unitOfMeasure": "1K",
+          "retailPrice": 0.004
+        }
+      }
+    }
+  },
+  "codex_reference": {
+    "basis": "Published Standard-speed Enterprise USD equivalent for ChatGPT sign-in; account-level passthrough and prepaid credits unknown",
+    "usd_per_million": {
+      "input": 8,
+      "cache_read": 0.4,
+      "cache_write": 0,
+      "output": 40
+    },
+    "source": "https://help.openai.com/en/articles/20001415-chatgpt-rate-card-enterprise-token-based-pricing",
+    "credits_per_million": {
+      "input": 200,
+      "cache_read": 10,
+      "cache_write": 0,
+      "output": 1000
+    },
+    "credit_source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing",
+    "long_context_surcharge": false
+  }
+}

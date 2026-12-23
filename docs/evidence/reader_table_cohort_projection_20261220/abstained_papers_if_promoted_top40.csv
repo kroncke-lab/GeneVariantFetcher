@@ -1,0 +1,41 @@
+gene,pmid,rows,exact,over,agree,beyond,weight,status,study_type
+KCNQ1,30758498,93,29,64,228.0,285.0,513.0,reader_study_type:registry,Retrospective multicenter observational genetic registry cohort of congenital long QT synd
+KCNQ1,23153844,21,2,19,21.0,444.0,465.0,reader_study_type:family-based,"Multinational, family-based observational LQT1 registry cohort with retrospective and pros"
+SCN5A,20129283,289,288,1,448.0,1.0,449.0,variant_association_without_case_ascertainment,Retrospective international multicenter genetic-testing referral case series with a previo
+KCNQ1,19716085,180,179,0,441.0,0.0,441.0,projected:199,"Retrospective clinical genetic-testing referral cohort; the first 2,500 consecutive unrela"
+KCNQ1,19490272,52,52,0,364.0,0.0,364.0,reader_study_type:registry,Multinational registry-based observational cohort study of cardiac-event risk in type-1 lo
+SCN5A,30059973,158,0,158,0.0,265.0,265.0,table_reports_phenotype_split,"International multicentre retrospective, genotype-ascertained paediatric cohort with clini"
+KCNQ1,17192539,1,0,1,50.0,193.0,243.0,not_a_table_row,"Retrospective multicenter human pedigree study of mutation segregation and transmission, w"
+KCNH2,11854117,44,44,0,201.0,0.0,201.0,not_a_table_row,Observational human long-QT syndrome cohort study comparing arrhythmic outcomes by KCNH2 m
+KCNQ1,14678125,37,36,0,195.0,0.0,195.0,reader_study_type:genetically confirmed,Observational longitudinal cohort study of genetically confirmed KCNQ1 carriers from 55 LQ
+SCN5A,26669661,26,0,26,108.0,57.0,165.0,reader_study_type:family-based,Multicenter observational family-based study of parental and grandparental transmission in
+SCN5A,29718149,1,0,1,0.0,164.0,164.0,,Retrospective family-based observational follow-up with parallel experimental mouse studie
+KCNQ1,28720088,1,0,1,74.0,74.0,148.0,reader_study_type:pedigree,Observational pedigree-based measured-genotype association study in two Swedish LQT1 found
+SCN5A,19251209,32,10,22,32.0,115.0,147.0,reader_study_type:family-based,Retrospective multicenter family-based genotype–phenotype cohort study
+SCN5A,19716085,110,109,0,146.0,0.0,146.0,projected:110,"Retrospective clinical sequencing study of 2,500 consecutive, reportedly unrelated referra"
+KCNQ1,22949429,36,15,20,50.0,71.0,121.0,reader_nonclinical:study_type:non_clinical,Multicenter human case-control study with in silico analysis of observed missense variants
+SCN5A,29325976,87,81,5,110.0,8.0,118.0,count_column_excluded:frequenc,"Retrospective multicenter observational case series (SABRUS), ascertained for a type 1 Bru"
+KCNH2,26496715,53,53,0,101.0,0.0,101.0,reader_study_type:registry,Multicenter human genetic registry study of long QT syndrome (Chinese Channelopathy Regist
+KCNQ1,18713323,6,0,6,0.0,100.0,100.0,reader_study_type:registry,"Observational, mutation-matched longitudinal registry cohort study comparing Japanese and "
+KCNQ1,26496715,42,42,0,82.0,0.0,82.0,,"Multicenter human genetic case series from the Chinese Channelopathy Registry Study, which"
+KCNH2,29622001,30,29,1,57.0,24.0,81.0,reader_study_type:registry,"Observational, registry-based follow-up cohort of Finnish adults aged 18–40 with genetical"
+KCNQ1,19841300,19,0,19,0.0,73.0,73.0,no_cohort_evidence,Multicenter human case-control genetic sequencing study
+KCNQ1,10220144,7,2,5,11.0,39.0,50.0,reader_study_type:family-based,Observational family-based mutation screening and segregation study in 24 Dutch families a
+SCN5A,25904541,5,1,4,7.0,40.0,47.0,caption_mixes_cases_and_controls,"Case-control reanalysis of assembled Brugada syndrome and long-QT syndrome cohorts, with i"
+KCNQ1,29622001,5,0,5,3.0,41.0,44.0,reader_study_type:registry,Registry-based observational follow-up cohort of Finnish adults with molecularly confirmed
+KCNQ1,26019114,2,0,2,0.0,43.0,43.0,reader_study_type:family-based,Retrospective family-based observational cohort with pedigree-based genotype–phenotype ass
+KCNQ1,24052033,1,0,1,0.0,42.0,42.0,not_a_table_row,Family-based observational study comparing resting vectorcardiographic phenotypes in carri
+SCN5A,20541041,26,25,1,39.0,1.0,40.0,not_a_table_row,Multicenter observational clinical genetics cohort with family testing
+SCN5A,28781330,17,9,0,32.0,0.0,32.0,count_column_not_a_people_count,Cross-sectional genotype–phenotype study of adults with Brugada syndrome
+KCNQ1,18808722,1,0,1,13.0,18.0,31.0,not_a_table_row,Family-based observational mutation-screening and segregation study
+KCNQ1,9482580,2,0,1,29.0,2.0,31.0,not_a_table_row,Human long QT syndrome mutation screening and familial segregation study
+KCNQ1,33574382,1,0,1,10.0,20.0,30.0,reader_study_type:family-based,Observational family-based long QT syndrome founder-variant study with clinical phenotypin
+KCNQ1,21956039,16,16,0,28.0,0.0,28.0,reader_study_type:genotype-positive,"Retrospective, single-center pediatric exercise-stress-test study comparing genotype-posit"
+SCN5A,16764707,7,7,0,27.0,0.0,27.0,reader_study_type:family-based,"Retrospective diagnostic-accuracy study of consecutive flecainide tests, with a family-bas"
+SCN5A,24631775,26,26,0,27.0,0.0,27.0,reader_study_type:postmortem,Retrospective postmortem molecular autopsy case series of 274 autopsy-negative sudden unex
+KCNH2,11332568,1,0,1,9.0,17.0,26.0,not_a_table_row,Family-based observational genotype–phenotype and ECG diagnostic-prediction study
+KCNQ1,30369311,3,3,0,25.0,0.0,25.0,caption_excluded:qtc,"Single-center observational cohort with retrospective ECG ascertainment, targeted genetic "
+KCNH2,23098067,22,19,3,22.0,3.0,25.0,not_a_table_row,Observational genetic screening study of 200 unrelated Swedish index cases referred for su
+KCNQ1,11761407,1,0,1,5.0,20.0,25.0,,Clinical genetic screening and family case series with unrelated controls and in vitro fun
+RYR2,21954897,4,4,0,25.0,0.0,25.0,not_a_table_row,"Human diagnostic test comparison: recruited RYR2 mutation carriers, genetically undefined "
+SCN5A,26467377,3,1,2,16.0,8.0,24.0,count_column_excluded:screened,Observational cross-sectional family sequencing study

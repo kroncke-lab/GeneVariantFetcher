@@ -1,0 +1,5 @@
+pmid	gene	historical_variant	gold_carriers	cli_identity	cli_carriers	source_lines	observation
+21185499	KCNH2	EXON4-14DEL	7	7q36.1 heterozygous 650 kb deletion encompassing KCNH2 exons 4 to 15 and 19 other genes, including ABP1	7	49-55,61,171-190	The authors initially measured exons 4 to 14 and later confirmed exon 15. The model reported the updated extent for the same family.
+15973763	KCNH2	c.Exon9 IVS Del	6	Exon9 IVS del (−12→−2)	6	35-43	The model reported the same exon 9 splice-acceptor deletion and family with the intronic endpoints included.
+15572050	KCNH2	P1122fsX	1	1122fs/147	1	65-67,93	The response also contains the co-printed cDNA notation 3366insC in its cDNA field. The fixed score compares its primary variant name.
+33500567	RYR2	V3711E	1			14,222,227,560	The 2.13 MB packet exceeded the single-turn transport limit. A separate multi-turn delivery of the same source recovered one carrier.

@@ -1,0 +1,20 @@
+{
+  "queue_estimates_sha256": "0c95182a3d1c827af26a2acba55dcbaedc7bbb69f3b188ba084b03e2fb290ae0",
+  "queue_file": "tmp/effort_20261201_screen/queue_tokens.csv",
+  "all": 3605,
+  "single_request_fit": 3577,
+  "over_model_input_limit": 28,
+  "model_input_limit": 922000,
+  "source_tokenizer": "locally bundled o200k_base; streaming on line boundaries, six provider framing tokens estimated",
+  "short_jobs": 3549,
+  "long_jobs": 28,
+  "short_input": 61676904,
+  "long_input": 13417102,
+  "fresh_input_usd": 885.11108,
+  "largest_estimated_tokens": 82508154,
+  "uniform_output_scenarios_usd": {
+    "1000": 1028.7511,
+    "5000": 1603.3111,
+    "20000": 3757.9111
+  }
+}

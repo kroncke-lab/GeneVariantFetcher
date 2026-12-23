@@ -1,0 +1,536 @@
+{
+  "jobs": 3605,
+  "distinct_publications": 3063,
+  "changed_packet_jobs": 1827,
+  "tier_counts": {
+    "raw": {
+      "short": {
+        "jobs": 3549,
+        "input_tokens": 61676904
+      },
+      "long": {
+        "jobs": 28,
+        "input_tokens": 13417102
+      },
+      "over": {
+        "jobs": 28,
+        "input_tokens": 188560576
+      }
+    },
+    "trim": {
+      "short": {
+        "jobs": 3560,
+        "input_tokens": 58943581
+      },
+      "long": {
+        "jobs": 23,
+        "input_tokens": 11406676
+      },
+      "over": {
+        "jobs": 22,
+        "input_tokens": 132595208
+      }
+    }
+  },
+  "total_queue_tokens": {
+    "raw": 263654582,
+    "trim": 202945465
+  },
+  "total_queue_source_bytes": {
+    "raw": 1643098912,
+    "trim": 463672457
+  },
+  "transitions": {
+    "short -> short": 3549,
+    "over -> over": 22,
+    "long -> short": 11,
+    "long -> long": 17,
+    "over -> long": 6
+  },
+  "newly_admitted": [
+    {
+      "gene": "KCNH2",
+      "pmid": "38370760",
+      "raw_tokens": 987566,
+      "trim_tokens": 786492
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "24183960",
+      "raw_tokens": 1040427,
+      "trim_tokens": 499625
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "31869513",
+      "raw_tokens": 1060778,
+      "trim_tokens": 803825
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "41505221",
+      "raw_tokens": 1093538,
+      "trim_tokens": 760380
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "30075702",
+      "raw_tokens": 1084252,
+      "trim_tokens": 881229
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "32508047",
+      "raw_tokens": 1016336,
+      "trim_tokens": 762987
+    }
+  ],
+  "remaining_over_limit": [
+    {
+      "gene": "KCNQ1",
+      "pmid": "32641720",
+      "raw_tokens": 82508154,
+      "trim_tokens": 64850365
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "31123324",
+      "raw_tokens": 16436666,
+      "trim_tokens": 12240410
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "36109624",
+      "raw_tokens": 13658357,
+      "trim_tokens": 9966477
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "36865150",
+      "raw_tokens": 11067292,
+      "trim_tokens": 6885313
+    },
+    {
+      "gene": "SCN5A",
+      "pmid": "27063795",
+      "raw_tokens": 8327412,
+      "trim_tokens": 4945101
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "28600177",
+      "raw_tokens": 6369108,
+      "trim_tokens": 4292194
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "40791945",
+      "raw_tokens": 4587983,
+      "trim_tokens": 3577208
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "39394151",
+      "raw_tokens": 3410547,
+      "trim_tokens": 2945512
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "38876300",
+      "raw_tokens": 8411933,
+      "trim_tokens": 2856673
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "35590255",
+      "raw_tokens": 3904066,
+      "trim_tokens": 2695514
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "34136393",
+      "raw_tokens": 2499044,
+      "trim_tokens": 2483027
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "37748809",
+      "raw_tokens": 3062669,
+      "trim_tokens": 2150357
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "38857404",
+      "raw_tokens": 2397990,
+      "trim_tokens": 1662038
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "41445606",
+      "raw_tokens": 2621287,
+      "trim_tokens": 1649413
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "36528109",
+      "raw_tokens": 2268229,
+      "trim_tokens": 1616330
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "34285340",
+      "raw_tokens": 1482195,
+      "trim_tokens": 1477588
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "24713161",
+      "raw_tokens": 1817004,
+      "trim_tokens": 1203472
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "36959629",
+      "raw_tokens": 1567835,
+      "trim_tokens": 1144472
+    },
+    {
+      "gene": "RYR2",
+      "pmid": "40562874",
+      "raw_tokens": 1321171,
+      "trim_tokens": 1051735
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "41353348",
+      "raw_tokens": 1339235,
+      "trim_tokens": 994503
+    },
+    {
+      "gene": "KCNH2",
+      "pmid": "25967940",
+      "raw_tokens": 1609751,
+      "trim_tokens": 953753
+    },
+    {
+      "gene": "KCNQ1",
+      "pmid": "25967940",
+      "raw_tokens": 1609751,
+      "trim_tokens": 953753
+    }
+  ],
+  "oversize_segmentation_input_only_scenarios_usd": {
+    "raw": {
+      "all_oversize_tokens_in_short_requests": 692.67921,
+      "all_oversize_tokens_in_long_requests": 1164.0806499999999
+    },
+    "trim": {
+      "all_oversize_tokens_in_short_requests": 535.8803525,
+      "all_oversize_tokens_in_long_requests": 867.3683725
+    }
+  },
+  "sol_budget_scenarios": {
+    "full": {
+      "bands": {
+        "up to 10k": {
+          "jobs": 1006,
+          "tokens": 8050127,
+          "calibration_papers": 55,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 8737.6,
+          "first_pass_fresh_input_usd": 20.1253175,
+          "first_pass_uncached_input_usd": 16.100254,
+          "input_with_retries_usd": 20.1253175,
+          "output_with_retries_usd": 87.900256
+        },
+        "10k to 30k": {
+          "jobs": 2249,
+          "tokens": 35514200,
+          "calibration_papers": 84,
+          "input_multiplier": 1.0170546168804562,
+          "mean_output_tokens_per_job": 13753.964285714286,
+          "first_pass_fresh_input_usd": 88.7855,
+          "first_pass_uncached_input_usd": 71.0284,
+          "input_with_retries_usd": 90.29970268703974,
+          "output_with_retries_usd": 309.32665678571425
+        },
+        "30k to 272k": {
+          "jobs": 294,
+          "tokens": 18112577,
+          "calibration_papers": 10,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 18487.5,
+          "first_pass_fresh_input_usd": 45.2814425,
+          "first_pass_uncached_input_usd": 36.225154,
+          "input_with_retries_usd": 45.2814425,
+          "output_with_retries_usd": 54.35325
+        },
+        "above 272k": {
+          "jobs": 28,
+          "tokens": 13417102,
+          "calibration_papers": 1,
+          "input_multiplier": 2.0,
+          "mean_output_tokens_per_job": 93484.0,
+          "first_pass_fresh_input_usd": 67.08551,
+          "first_pass_uncached_input_usd": 53.668408,
+          "input_with_retries_usd": 134.17102,
+          "output_with_retries_usd": 39.26328
+        }
+      },
+      "total": {
+        "jobs": 3577,
+        "tokens": 75094006,
+        "first_pass_fresh_input_usd": 221.27777,
+        "first_pass_uncached_input_usd": 177.02221600000001,
+        "input_with_retries_usd": 289.87748268703973,
+        "output_with_retries_usd": 490.8434427857143,
+        "with_output_and_retries_usd": 780.7209254727541,
+        "projected_input_fraction": 0.37129462427500415
+      }
+    },
+    "trim_same": {
+      "bands": {
+        "up to 10k": {
+          "jobs": 1098,
+          "tokens": 8776104,
+          "calibration_papers": 59,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 9057.694915254237,
+          "first_pass_fresh_input_usd": 21.94026,
+          "first_pass_uncached_input_usd": 17.552208,
+          "input_with_retries_usd": 21.94026,
+          "output_with_retries_usd": 99.45349016949153
+        },
+        "10k to 30k": {
+          "jobs": 2196,
+          "tokens": 33905373,
+          "calibration_papers": 81,
+          "input_multiplier": 1.0308751730010395,
+          "mean_output_tokens_per_job": 14382.506172839507,
+          "first_pass_fresh_input_usd": 84.7634325,
+          "first_pass_uncached_input_usd": 67.810746,
+          "input_with_retries_usd": 87.38051814259943,
+          "output_with_retries_usd": 315.83983555555557
+        },
+        "30k to 272k": {
+          "jobs": 266,
+          "tokens": 16262104,
+          "calibration_papers": 10,
+          "input_multiplier": 1.2927686070807216,
+          "mean_output_tokens_per_job": 24653.2,
+          "first_pass_fresh_input_usd": 40.65526,
+          "first_pass_uncached_input_usd": 32.524208,
+          "input_with_retries_usd": 52.55784384070458,
+          "output_with_retries_usd": 65.577512
+        },
+        "above 272k": {
+          "jobs": 17,
+          "tokens": 6912138,
+          "calibration_papers": 1,
+          "input_multiplier": 2.0,
+          "mean_output_tokens_per_job": 93484.0,
+          "first_pass_fresh_input_usd": 34.56069,
+          "first_pass_uncached_input_usd": 27.648552,
+          "input_with_retries_usd": 69.12138,
+          "output_with_retries_usd": 23.83842
+        }
+      },
+      "total": {
+        "jobs": 3577,
+        "tokens": 65855719,
+        "first_pass_fresh_input_usd": 181.91964249999998,
+        "first_pass_uncached_input_usd": 145.53571399999998,
+        "input_with_retries_usd": 231.000001983304,
+        "output_with_retries_usd": 504.7092577250471,
+        "with_output_and_retries_usd": 735.709259708351,
+        "projected_input_fraction": 0.3139827301818612
+      }
+    },
+    "trim_all": {
+      "bands": {
+        "up to 10k": {
+          "jobs": 1098,
+          "tokens": 8776104,
+          "calibration_papers": 59,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 9057.694915254237,
+          "first_pass_fresh_input_usd": 21.94026,
+          "first_pass_uncached_input_usd": 17.552208,
+          "input_with_retries_usd": 21.94026,
+          "output_with_retries_usd": 99.45349016949153
+        },
+        "10k to 30k": {
+          "jobs": 2196,
+          "tokens": 33905373,
+          "calibration_papers": 81,
+          "input_multiplier": 1.0308751730010395,
+          "mean_output_tokens_per_job": 14382.506172839507,
+          "first_pass_fresh_input_usd": 84.7634325,
+          "first_pass_uncached_input_usd": 67.810746,
+          "input_with_retries_usd": 87.38051814259943,
+          "output_with_retries_usd": 315.83983555555557
+        },
+        "30k to 272k": {
+          "jobs": 266,
+          "tokens": 16262104,
+          "calibration_papers": 10,
+          "input_multiplier": 1.2927686070807216,
+          "mean_output_tokens_per_job": 24653.2,
+          "first_pass_fresh_input_usd": 40.65526,
+          "first_pass_uncached_input_usd": 32.524208,
+          "input_with_retries_usd": 52.55784384070458,
+          "output_with_retries_usd": 65.577512
+        },
+        "above 272k": {
+          "jobs": 23,
+          "tokens": 11406676,
+          "calibration_papers": 1,
+          "input_multiplier": 2.0,
+          "mean_output_tokens_per_job": 93484.0,
+          "first_pass_fresh_input_usd": 57.03338,
+          "first_pass_uncached_input_usd": 45.626704,
+          "input_with_retries_usd": 114.06676,
+          "output_with_retries_usd": 32.25198
+        }
+      },
+      "total": {
+        "jobs": 3583,
+        "tokens": 70350257,
+        "first_pass_fresh_input_usd": 204.39233249999998,
+        "first_pass_uncached_input_usd": 163.513866,
+        "input_with_retries_usd": 275.945381983304,
+        "output_with_retries_usd": 513.1228177250471,
+        "with_output_and_retries_usd": 789.0681997083511,
+        "projected_input_fraction": 0.34971043324936507
+      }
+    },
+    "trim_all_original_calibration": {
+      "bands": {
+        "up to 10k": {
+          "jobs": 1098,
+          "tokens": 8776104,
+          "calibration_papers": 55,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 8737.6,
+          "first_pass_fresh_input_usd": 21.94026,
+          "first_pass_uncached_input_usd": 17.552208,
+          "input_with_retries_usd": 21.94026,
+          "output_with_retries_usd": 95.938848
+        },
+        "10k to 30k": {
+          "jobs": 2196,
+          "tokens": 33905373,
+          "calibration_papers": 84,
+          "input_multiplier": 1.0170546168804562,
+          "mean_output_tokens_per_job": 13753.964285714286,
+          "first_pass_fresh_input_usd": 84.7634325,
+          "first_pass_uncached_input_usd": 67.810746,
+          "input_with_retries_usd": 86.20904036675991,
+          "output_with_retries_usd": 302.0370557142857
+        },
+        "30k to 272k": {
+          "jobs": 266,
+          "tokens": 16262104,
+          "calibration_papers": 10,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 18487.5,
+          "first_pass_fresh_input_usd": 40.65526,
+          "first_pass_uncached_input_usd": 32.524208,
+          "input_with_retries_usd": 40.65526,
+          "output_with_retries_usd": 49.17675
+        },
+        "above 272k": {
+          "jobs": 23,
+          "tokens": 11406676,
+          "calibration_papers": 1,
+          "input_multiplier": 2.0,
+          "mean_output_tokens_per_job": 93484.0,
+          "first_pass_fresh_input_usd": 57.03338,
+          "first_pass_uncached_input_usd": 45.626704,
+          "input_with_retries_usd": 114.06676,
+          "output_with_retries_usd": 32.25198
+        }
+      },
+      "total": {
+        "jobs": 3583,
+        "tokens": 70350257,
+        "first_pass_fresh_input_usd": 204.39233249999998,
+        "first_pass_uncached_input_usd": 163.513866,
+        "input_with_retries_usd": 262.8713203667599,
+        "output_with_retries_usd": 479.4046337142857,
+        "with_output_and_retries_usd": 742.2759540810456,
+        "projected_input_fraction": 0.35414230909877786
+      }
+    },
+    "trim_all_highest_measured_trimmed_band_for_long": {
+      "bands": {
+        "up to 10k": {
+          "jobs": 1098,
+          "tokens": 8776104,
+          "calibration_papers": 59,
+          "input_multiplier": 1.0,
+          "mean_output_tokens_per_job": 9057.694915254237,
+          "first_pass_fresh_input_usd": 21.94026,
+          "first_pass_uncached_input_usd": 17.552208,
+          "input_with_retries_usd": 21.94026,
+          "output_with_retries_usd": 99.45349016949153
+        },
+        "10k to 30k": {
+          "jobs": 2196,
+          "tokens": 33905373,
+          "calibration_papers": 81,
+          "input_multiplier": 1.0308751730010395,
+          "mean_output_tokens_per_job": 14382.506172839507,
+          "first_pass_fresh_input_usd": 84.7634325,
+          "first_pass_uncached_input_usd": 67.810746,
+          "input_with_retries_usd": 87.38051814259943,
+          "output_with_retries_usd": 315.83983555555557
+        },
+        "30k to 272k": {
+          "jobs": 266,
+          "tokens": 16262104,
+          "calibration_papers": 10,
+          "input_multiplier": 1.2927686070807216,
+          "mean_output_tokens_per_job": 24653.2,
+          "first_pass_fresh_input_usd": 40.65526,
+          "first_pass_uncached_input_usd": 32.524208,
+          "input_with_retries_usd": 52.55784384070458,
+          "output_with_retries_usd": 65.577512
+        },
+        "above 272k": {
+          "jobs": 23,
+          "tokens": 11406676,
+          "calibration_papers": 10,
+          "input_multiplier": 1.2927686070807216,
+          "mean_output_tokens_per_job": 24653.2,
+          "first_pass_fresh_input_usd": 57.03338,
+          "first_pass_uncached_input_usd": 45.626704,
+          "input_with_retries_usd": 73.73096321970549,
+          "output_with_retries_usd": 8.505354
+        }
+      },
+      "total": {
+        "jobs": 3583,
+        "tokens": 70350257,
+        "first_pass_fresh_input_usd": 204.39233249999998,
+        "first_pass_uncached_input_usd": 163.513866,
+        "input_with_retries_usd": 235.6095852030095,
+        "output_with_retries_usd": 489.3761917250471,
+        "with_output_and_retries_usd": 724.9857769280566,
+        "projected_input_fraction": 0.3249851137788459
+      }
+    }
+  },
+  "uses_trimmed_sol_calibration": true,
+  "bands_with_direct_trimmed_sol_calibration": [
+    "10k to 30k",
+    "30k to 272k",
+    "up to 10k"
+  ],
+  "long_band_calibration": "one full-packet Sol paper",
+  "measurement_sha256": "7e1ea4761e0507be1f61dac2b44a18024778166261826afaae67a4f5e45a088b",
+  "sol_full_calibration_sha256": "f6ca73f387f9d436fa0cb528acdfb763298132a0558b5c5f6147fcb3615f08b6",
+  "sol_trim_calibration_sha256": "c675c8dba2b6604f1dc9548b98ad21c0846036490c43f2944ee3c2a29f980c92",
+  "rates_sha256": "9e76a201f747e829628c2bb508bd71f1e478e9201afe63d70f19b84a03a5d6bc",
+  "report_recipe_sha256": "68547ca6e3a1155961f0743b26c9978eb8708cda83c7acfb51f9d0c3f3197cd3"
+}

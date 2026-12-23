@@ -1,0 +1,13 @@
+{
+  "deployment": "gpt-6.2-astra",
+  "model": "gpt-6.2-astra",
+  "version": "2026-11-17",
+  "sku": "GlobalStandard",
+  "capacity": 400,
+  "provisioning_state": "Succeeded",
+  "endpoint": "Azure OpenAI v1 Responses",
+  "effort_probe": [
+    {"requested": "ultra", "http_status": 400, "provider_error": "invalid_value", "supported": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]},
+    {"requested": "max", "status": "completed", "served_effort": "max", "served_model": "gpt-6.2-astra"}
+  ]
+}

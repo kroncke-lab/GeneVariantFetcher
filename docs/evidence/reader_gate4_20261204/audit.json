@@ -1,0 +1,84 @@
+{
+  "groups": {
+    "different_gene": {
+      "papers": 20,
+      "raw_empty_papers": 19,
+      "raw_papers_with_rows": 1,
+      "raw_rows": 1,
+      "raw_rows_with_counts": 1,
+      "raw_nonnull_counts": 2,
+      "db_rows": 1,
+      "trusted_empty_papers": 19,
+      "trusted_papers_with_rows": 1,
+      "trusted_rows": 1,
+      "trusted_rows_with_counts": 1,
+      "trusted_nonnull_counts": 2
+    },
+    "non_clinical": {
+      "papers": 20,
+      "raw_empty_papers": 12,
+      "raw_papers_with_rows": 8,
+      "raw_rows": 20,
+      "raw_rows_with_counts": 0,
+      "raw_nonnull_counts": 0,
+      "db_rows": 17,
+      "trusted_empty_papers": 14,
+      "trusted_papers_with_rows": 6,
+      "trusted_rows": 16,
+      "trusted_rows_with_counts": 0,
+      "trusted_nonnull_counts": 0
+    },
+    "random_unreferenced": {
+      "papers": 20,
+      "raw_empty_papers": 9,
+      "raw_papers_with_rows": 11,
+      "raw_rows": 78,
+      "raw_rows_with_counts": 5,
+      "raw_nonnull_counts": 10,
+      "db_rows": 64,
+      "trusted_empty_papers": 11,
+      "trusted_papers_with_rows": 9,
+      "trusted_rows": 64,
+      "trusted_rows_with_counts": 5,
+      "trusted_nonnull_counts": 10
+    }
+  },
+  "first_two_groups_combined": {
+    "papers": 40,
+    "raw_rows": 21,
+    "trusted_rows": 17,
+    "raw_rows_per_10_papers": 5.25,
+    "trusted_rows_per_10_papers": 4.25
+  },
+  "database_checks": {
+    "KCNH2": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "KCNQ1": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "RYR2": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    },
+    "SCN5A": {
+      "second_load_inserts_nothing": true,
+      "every_masked_count_names_its_rule": true,
+      "trust_reasons": {}
+    }
+  },
+  "run": {
+    "jobs": 60,
+    "status_counts": {
+      "complete": 60
+    },
+    "metered_usd": 3.936124,
+    "ceiling_usd": 25.0,
+    "not_complete": []
+  }
+}

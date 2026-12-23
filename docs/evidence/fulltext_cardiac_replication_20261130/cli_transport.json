@@ -1,0 +1,156 @@
+{
+  "scope": "Prospectively frozen 50-paper cardiac replication, Codex CLI primary arm and a separately scored single-paper transport diagnostic.",
+  "manifest": {
+    "path": "docs/evidence/fulltext_cardiac_replication_20261130/manifest.json",
+    "sha256": "fac9ee77de3327f5cfbbcefe667972fa7e8a1443464f63f33d42f4dfb4b3dda2"
+  },
+  "witness_targets": {
+    "path": "docs/evidence/fulltext_cardiac_replication_20261130/count_evaluable.tsv",
+    "sha256": "c22f89b2405e8a6fda05ca9fe652da32cb1521bab58dfb9e9a1102f3b76e952d"
+  },
+  "runtime": {
+    "cli_executable": {
+      "path": "codex",
+      "sha256": "e1c3d034b7fd295d160d6ab412357f9c54241c8ed7a2a861f4730b8a4dd88ddb"
+    },
+    "effective_cli_settings": [
+      "model: gpt-6.2-astra",
+      "provider: openai",
+      "sandbox: read-only",
+      "reasoning effort: ultra"
+    ],
+    "provider_probe_reply": "ready",
+    "primary_probe": {
+      "path": "validation_runs/fulltext_next50/codex/runtime_probe.json",
+      "sha256": "77dc2c321fa7f138a2e503f47b154be977167bb96f87a97c3adea55863dec014"
+    },
+    "runner": {
+      "path": "benchmarks/codex_paper_eval/whole_paper_codex.py",
+      "sha256": "f2dba834fc273c8e8f484610d93b24b99fb7e671a7624a25a35287ec36af94f9"
+    },
+    "isolation": "The primary sent one supplied paper and the common target-gene prompt to a fresh ephemeral CLI session in an empty working directory. Repository instructions, user configuration, web search, shell, apps, browser and subagents were disabled. Per-turn event validation admits only reasoning and response message items. Raw responses, requests, events and their digests were retained locally."
+  },
+  "primary": {
+    "requested_papers": 50,
+    "attempts": 50,
+    "validated_responses": 49,
+    "pre_model_size_rejections": 1,
+    "other_failures": 0,
+    "selected_response_usage": {
+      "input_tokens": 1479992,
+      "cached_input_tokens": 640000,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198151,
+      "reasoning_output_tokens": 77320
+    },
+    "receipts": {
+      "path": "validation_runs/fulltext_next50/codex_verified_receipts.tsv",
+      "sha256": "077bae4ef74687fbf23086c7a91d612218b68736ef7d19c7c893219bda7878a6"
+    },
+    "validation_recipe": {
+      "path": "validation_runs/fulltext_next50/audit_codex.py",
+      "sha256": "54e88476c992cc5a78d0d19d103207b76ce92cac1e0988ec89b0a6cbafe8d1b3"
+    },
+    "verified_audit_summary": {
+      "path": "validation_runs/fulltext_next50/codex_verified_summary.json",
+      "sha256": "5636117d6887b34d31422bb3b82eaed9d528ff88f4fbe2c13ef28276ba8eb571"
+    },
+    "score": {
+      "path": "validation_runs/fulltext_next50/scores/codex/score.json",
+      "sha256": "067fd7a2f1768ec1e93ad3d9e37bc5b5fdccc644e2afa306e2668f3012ebcbbb"
+    },
+    "score_lock": {
+      "path": "validation_runs/fulltext_next50/scores/codex/lock.json",
+      "sha256": "6c9fa73e04a1705ade0c5fa54d7c032617af1027f0992cf142c4148ceb084e0c"
+    },
+    "validation": "Rehashed every frozen source and rendered target-gene prompt. For accepted responses, checked model and effort, raw event SHA, parsed response SHA, final payload and per-paper usage. The unchanged scorer records the unreturned PMID and its missing clinical and reference rows. The 50-paper reporting denominator includes that PMID."
+  },
+  "oversized_source": {
+    "gene": "RYR2",
+    "pmid": "33500567",
+    "source_sha256": "d36386770e3abc0cc8e7c9c236f025a96368dfd4786ad30c70cadd8d8d8e0606",
+    "source_characters": 2127762,
+    "source_bytes": 2128009,
+    "original_prompt_sha256": "d19e9fa72c8369f390e996a3fdd546e07ce32501d330d6763a0c8ed9d311b837",
+    "original_prompt_characters": 2142741,
+    "original_prompt_bytes": 2143002,
+    "codex_single_turn_max_characters": 1048576,
+    "error": "input_too_large",
+    "terminal_event_types": [
+      "thread.started"
+    ],
+    "provider_token_usage": 0,
+    "reason": "The CLI rejected the full prompt before turn.start. A local transport-only test confirmed that its character limit sums adjacent text input blocks within one turn."
+  },
+  "separate_diagnostic": {
+    "status": "completed",
+    "protocol": "Four turns in one fresh resumable Codex session. The first was a transport instruction. The next three carried contiguous portions of the original rendered prompt. Each interim reply acknowledged receipt. The final reply supplied extraction JSON. The runtime and tools settings match primary; this diagnostic required session persistence across CLI invocations.",
+    "settings": {
+      "model": "gpt-6.2-astra",
+      "effort": "ultra",
+      "tool_events": 0,
+      "native_compaction_events": 0
+    },
+    "parts": [
+      {
+        "start_char_inclusive": 0,
+        "end_char_exclusive": 749608,
+        "utf8_bytes": 749803,
+        "sha256": "b3dad8928229db8e047d19e9ffc40bf7d2fd60b0e1a672d0fb9f228c2b3f2236"
+      },
+      {
+        "start_char_inclusive": 749608,
+        "end_char_exclusive": 1499932,
+        "utf8_bytes": 750358,
+        "sha256": "36b10012e858dab44e7276bec4a2fabeff45a90b158c436eb143868af4a091fb"
+      },
+      {
+        "start_char_inclusive": 1499932,
+        "end_char_exclusive": 2142741,
+        "utf8_bytes": 642841,
+        "sha256": "dfef25798e3f6efc163df2267484d21c265f066b65ad1f56888b1927d8d3b539"
+      }
+    ],
+    "assembly": "Recovered the original prompt SHA by concatenating the three original spans with no separator. The start/end positions are zero-based Unicode character offsets, with exclusive upper bounds.",
+    "distinct_identities_reported": 23,
+    "matched_historical_rows": 7,
+    "total_historical_rows": 9,
+    "additional_identities_unmatched_to_historical_reference": 16,
+    "witness_target": {
+      "variant": "V3711E",
+      "reference_carriers": 1,
+      "extracted_carriers": 1
+    },
+    "aggregate_session_usage": {
+      "input_tokens": 373480,
+      "cached_input_tokens": 223872,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 11010,
+      "reasoning_output_tokens": 3735,
+      "total_tokens": 384490
+    },
+    "usage_scope": "The resumable CLI turn-completed event reports cumulative session usage. Native session token_count events contain incremental last_token_usage; summing four last_token_usage records reproduces the final cumulative total.",
+    "result_sha256": "68094796a1264148d417aa14a7281756884097c5274c7845e77733390290811d",
+    "score": {
+      "path": "validation_runs/fulltext_next50/codex_transport_33500567/score/score.json",
+      "sha256": "0470f5d18a30e3970e0c6774a72914c6775097f2285a7240271a2cbc5e27fab6"
+    },
+    "request": {
+      "path": "validation_runs/fulltext_next50/codex_transport_33500567/attempt-5c3oa6xr/request.json",
+      "sha256": "80bb03eb215f16fb5603186aef895925c8c9ced49cc3ce128e6d3d51c6aed3ea"
+    },
+    "turn_receipts": {
+      "path": "validation_runs/fulltext_next50/codex_transport_33500567/attempt-5c3oa6xr/turns.json",
+      "sha256": "1343087bbcfa8eb368cba229ea268b07e29de25b1e12e28d1edc9b5af92e7cbc"
+    },
+    "validation": {
+      "path": "validation_runs/fulltext_next50/codex_transport_33500567/transport_summary.json",
+      "sha256": "d3abf4511376d14a84d8489658c1182cc978e4fda9858f05c998f4a491371eca"
+    },
+    "runner": {
+      "path": "validation_runs/fulltext_next50/codex_transport_diagnostic.py",
+      "sha256": "a9a040a6c2a4d9ec24dd768a2c28bcba89f69a4463fe5b7746423211eacd0578"
+    },
+    "primary_inclusion": false
+  }
+}

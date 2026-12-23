@@ -1,0 +1,1318 @@
+{
+  "gate4_closure": {
+    "run_metered_usd": 0.6409,
+    "by_group": {
+      "different_gene": {
+        "papers": 20,
+        "empty_papers": 19,
+        "raw_rows": 1,
+        "trusted_rows": 1,
+        "trusted_counts": 2
+      },
+      "non_clinical": {
+        "papers": 20,
+        "empty_papers": 19,
+        "raw_rows": 3,
+        "trusted_rows": 3,
+        "trusted_counts": 0
+      }
+    },
+    "groups_1_2_all_trusted_rows": 4,
+    "groups_1_2_all_rows_per_10_papers": 1.0,
+    "groups_1_2_unsupported_rows_excluding_audited_dual_gene": 3,
+    "groups_1_2_unsupported_per_10_papers": 0.75,
+    "passes_gate4_threshold_le_1_per_10": true,
+    "returned_trusted_rows": [
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "30403697",
+        "study_design": null,
+        "variant": "p.Q692K",
+        "carriers": 1,
+        "affected": 1,
+        "unaffected": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNH2",
+        "pmid": "29305421",
+        "study_design": "functional_invitro",
+        "variant": "p.Arg56Gln",
+        "carriers": null,
+        "affected": null,
+        "unaffected": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNH2",
+        "pmid": "29305421",
+        "study_design": "functional_invitro",
+        "variant": "p.Asn33Thr",
+        "carriers": null,
+        "affected": null,
+        "unaffected": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNH2",
+        "pmid": "29305421",
+        "study_design": "functional_invitro",
+        "variant": "p.Asn588Lys",
+        "carriers": null,
+        "affected": null,
+        "unaffected": null
+      }
+    ],
+    "database_checks": {
+      "KCNH2": {
+        "idempotent": true,
+        "all_masked_have_rules": true,
+        "trust_reasons": {}
+      },
+      "KCNQ1": {
+        "idempotent": true,
+        "all_masked_have_rules": true,
+        "trust_reasons": {}
+      },
+      "RYR2": {
+        "idempotent": true,
+        "all_masked_have_rules": true,
+        "trust_reasons": {}
+      },
+      "SCN5A": {
+        "idempotent": true,
+        "all_masked_have_rules": true,
+        "trust_reasons": {}
+      }
+    },
+    "by_paper": [
+      {
+        "group": "different_gene",
+        "gene": "KCNH2",
+        "pmid": "19406494",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Clinical genetic screening case series with family cascade screening",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNH2",
+        "pmid": "19216760",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Observational candidate-gene screening study of symptomatic Helsinki University Hospital referrals, with family evaluation, Finnish blood-donor controls, and in vitro follow-up",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNH2",
+        "pmid": "34130155",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Single-donor human induced pluripotent stem cell line generation and characterization",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNH2",
+        "pmid": "25471708",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Observational clinical case series",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNH2",
+        "pmid": "18262818",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Observational postmortem case series with targeted mutation screening and comparative autopsy phenotyping",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNQ1",
+        "pmid": "23899126",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Family case report with direct sequencing and functional characterization of a KCNH2 variant",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNQ1",
+        "pmid": "29997009",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Family-based Brugada syndrome study of a Singaporean Chinese pedigree, with cascade genetic screening, a local control comparison, and in vitro electrophysiology.",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNQ1",
+        "pmid": "27756708",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Clinical case series with targeted sequencing and in vitro functional assays",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNQ1",
+        "pmid": "20950709",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Family case report involving identical twins",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "KCNQ1",
+        "pmid": "19352046",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Two-patient clinical case report",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "RYR2",
+        "pmid": "31899541",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Two-proband long QT syndrome case series with family segregation analysis and in vitro functional characterization",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "RYR2",
+        "pmid": "29331839",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Single-family study of recurrent sudden infant death syndrome, with post-mortem genetic testing, cascade screening, and in vitro functional characterization.",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "RYR2",
+        "pmid": "30116708",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Familial case report with long-term follow-up",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "RYR2",
+        "pmid": "17224687",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Prospective human diagnostic-methods study comparing whole-blood RNA sequencing with genomic DNA sequencing",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "RYR2",
+        "pmid": "21185499",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Human observational copy-number variant screening study with family segregation follow-up",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "16116052",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Single-family long-QT syndrome case study with genetic segregation and in vitro electrophysiology",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "14510661",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Family-based genetic case report",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "35245853",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Single-patient induced pluripotent stem cell (iPSC) generation and characterization report",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "25087618",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Observational family-based genetic modifier association study in 23 South African LQT1 founder families",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "different_gene",
+        "gene": "SCN5A",
+        "pmid": "30403697",
+        "stage": "v1_frozen",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 1,
+        "review_rejected": 0,
+        "study_design": null,
+        "study_type": "Retrospective international multicenter PACES CPVT Registry chart review",
+        "trusted_rows": 1,
+        "trusted_counts": 2
+      },
+      {
+        "group": "non_clinical",
+        "gene": "SCN5A",
+        "pmid": "19371746",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "21224236",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "RYR2",
+        "pmid": "30541771",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "31649729",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "RYR2",
+        "pmid": "25850710",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_ortholog",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "35129069",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "17660684",
+        "stage": "filtered_by_triage",
+        "triage_label": "nonhuman_source",
+        "raw_rows": 0,
+        "trusted_rows": 0,
+        "trusted_counts": 0,
+        "study_design": null
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "22771213",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "functional_invitro",
+        "study_type": "Structural modeling and in vitro electrophysiology of the Kv7.1\u2013KCNE1 complex",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNH2",
+        "pmid": "12839862",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "functional_invitro",
+        "study_type": "Whole-cell patch-clamp study of fluvoxamine blockade of hERG channels expressed in HEK 293 cells",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "17360457",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "other",
+        "study_type": "Experimental Drosophila KCNQ deletion and rescue study of age-related cardiac arrhythmias",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "24366043",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "other",
+        "study_type": "Lung cancer cell-line experiments with paired human tissue analysis of KvLQT1 protein expression",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNH2",
+        "pmid": "29305421",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 3,
+        "review_rejected": 0,
+        "study_design": "functional_invitro",
+        "study_type": "In vitro patch-clamp study of laminar shear stress on hERG channels expressed in HEK293T cells",
+        "trusted_rows": 3,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "33373586",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "functional_invitro",
+        "study_type": "Cell-based electrophysiology and single-molecule assays with validation in cultured mouse kidney cells",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "SCN5A",
+        "pmid": "35626673",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Literature review of human germinal vesicle\u2013stage oocyte ultrastructure in assisted reproduction",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "24373634",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Systematic review and meta-analysis of KCNQ1 rs2237892 and type 2 diabetes in Asian populations",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "23029294",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Systematic review and meta-analysis of type 2 diabetes risk variants and gestational diabetes susceptibility",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "23133642",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Meta-analysis of published case-control studies of KCNQ1 polymorphisms and type 2 diabetes risk",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "KCNQ1",
+        "pmid": "35673432",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Systematic review of sulfonylurea pharmacogenomics in type 2 diabetes",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "SCN5A",
+        "pmid": "35641113",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Systematic review and meta-analysis of growth hormone cotreatment during in vitro fertilization",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      },
+      {
+        "group": "non_clinical",
+        "gene": "SCN5A",
+        "pmid": "31865891",
+        "stage": "v2_clinical",
+        "triage_label": "clinical_candidate",
+        "raw_rows": 0,
+        "review_rejected": 0,
+        "study_design": "review_meta",
+        "study_type": "Systematic review of the genetics of sudden unexpected death in epilepsy (SUDEP), with descriptive synthesis and no meta-analysis",
+        "trusted_rows": 0,
+        "trusted_counts": 0
+      }
+    ]
+  },
+  "oos_40": {
+    "papers": 40,
+    "reference_rows": 167,
+    "spend_usd": {
+      "v1": 5.4967,
+      "v2_clinical": 4.8894
+    },
+    "arms": {
+      "v1_legacy_adapter": {
+        "raw": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 125,
+          "unmatched": 42,
+          "missed": 42,
+          "recall": 0.7485029940119761,
+          "precision": 0.7485029940119761,
+          "matched_by_maximum_matching": 125,
+          "papers_with_every_reference_row_matched": 30,
+          "papers_with_no_reference_row_matched": 5,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 110,
+              "exact": 88,
+              "mae_on_supplied": 0.509090909090909,
+              "mae_missing_as_zero": 0.8862
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 101,
+              "exact": 76,
+              "mae_on_supplied": 0.594059405940594,
+              "mae_missing_as_zero": 0.9162
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 3,
+              "exact": 1,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.3054
+            }
+          }
+        },
+        "trusted": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 116,
+          "unmatched": 30,
+          "missed": 51,
+          "recall": 0.6946107784431138,
+          "precision": 0.7945205479452054,
+          "matched_by_maximum_matching": 116,
+          "papers_with_every_reference_row_matched": 29,
+          "papers_with_no_reference_row_matched": 7,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 101,
+              "exact": 80,
+              "mae_on_supplied": 0.5445544554455446,
+              "mae_missing_as_zero": 0.994
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 92,
+              "exact": 72,
+              "mae_on_supplied": 0.5760869565217391,
+              "mae_missing_as_zero": 0.9521
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 3,
+              "exact": 1,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.3054
+            }
+          }
+        },
+        "database_checks": {
+          "KCNH2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "KCNQ1": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "RYR2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "SCN5A": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          }
+        }
+      },
+      "v1_upgraded_adapter": {
+        "raw": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 125,
+          "unmatched": 42,
+          "missed": 42,
+          "recall": 0.7485029940119761,
+          "precision": 0.7485029940119761,
+          "matched_by_maximum_matching": 125,
+          "papers_with_every_reference_row_matched": 30,
+          "papers_with_no_reference_row_matched": 5,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 110,
+              "exact": 88,
+              "mae_on_supplied": 0.509090909090909,
+              "mae_missing_as_zero": 0.8862
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 101,
+              "exact": 76,
+              "mae_on_supplied": 0.594059405940594,
+              "mae_missing_as_zero": 0.9162
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 3,
+              "exact": 1,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.3054
+            }
+          }
+        },
+        "trusted": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 116,
+          "unmatched": 30,
+          "missed": 51,
+          "recall": 0.6946107784431138,
+          "precision": 0.7945205479452054,
+          "matched_by_maximum_matching": 116,
+          "papers_with_every_reference_row_matched": 29,
+          "papers_with_no_reference_row_matched": 7,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 101,
+              "exact": 80,
+              "mae_on_supplied": 0.5445544554455446,
+              "mae_missing_as_zero": 0.994
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 92,
+              "exact": 72,
+              "mae_on_supplied": 0.5760869565217391,
+              "mae_missing_as_zero": 0.9521
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 3,
+              "exact": 1,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.3054
+            }
+          }
+        },
+        "database_checks": {
+          "KCNH2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "KCNQ1": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "RYR2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "SCN5A": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          }
+        }
+      },
+      "v2_clinical_upgraded_adapter": {
+        "raw": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 123,
+          "unmatched": 32,
+          "missed": 44,
+          "recall": 0.7365269461077845,
+          "precision": 0.7935483870967742,
+          "matched_by_maximum_matching": 123,
+          "papers_with_every_reference_row_matched": 29,
+          "papers_with_no_reference_row_matched": 6,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 109,
+              "exact": 87,
+              "mae_on_supplied": 0.5137614678899083,
+              "mae_missing_as_zero": 0.8922
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 98,
+              "exact": 72,
+              "mae_on_supplied": 0.6632653061224489,
+              "mae_missing_as_zero": 0.9581
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 18,
+              "exact": 4,
+              "mae_on_supplied": 1.5555555555555556,
+              "mae_missing_as_zero": 0.3234
+            }
+          }
+        },
+        "trusted": {
+          "papers": 40,
+          "reference_rows": 167,
+          "matched": 116,
+          "unmatched": 22,
+          "missed": 51,
+          "recall": 0.6946107784431138,
+          "precision": 0.8405797101449275,
+          "matched_by_maximum_matching": 116,
+          "papers_with_every_reference_row_matched": 28,
+          "papers_with_no_reference_row_matched": 8,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 102,
+              "exact": 81,
+              "mae_on_supplied": 0.5392156862745098,
+              "mae_missing_as_zero": 0.988
+            },
+            "affected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 95,
+              "exact": 70,
+              "mae_on_supplied": 0.6736842105263158,
+              "mae_missing_as_zero": 0.994
+            },
+            "unaffected": {
+              "reference_rows_with_count": 167,
+              "supplied_on_matched_rows": 16,
+              "exact": 3,
+              "mae_on_supplied": 1.6875,
+              "mae_missing_as_zero": 0.3413
+            }
+          }
+        },
+        "database_checks": {
+          "KCNH2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "KCNQ1": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "RYR2": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          },
+          "SCN5A": {
+            "idempotent": true,
+            "all_masked_have_rules": true,
+            "trust_reasons": {}
+          }
+        }
+      }
+    },
+    "by_gene": {
+      "v1_legacy_adapter": {
+        "KCNH2": {
+          "papers": 10,
+          "reference_rows": 31,
+          "matched": 22,
+          "unmatched": 4,
+          "missed": 9,
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "matched_by_maximum_matching": 22,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 3,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 16,
+              "exact": 11,
+              "mae_on_supplied": 0.5,
+              "mae_missing_as_zero": 0.871
+            },
+            "affected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 16,
+              "exact": 10,
+              "mae_on_supplied": 0.625,
+              "mae_missing_as_zero": 0.9032
+            },
+            "unaffected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 0,
+              "exact": 0,
+              "mae_on_supplied": null,
+              "mae_missing_as_zero": 0.0645
+            }
+          }
+        },
+        "KCNQ1": {
+          "papers": 10,
+          "reference_rows": 18,
+          "matched": 15,
+          "unmatched": 9,
+          "missed": 3,
+          "recall": 0.8333333333333334,
+          "precision": 0.625,
+          "matched_by_maximum_matching": 15,
+          "papers_with_every_reference_row_matched": 9,
+          "papers_with_no_reference_row_matched": 0,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 10,
+              "exact": 10,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.2222
+            },
+            "affected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 8,
+              "exact": 3,
+              "mae_on_supplied": 1.875,
+              "mae_missing_as_zero": 1.0
+            },
+            "unaffected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 1,
+              "exact": 0,
+              "mae_on_supplied": 2.0,
+              "mae_missing_as_zero": 1.5
+            }
+          }
+        },
+        "RYR2": {
+          "papers": 10,
+          "reference_rows": 43,
+          "matched": 32,
+          "unmatched": 5,
+          "missed": 11,
+          "recall": 0.7441860465116279,
+          "precision": 0.8648648648648649,
+          "matched_by_maximum_matching": 32,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 2,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 31,
+              "exact": 31,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.7442
+            },
+            "affected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 30,
+              "exact": 29,
+              "mae_on_supplied": 0.13333333333333333,
+              "mae_missing_as_zero": 0.7209
+            },
+            "unaffected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 1,
+              "exact": 1,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.3023
+            }
+          }
+        },
+        "SCN5A": {
+          "papers": 10,
+          "reference_rows": 75,
+          "matched": 47,
+          "unmatched": 12,
+          "missed": 28,
+          "recall": 0.6266666666666667,
+          "precision": 0.7966101694915254,
+          "matched_by_maximum_matching": 47,
+          "papers_with_every_reference_row_matched": 6,
+          "papers_with_no_reference_row_matched": 2,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 44,
+              "exact": 28,
+              "mae_on_supplied": 1.0681818181818181,
+              "mae_missing_as_zero": 1.3733
+            },
+            "affected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 38,
+              "exact": 30,
+              "mae_on_supplied": 0.631578947368421,
+              "mae_missing_as_zero": 1.0933
+            },
+            "unaffected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 1,
+              "exact": 0,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.12
+            }
+          }
+        }
+      },
+      "v1_upgraded_adapter": {
+        "KCNH2": {
+          "papers": 10,
+          "reference_rows": 31,
+          "matched": 22,
+          "unmatched": 4,
+          "missed": 9,
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "matched_by_maximum_matching": 22,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 3,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 16,
+              "exact": 11,
+              "mae_on_supplied": 0.5,
+              "mae_missing_as_zero": 0.871
+            },
+            "affected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 16,
+              "exact": 10,
+              "mae_on_supplied": 0.625,
+              "mae_missing_as_zero": 0.9032
+            },
+            "unaffected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 0,
+              "exact": 0,
+              "mae_on_supplied": null,
+              "mae_missing_as_zero": 0.0645
+            }
+          }
+        },
+        "KCNQ1": {
+          "papers": 10,
+          "reference_rows": 18,
+          "matched": 15,
+          "unmatched": 9,
+          "missed": 3,
+          "recall": 0.8333333333333334,
+          "precision": 0.625,
+          "matched_by_maximum_matching": 15,
+          "papers_with_every_reference_row_matched": 9,
+          "papers_with_no_reference_row_matched": 0,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 10,
+              "exact": 10,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.2222
+            },
+            "affected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 8,
+              "exact": 3,
+              "mae_on_supplied": 1.875,
+              "mae_missing_as_zero": 1.0
+            },
+            "unaffected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 1,
+              "exact": 0,
+              "mae_on_supplied": 2.0,
+              "mae_missing_as_zero": 1.5
+            }
+          }
+        },
+        "RYR2": {
+          "papers": 10,
+          "reference_rows": 43,
+          "matched": 32,
+          "unmatched": 5,
+          "missed": 11,
+          "recall": 0.7441860465116279,
+          "precision": 0.8648648648648649,
+          "matched_by_maximum_matching": 32,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 2,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 31,
+              "exact": 31,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.7442
+            },
+            "affected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 30,
+              "exact": 29,
+              "mae_on_supplied": 0.13333333333333333,
+              "mae_missing_as_zero": 0.7209
+            },
+            "unaffected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 1,
+              "exact": 1,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.3023
+            }
+          }
+        },
+        "SCN5A": {
+          "papers": 10,
+          "reference_rows": 75,
+          "matched": 47,
+          "unmatched": 12,
+          "missed": 28,
+          "recall": 0.6266666666666667,
+          "precision": 0.7966101694915254,
+          "matched_by_maximum_matching": 47,
+          "papers_with_every_reference_row_matched": 6,
+          "papers_with_no_reference_row_matched": 2,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 44,
+              "exact": 28,
+              "mae_on_supplied": 1.0681818181818181,
+              "mae_missing_as_zero": 1.3733
+            },
+            "affected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 38,
+              "exact": 30,
+              "mae_on_supplied": 0.631578947368421,
+              "mae_missing_as_zero": 1.0933
+            },
+            "unaffected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 1,
+              "exact": 0,
+              "mae_on_supplied": 1.0,
+              "mae_missing_as_zero": 0.12
+            }
+          }
+        }
+      },
+      "v2_clinical_upgraded_adapter": {
+        "KCNH2": {
+          "papers": 10,
+          "reference_rows": 31,
+          "matched": 22,
+          "unmatched": 4,
+          "missed": 9,
+          "recall": 0.7096774193548387,
+          "precision": 0.8461538461538461,
+          "matched_by_maximum_matching": 22,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 3,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 16,
+              "exact": 11,
+              "mae_on_supplied": 0.5,
+              "mae_missing_as_zero": 0.871
+            },
+            "affected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 14,
+              "exact": 9,
+              "mae_on_supplied": 0.6428571428571429,
+              "mae_missing_as_zero": 0.9355
+            },
+            "unaffected": {
+              "reference_rows_with_count": 31,
+              "supplied_on_matched_rows": 0,
+              "exact": 0,
+              "mae_on_supplied": null,
+              "mae_missing_as_zero": 0.0645
+            }
+          }
+        },
+        "KCNQ1": {
+          "papers": 10,
+          "reference_rows": 18,
+          "matched": 15,
+          "unmatched": 3,
+          "missed": 3,
+          "recall": 0.8333333333333334,
+          "precision": 0.8333333333333334,
+          "matched_by_maximum_matching": 15,
+          "papers_with_every_reference_row_matched": 9,
+          "papers_with_no_reference_row_matched": 0,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 10,
+              "exact": 10,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.2222
+            },
+            "affected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 8,
+              "exact": 1,
+              "mae_on_supplied": 2.625,
+              "mae_missing_as_zero": 1.3889
+            },
+            "unaffected": {
+              "reference_rows_with_count": 18,
+              "supplied_on_matched_rows": 4,
+              "exact": 1,
+              "mae_on_supplied": 3.75,
+              "mae_missing_as_zero": 1.3889
+            }
+          }
+        },
+        "RYR2": {
+          "papers": 10,
+          "reference_rows": 43,
+          "matched": 33,
+          "unmatched": 2,
+          "missed": 10,
+          "recall": 0.7674418604651163,
+          "precision": 0.9428571428571428,
+          "matched_by_maximum_matching": 33,
+          "papers_with_every_reference_row_matched": 7,
+          "papers_with_no_reference_row_matched": 2,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 32,
+              "exact": 32,
+              "mae_on_supplied": 0.0,
+              "mae_missing_as_zero": 0.7209
+            },
+            "affected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 31,
+              "exact": 29,
+              "mae_on_supplied": 0.16129032258064516,
+              "mae_missing_as_zero": 0.7209
+            },
+            "unaffected": {
+              "reference_rows_with_count": 43,
+              "supplied_on_matched_rows": 2,
+              "exact": 1,
+              "mae_on_supplied": 0.5,
+              "mae_missing_as_zero": 0.3256
+            }
+          }
+        },
+        "SCN5A": {
+          "papers": 10,
+          "reference_rows": 75,
+          "matched": 46,
+          "unmatched": 13,
+          "missed": 29,
+          "recall": 0.6133333333333333,
+          "precision": 0.7796610169491526,
+          "matched_by_maximum_matching": 46,
+          "papers_with_every_reference_row_matched": 5,
+          "papers_with_no_reference_row_matched": 3,
+          "count": {
+            "carriers": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 44,
+              "exact": 28,
+              "mae_on_supplied": 1.0681818181818181,
+              "mae_missing_as_zero": 1.3733
+            },
+            "affected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 42,
+              "exact": 31,
+              "mae_on_supplied": 0.6904761904761905,
+              "mae_missing_as_zero": 1.08
+            },
+            "unaffected": {
+              "reference_rows_with_count": 75,
+              "supplied_on_matched_rows": 10,
+              "exact": 1,
+              "mae_on_supplied": 1.1,
+              "mae_missing_as_zero": 0.2133
+            }
+          }
+        }
+      }
+    }
+  }
+}

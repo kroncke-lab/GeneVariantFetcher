@@ -1,0 +1,79 @@
+{
+  "audit_sha256": "903a6b2b252d28e7418f72fae7b116a558cc9a22e1e6de38d32a1d2b71b80671",
+  "body_screen": {
+    "abstract_fallback": 910,
+    "empty_or_short": 85,
+    "missing": 24,
+    "review_abstract_or_short": 83,
+    "review_access": 324,
+    "review_unstructured": 951,
+    "structured_body_candidate": 3586
+  },
+  "index_digest_mismatches": 2,
+  "index_sha256": "fc6b994b72a82a63862db2f09bf01f96f3146ef29a31f5e93ea8e1e0efaaa0df",
+  "index_status": {
+    "body_only": 1,
+    "ok": 4942,
+    "stub": 996,
+    "unindexed": 24
+  },
+  "indexed_jobs": 5939,
+  "indexed_unique_pmids": 5024,
+  "indexed_without_directory": 0,
+  "local_full_context_files": 5939,
+  "local_numeric_directories": 5963,
+  "queue": {
+    "jobs": 3605,
+    "largest_source_bytes": 411659118,
+    "over_1MB": 63,
+    "over_4MB": 33,
+    "pmids": 3063,
+    "sibling_selected": 4,
+    "source_bytes": 1643098912
+  },
+  "queue_by_gene": {
+    "KCNH2": {
+      "jobs": 860,
+      "largest_source_bytes": 109310355,
+      "over_1MB": 10,
+      "over_4MB": 5,
+      "pmids": 860,
+      "sibling_selected": 1,
+      "source_bytes": 225200762
+    },
+    "KCNQ1": {
+      "jobs": 1375,
+      "largest_source_bytes": 238743819,
+      "over_1MB": 31,
+      "over_4MB": 18,
+      "pmids": 1375,
+      "sibling_selected": 1,
+      "source_bytes": 762655798
+    },
+    "RYR2": {
+      "jobs": 436,
+      "largest_source_bytes": 66459091,
+      "over_1MB": 13,
+      "over_4MB": 7,
+      "pmids": 436,
+      "sibling_selected": 1,
+      "source_bytes": 169166164
+    },
+    "SCN5A": {
+      "jobs": 934,
+      "largest_source_bytes": 411659118,
+      "over_1MB": 9,
+      "over_4MB": 3,
+      "pmids": 934,
+      "sibling_selected": 1,
+      "source_bytes": 486076188
+    }
+  },
+  "queue_by_index_class": {
+    "ok": 3605
+  },
+  "queue_sha256": "cac3877f224d9b60a9552d0c939752f4c18da60f1451324c207f6a75d1ce7f57",
+  "separately_verified_sources": 150,
+  "unindexed_local_jobs": 24,
+  "verified_sources_added_to_queue": 19
+}

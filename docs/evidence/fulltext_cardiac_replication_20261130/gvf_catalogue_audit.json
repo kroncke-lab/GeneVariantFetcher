@@ -1,0 +1,597 @@
+{
+  "source_sha256": "cf59dfc5f726dd8f2cca439f653bd145c2f0b988325c3dfdb2ae7a3558f414da",
+  "source_captions": {
+    "93": "Table 2 Summary of KCNQ1 LQT1-associated variants",
+    "185": "Table 3 Summary of KCNH2 LQT2-associated variants",
+    "278": "Table 4 Summary of SCN5A LQT3-associated variants"
+  },
+  "raw_table_mapping": {
+    "T2": {
+      "cdna": 2,
+      "protein": 3,
+      "patient_count": 5
+    },
+    "T3": {
+      "cdna": 2,
+      "protein": 3,
+      "patient_count": 5
+    },
+    "T4": {
+      "cdna": 2,
+      "protein": 3,
+      "patient_count": 5
+    }
+  },
+  "raw_source_row_counts": {
+    "Table T2": 44,
+    "Table T3": 27
+  },
+  "unchanged_parser_reproduction": [
+    {
+      "table": "T2",
+      "captured_caption": null,
+      "input_rows": 88,
+      "parsed_rows": 44
+    },
+    {
+      "table": "T3",
+      "captured_caption": null,
+      "input_rows": 89,
+      "parsed_rows": 27
+    },
+    {
+      "table": "T4",
+      "captured_caption": null,
+      "input_rows": 32,
+      "parsed_rows": 0
+    }
+  ],
+  "current_gene_table_row_guard": [
+    {
+      "row": "1",
+      "source_aa": "S26I",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "2",
+      "source_aa": "F29L",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "3",
+      "source_aa": "I31S \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "4",
+      "source_aa": "G53R",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "5",
+      "source_aa": "S55L \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "6",
+      "source_aa": "T65P",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "7",
+      "source_aa": "H70R",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "8",
+      "source_aa": "R73fs/31",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "9",
+      "source_aa": "A78P",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "10",
+      "source_aa": "A85V \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "11",
+      "source_aa": "R100Q \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "12",
+      "source_aa": "V131fs/185 \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "13",
+      "source_aa": "P151fs/14 \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "14",
+      "source_aa": "P151fs/179",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "15",
+      "source_aa": "R181fs/20 \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "16",
+      "source_aa": "S182X \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "17",
+      "source_aa": "E229X \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "18",
+      "source_aa": "G238S \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "19",
+      "source_aa": "G306W \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "20",
+      "source_aa": "S320L \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "21",
+      "source_aa": "R326fs/0 \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "22",
+      "source_aa": "R328C \u204e",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "23",
+      "source_aa": "R366X",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "24",
+      "source_aa": "Q376sp",
+      "location": "N-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "25",
+      "source_aa": "Y420C \u204e",
+      "location": "S1",
+      "guard_skips": false
+    },
+    {
+      "row": "26",
+      "source_aa": "T421M \u204e",
+      "location": "S1",
+      "guard_skips": false
+    },
+    {
+      "row": "27",
+      "source_aa": "A422T \u204e",
+      "location": "S1",
+      "guard_skips": false
+    },
+    {
+      "row": "28",
+      "source_aa": "Y427S \u204e",
+      "location": "S1-S2",
+      "guard_skips": false
+    },
+    {
+      "row": "29",
+      "source_aa": "D456Y \u204e",
+      "location": "S2",
+      "guard_skips": false
+    },
+    {
+      "row": "30",
+      "source_aa": "Y475del \u204e",
+      "location": "S2-S3",
+      "guard_skips": true
+    },
+    {
+      "row": "31",
+      "source_aa": "R534C",
+      "location": "S4",
+      "guard_skips": false
+    },
+    {
+      "row": "32",
+      "source_aa": "L552S",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "33",
+      "source_aa": "A561T",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "34",
+      "source_aa": "A561V",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "35",
+      "source_aa": "H562P \u204e",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "36",
+      "source_aa": "I571L \u204e",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "37",
+      "source_aa": "G572S \u204e",
+      "location": "S5",
+      "guard_skips": false
+    },
+    {
+      "row": "38",
+      "source_aa": "R582C",
+      "location": "S5-PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "39",
+      "source_aa": "G584S",
+      "location": "S5-PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "40",
+      "source_aa": "N588D",
+      "location": "S5-PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "41",
+      "source_aa": "P596R \u204e",
+      "location": "S5-PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "42",
+      "source_aa": "G604S",
+      "location": "S5-PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "43",
+      "source_aa": "T613M",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "44",
+      "source_aa": "A614V",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "45",
+      "source_aa": "L622F \u204e",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "46",
+      "source_aa": "T623I \u204e",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "47",
+      "source_aa": "G628S",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "48",
+      "source_aa": "G628V \u204e",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "49",
+      "source_aa": "V630A",
+      "location": "PORE",
+      "guard_skips": false
+    },
+    {
+      "row": "50",
+      "source_aa": "N633S",
+      "location": "PORE-S6",
+      "guard_skips": true
+    },
+    {
+      "row": "51",
+      "source_aa": "N6351 \u204e",
+      "location": "PORE-S6",
+      "guard_skips": true
+    },
+    {
+      "row": "52",
+      "source_aa": "F640V \u204e",
+      "location": "S6",
+      "guard_skips": false
+    },
+    {
+      "row": "53",
+      "source_aa": "S641F \u204e",
+      "location": "S6",
+      "guard_skips": false
+    },
+    {
+      "row": "54",
+      "source_aa": "671-675del \u204e",
+      "location": "S6-cNBD",
+      "guard_skips": true
+    },
+    {
+      "row": "55",
+      "source_aa": "A715sp \u204e",
+      "location": "S6-cNBD",
+      "guard_skips": false
+    },
+    {
+      "row": "56",
+      "source_aa": "P721L \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "57",
+      "source_aa": "D774Y \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "58",
+      "source_aa": "R784W",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "59",
+      "source_aa": "E788D \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "60",
+      "source_aa": "I798fs/10",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "61",
+      "source_aa": "L799/sp \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "62",
+      "source_aa": "L799/sp",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "63",
+      "source_aa": "F805C",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "64",
+      "source_aa": "G820R \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "65",
+      "source_aa": "V822M",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "66",
+      "source_aa": "D837G \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "67",
+      "source_aa": "R863X \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "68",
+      "source_aa": "D864/sp \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "69",
+      "source_aa": "E876X \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "70",
+      "source_aa": "R887H \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "71",
+      "source_aa": "Q901fs/71 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "72",
+      "source_aa": "P910fs/16 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "73",
+      "source_aa": "A913V \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "74",
+      "source_aa": "R920fs/51",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "75",
+      "source_aa": "R922fs/50 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "76",
+      "source_aa": "G925R \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "77",
+      "source_aa": "G928fs/10 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "78",
+      "source_aa": "T983I \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "79",
+      "source_aa": "N996I \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "80",
+      "source_aa": "R1005fs/50 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "81",
+      "source_aa": "R1014X",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "82",
+      "source_aa": "R1033fs/23 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "83",
+      "source_aa": "R1033fs/81 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "84",
+      "source_aa": "P1034fs/21 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "85",
+      "source_aa": "V1038fs/80 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "86",
+      "source_aa": "G1036D \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "87",
+      "source_aa": "E1053X \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "88",
+      "source_aa": "L1056fs/61 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    },
+    {
+      "row": "89",
+      "source_aa": "S1057fs/60 \u204e",
+      "location": "C-terminus",
+      "guard_skips": true
+    }
+  ],
+  "net_delta_outside_catalogue_matched_cli_only": {
+    "papers": 48,
+    "reference_identities": 222,
+    "gvf_tp": 211,
+    "gvf_fp": 28,
+    "cli_tp": 207,
+    "cli_fp": 40
+  },
+  "comparison_scores_sha256": {
+    "gvf": "2e6382f83e1000a5ccd9924ccf4303dd64d8cd637c5808f27f82625841f11d98",
+    "codex": "067fd7a2f1768ec1e93ad3d9e37bc5b5fdccc644e2afa306e2668f3012ebcbbb"
+  }
+}

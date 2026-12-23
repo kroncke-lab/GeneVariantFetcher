@@ -1,0 +1,51 @@
+gene	pmid	previous_registry_tranche	tranche_previously_opened
+SCN5A	24815523	tranche_11	False
+SCN5A	28491738	tranche_01	True
+SCN5A	24227891	tranche_08	False
+SCN5A	23571586	tranche_11	False
+SCN5A	19345130	tranche_08	False
+SCN5A	20875080	tranche_10	False
+SCN5A	15120823	tranche_10	False
+SCN5A	23840796	tranche_06	False
+SCN5A	24096004	tranche_01	True
+SCN5A	24657429	tranche_05	True
+SCN5A	30116708		False
+SCN5A	26111534	tranche_04	True
+SCN5A	28086167	tranche_04	True
+KCNH2	26066609	tranche_10	False
+KCNH2	15840476	tranche_10	False
+KCNH2	29497013	tranche_04	True
+KCNH2	20167303	tranche_01	True
+KCNH2	27555138	tranche_01	True
+KCNH2	16116052	tranche_05	True
+KCNH2	21185499	tranche_01	True
+KCNH2	29331839	tranche_02	True
+KCNH2	15973763	tranche_07	False
+KCNH2	23899126	tranche_09	False
+KCNH2	21164565	tranche_08	False
+KCNH2	16253915	tranche_09	False
+KCNH2	15572050		False
+KCNQ1	23000022	tranche_04	True
+KCNQ1	30878014	tranche_02	True
+KCNQ1	32145446	tranche_06	False
+KCNQ1	30170673	tranche_02	True
+KCNQ1	28491806	tranche_11	False
+KCNQ1	32329955	tranche_08	False
+KCNQ1	23193492	tranche_09	False
+KCNQ1	12051962	tranche_10	False
+KCNQ1	21138517		False
+KCNQ1	33664273		False
+KCNQ1	18266681	tranche_03	True
+KCNQ1	19841300	tranche_03	True
+RYR2	33897349	tranche_11	False
+RYR2	32259298	tranche_05	True
+RYR2	34730774	tranche_04	True
+RYR2	25844899	tranche_07	False
+RYR2	33500567	tranche_08	False
+RYR2	35245853	tranche_02	True
+RYR2	27646203		False
+RYR2	34546788	tranche_05	True
+RYR2	21954897		False
+RYR2	19597050	tranche_06	False
+RYR2	27256466	tranche_04	True
+RYR2	27491078		False

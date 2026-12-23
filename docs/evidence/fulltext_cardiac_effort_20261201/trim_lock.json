@@ -1,0 +1,98 @@
+{
+  "scores": {
+    "full": {
+      "path": "tmp/effort_20261201_screen/trim_scores/full/score.json",
+      "sha256": "97ab59f0947e3308948ce3d7d8fa46b283cdf43faf740fa75b80612d789b0978"
+    },
+    "trim": {
+      "path": "tmp/effort_20261201_screen/trim_scores/trim/score.json",
+      "sha256": "164269a63398238d98c13a81bf18ed05bdd4f9daf5dc78ec87683e11ade5fe93"
+    },
+    "trim_fallback": {
+      "path": "tmp/effort_20261201_screen/trim_scores/trim_fallback/score.json",
+      "sha256": "4695e7c34180fe2de6d7fdc6d78dd064e36a16b80532125a7fe7fbe47e531ed7"
+    }
+  },
+  "source_line_map": {
+    "path": "validation_runs/fulltext_effort150/trim150/line_map.json",
+    "sha256": "613fbc2b39399b2afe5ca13f808e3459ace6c6cab570e0a9c5695bd6e07395d2"
+  },
+  "assets": [
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_terminal.json",
+      "sha256": "72d82ae564c9c74e26362fd1083ad9c3cf95c24d360ee20958ff954a85204fc3"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_manifest.json",
+      "sha256": "fabf608a2130a15a58be40a371042b74ef6921a96c3b595241295a813da97b3a"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_changed.json",
+      "sha256": "f157746a901e13d75171e26fe9b6edbfea6132c103eb4ffb1c2d4b65282382d8"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/TRIM_PROTOCOL.md",
+      "sha256": "8b325725e01443d83173b56cf7f8071a2f5a1451d0ce414976a53e651d5d817f"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/TRIM_FALLBACK.md",
+      "sha256": "feab99bdcd1c089f20fc093201ac16bc3edd25f08a10557de92e88e9abf0503b"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_packets.py",
+      "sha256": "c9cb0046579e70a2eaf6aad05a51b82cd2ac72a8c2b3b3b0a0e5ae0877741e77"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/test_trim_packets.py",
+      "sha256": "a3f3d22b77b425d34b8a96febdd56c648fd261d452e7901a06494215d0dbadd6"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/score_trim.py",
+      "sha256": "be8c01167e884b6c6c32f36882c1400d8b2e442377077960399fa7c3f8e47ae7"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_audit.csv",
+      "sha256": "afb082446c1ecc87dc50b0cafee87eaf219a37d63854bfd8aac637064e4b2c98"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_witness_check.csv",
+      "sha256": "5e34d2740cc5e3470743f2e0c49682b89367893ad64ea3a60b5fe56e819050c9"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_line_map.jsonl",
+      "sha256": "fc41b2762f39bb7ebf01daa6b5e159228b67897f12141f95fba6c4f94563337c"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_receipts.csv",
+      "sha256": "15f11647b05a3de30e9808a827d36dadf5ccebd23ca5ed051fe65adc00ddc865"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_cost_attempts.csv",
+      "sha256": "caa16af81916e0e04ca92851092e37c410db4bfd6ce33a19d8c895d477accd4d"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_metrics.csv",
+      "sha256": "f788614e6481b3cced1447379ad9f4831d7ff1ee3f9d73a426c65de5d1101dfe"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_paired.csv",
+      "sha256": "f48c23e45b2fb8103c37ece950fe5a01363e7c13d6993272f807fd75de067abc"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_cost_summary.csv",
+      "sha256": "cd89850ae933008dd2cef2fe5b270ab230ea8a2da572ff43c781fbd388262c18"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_per_paper.csv",
+      "sha256": "f2fbfc71451a79fdfc9de1130ba07feb5353485f4bb8fe4bd5038c28be7f6e96"
+    },
+    {
+      "path": "docs/evidence/fulltext_cardiac_effort_20261201/trim_verified_cells.csv",
+      "sha256": "0445f968100871551d15e6b568a393cca51a8a3dea4a749e41f6d48c57fc92a0"
+    }
+  ],
+  "rates": {
+    "path": "docs/evidence/fulltext_cardiac_replication_20261130/cost_rates.json",
+    "sha256": "89a78d0ea7f51abae19f9047a3dd62571454d24d6d6ee93d923dad42d630e735"
+  }
+}

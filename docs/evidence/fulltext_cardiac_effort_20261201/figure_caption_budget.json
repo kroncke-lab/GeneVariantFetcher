@@ -1,0 +1,18 @@
+{
+  "whole_prompt_estimated_tokens": 3155479,
+  "dedicated_figure_caption_blocks_estimated_tokens_by_panel": {
+    "first": [
+      25220,
+      33
+    ],
+    "second": [
+      26634,
+      27
+    ],
+    "third": [
+      22112,
+      22
+    ]
+  },
+  "estimated_caption_tokens": 73966
+}

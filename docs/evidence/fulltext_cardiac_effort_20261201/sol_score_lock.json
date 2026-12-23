@@ -1,0 +1,68 @@
+{
+  "model": "gpt-6.2-sol",
+  "effort": "max",
+  "roster": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/all150.json",
+    "sha256": "7d15915292bde6f47f7ee2f806f2729b2e5ad40c2e9a06a7588074c5b89fa665"
+  },
+  "targets": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/all150_targets.tsv",
+    "sha256": "08fb5b76f082d963c28334532cc20cb92effa7b47fdf823c932b7a716f42f1e9"
+  },
+  "tariff": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/sol_rates.json",
+    "sha256": "9e76a201f747e829628c2bb508bd71f1e478e9201afe63d70f19b84a03a5d6bc"
+  },
+  "scores": [
+    {
+      "kind": "pooled",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/pooled/score.json",
+        "sha256": "b461f50a7d224bb3222da6feedf010af1fb51cb5be9292243bc5fb4202603fe5"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/pooled/lock.json",
+        "sha256": "f340eb2b96437f8cad46bf78968965c2eaa4d82548e82d7ee146d9b54ccb6892"
+      }
+    },
+    {
+      "kind": "previous",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/previous/score.json",
+        "sha256": "bed9191ca485b357137dc7e55baa9fbf65b2cfef2a79b0a9bd3fa0ba5597477e"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/previous/lock.json",
+        "sha256": "0dc44c37d9c76a513cde5aa0511c7469ebafaffb61ccf4e4ffcf94afbb8c4d7c"
+      }
+    },
+    {
+      "kind": "third",
+      "score": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/third/score.json",
+        "sha256": "f786f649b5a7f94555f0ff83443083165bd9cfaec56a0355e325fae19b97afd5"
+      },
+      "lock": {
+        "path": "validation_runs/fulltext_effort150/scores/sol150/third/lock.json",
+        "sha256": "e6e212afc4ee54b15292c1dc9cffef71fc82087e111835ebdfdfc76dd162f574"
+      }
+    }
+  ],
+  "receipts": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/sol_reader_receipts.csv",
+    "sha256": "59dd6998ca1b812bc8cc5c6e2ca4e53ffaebf85a485cd431331aa1ab8abb85e1"
+  },
+  "costs": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/sol_cost_attempts.csv",
+    "sha256": "84aaf8d8c04fcd72e9507e51df021e86cc5dfaaaf28f630619aba3570195f9ea"
+  },
+  "terminal_failures": null,
+  "recipe": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/score_sol.py",
+    "sha256": "3719a7fee2a1b179fa0b8f8169497ac0500fc04a5156b6ebaa1ad28e20b972e4"
+  },
+  "shared_validation": {
+    "path": "docs/evidence/fulltext_cardiac_effort_20261201/score_efforts.py",
+    "sha256": "ca0a5a53a6dc0ea8d34a7faac870cc7a7aa3a066c77d1de624de097204612f94"
+  }
+}

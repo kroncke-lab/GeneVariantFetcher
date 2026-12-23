@@ -1,0 +1,44 @@
+{
+  "pmid": "33500567",
+  "original": {
+    "capacity": 400,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  },
+  "regional_available_units_before": 6600,
+  "outcomes_at_original_capacity": 6,
+  "temporary": {
+    "capacity": 800,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  },
+  "probes": [
+    {
+      "utc": "2026-11-30T23:59:02.462124+00:00",
+      "error": "BadRequestError",
+      "limits": {}
+    },
+    {
+      "utc": "2026-12-01T00:00:02.949593+00:00",
+      "error": "BadRequestError",
+      "limits": {}
+    }
+  ],
+  "restored": {
+    "capacity": 400,
+    "sku": "GlobalStandard",
+    "model": "gpt-6.2-astra",
+    "version": "2026-11-17",
+    "safety_policy": "Microsoft.DefaultV2",
+    "upgrade": "OnceNewDefaultVersionAvailable",
+    "state": "Succeeded"
+  }
+}

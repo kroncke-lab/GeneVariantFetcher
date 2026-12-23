@@ -1,0 +1,25 @@
+{
+  "seed": "GVF-gate4-fresh-20261204",
+  "jobs": 40,
+  "by_group": {
+    "review": 20,
+    "functional": 20
+  },
+  "by_gene": {
+    "KCNQ1": 22,
+    "SCN5A": 8,
+    "RYR2": 1,
+    "KCNH2": 9
+  },
+  "pools": {
+    "review": 31,
+    "functional": 117
+  },
+  "removed_by_the_non_clinical_filter": {
+    "low_clinical_signal": 14,
+    "nonhuman_source": 120,
+    "nonhuman_ortholog": 4
+  },
+  "input_tokens": 738274,
+  "jobs_sha256": "78da8e0e9996c3c368a822b015c2d34d90e7917891908316d1981217658e6225"
+}

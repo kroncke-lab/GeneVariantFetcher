@@ -1,0 +1,210 @@
+{
+ "baseline": "reader_as_run",
+ "publications": 1501,
+ "arms": {
+  "reader_as_run": {
+   "reference_rows": 6832,
+   "identity_matches": 5626,
+   "rows_without_reference_row": 1938,
+   "reference_rows_with_affected": 6658,
+   "reference_affected_total": 11930.0,
+   "affected_captured": 4230.0,
+   "affected_captured_pct": 35.45683151718357,
+   "exact_affected_rows": 1870,
+   "affected_beyond_reference": 1108.0,
+   "rows_over_reference": 375,
+   "affected_captured_pct_interval_95": [
+    26.117410394851877,
+    47.2369077377773
+   ]
+  },
+  "case_table_projection": {
+   "reference_rows": 6832,
+   "identity_matches": 5626,
+   "rows_without_reference_row": 1938,
+   "reference_rows_with_affected": 6658,
+   "reference_affected_total": 11930.0,
+   "affected_captured": 4823.0,
+   "affected_captured_pct": 40.42749371332774,
+   "exact_affected_rows": 2164,
+   "affected_beyond_reference": 1108.0,
+   "rows_over_reference": 375,
+   "affected_captured_pct_interval_95": [
+    29.845804426189147,
+    52.571536507451945
+   ],
+   "change_from_baseline": {
+    "publications_changed": 3,
+    "captured": {
+     "value": 593.0,
+     "interval_95": [
+      0.0,
+      1770.0
+     ]
+    },
+    "beyond": {
+     "value": 0.0,
+     "interval_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "exact": {
+     "value": 294.0,
+     "interval_95": [
+      0.0,
+      800.0
+     ]
+    },
+    "over_row": {
+     "value": 0.0,
+     "interval_95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "plus_false_high_fixes": {
+   "reference_rows": 6832,
+   "identity_matches": 5626,
+   "rows_without_reference_row": 1938,
+   "reference_rows_with_affected": 6658,
+   "reference_affected_total": 11930.0,
+   "affected_captured": 4797.0,
+   "affected_captured_pct": 40.20955574182732,
+   "exact_affected_rows": 2161,
+   "affected_beyond_reference": 1078.0,
+   "rows_over_reference": 373,
+   "affected_captured_pct_interval_95": [
+    29.698049567490333,
+    52.37059595994335
+   ],
+   "change_from_baseline": {
+    "publications_changed": 9,
+    "captured": {
+     "value": 567.0,
+     "interval_95": [
+      -37.02499999999999,
+      1742.0
+     ]
+    },
+    "beyond": {
+     "value": -30.0,
+     "interval_95": [
+      -88.0,
+      0.0
+     ]
+    },
+    "exact": {
+     "value": 291.0,
+     "interval_95": [
+      -3.0,
+      795.0500000000002
+     ]
+    },
+    "over_row": {
+     "value": -2.0,
+     "interval_95": [
+      -5.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "plus_compendium_rule": {
+   "reference_rows": 6832,
+   "identity_matches": 5626,
+   "rows_without_reference_row": 1938,
+   "reference_rows_with_affected": 6658,
+   "reference_affected_total": 11930.0,
+   "affected_captured": 5245.0,
+   "affected_captured_pct": 43.96479463537301,
+   "exact_affected_rows": 2449,
+   "affected_beyond_reference": 1079.0,
+   "rows_over_reference": 374,
+   "affected_captured_pct_interval_95": [
+    32.67387665439039,
+    55.74001840718411
+   ],
+   "change_from_baseline": {
+    "publications_changed": 10,
+    "captured": {
+     "value": 1015.0,
+     "interval_95": [
+      -20.0,
+      2493.1250000000005
+     ]
+    },
+    "beyond": {
+     "value": -29.0,
+     "interval_95": [
+      -88.0,
+      2.0
+     ]
+    },
+    "exact": {
+     "value": 579.0,
+     "interval_95": [
+      1.9750000000000085,
+      1397.025
+     ]
+    },
+    "over_row": {
+     "value": -1.0,
+     "interval_95": [
+      -4.0249999999999915,
+      2.0
+     ]
+    }
+   }
+  },
+  "plus_three_rereads": {
+   "reference_rows": 6832,
+   "identity_matches": 5915,
+   "rows_without_reference_row": 2341,
+   "reference_rows_with_affected": 6658,
+   "reference_affected_total": 11930.0,
+   "affected_captured": 5245.0,
+   "affected_captured_pct": 43.96479463537301,
+   "exact_affected_rows": 2449,
+   "affected_beyond_reference": 1079.0,
+   "rows_over_reference": 374,
+   "affected_captured_pct_interval_95": [
+    32.67387665439039,
+    55.74001840718411
+   ],
+   "change_from_baseline": {
+    "publications_changed": 10,
+    "captured": {
+     "value": 1015.0,
+     "interval_95": [
+      -20.0,
+      2493.1250000000005
+     ]
+    },
+    "beyond": {
+     "value": -29.0,
+     "interval_95": [
+      -88.0,
+      2.0
+     ]
+    },
+    "exact": {
+     "value": 579.0,
+     "interval_95": [
+      1.9750000000000085,
+      1397.025
+     ]
+    },
+    "over_row": {
+     "value": -1.0,
+     "interval_95": [
+      -4.0249999999999915,
+      2.0
+     ]
+    }
+   }
+  }
+ }
+}

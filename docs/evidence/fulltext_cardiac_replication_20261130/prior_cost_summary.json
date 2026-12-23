@@ -1,0 +1,720 @@
+{
+  "panel": "prior",
+  "papers": 50,
+  "manifest_sha256": "9928fc6bd11e251d6deb85758fab5aaf97cb281da718c73d8ea516a71756c5a1",
+  "rates_sha256": "89a78d0ea7f51abae19f9047a3dd62571454d24d6d6ee93d923dad42d630e735",
+  "ledger_sha256": "e40543b7118fd0fbecc2d793e5373273100e3ba24e75518a0c20642965f298fb",
+  "per_paper_sha256": "4018877d85dc8fb5a04712294db0c88e2b00ba26d2f53cd920312a8cf3a38600",
+  "gvf_run_closed": true,
+  "scopes": {
+    "azure_all_attempts": {
+      "paper_ids": 50,
+      "requests_or_events": 53,
+      "priced": 53,
+      "list_usd": 51.8709632,
+      "priced_papers": 50,
+      "median_usd_per_priced_paper": 1.040504,
+      "status": {
+        "completed": 51,
+        "incomplete": 2
+      },
+      "mode": {
+        "other_attempt": 3,
+        "selected": 50
+      },
+      "context_price": {
+        "standard": 53
+      },
+      "max_input_per_request": 106035,
+      "unknown_cache_input_tokens": 0,
+      "reasoning_exceeds_billed_output": 0,
+      "tokens": {
+        "input_total": 878924,
+        "input": 156,
+        "cache_read": 65638,
+        "cache_write": 813130,
+        "output": 1092804,
+        "reasoning": 948944
+      },
+      "by_model": {
+        "gpt-6.2-astra": {
+          "paper_ids": 50,
+          "requests_or_events": 53,
+          "priced": 53,
+          "list_usd": 51.8709632,
+          "priced_papers": 50,
+          "median_usd_per_priced_paper": 1.040504,
+          "status": {
+            "completed": 51,
+            "incomplete": 2
+          },
+          "mode": {
+            "other_attempt": 3,
+            "selected": 50
+          },
+          "context_price": {
+            "standard": 53
+          },
+          "max_input_per_request": 106035,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 878924,
+            "input": 156,
+            "cache_read": 65638,
+            "cache_write": 813130,
+            "output": 1092804,
+            "reasoning": 948944
+          }
+        }
+      }
+    },
+    "azure_selected": {
+      "paper_ids": 50,
+      "requests_or_events": 50,
+      "priced": 50,
+      "list_usd": 49.4728816,
+      "priced_papers": 50,
+      "median_usd_per_priced_paper": 1.0320956,
+      "status": {
+        "completed": 50
+      },
+      "mode": {
+        "selected": 50
+      },
+      "context_price": {
+        "standard": 50
+      },
+      "max_input_per_request": 106035,
+      "unknown_cache_input_tokens": 0,
+      "reasoning_exceeds_billed_output": 0,
+      "tokens": {
+        "input_total": 830726,
+        "input": 150,
+        "cache_read": 28104,
+        "cache_write": 802472,
+        "output": 1035893,
+        "reasoning": 898541
+      },
+      "by_model": {
+        "gpt-6.2-astra": {
+          "paper_ids": 50,
+          "requests_or_events": 50,
+          "priced": 50,
+          "list_usd": 49.4728816,
+          "priced_papers": 50,
+          "median_usd_per_priced_paper": 1.0320956,
+          "status": {
+            "completed": 50
+          },
+          "mode": {
+            "selected": 50
+          },
+          "context_price": {
+            "standard": 50
+          },
+          "max_input_per_request": 106035,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 830726,
+            "input": 150,
+            "cache_read": 28104,
+            "cache_write": 802472,
+            "output": 1035893,
+            "reasoning": 898541
+          }
+        }
+      }
+    },
+    "codex_cli": {
+      "paper_ids": 50,
+      "requests_or_events": 50,
+      "priced": 0,
+      "list_usd": null,
+      "priced_papers": 0,
+      "median_usd_per_priced_paper": null,
+      "status": {
+        "turn_completed": 50
+      },
+      "mode": {
+        "selected": 50
+      },
+      "context_price": {},
+      "max_input_per_request": null,
+      "unknown_cache_input_tokens": 0,
+      "reasoning_exceeds_billed_output": 0,
+      "tokens": {
+        "cli_footer": 1210550
+      },
+      "by_model": {
+        "codex-astra-ultra": {
+          "paper_ids": 50,
+          "requests_or_events": 50,
+          "priced": 0,
+          "list_usd": null,
+          "priced_papers": 0,
+          "median_usd_per_priced_paper": null,
+          "status": {
+            "turn_completed": 50
+          },
+          "mode": {
+            "selected": 50
+          },
+          "context_price": {},
+          "max_input_per_request": null,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "cli_footer": 1210550
+          }
+        }
+      }
+    },
+    "gvf_baseline_pass": {
+      "paper_ids": 49,
+      "requests_or_events": 271,
+      "priced": 198,
+      "list_usd": 3.81824291,
+      "priced_papers": 49,
+      "median_usd_per_priced_paper": 0.0365082,
+      "status": {
+        "success": 198,
+        "trace_error": 73
+      },
+      "mode": {
+        "baseline": 190,
+        "baseline_retry": 13,
+        "baseline_retry2": 4,
+        "baseline_retry3": 2,
+        "baseline_strict": 62
+      },
+      "context_price": {
+        "standard": 198
+      },
+      "max_input_per_request": 22184,
+      "unknown_cache_input_tokens": 14064,
+      "reasoning_exceeds_billed_output": 1,
+      "tokens": {
+        "input_total": 989298,
+        "input": 437438,
+        "cache_read": 359112,
+        "cache_write": 192748,
+        "output": 386283,
+        "reasoning": 178992
+      },
+      "by_model": {
+        "gpt-5.6-sol": {
+          "paper_ids": 35,
+          "requests_or_events": 135,
+          "priced": 135,
+          "list_usd": 2.3953864,
+          "priced_papers": 35,
+          "median_usd_per_priced_paper": 0.0250832,
+          "status": {
+            "success": 135
+          },
+          "mode": {
+            "baseline": 92,
+            "baseline_retry": 8,
+            "baseline_retry2": 2,
+            "baseline_retry3": 1,
+            "baseline_strict": 32
+          },
+          "context_price": {
+            "standard": 135
+          },
+          "max_input_per_request": 3269,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 370569,
+            "input": 405,
+            "cache_read": 177416,
+            "cache_write": 192748,
+            "output": 67953,
+            "reasoning": 39057
+          }
+        },
+        "grok-4.3": {
+          "paper_ids": 48,
+          "requests_or_events": 121,
+          "priced": 48,
+          "list_usd": 1.2738285,
+          "priced_papers": 48,
+          "median_usd_per_priced_paper": 0.023297225,
+          "status": {
+            "success": 48,
+            "trace_error": 73
+          },
+          "mode": {
+            "baseline": 86,
+            "baseline_retry": 4,
+            "baseline_retry2": 2,
+            "baseline_retry3": 1,
+            "baseline_strict": 28
+          },
+          "context_price": {
+            "standard": 48
+          },
+          "max_input_per_request": 22184,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 598842,
+            "input": 419962,
+            "cache_read": 178880,
+            "cache_write": 0,
+            "output": 285240,
+            "reasoning": 107002
+          }
+        },
+        "kimi-k2.6": {
+          "paper_ids": 14,
+          "requests_or_events": 15,
+          "priced": 15,
+          "list_usd": 0.14902801,
+          "priced_papers": 14,
+          "median_usd_per_priced_paper": 0.00569787,
+          "status": {
+            "success": 15
+          },
+          "mode": {
+            "baseline": 12,
+            "baseline_retry": 1,
+            "baseline_strict": 2
+          },
+          "context_price": {
+            "standard": 15
+          },
+          "max_input_per_request": 2379,
+          "unknown_cache_input_tokens": 14064,
+          "reasoning_exceeds_billed_output": 1,
+          "tokens": {
+            "input_total": 19887,
+            "input": 17071,
+            "cache_read": 2816,
+            "cache_write": 0,
+            "output": 33090,
+            "reasoning": 32933
+          }
+        }
+      }
+    },
+    "gvf_final_increment": {
+      "paper_ids": 1,
+      "requests_or_events": 2,
+      "priced": 2,
+      "list_usd": 0.03653535,
+      "priced_papers": 1,
+      "median_usd_per_priced_paper": 0.03653535,
+      "status": {
+        "success": 2
+      },
+      "mode": {
+        "live": 2
+      },
+      "context_price": {
+        "standard": 2
+      },
+      "max_input_per_request": 16823,
+      "unknown_cache_input_tokens": 0,
+      "reasoning_exceeds_billed_output": 0,
+      "tokens": {
+        "input_total": 19596,
+        "input": 4726,
+        "cache_read": 13424,
+        "cache_write": 1446,
+        "output": 5061,
+        "reasoning": 3097
+      },
+      "by_model": {
+        "gpt-5.6-sol": {
+          "paper_ids": 1,
+          "requests_or_events": 1,
+          "priced": 1,
+          "list_usd": 0.0166716,
+          "priced_papers": 1,
+          "median_usd_per_priced_paper": 0.0166716,
+          "status": {
+            "success": 1
+          },
+          "mode": {
+            "live": 1
+          },
+          "context_price": {
+            "standard": 1
+          },
+          "max_input_per_request": 2773,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 2773,
+            "input": 3,
+            "cache_read": 1324,
+            "cache_write": 1446,
+            "output": 445,
+            "reasoning": 239
+          }
+        },
+        "grok-4.3": {
+          "paper_ids": 1,
+          "requests_or_events": 1,
+          "priced": 1,
+          "list_usd": 0.01986375,
+          "priced_papers": 1,
+          "median_usd_per_priced_paper": 0.01986375,
+          "status": {
+            "success": 1
+          },
+          "mode": {
+            "live": 1
+          },
+          "context_price": {
+            "standard": 1
+          },
+          "max_input_per_request": 16823,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 16823,
+            "input": 4723,
+            "cache_read": 12100,
+            "cache_write": 0,
+            "output": 4616,
+            "reasoning": 2858
+          }
+        }
+      }
+    },
+    "gvf_final_pass": {
+      "paper_ids": 49,
+      "requests_or_events": 200,
+      "priced": 200,
+      "list_usd": 3.8552555,
+      "priced_papers": 49,
+      "median_usd_per_priced_paper": 0.0416632,
+      "status": {
+        "success": 200
+      },
+      "mode": {
+        "live": 2,
+        "replay": 198
+      },
+      "context_price": {
+        "standard": 200
+      },
+      "max_input_per_request": 22184,
+      "unknown_cache_input_tokens": 12319,
+      "reasoning_exceeds_billed_output": 1,
+      "tokens": {
+        "input_total": 1010066,
+        "input": 442632,
+        "cache_read": 373240,
+        "cache_write": 194194,
+        "output": 391324,
+        "reasoning": 182069
+      },
+      "by_model": {
+        "gpt-5.6-sol": {
+          "paper_ids": 36,
+          "requests_or_events": 136,
+          "priced": 136,
+          "list_usd": 2.412058,
+          "priced_papers": 36,
+          "median_usd_per_priced_paper": 0.0245274,
+          "status": {
+            "success": 136
+          },
+          "mode": {
+            "live": 1,
+            "replay": 135
+          },
+          "context_price": {
+            "standard": 136
+          },
+          "max_input_per_request": 3269,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 373342,
+            "input": 408,
+            "cache_read": 178740,
+            "cache_write": 194194,
+            "output": 68398,
+            "reasoning": 39296
+          }
+        },
+        "grok-4.3": {
+          "paper_ids": 49,
+          "requests_or_events": 49,
+          "priced": 49,
+          "list_usd": 1.29369225,
+          "priced_papers": 49,
+          "median_usd_per_priced_paper": 0.02319785,
+          "status": {
+            "success": 49
+          },
+          "mode": {
+            "live": 1,
+            "replay": 48
+          },
+          "context_price": {
+            "standard": 49
+          },
+          "max_input_per_request": 22184,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 615665,
+            "input": 424685,
+            "cache_read": 190980,
+            "cache_write": 0,
+            "output": 289856,
+            "reasoning": 109860
+          }
+        },
+        "kimi-k2.6": {
+          "paper_ids": 14,
+          "requests_or_events": 15,
+          "priced": 15,
+          "list_usd": 0.14950525,
+          "priced_papers": 14,
+          "median_usd_per_priced_paper": 0.00569787,
+          "status": {
+            "success": 15
+          },
+          "mode": {
+            "replay": 15
+          },
+          "context_price": {
+            "standard": 15
+          },
+          "max_input_per_request": 2917,
+          "unknown_cache_input_tokens": 12319,
+          "reasoning_exceeds_billed_output": 1,
+          "tokens": {
+            "input_total": 21059,
+            "input": 17539,
+            "cache_read": 3520,
+            "cache_write": 0,
+            "output": 33070,
+            "reasoning": 32913
+          }
+        }
+      }
+    },
+    "gvf_historical_distinct_responses": {
+      "paper_ids": 49,
+      "requests_or_events": 391,
+      "priced": 391,
+      "list_usd": 7.02591665,
+      "priced_papers": 49,
+      "median_usd_per_priced_paper": 0.0663686,
+      "status": {
+        "success": 391
+      },
+      "mode": {
+        "allele_guard": 18,
+        "baseline": 138,
+        "baseline_retry": 9,
+        "baseline_retry2": 3,
+        "baseline_retry3": 2,
+        "baseline_strict": 46,
+        "candidate": 155,
+        "candidate_retry": 2,
+        "candidate_retry2": 8,
+        "candidate_strict": 3,
+        "final_catalog": 2,
+        "final_paired": 5
+      },
+      "context_price": {
+        "standard": 391
+      },
+      "max_input_per_request": 22184,
+      "unknown_cache_input_tokens": 18528,
+      "reasoning_exceeds_billed_output": 1,
+      "tokens": {
+        "input_total": 1965458,
+        "input": 589135,
+        "cache_read": 1033835,
+        "cache_write": 342488,
+        "output": 732158,
+        "reasoning": 354565
+      },
+      "by_model": {
+        "gpt-5.6-sol": {
+          "paper_ids": 41,
+          "requests_or_events": 270,
+          "priced": 270,
+          "list_usd": 4.5650988,
+          "priced_papers": 41,
+          "median_usd_per_priced_paper": 0.0452882,
+          "status": {
+            "success": 270
+          },
+          "mode": {
+            "allele_guard": 13,
+            "baseline": 92,
+            "baseline_retry": 8,
+            "baseline_retry2": 2,
+            "baseline_retry3": 1,
+            "baseline_strict": 32,
+            "candidate": 110,
+            "candidate_retry2": 7,
+            "candidate_strict": 2,
+            "final_catalog": 1,
+            "final_paired": 2
+          },
+          "context_price": {
+            "standard": 270
+          },
+          "max_input_per_request": 3269,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 748545,
+            "input": 810,
+            "cache_read": 405247,
+            "cache_write": 342488,
+            "output": 134366,
+            "reasoning": 76770
+          }
+        },
+        "grok-4.3": {
+          "paper_ids": 49,
+          "requests_or_events": 91,
+          "priced": 91,
+          "list_usd": 2.1231001,
+          "priced_papers": 49,
+          "median_usd_per_priced_paper": 0.0383053,
+          "status": {
+            "success": 91
+          },
+          "mode": {
+            "allele_guard": 4,
+            "baseline": 33,
+            "baseline_retry": 1,
+            "baseline_retry2": 1,
+            "baseline_retry3": 1,
+            "baseline_strict": 12,
+            "candidate": 32,
+            "candidate_retry": 2,
+            "candidate_retry2": 1,
+            "candidate_strict": 1,
+            "final_catalog": 1,
+            "final_paired": 2
+          },
+          "context_price": {
+            "standard": 91
+          },
+          "max_input_per_request": 22184,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {
+            "input_total": 1173408,
+            "input": 557620,
+            "cache_read": 615788,
+            "cache_write": 0,
+            "output": 521167,
+            "reasoning": 201460
+          }
+        },
+        "kimi-k2.6": {
+          "paper_ids": 14,
+          "requests_or_events": 30,
+          "priced": 30,
+          "list_usd": 0.33771775,
+          "priced_papers": 14,
+          "median_usd_per_priced_paper": 0.01105752,
+          "status": {
+            "success": 30
+          },
+          "mode": {
+            "allele_guard": 1,
+            "baseline": 13,
+            "baseline_strict": 2,
+            "candidate": 13,
+            "final_paired": 1
+          },
+          "context_price": {
+            "standard": 30
+          },
+          "max_input_per_request": 2917,
+          "unknown_cache_input_tokens": 18528,
+          "reasoning_exceeds_billed_output": 1,
+          "tokens": {
+            "input_total": 43505,
+            "input": 30705,
+            "cache_read": 12800,
+            "cache_write": 0,
+            "output": 76625,
+            "reasoning": 76335
+          }
+        }
+      }
+    },
+    "gvf_historical_unidentified_traces": {
+      "paper_ids": 43,
+      "requests_or_events": 189,
+      "priced": 0,
+      "list_usd": null,
+      "priced_papers": 0,
+      "median_usd_per_priced_paper": null,
+      "status": {
+        "trace_error": 189
+      },
+      "mode": {
+        "baseline": 69,
+        "baseline_retry": 3,
+        "baseline_retry2": 1,
+        "baseline_strict": 24,
+        "candidate": 87,
+        "candidate_retry": 1,
+        "candidate_retry2": 2,
+        "candidate_strict": 1,
+        "final_paired": 1
+      },
+      "context_price": {},
+      "max_input_per_request": null,
+      "unknown_cache_input_tokens": 0,
+      "reasoning_exceeds_billed_output": 0,
+      "tokens": {},
+      "by_model": {
+        "grok-4.3": {
+          "paper_ids": 43,
+          "requests_or_events": 189,
+          "priced": 0,
+          "list_usd": null,
+          "priced_papers": 0,
+          "median_usd_per_priced_paper": null,
+          "status": {
+            "trace_error": 189
+          },
+          "mode": {
+            "baseline": 69,
+            "baseline_retry": 3,
+            "baseline_retry2": 1,
+            "baseline_strict": 24,
+            "candidate": 87,
+            "candidate_retry": 1,
+            "candidate_retry2": 2,
+            "candidate_strict": 1,
+            "final_paired": 1
+          },
+          "context_price": {},
+          "max_input_per_request": null,
+          "unknown_cache_input_tokens": 0,
+          "reasoning_exceeds_billed_output": 0,
+          "tokens": {}
+        }
+      }
+    }
+  },
+  "input_receipts": {
+    "validation_runs/fulltext52/azure/sealed_primary/LOCK.json": "80f9cff70083c806afddbc56c6a52d5ae70f098fb569b61351bfdd5d8ab8d462",
+    "validation_runs/fulltext52/repo/baseline_source_plan.json": "8f14f8152559077f866a67d6e4714ea768adc22e4b6d9946a5434c706a75bca1",
+    "validation_runs/fulltext52/repo/catalog_source_plan.json": "e4bd76659f0f7a8e75f7208223fb33257c2d0453c52e3954880f58586718120a",
+    "validation_runs/fulltext52/repo/final_catalog/request_reuse.jsonl": "ab351e389a1b42fddf32d947594708e9c1589a6f3ce2c4fb7946f5f5bc069e2f"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "configured_tpm": 400000,
+  "capacity_units": 400,
+  "papers_completed": 49,
+  "target_papers": 50,
+  "missing_pmids": [
+    "33500567"
+  ],
+  "historical": {
+    "tp": 295,
+    "fn_including_unprocessed": 25,
+    "unmatched_predictions": 49,
+    "roster_reference_rows": 320,
+    "recall": 0.921875,
+    "precision_vs_reference": 0.8575581395348837
+  },
+  "verified": {
+    "carriers": {
+      "eligible": 46,
+      "supplied": 42,
+      "exact": 42,
+      "coverage": 0.9130434782608695,
+      "mae": 0.0
+    },
+    "affected": {
+      "eligible": 32,
+      "supplied": 29,
+      "exact": 27,
+      "coverage": 0.90625,
+      "mae": 0.10344827586206896
+    },
+    "unaffected": {
+      "eligible": 9,
+      "supplied": 7,
+      "exact": 7,
+      "coverage": 0.7777777777777778,
+      "mae": 0.0
+    }
+  }
+}

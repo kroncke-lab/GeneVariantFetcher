@@ -1,0 +1,15 @@
+# Second full-text cardiac benchmark
+
+The unit of selection is a paper. The roster has 13 SCN5A, 13 KCNH2, 12 KCNQ1 and 12 RYR2 papers. Each paper is assigned one target gene. The paper readers receive the target gene, PMID and the complete, frozen local publication packet. The count targets, historical annotations and screening decisions stay with the grader.
+
+## Eligibility and ordering
+
+We began with the lab’s normalized historical human annotations, requiring a positive carrier record, a local corpus index entry marked `ok` and at least 5,800 bytes. We excluded PMIDs across genes from the previous November whole-paper panels, their draft and replacement manifests, the documented development set and the three fixed cardiac evaluation tiers. Within gene, we ordered candidates by the hexadecimal SHA-256 digest of `GVF-cardiac-replication-20261130-v1|GENE|PMID`. Reviewers inspected that order using the local files, prior lab references and available local bibliographic records.
+
+Eligibility required the intended article body, with a current-study observation for the target gene and at least one positive person-count or clinical-role cell that agreed with the pre-existing human annotation. A published supplement inside a full-article packet could support the count. Ambiguous denominators were left ungraded. Reviewers wrote the specific variant, supported fields, source lines, clinical interpretation and reference row before inference. One witness per paper sets a minimum test of extractability. All historical rows for the target gene in those papers also enter the broader evaluation. These two denominators answer different questions.
+
+## Methods and analysis
+
+The paper-specific trusted GVF output and the two independent whole-paper Astra readers follow the previous comparison. Each method runs once per paper with the frozen source. The CLI requests GPT-6.2 Astra at ultra. Azure Global Standard requests GPT-6.2 Astra at max, its highest accepted effort, initially allowing 32,000 output tokens. A response explicitly truncated by that cap may be retried at 96,000. A transient transport or rate-limit failure may be retried. First valid response wins. A safety-filtered response or exhausted retry remains a recorded failure. We retain failed-attempt usage whenever the provider returns it. A missing result stays in the completion and whole-panel denominators. External publication acquisition and new labeling are outside the timed extraction runs.
+
+Whole-paper metrics are micro-averaged using the original scorer. Precision measures agreement with the existing human list. For verified count cells we report availability, exact counts and mean absolute error conditional on a supplied numeric value. Missing and conflicting values count against coverage and all-eligible exactness. Paper-cluster bootstrap intervals resample whole papers within gene with replacement. Cohort assembly used source and gold only. Changes prompted by the results would require another prospective test.
