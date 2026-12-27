@@ -28,9 +28,11 @@ Offline: no model calls, no network.
 import re
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
+from config.settings import Settings
 from config.constants import (
     MAX_MARKUP_DENSITY,
     MIN_ALPHANUMERIC_RATIO,
@@ -79,7 +81,12 @@ def _distinct_pattern_count(text: str) -> int:
 
 @pytest.fixture(scope="module")
 def extractor() -> ExpertExtractor:
-    return ExpertExtractor(models=["gpt-4"])
+    # These tests exercise only local text processing. Use configuration defaults
+    # without reading provider credentials or populating the shared settings cache.
+    with patch(
+        "pipeline.extraction.get_settings", return_value=Settings.model_construct()
+    ):
+        return ExpertExtractor(models=["gpt-4"])
 
 
 @pytest.fixture(scope="module")
