@@ -6,6 +6,7 @@ for API calls and LLM requests.
 """
 
 import os
+from inspect import signature
 from typing import Tuple, Type
 
 import requests
@@ -124,13 +125,24 @@ def _positive_int_env(name: str, default: int) -> int:
     return default
 
 
+# Tenacity 9.1 takes initial. From 9.2 the equivalent argument is multiplier,
+# and passing the old name emits a deprecation warning during import.
+_JITTER_SCALE = (
+    "multiplier"
+    if "multiplier" in signature(wait_exponential_jitter).parameters
+    else "initial"
+)
+
+
 llm_retry = retry(
     stop=stop_after_attempt(_positive_int_env("LLM_RETRY_ATTEMPTS", 8)),
     # Jittered exponential: nominal 4s, 8s, 16s, 32s, 60s, 60s, 60s with up to
     # 10s additive jitter per attempt. Total budget ~5 minutes, enough to
     # outlast a typical Anthropic 529 spike without burning all attempts in
     # the first 30 seconds.
-    wait=wait_exponential_jitter(initial=4.0, max=60.0, exp_base=2.0, jitter=10.0),
+    wait=wait_exponential_jitter(
+        max=60.0, exp_base=2.0, jitter=10.0, **{_JITTER_SCALE: 4.0}
+    ),
     retry=retry_if_exception_type(_LLM_RETRY_EXCEPTIONS),
     reraise=True,
 )

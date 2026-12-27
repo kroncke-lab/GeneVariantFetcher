@@ -985,19 +985,12 @@ out-prioritized by high-volume patient-first case series.
 
 ### Retry & Circuit Breaker
 
-GVF retries with tenacity decorators defined in `utils/retry_utils.py`:
-
-```python
-# API calls: 3 attempts, exponential backoff between 1 s and 10 s
-api_retry = get_standard_retry_decorator(max_attempts=3, ...)
-
-# LLM calls: 8 attempts (LLM_RETRY_ATTEMPTS), jittered exponential backoff
-llm_retry = retry(
-    stop=stop_after_attempt(8),
-    wait=wait_exponential_jitter(initial=4.0, max=60.0, exp_base=2.0, jitter=10.0),
-    ...
-)
-```
+GVF configures Tenacity in [retry_utils.py](../utils/retry_utils.py).
+API calls default to three attempts with exponential waits between 1 and 10
+seconds. LLM calls default to eight attempts (override with
+`LLM_RETRY_ATTEMPTS`). The first wait starts at 4 seconds, doubles at each
+step and adds up to 10 seconds of random jitter, with a 60-second cap on the
+result. The implementation selects the scale keyword supported by Tenacity.
 
 Circuit breakers prevent cascading failures:
 - Skip extractions on files < 500 chars
