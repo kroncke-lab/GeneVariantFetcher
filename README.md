@@ -9,6 +9,8 @@
 
 Given a target gene, GVF discovers relevant publications, acquires full text and supplements into a reusable local corpus, extracts variant-level carrier and phenotype evidence, applies a gold-free structural trust gate, and builds a queryable SQLite database where every emitted count traces back to its exact source table, row, and verbatim quote.
 
+[Set up and run GVF](docs/QUICKSTART.md) · [Current results and denominators](docs/RECALL_STATUS.md) · [Next steps and rollout gates](TASKS.md)
+
 ![GeneVariantFetcher Architecture Overview](docs/figures/gvf_architecture_overview.png)
 *Pipeline architecture (`scripts/build_public_readme_figures.py`). The multi-stage `gvf-run` workflow is the current production default; the single-call whole-paper reader is the benchmarked candidate for Step 5 pending the corpus readiness gates in [`TASKS.md`](TASKS.md).*
 
@@ -27,6 +29,8 @@ Given a target gene, GVF discovers relevant publications, acquires full text and
 ## Benchmark Progress & Evaluation
 
 All headline recall and precision measurements are evaluated against the four manually curated cardiac gold standards (**`KCNH2`**, **`KCNQ1`**, **`SCN5A`**, **`RYR2`**). Authoritative live metrics, denominators, and audit trails live in [`docs/RECALL_STATUS.md`](docs/RECALL_STATUS.md).
+
+Use only development papers to tune extraction and verification. Keep test paper identities, outcomes and error examples out of prompts and fixtures. The [carrier holdout](benchmarks/carrier_holdout/README.md) protects previously exposed papers from further tuning. Independent validation still requires fresh papers.
 
 ### Full-Text Whole-Paper Reader Progress (150 Cardiac Papers)
 
@@ -52,11 +56,9 @@ The production `gvf-run` harness remains the default CLI workflow while the whol
 
 ### Current Limitations & Active Gates
 
-The whole-paper reader is **not yet enabled in `gvf-run`**. Active pre-rollout gates tracked in [`TASKS.md`](TASKS.md):
+The whole-paper reader remains separate from `gvf-run`. It passed the checks on unselected reference papers and papers expected to yield no clinical counts (Gates 3–4). The pedigree and subgroup verification changes improved results on the same papers used to develop them. They still need an independent, curator-reviewed test.
 
-1. **Unaffected & person-level phenotype export (V3):** On a blinded 16-paper fresh cardiac evaluation, the raw V3 whole-paper reader eliminated all 7 of V2's clearly unsupported primary counts and recovered 35/41 person–allele classifications, but deterministic adapter verification over-rejected pedigree and group-level negative records—now being repaired via zero-cost replay before a fresh holdout retest.
-2. **Unselected, unstructured & negative full-text papers (Gates 3–4):** The 150-paper benchmark was screened for structured full text with a locatable clinical count. Performance on unstructured full text (~15% of corpus reference rows) and irrelevant/functional/animal papers remains to be measured before full-corpus runs.
-3. **Curator audit of unmatched rows (Gate 6):** Reference precision (85.6%) counts every variant absent from incomplete historical gold as false; a hash-ordered curator audit of unmatched rows and no-count referral catalogs is queued.
+Before a corpus run, finish source checks and integration (Gate 1) and have curators review unmatched variants, figure disagreements and missing phenotype counts (Gate 6). See [the active checklist](TASKS.md) for the supporting evaluations and remaining decisions.
 
 *(Note: The legacy static [status dashboard](https://kroncke-lab.github.io/GeneVariantFetcher/dashboard/) on GitHub Pages is an archived pre-correction snapshot and is intentionally frozen until a corpus rescore passes acceptance.)*
 
@@ -68,21 +70,13 @@ The whole-paper reader is **not yet enabled in `gvf-run`**. Active pre-rollout g
 
 Requires **Python 3.11+**. Follow [`docs/QUICKSTART.md`](docs/QUICKSTART.md) for full setup and [`docs/API_KEYS.md`](docs/API_KEYS.md) for provider credentials.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[browser,dev]"
-cp .env.example .env
-# Add your LLM API key and NCBI_EMAIL in .env
-```
-
-*(A pinned Python 3.13 environment snapshot is also committed as [`requirements.lock`](requirements.lock) for `uv pip install -r requirements.lock`.)*
-
 ### 2. Run on a Gene
+
+Set `NCBI_EMAIL` in your shell before running the example.
 
 ```bash
 gvf gvf-run KCNH2 \
-  --email you@example.org \
+  --email "$NCBI_EMAIL" \
   --output ./results \
   --disease "Long QT Syndrome"
 ```
@@ -113,7 +107,7 @@ See [`docs/OUTPUT_FORMAT.md`](docs/OUTPUT_FORMAT.md) and [`docs/SQLITE_MIGRATION
 | `gvf audit-paywalls` | Summarize blocked full-text and supplement acquisition across a run |
 | `gvf dashboard` | Generate a static HTML coverage, provenance, and adjudication dashboard |
 
-Use `gvf gvf-run` for standard runs. Pass `--no-source-recovery` to skip post-extraction paywall/supplement recovery for a fast open-access pass or calibrated measurement run.
+Use `gvf gvf-run` for standard runs. `--no-source-recovery` skips only the later paywall and supplement recovery stage. Initial extraction can still use cached articles and configured publisher or institutional access.
 
 ---
 
@@ -157,7 +151,7 @@ Full module layout and provider routing live in [`docs/ARCHITECTURE.md`](docs/AR
 
 - **Research use only.** GVF is not a patient-facing or clinical-decision system. Do not treat extracted variants, carrier counts, or phenotype summaries as clinical-grade without independent curation.
 - **Validation surface:** Metrics are strongest on the four manually curated cardiac genes (`KCNH2`, `KCNQ1`, `SCN5A`, `RYR2`). Generalization to other gene classes (e.g., `BRCA1`/`BRCA2`, `APOE`, `MYBPC3`) and cold-start genes is tracked separately ([`benchmarks/cold_start_eval/`](benchmarks/cold_start_eval/README.md)) and never pooled into cardiac headlines.
-- **Source access and browser cookies:** Default source recovery (`scripts/fetch_paywalled.py`) can load cookies from a local Chrome profile so institutional library subscriptions carry into retrieval. Run this only on a machine and account you control and where your institution's license terms permit programmatic text/supplement retrieval. Pass `--no-cookies` to disable cookie loading or `--no-source-recovery` for open-access runs; when an institutional EZproxy is configured, `gvf-run` verifies live session access before starting (`--allow-degraded-institutional` overrides).
+- **Source access and browser cookies:** Default source recovery (`scripts/fetch_paywalled.py`) can load cookies from a local Chrome profile so institutional library subscriptions carry into retrieval. Run this only on a machine and account you control and where your institution's license terms permit programmatic text/supplement retrieval. Pass `--no-cookies` to disable cookie loading. When an institutional EZproxy is configured, `gvf-run` verifies live session access before starting (`--allow-degraded-institutional` overrides).
 - **Local corpus cache:** Downloaded full text and supplements are stored in the gitignored `corpus/` directory (or a custom path via `GVF_CORPUS_DIR`). Fresh checkouts opt into a plain local directory with `GVF_ALLOW_LOCAL_CORPUS=1` (already set in `.env.example`); workstations storing the corpus on an external volume can symlink `corpus/` to that mount so GVF refuses accidental writes when the drive is unmounted.
 
 ---

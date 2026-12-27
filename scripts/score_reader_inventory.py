@@ -24,6 +24,7 @@ if __name__ == "__main__":
 
     sys.addaudithook(offline)
 
+from utils.carrier_holdout import held_out
 from scripts import audit_reader_inventory as inv
 from scripts import score_reader_jobs as scorer
 from scripts.freeze_reader_jobs import dependencies
@@ -41,6 +42,9 @@ def score(inventory, out, control_carriers_only=True):
         and set(jobs) == {k for k, r in data.items() if r["status"] == "verified_v1"},
         "Selection differs from verified inventory",
     )
+    # Verify the inventory first, then take the development subset before reading replies.
+    jobs = {k: v for k, v in jobs.items() if not held_out(k[1])}
+    scorer.require(jobs, "No development jobs remain")
     rates = scorer.read(scorer.DEFAULT_RATES)
     files = dependencies([])
     for f in (
@@ -154,6 +158,7 @@ def score(inventory, out, control_carriers_only=True):
     if drift:
         inv.write(out / "reference_scope_differences.csv", drift)
     summary = dict(
+        evaluation_scope="development_excluding_cardiac_v1",
         jobs=len(plan),
         pmids=len({j["pmid"] for j in plan}),
         model="gpt-6.2-sol",

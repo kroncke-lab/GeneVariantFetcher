@@ -1,6 +1,6 @@
 # GVF Handoff Tasks
 
-Last reviewed 2026-12-15.
+Last reviewed 2026-12-27.
 
 ## Whole-paper reader scale-up — 2026-12-01
 
@@ -12,6 +12,29 @@ trust gate and review publishing stay. `gvf-run` remains the code default until
 the gates below pass. Thresholds marked "proposed" are for Brett to set.
 [Reader evaluation](docs/evidence/fulltext_cardiac_effort_20261201/README.md) ·
 [Readiness checks and reviews](docs/evidence/fulltext_cardiac_effort_20261201/SCALE_READINESS.md)
+
+**Next work.** Check that the reader can access the source material (Gate 1)
+and resolve unmatched variants and missing phenotype counts with curators
+(Gate 6). Verify study arm, diagnosis and assessment status before using
+counts in penetrance estimates. See [setup](docs/QUICKSTART.md) and
+[current results](docs/RECALL_STATUS.md).
+
+**Before tuning,** follow the [carrier holdout](benchmarks/carrier_holdout/README.md).
+Use only development papers for tuning and error analysis, including when
+replaying saved responses. Keep test paper identities, outcomes and error
+examples out of prompts and fixtures. These papers have been exposed in
+earlier work. This freeze limits further tuning. Independent validation still
+requires fresh papers.
+
+### Reference review before further tuning
+
+Use the development queue only. Confirm the counting unit before treating a
+missing affected count as a reader error. In KCNQ1 PMID 17192539, keep
+pedigrees separate from people. Check the G186R label against the source
+DNA in PMID 20186784. For KCNH2 PMID 26173150 compare the stated carrier
+total with the phenotype-derived total before revising extraction.
+Record approved corrections through the [review process](docs/VARIANT_BROWSER_INTEGRATION.md).
+Preserve the historical answer keys and report sensitivity analyses separately.
 
 ### Measured so far
 
@@ -188,8 +211,8 @@ results in `docs/RECALL_STATUS.md`. Keep the other gates separate.
       2/2 exact. Measured on the papers the repair was developed on.
       [Replay](docs/evidence/phenotype_repair_20261204/README.md)
 - [ ] Repeat the blinded test on a fresh, curator-reviewed set with
-      individually assessed unaffected and adjacent-only carriers before
-      Gate 7. Decide how an rsID-only observation is exported. Classify the
+      individually assessed unaffected and adjacent-only carriers.
+      Decide how an rsID-only observation is exported. Classify the
       12 linked affected people that the export still reports as unknown or
       other.
 - [ ] Choose the corpus prompt (Brett). The frozen `v1` keeps every row and
@@ -209,8 +232,8 @@ results in `docs/RECALL_STATUS.md`. Keep the other gates separate.
       resume from receipts, every packet digest and prompt checked before the
       first call, and the run stops if the served model changes. Unit-tested
       with a stand-in reader; ten deliberate breakages each fail a test.
-- [ ] Job builder from `corpus/INDEX.json` with live digests (gate 1). Two
-      index digests already differ from disk: KCNH2 36961397 and RYR2
+- [ ] Verify live digests with `scripts/build_reader_jobs.py` (Gate 1).
+      Recheck the two earlier index discrepancies for KCNH2 36961397 and RYR2
       32508047.
 - [x] Adapter and deterministic checks (gate 2): quote present in the packet;
       affected plus unaffected no greater than carriers; rows from a table
@@ -232,9 +255,9 @@ results in `docs/RECALL_STATUS.md`. Keep the other gates separate.
       deterministic table parser alone. Separate budget.
 - [ ] The 542 jobs that share a PMID with another gene: flag one quoted row
       claimed by two genes.
-- [ ] Route `source_limitations` that name a missing supplement or figure to
-      the acquisition list, and schema failures and partial coverage notes to
-      curator review.
+- [ ] Verify `scripts/reader_limitation_worklist.py` routes missing supplements
+      and figures to acquisition and sends schema failures and partial
+      coverage notes for curator review.
 
 ### Older sections under this direction
 
@@ -246,8 +269,12 @@ inference", table-aware PDF conversion and the giant-packet policy.
 Unchanged: curator and reference decisions, the scorer and matcher items,
 Variant Browser publishing, and the grant analysis sections.
 
-Parked until gate 3 reports, because the reader does not call them: table
-router and Markdown parser defects, the pre-scan and short-circuit items,
+The [December reader projection study](docs/evidence/reader_table_cohort_projection_20261220/README.md)
+records a separate experiment. It does not activate that rule for the production pipeline.
+
+The following production work remains parked because the whole-paper
+reader bypasses these steps. This includes table router and Markdown
+parser defects, the pre-scan and short-circuit items,
 count recovery (Step 3.55) and claim verification, the pedigree lane, the
 title tier and the table-cohort projection, and the phenotype-header owner
 decisions (2) to (22) other than (1), (3), (10), (11), (20) and (21), which

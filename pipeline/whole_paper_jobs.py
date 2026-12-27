@@ -389,6 +389,7 @@ def build_jobs(
     input_limit_tokens: Optional[int] = None,
     exclude_non_article_screens: bool = True,
     filter_non_clinical: bool = False,
+    include_pmid: Optional[Callable[[str], bool]] = None,
 ) -> JobList:
     """Sort every indexed and on-disk paper of ``genes`` into jobs, acquisition, or filtered.
 
@@ -403,6 +404,7 @@ def build_jobs(
     records ``estimated_input_tokens`` and, when ``input_limit_tokens`` is
     given, ``single_call``.
     """
+    outside_scope = 0
     index_path = corpus / "INDEX.json"
     index_bytes = index_path.read_bytes()
     index = json.loads(index_bytes)["genes"]
@@ -422,6 +424,9 @@ def build_jobs(
     for gene in wanted:
         records = index[gene]
         for pmid in sorted(records, key=lambda p: (len(p), p)):
+            if include_pmid is not None and not include_pmid(pmid):
+                outside_scope += 1
+                continue
             record = records[pmid]
             path = corpus / gene / pmid / f"{pmid}{PACKET_SUFFIX}"
             row = {
@@ -504,6 +509,9 @@ def build_jobs(
             p.name for p in gene_dir.iterdir() if p.is_dir() and p.name.isdigit()
         }
         for pmid in sorted(on_disk - set(records), key=lambda p: (len(p), p)):
+            if include_pmid is not None and not include_pmid(pmid):
+                outside_scope += 1
+                continue
             out.acquisition.append(
                 {
                     "gene": gene,
@@ -542,6 +550,8 @@ def build_jobs(
         "index_digest_mismatches": mismatches,
         "papers_with_supplement_stubs": stub_papers,
     }
+    if include_pmid is not None:
+        out.summary["outside_evaluation_scope"] = outside_scope
     if estimate_tokens is not None:
         out.summary["estimated_input_tokens"] = sum(
             job["estimated_input_tokens"] for job in out.jobs

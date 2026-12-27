@@ -32,6 +32,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from utils.carrier_holdout import held_out
 from pipeline.whole_paper_jobs import build_jobs, write_job_list  # noqa: E402
 
 # Largest estimated input the 2026-12-01 evaluation sent in one request.
@@ -102,11 +103,17 @@ def main() -> int:
             "so wide tables avoid Azure chars/4 TPM 429s."
         ),
     )
+    parser.add_argument(
+        "--scope",
+        choices=("development", "corpus"),
+        default="development",
+        help="Development excludes reserved articles before opening packets. Corpus is for operational inventory only.",
+    )
     args = parser.parse_args()
     if not (args.corpus / "INDEX.json").is_file():
         print(
             f"No corpus index at {args.corpus}/INDEX.json. If corpus/ is the link "
-            "to the external volume, mount 'SanDisk Research' and run again.",
+            "to an external volume, mount it and run again.",
             file=sys.stderr,
         )
         return 2
@@ -117,7 +124,11 @@ def main() -> int:
         input_limit_tokens=INPUT_LIMIT_TOKENS if args.tokens else None,
         exclude_non_article_screens=not args.include_non_article_screens,
         filter_non_clinical=args.filter_non_clinical,
+        include_pmid=(lambda p: not held_out(p))
+        if args.scope == "development"
+        else None,
     )
+    result.summary["evaluation_scope"] = args.scope
     if args.compact_large_tables:
         import hashlib
         from pipeline.packet_compaction import compact_markdown_tables

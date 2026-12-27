@@ -26,6 +26,8 @@ from scripts.run_reader_jobs import DEFAULT_RATES, read_jobs  # noqa: E402
 def dependencies(extra: list[Path]) -> dict[str, str]:
     names = {
         "scripts/run_reader_jobs.py",
+        "scripts/score_reader_jobs.py",
+        "benchmarks/carrier_holdout/v1.json",
         "scripts/freeze_reader_jobs.py",
         "scripts/build_reader_jobs.py",
         "docs/EXTRACTION_CONTRACT.md",
@@ -60,8 +62,15 @@ def freeze(
     effort: str = "max",
     rates: Path = DEFAULT_RATES,
     limit: int = 350_000,
+    carrier_holdout: bool = False,
 ) -> dict:
-    plan = runner.prepare_jobs(read_jobs(path), prompt_version=version)
+    from utils.carrier_holdout import verify_panel
+
+    jobs = read_jobs(path)
+    verify_panel(jobs, test=carrier_holdout)
+    plan = runner.prepare_jobs(jobs, prompt_version=version)
+    if carrier_holdout and any(j["input_tokens"] > limit for j in plan):
+        raise ValueError("Complete holdout exceeds the selected input limit")
     if not plan:
         raise ValueError("No jobs to freeze")
     settings = dict(
@@ -91,6 +100,11 @@ def main():
     parser.add_argument("--effort", default="max")
     parser.add_argument("--max-input-tokens", type=int, default=350_000)
     parser.add_argument("--rates", type=Path, default=DEFAULT_RATES)
+    parser.add_argument(
+        "--carrier-holdout",
+        action="store_true",
+        help="Freeze only the complete reserved evaluation.",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -101,6 +115,7 @@ def main():
                 model=args.model,
                 effort=args.effort,
                 rates=args.rates,
+                carrier_holdout=args.carrier_holdout,
                 limit=args.max_input_tokens,
             ),
             indent=2,

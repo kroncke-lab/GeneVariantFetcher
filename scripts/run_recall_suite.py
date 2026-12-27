@@ -38,6 +38,7 @@ from scripts.recall_audit.paper_disagreement_report import (  # noqa: E402
     select_regression_cases,
     write_markdown as write_regression_cases_markdown,
 )
+from utils.carrier_holdout import held_out
 from utils.source_layers import normalize_source_layer  # noqa: E402
 from utils.local_storage import recorded_storage_path
 
@@ -219,9 +220,12 @@ def run_gene_compare(
 
     gold_aggregated = aggregate_excel_data(excel_df, detected_columns)
     sqlite_aggregated = aggregate_sqlite_data(sqlite_df)
+    # Remove both sides. Otherwise withheld predictions become false positive extras.
+    if curated_pmids is not None and any(map(held_out, curated_pmids)):
+        raise ValueError("Explicit recall scope includes reserved articles")
     rows = compare_data(
-        gold_aggregated,
-        sqlite_aggregated,
+        {k: v for k, v in gold_aggregated.items() if not held_out(k[0])},
+        {k: v for k, v in sqlite_aggregated.items() if not held_out(k[0])},
         variant_match_mode,
         fuzzy_threshold,
     )
@@ -230,7 +234,7 @@ def run_gene_compare(
         _maybe_adjudication_overlay(gene, adjudication_db, adjudication_tier),
     )
     summary = generate_outputs(
-        rows,
+        [r for r in rows if not held_out(r.pmid)],
         gene_outdir,
         gold_path,
         db_path,
@@ -546,6 +550,7 @@ def write_disagreement_artifacts(
     report_path = outdir / "paper_disagreement_report.csv"
     selected_path = outdir / "extraction_regression_cases.csv"
     markdown_path = outdir / "extraction_regression_cases.md"
+    rows = [r for r in rows if not held_out(r["pmid"])]
     selected = select_regression_cases(rows)
 
     write_csv_rows(rows, REPORT_FIELDS, report_path)
@@ -571,6 +576,8 @@ def _format_pct(value: float | None) -> str:
 def write_markdown_summary(summary: dict[str, Any], output_path: Path) -> None:
     lines = [
         "# Multi-Gene Recall Report",
+        "",
+        f"Evaluation scope is {summary.get('evaluation_scope', 'unspecified')}.",
         "",
         f"- Generated: `{summary['generated_at_utc']}`",
         f"- Target recall: `{summary['target_recall']:.0%}`",
@@ -759,6 +766,7 @@ def write_markdown_summary(summary: dict[str, Any], output_path: Path) -> None:
 def print_scorecard(summary: dict[str, Any]) -> None:
     print()
     print("GVF MULTI-GENE RECALL")
+    print("Evaluation scope", summary.get("evaluation_scope", "unspecified"))
     print(f"Generated: {summary['generated_at_utc']}")
     print(f"Target: {summary['target_recall']:.0%}")
     review_sync = summary.get("review_gold_sync") or {}
@@ -1101,6 +1109,12 @@ def main() -> int:
     try:
         db_overrides = parse_db_overrides(args.db)
         gold_pmid_overrides = parse_gold_pmid_overrides(args.gold_pmids)
+        if any(
+            held_out(p)
+            for scope in gold_pmid_overrides.values()
+            for p in load_pmid_scope(scope)
+        ):
+            parser.error("Explicit recall scope includes reserved articles")
     except ValueError as exc:
         parser.error(str(exc))
     if args.gold_paper_exhaustive and not gold_pmid_overrides:
@@ -1226,6 +1240,7 @@ def main() -> int:
         manifest=manifest,
         target=args.target,
     )
+    summary["evaluation_scope"] = "development_excluding_cardiac_v1"
     summary["review_gold_sync"] = review_gold_sync
     summary["trust_tier"] = args.trust_tier
     summary["gold_paper_exhaustive"] = args.gold_paper_exhaustive

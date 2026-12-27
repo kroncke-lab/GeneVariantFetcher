@@ -15,6 +15,19 @@ recall numbers below are **figures-skipped, DB-observed** scoring via
 `scripts/run_recall_suite.py` unless noted, and depend on the Vanderbilt
 Elsevier insttoken.
 
+## 2026-12-27 — Cardiac holdout frozen
+
+The [fixed partition](../benchmarks/carrier_holdout/README.md) reserves 993 of
+18,552 paper–variant carrier observations across 286 articles. All had prior
+reader exposure. Future development scores exclude this set. Historical full-panel
+scores are unchanged. No held-out performance was measured at assignment.
+
+## 2026-12-20 — Dated reader projection analysis
+
+The [reader case-table study](evidence/reader_table_cohort_projection_20261220/README.md)
+and [protocol ledger](PROTOCOL_CHANGELOG.md) document the earlier replay.
+Keep its results with its own cohort and scorer.
+
 ## 2026-12-15 — Offline four-gene reader replay
 
 The saved December v1 answers cover 100 jobs. Four short or access-page jobs

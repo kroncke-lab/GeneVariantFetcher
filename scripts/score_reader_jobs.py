@@ -42,6 +42,7 @@ from pipeline import whole_paper_runner as runner  # noqa: E402
 from pipeline.reader_release import digest, release_path, verify_release  # noqa: E402
 from pipeline.whole_paper_adapter import adapt_whole_paper_result, load_and_gate_gene  # noqa: E402
 from scripts.run_reader_jobs import DEFAULT_RATES, read_jobs  # noqa: E402
+from utils.carrier_holdout import verify_panel, check_gold
 from utils.gene_metadata import default_variantfeatures_db_path  # noqa: E402
 from utils.local_storage import recorded_storage_path  # noqa: E402
 
@@ -120,7 +121,7 @@ def hold_control_outcomes(doc):
     return withheld
 
 
-def audit_plan(manifest, run_dir, rates_file):
+def audit_plan(manifest, run_dir, rates_file, *, carrier_holdout=False):
     """Re-render the packets and check the release, request order and final ledger."""
     lock = release_path(manifest)
     ledger_file, status_file, plan_file = (
@@ -145,6 +146,7 @@ def audit_plan(manifest, run_dir, rates_file):
         "Rate card differs from frozen release",
     )
     jobs = read_jobs(manifest)
+    verify_panel(jobs, test=carrier_holdout)
     require(
         jobs
         and all(
@@ -378,7 +380,16 @@ def summarize(papers, keys):
     return summaries
 
 
-def score_jobs(plan, raw, meter, output, *, control_carriers_only=False, vf_db=None):
+def score_jobs(
+    plan,
+    raw,
+    meter,
+    output,
+    *,
+    control_carriers_only=False,
+    vf_db=None,
+    carrier_holdout=False,
+):
     """Score preverified replies. Archive callers must first verify their receipts.
 
     The CLI uses audit_plan and audit_job. Archive callers with different
@@ -389,6 +400,7 @@ def score_jobs(plan, raw, meter, output, *, control_carriers_only=False, vf_db=N
         os.environ.get("GVF_DISABLE_GOLD_DERIVED_ALIASES") == "1",
         "Disable gold-derived aliases before scoring",
     )
+    verify_panel(plan, test=carrier_holdout)
     vf = vf_db or default_variantfeatures_db_path()
     require(
         vf and vf.is_file(), "VariantFeatures database required for trusted scoring"
@@ -479,6 +491,8 @@ def score_jobs(plan, raw, meter, output, *, control_carriers_only=False, vf_db=N
     # Reference comparison begins only after import and trust decisions finish.
     for gene in docs:
         path = ev.gold_csv_path(ev.DEFAULT_GOLD, gene)
+        if carrier_holdout:
+            check_gold(gene, path)
         files[str(path)] = digest(path)
     for k, header in headers.items():
         gold = ev.load_gold(ev.DEFAULT_GOLD, *k)
@@ -501,6 +515,11 @@ def score_jobs(plan, raw, meter, output, *, control_carriers_only=False, vf_db=N
                         count_evidence=json.dumps(row.get("count_evidence") or {}),
                     )
                 )
+    if carrier_holdout:
+        # Do not turn the test into a list of paper-specific tuning targets.
+        write_table(output / "by_gene.csv", summarize(papers, ["stage", "gene"]))
+        write_table(output / "aggregate.csv", summarize(papers, ["stage"]))
+        return files
     base = ["run", "group", "gene", "pmid"]
     write_table(output / "by_paper.csv", papers)
     write_table(
@@ -538,9 +557,12 @@ def score_jobs(plan, raw, meter, output, *, control_carriers_only=False, vf_db=N
 
 def score_run(args):
     require(not args.output.exists(), "Specify a new output directory")
+    carrier_holdout = getattr(args, "carrier_holdout", False)
     plan, settings, rates, status, entries, files = audit_plan(
-        args.jobs, args.run_dir, args.rates
+        args.jobs, args.run_dir, args.rates, carrier_holdout=carrier_holdout
     )
+    if carrier_holdout and args.controls:
+        raise ValueError("Test papers cannot be partitioned into ad hoc controls")
     controls = set()
     if args.controls:
         files[str(args.controls)] = digest(args.controls)
@@ -601,16 +623,30 @@ def score_run(args):
             out,
             control_carriers_only=args.control_carriers_only,
             vf_db=args.vf_db,
+            carrier_holdout=carrier_holdout,
         )
     )
     for path, sha in files.items():
         require(digest(Path(path)) == sha, f"Input changed during scoring: {path}")
     verify_release(args.jobs, plan, settings, require=True)
-    write_table(out / "receipts.csv", receipts)
-    write_table(out / "jobs.csv", meter)
-    dump(out / "input_hashes.json", files)
+    if not carrier_holdout:
+        write_table(out / "receipts.csv", receipts)
+        write_table(out / "jobs.csv", meter)
+    if carrier_holdout:
+        # Keep the audit trail without exporting individual receipt paths.
+        from utils.carrier_holdout import signature
+
+        dump(
+            out / "input_hashes.json",
+            {"inputs": len(files), "sha256": signature(files.items())},
+        )
+    else:
+        dump(out / "input_hashes.json", files)
     summary = dict(
         arm=label,
+        evaluation_scope="cardiac-v1"
+        if carrier_holdout
+        else "development_excluding_cardiac_v1",
         jobs=len(plan),
         pmids=len({j["pmid"] for j in plan}),
         by_gene=Counter(j["gene"] for j in plan),
@@ -640,6 +676,11 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--jobs", type=Path, required=True)
+    parser.add_argument(
+        "--carrier-holdout",
+        action="store_true",
+        help="Final evaluation only. Require the entire frozen test panel and report aggregate comparisons.",
+    )
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--label", help="Run label, defaults to run directory name")

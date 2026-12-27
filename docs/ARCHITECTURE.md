@@ -2,6 +2,13 @@
 
 A deep dive into GVF's pipeline architecture, module responsibilities, and extension points.
 
+## Evaluation boundaries
+
+The [cardiac holdout](../benchmarks/carrier_holdout/README.md) separates evaluation
+by publication across genes. `utils/carrier_holdout.py` checks membership using
+a pinned manifest without loading outcome labels. Development jobs and recall
+reports omit reserved articles. Production discovery and curation remain independent.
+
 ## Pipeline Overview
 
 GVF is a multi-stage pipeline that transforms a gene symbol into a structured database of variants and patient data extracted from the biomedical literature.

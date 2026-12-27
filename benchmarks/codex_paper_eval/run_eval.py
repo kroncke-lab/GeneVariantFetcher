@@ -32,6 +32,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
 
 from pipeline.prompts import TABLE_ATTRIBUTION_GUIDANCE  # noqa: E402
+from utils.carrier_holdout import held_out, verify_panel
 from utils.gold_standard import (  # noqa: E402
     authoritative_gold_count,
     gold_row_excluded,
@@ -693,7 +694,6 @@ def command_prepare(args, *, announce: bool = True) -> None:
     run_dir = args.runs_dir / args.run_id
     if run_dir.exists():
         raise SystemExit(f"run directory already exists: {run_dir}")
-    run_dir.mkdir(parents=True)
     selected: list[dict] = []
     eligible: dict[str, int] = {}
     pools: dict[str, dict[str, dict]] = {}
@@ -704,6 +704,11 @@ def command_prepare(args, *, announce: bool = True) -> None:
     requested = (
         read_paper_manifest(args.paper_manifest) if args.paper_manifest else None
     )
+    if requested and any(held_out(pmid) for _, pmid in requested):
+        raise SystemExit(
+            "Reserved articles in benchmark manifest. Keep locked tranches intact."
+        )
+    run_dir.mkdir(parents=True)
     run_genes = (
         tuple(dict.fromkeys(gene for gene, _ in requested))
         if requested is not None
@@ -718,7 +723,9 @@ def command_prepare(args, *, announce: bool = True) -> None:
         else gold_variant_eligible_pmids
     )
     for gene in run_genes:
-        eligible_pmids = eligibility_fn(args.gold_root, gene)
+        eligible_pmids = {
+            p for p in eligibility_fn(args.gold_root, gene) if not held_out(p)
+        }
         source_pool = {
             paper["pmid"]: paper
             for paper in usable_sources(
@@ -1478,6 +1485,7 @@ def command_extract(args) -> None:
     if (run_dir / "LOCK.json").exists():
         raise SystemExit("refusing to extract: run is already locked")
     selection = read_json(run_dir / "selection.json")
+    verify_panel(selection["papers"], test=False)
     configure_llm_tracing(
         run_dir / "llm_traces",
         run_id=selection.get("run_id"),
@@ -3971,6 +3979,7 @@ def command_score(args) -> None:
         raise SystemExit("refusing to score: locked setup digest mismatch")
     gold_root = validated_score_gold_root(run_dir, args.gold_root)
     selection, predictions = read_json(selection_path), read_json(prediction_path)
+    verify_panel(selection["papers"], test=False)
     if registered_selection_requires_setup(selection) and not setup_path.is_file():
         raise SystemExit(
             "refusing to score: registered tranche lacks its setup.json burn contract"

@@ -2,27 +2,34 @@
 
 ## Active Checkout
 
-The authoritative working directory is:
+Use the existing GeneVariantFetcher checkout on `main` unless Brett explicitly
+directs otherwise. Confirm the repository root with `git rev-parse --show-toplevel`
+and inspect `git status --short --branch` before working. Keep one checkout.
+Do not create side worktrees, source snapshots, sibling clones or alternate
+project aliases for routine work, reviews or experiments.
 
-`/Users/kronckbm/GitRepos/GeneVariantFetcher`
-
-Use that path and the `main` branch for current GVF work unless Brett explicitly
-says otherwise. Keep one checkout on `main`; do not create side worktrees,
-source snapshots, sibling clones, or alternate `Projects/` aliases for routine
-work, reviews, or experiments. Use the ignored `tmp/working/` link for new scratch data and `results/` for run outputs.
-The discovery cache at `tmp/plan_exec_20261017/discovery/`, recall refresh scratch at
-`tmp/refresh_recall/`, and `tmp/working/` resolve to the corresponding folders under
-`/Volumes/SanDisk Research/Working Data/GeneVariantFetcher/tmp/`. Mount the SanDisk
-before using these paths. Existing validation runs use `validation_runs/`. Persistent
-authentication state belongs in the ignored `.gvf/`. Job checkpoints belong in `.gvf_jobs/`.
-Do not write GVF project files into the home directory, Desktop, or system
-`/tmp`. The existing `corpus/` external-storage link described below remains
-the single source cache, accessed through this checkout.
+Use the ignored `tmp/working/` link for scratch data. Check the external
+volume before using it, `tmp/plan_exec_20261017/discovery/` or
+`tmp/refresh_recall/`. Keep run outputs in `results/`, validation runs in
+`validation_runs/`, authentication state in `.gvf/` and checkpoints in
+`.gvf_jobs/`. Keep scratch files away from personal folders and system
+temporary directories. Access the single source cache through `corpus/`.
 
 GVF extracts genetic variants, carrier counts, and phenotype data from
 biomedical literature for the Kroncke Lab variant interpretation pipeline.
 
 ## Read First
+
+Use [Quick Start](docs/QUICKSTART.md) for setup, [recall status](docs/RECALL_STATUS.md)
+for results and [the active checklist](TASKS.md) for the next run. The immediate
+work is to verify source coverage and resolve ambiguous carrier and phenotype
+counts before scaling the whole-paper reader.
+
+Follow the [carrier holdout](benchmarks/carrier_holdout/README.md) before
+selecting papers for development. Tune prompts, rules and thresholds only on
+development papers. Keep test paper identities, outcomes and error examples
+out of prompts and fixtures. The freeze protects previously exposed papers
+from further tuning. Independent validation still requires fresh papers.
 
 - `TASKS.md` - active forward checklist and next-run plan. If a plan elsewhere
   conflicts with this file, `TASKS.md` wins. Its first section holds the
@@ -54,7 +61,6 @@ biomedical literature for the Kroncke Lab variant interpretation pipeline.
   papers, or recovery logic changes.
 - `docs/NEW_GENE_RUNBOOK.md` - operational flow for a new gene-disease pair
   without a gold standard.
-- `docs/QUICKSTART.md` - canonical local setup and first-run commands.
 - `docs/API_KEYS.md` - required and optional credentials, including publisher
   access notes.
 - `docs/ARCHITECTURE.md` - pipeline architecture, module map, model/provider
@@ -73,8 +79,10 @@ biomedical literature for the Kroncke Lab variant interpretation pipeline.
 
 ## Turnkey Commands
 
+Set `GENE` and `NCBI_EMAIL` in the shell before running this template.
+
 ```bash
-gvf gvf-run <GENE> --email brett.kroncke@gmail.com --output ./results [--disease "<phenotype>"]
+gvf gvf-run "$GENE" --email "$NCBI_EMAIL" --output ./results
 ```
 
 `gvf-run` runs doctor checks, extraction, source QC, source recovery, DB-observed
@@ -108,30 +116,19 @@ Live network/institutional checks are opt-in:
 
 ## Operating Shape
 
-- Local corpus storage on Brett's current workstation: the repo path `corpus/`
-  is an absolute symlink to
-  `/Volumes/SanDisk Research/Source Copies/Ezekers/ResearchData/GeneVariantFetcher/corpus`. Keep code and
-  commands on the stable `corpus/` interface (or use `GVF_CORPUS_DIR` only for
-  a deliberate override). Before a corpus-reading or corpus-writing job, run
-  `test -L corpus && test -d corpus`; if it fails, mount the APFS volume named
-  `SanDisk Research` at `/Volumes/SanDisk Research`. Do not replace a broken symlink with a new
-  local directory or rename the volume. The symlink is intentionally local-only
-  and untracked, so a fresh checkout needs it recreated after the external
-  target has been verified. `.gitignore` ignores it with an anchored, slashless
-  `/corpus` rule — a trailing-slash `corpus/` pattern matches directories only,
-  so a recreated symlink would show as untracked in a fresh clone.
-- Run outputs on the same workstation: the repo path `results/` is an absolute
-  symlink to `/Volumes/SanDisk Research/Seagate Adapter Recovery/ResearchData/GeneVariantFetcher/results`,
-  and each ignored `benchmarks/codex_paper_eval/runs/*/production_runs` is a
-  per-run symlink into the same tree (moved off the internal disk 2026-10-19/20;
-  `MIGRATION_LOG.md` and SHA-256 manifests sit in that volume's `ResearchData/`).
-  Before a run, `test -L results && test -d results`; if it fails, attach the
-  APFS volume named `SanDisk Research`. With the volume unmounted, `mkdir`
-  under the dangling link fails instead of creating a local `results/`, so the
-  run stops rather than splitting outputs. Same rules as `corpus/`: do not
-  replace a broken link with a local directory, and `.gitignore` uses a
-  slashless `/results` rule so the link itself stays ignored.
-- The ignored `output/`, `reports/`, `recall_metrics/`, `validation_runs/`, and `.gvf_jobs/` directories are checkout links into `/Volumes/SanDisk Research/Working Data/GeneVariantFetcher`. New validation runs and checkpoints use SanDisk automatically. Keep using the checkout paths.
+Use the workstation’s existing storage links. Run `test -L corpus && test -d corpus`
+before reading or writing papers and `test -L results && test -d results`
+before producing outputs. If a link is dangling, use `readlink` on it locally
+to identify the volume and mount that volume. Never replace a missing or
+broken storage link with a local directory. On a fresh installation verify
+the external targets before recreating links. Keep the anchored, slashless
+`/corpus` and `/results` ignore rules so the links themselves stay untracked.
+Use `GVF_CORPUS_DIR` only for a deliberate override.
+
+Use checkout paths for `output/`, `reports/`, `recall_metrics/`,
+`validation_runs/`, `.gvf_jobs/` and per-run `production_runs` links.
+Keep migration records and verification manifests on the storage volume.
+
 - Corpus write guard: `utils/local_storage.py` enforces the above in code. A
   *missing* `corpus` link does not fail on its own — `mkdir(parents=True)` would
   create a real local `corpus/` and the run would build a second corpus on the
@@ -245,7 +242,7 @@ Live network/institutional checks are opt-in:
 - `harvesting/format_converters.py` - turns PDF, Word, spreadsheet and XML
   sources into the Markdown packet every reader sees.
 - `benchmarks/curated_extraction_eval/` - small additive gold-paper benchmark;
-  expand this when newly discovered failures need cheap regression coverage.
+  add regression examples from development papers only.
 
 ## House Rules
 

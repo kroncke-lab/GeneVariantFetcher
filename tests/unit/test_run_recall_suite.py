@@ -363,3 +363,19 @@ def test_help_exposes_hermetic_metric_only_rescore():
     assert "hermetic metric-only rescore" in completed.stdout
     assert "--gold-pmids" in completed.stdout
     assert "--gold-paper-exhaustive" in completed.stdout
+
+
+def test_recall_excludes_both_sides_of_reserved_links(tmp_path, monkeypatch):
+    from scripts import run_recall_suite as suite
+
+    gold = tmp_path / "gold" / "KCNQ1_recall_input.csv"
+    db = tmp_path / "db" / "test.db"
+    _write_recall_csv(gold)
+    _write_gvf_db(db)
+    monkeypatch.setattr(suite, "held_out", lambda p: str(p) == "111")
+    kw = dict(gene="KCNQ1", gold_path=gold, db_path=db, outdir=tmp_path / "out")
+    got = run_gene_compare(**kw)
+    assert combine_recall([got])["variant_rows"]["gold"] == 1
+    assert "111" not in (kw["outdir"] / "KCNQ1" / "discrepancies.csv").read_text()
+    with pytest.raises(ValueError, match="reserved"):
+        run_gene_compare(**kw, curated_pmids={"111"})

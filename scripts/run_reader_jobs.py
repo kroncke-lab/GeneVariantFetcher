@@ -81,6 +81,11 @@ def main() -> int:
         help="Jobs above this are held for their own batch and not sent.",
     )
     parser.add_argument("--tokens-per-minute", type=int, default=320_000)
+    parser.add_argument(
+        "--carrier-holdout",
+        action="store_true",
+        help="Final evaluation only. Require a frozen release and the complete reserved panel.",
+    )
     args = parser.parse_args()
     if args.ceiling_usd <= 0 or args.workers < 1:
         parser.error("the ceiling and the worker count must be positive")
@@ -93,9 +98,11 @@ def main() -> int:
         return 2
     rates_bytes = args.rates.read_bytes()
     rates = json.loads(rates_bytes)
-    planned = runner.prepare_jobs(
-        read_jobs(args.jobs), prompt_version=args.prompt_version
-    )
+    from utils.carrier_holdout import verify_panel
+
+    jobs = read_jobs(args.jobs)
+    verify_panel(jobs, test=args.carrier_holdout)
+    planned = runner.prepare_jobs(jobs, prompt_version=args.prompt_version)
     verify_release(
         args.jobs,
         planned,
@@ -106,9 +113,11 @@ def main() -> int:
             "max_input_tokens": args.max_input_tokens,
             "rates_sha256": runner.sha256(rates_bytes),
         },
-        require=args.require_freeze,
+        require=args.require_freeze or args.carrier_holdout,
     )
     held = [j for j in planned if j["input_tokens"] > args.max_input_tokens]
+    if args.carrier_holdout and held:
+        raise ValueError("Cannot run a partial holdout. No requests were sent.")
     sendable = [j for j in planned if j["input_tokens"] <= args.max_input_tokens]
     bound = sum(
         runner.worst_case(j["input_tokens"], runner.FIRST_CAP, rates) for j in sendable
@@ -161,6 +170,7 @@ def main() -> int:
             effort=args.effort,
             prompt_version=args.prompt_version,
             workers=args.workers,
+            log=(lambda _: None) if args.carrier_holdout else print,
             max_input_tokens=args.max_input_tokens,
             tokens_per_minute=args.tokens_per_minute,
         )
